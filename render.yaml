@@ -1,0 +1,29 @@
+# Render Blueprint: Dashboard > New > Blueprint > pick this repo > Apply
+services:
+  - type: web
+    name: rcto-central
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt && python manage.py collectstatic --noinput
+    startCommand: python manage.py migrate --noinput && gunicorn config.wsgi --bind 0.0.0.0:$PORT --workers 1 --timeout 120
+    healthCheckPath: /cross/
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.7
+      - key: SECRET_KEY
+        generateValue: true
+      - key: DATABASE_URL
+        fromDatabase:
+          name: rcto-db
+          property: connectionString
+      - key: DASHBOARD_USER
+        sync: false
+      - key: DASHBOARD_PASSWORD
+        sync: false
+      - key: GROQ_API_KEY
+        sync: false
+
+databases:
+  - name: rcto-db
+    plan: free
+    databaseName: zeedashboard

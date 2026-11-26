@@ -38,7 +38,7 @@ if not SECRET_KEY:
     SECRET_KEY = "django-insecure-dev-only-change-me"
 
 _split = lambda v: [x.strip() for x in v.split(",") if x.strip()]  # noqa: E731
-_vercel = _split(",".join(os.environ.get(k, "") for k in ("VERCEL_URL", "VERCEL_BRANCH_URL", "VERCEL_PROJECT_PRODUCTION_URL")))
+_vercel = _split(",".join(os.environ.get(k, "") for k in ("VERCEL_URL", "VERCEL_BRANCH_URL", "VERCEL_PROJECT_PRODUCTION_URL", "RENDER_EXTERNAL_HOSTNAME")))
 ALLOWED_HOSTS = _split(os.environ.get("ALLOWED_HOSTS", "*" if DEBUG else "localhost,127.0.0.1")) + _vercel
 CSRF_TRUSTED_ORIGINS = _split(os.environ.get("CSRF_TRUSTED_ORIGINS", "")) + [f"https://{h}" for h in _vercel]
 
