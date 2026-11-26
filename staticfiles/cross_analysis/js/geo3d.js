@@ -3,6 +3,26 @@
    deck.gl over a MapLibre base map. Data: window.GEO3D (geo3d_data.js, built by cross_analysis/tools/build_geo3d.py). */
 (function () {
   'use strict';
+  /* where this file was served from (…/static/cross_analysis/js/), used to fetch any map file that did not arrive */
+  const BASE = ((document.currentScript && document.currentScript.src) || '').replace(/js\/geo3d\.js(\?.*)?$/, '');
+  const NEED = [['maplibregl', 'vendor/maplibre-gl.js', 'map engine (maplibre-gl.js)'], ['deck', 'vendor/deckgl.min.js', '3D engine (deckgl.min.js)'],
+    ['GEO3D', 'js/geo3d_data.js', 'map data (geo3d_data.js)'], ['PAK_GEO', 'js/pak_geo.js', 'Pakistan outline (pak_geo.js)']];
+  const missing = () => NEED.filter(([g]) => !window[g]);
+  const loadScript = (src, tries) => new Promise((ok, no) => {
+    const el = document.createElement('script'); el.src = src + (src.includes('?') ? '&' : '?') + 'r=' + Date.now(); el.async = false;
+    el.onload = ok; el.onerror = () => (tries > 1 ? loadScript(src, tries - 1).then(ok, no) : no());
+    document.head.appendChild(el);
+  });
+  let reloading = null;
+  function loadMissing() {
+    if (!reloading) reloading = (async () => {
+      for (const [g, f, name] of missing()) {
+        try { await loadScript(BASE + f, 3); } catch (e) { throw name; }
+        if (!window[g]) throw name;
+      }
+    })().finally(() => { reloading = null; });
+    return reloading;
+  }
   const fmt = d3.format(','), f1 = d3.format(',.1f'), f2 = d3.format(',.2f');
   const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
@@ -307,7 +327,13 @@
   function redraw() { if (deckgl) deckgl.setProps({ layers: layers() }); side(); }
 
   function mount(C, view) {
-    if (!window.GEO3D || !window.deck) { view.innerHTML = '<div class="empty-note">3D map files did not load. Hard refresh the page.</div>'; return; }
+    if (missing().length) {
+      /* a map file did not arrive (slow network, blocked or stale cache): fetch it again, then draw */
+      view.innerHTML = '<div class="empty-note">Loading the 3D map…</div>';
+      loadMissing().then(() => { if (location.hash === '#map3d') mount(C, view); })
+        .catch(name => { view.innerHTML = `<div class="empty-note">The 3D map could not load: ${esc(name)} did not download. Check the internet connection, then press Ctrl+F5.</div>`; });
+      return;
+    }
     if (deckgl) { try { deckgl.finalize(); } catch (e) { /* gone */ } deckgl = null; }
     if (st.play) { clearInterval(st.play); st.play = null; }
     CC = C; GEO = GEO || prep(window.GEO3D);
