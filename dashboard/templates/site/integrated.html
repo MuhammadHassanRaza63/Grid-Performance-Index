@@ -1,0 +1,86 @@
+{% load static %}<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Integrated BI · Zong RCTO Central</title>
+<meta name="theme-color" content="#040C07">
+{% include "site/_art.html" %}<script src="{% static 'site/js/theme.js' %}"></script>
+<link rel="icon" href="{% static 'site/img/favicon.svg' %}" type="image/svg+xml">
+<link rel="stylesheet" href="{% static 'site/css/site.css' %}">
+<link rel="stylesheet" href="{% static 'dashboard/css/dashboard.css' %}">
+<link rel="stylesheet" href="{% static 'dashboard/css/central.css' %}">
+<link rel="stylesheet" href="{% static 'dashboard/css/integrated.css' %}">
+</head>
+<body class="app">
+{% include "site/_rcto_bar.html" with bar="dash" %}
+<header class="hero page">
+  <div class="wrap">
+    <div class="titles"><div class="crumb">RCTO Central · Business Intelligence</div><h1>Integrated Analysis</h1><p>Complaint performance, routing teams and network drivers</p></div>
+    <div class="kpis" id="ib-kpis"></div>
+  </div>
+</header>
+<main class="wrap">
+  <div class="story" id="ib-story"></div>
+  <section class="ib-toolbar">
+    <div><label for="ib-dataset">Complaint dataset</label><select id="ib-dataset"><option value="CPM">CPM</option><option value="CRR">CRR</option><option value="CRS">CRS</option><option value="TAT">L-3 TAT</option></select></div>
+    <div><label for="ib-month">Month</label><select id="ib-month"></select></div>
+    <span class="ib-period">H1: Jan–Jun · Q3: Jul–Sep · October · normalized monthly averages</span>
+  </section>
+
+  <section class="ib-section">
+    <div class="ib-section-title"><span>01</span><div><h2>Subregion · Availability · Load Shedding</h2><p>Complaint volume, network availability and load-shedding hours by subregion</p></div></div>
+    <div class="grid">
+      <article class="card c8"><div class="head"><h2>Subregion vs Availability &amp; LS</h2><span class="ib-note">Selected dataset and month</span></div><div class="chart ib-chart" id="ib-subregion"></div></article>
+      <article class="card c4"><div class="head"><h2>Month-on-Month Complaints</h2><span class="ib-note">Selected dataset · Sep vs Oct</span></div><div class="chart ib-chart" id="ib-mom"></div></article>
+    </div>
+  </section>
+
+  <section class="ib-section">
+    <div class="ib-section-title"><span>02</span><div><h2>Routing Team Correlation</h2><p>Complaint workload across FOPs C1–C6, with cross-dataset team relationships</p></div></div>
+    <div class="grid">
+      <article class="card c8"><div class="head"><h2>Routing Team × Dataset</h2><span class="ib-note">CPM · CRR · CRS · TAT</span></div><div class="chart ib-chart" id="ib-team"></div></article>
+      <article class="card c4"><div class="head"><h2>Team Correlation Matrix</h2><span class="ib-note">Pearson r · team totals</span></div><div class="chart ib-chart" id="ib-team-corr"></div></article>
+    </div>
+  </section>
+
+  <section class="ib-section">
+    <div class="ib-section-title"><span>03</span><div><h2>H1 vs Q3 vs October · Impact Comparison</h2><p>Monthly-average complaint and routing volumes, plus period-average network performance. This makes the 6-month, 3-month and 1-month windows directly comparable.</p></div></div>
+    <div class="grid">
+      <article class="card c12"><div class="head"><h2>Complaint volume · all datasets</h2><span class="ib-note">Average tickets per month · H1 / Q3 / October</span></div><div class="chart ib-chart" id="ib-period-datasets"></div></article>
+      <article class="card c6"><div class="head"><h2>Routing team workload</h2><span class="ib-note">Selected dataset · average tickets per month</span></div><div class="chart ib-chart" id="ib-period-team"></div></article>
+      <article class="card c6"><div class="head"><h2>Grid complaint impact</h2><span class="ib-note">CPM complaints mapped to site grid · monthly average</span></div><div class="chart ib-chart" id="ib-period-grid-complaints"></div></article>
+      <article class="card c6"><div class="head"><h2>Grid availability</h2><span class="ib-note">Site-month average availability · %</span></div><div class="chart ib-chart" id="ib-period-grid-avail"></div></article>
+      <article class="card c6"><div class="head"><h2>Grid load shedding</h2><span class="ib-note">Site-month average LS hours</span></div><div class="chart ib-chart" id="ib-period-grid-ls"></div></article>
+      <article class="card c12"><div class="head"><h2>Central network impact</h2><span class="ib-note">Average CPM complaints per month vs availability and LS averages</span></div><div class="chart ib-chart" id="ib-period-network"></div></article>
+    </div>
+  </section>
+
+  <section class="ib-section">
+    <div class="ib-section-title"><span>04</span><div><h2>Q3 vs October · Complaint Mix</h2><p>July, August and September bars compared with October line for each dataset</p></div></div>
+    <div class="grid">
+      <article class="card c6"><div class="head"><h2>CPM · Q3 vs October</h2></div><div class="chart ib-chart" id="ib-q3-cpm"></div></article>
+      <article class="card c6"><div class="head"><h2>CRR · Q3 vs October</h2></div><div class="chart ib-chart" id="ib-q3-crr"></div></article>
+      <article class="card c6"><div class="head"><h2>CRS · Q3 vs October</h2></div><div class="chart ib-chart" id="ib-q3-crs"></div></article>
+      <article class="card c6"><div class="head"><h2>L-3 TAT · Q3 vs October</h2></div><div class="chart ib-chart" id="ib-q3-tat"></div></article>
+    </div>
+  </section>
+
+  <section class="ib-section">
+    <div class="ib-section-title"><span>05</span><div><h2>Cross-source Correlation</h2><p>Monthly association between complaint volumes and network / fiber indicators</p></div></div>
+    <div class="grid">
+      <article class="card c8"><div class="head"><h2>Monthly Performance Trends</h2><span class="ib-note">Jan–Oct 2026</span></div><div class="chart ib-chart" id="ib-monthly"></div></article>
+      <article class="card c4"><div class="head"><h2>Correlation Matrix</h2><span class="ib-note">Monthly Pearson r</span></div><div class="chart ib-chart" id="ib-correlation"></div></article>
+      <article class="card c12"><div class="head"><h2>Network &amp; OFC Drivers</h2><span class="ib-note">Availability · LS · OFC events · OFC duration</span></div><div class="chart ib-chart" id="ib-network"></div></article>
+    </div>
+  </section>
+  <p class="ib-footnote">Source coverage: CPM, CRR and CRS contain January–October 2026 records. L-3 TAT contains January–September 2026 records; October is intentionally displayed as unavailable, not zero. H1/Q3/October complaint and routing comparisons use average tickets per month (months without source data are excluded); grid complaint counts include CPM tickets mapped to a known site grid. Availability and LS use site-month averages. Correlation indicates association, not causation. Missing source values are not treated as zero.</p>
+</main>
+<script>
+window.PAGE_KEY = "integrated";
+var DATA = {{ data_json|safe }};
+</script>
+<script src="{% static 'dashboard/js/apexcharts.min.js' %}"></script>
+<script src="{% static 'dashboard/js/integrated.js' %}"></script>
+{% include "site/_fs.html" %}
+</body></html>

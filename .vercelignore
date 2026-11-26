@@ -1,0 +1,20 @@
+venv/
+.venv/
+__pycache__/
+*.py[cod]
+.env
+db.sqlite3
+*.sqlite3
+*.bak
+*.bak[0-9]
+*.json.prev
+*.xlsx
+*.xlsb
+*.xls
+*.csv
+~$*
+*.zip
+*.log
+
+# raw Grid Excellence exports (build inputs only, 100 MB)
+grid_report/data/Network_KPI_*.json

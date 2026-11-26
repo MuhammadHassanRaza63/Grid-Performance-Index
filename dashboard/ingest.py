@@ -1,0 +1,149 @@
+"""Read the four raw files into the database. Nothing is filtered, changed or guessed."""
+import datetime as dt
+import openpyxl
+from django.db import transaction
+from .models import Complaint, OfcBreak, SiteAvailability
+
+COMPLAINT_TAB = 'CPM - NOMC-E2E-REGIONS'
+COMPLAINT_COLS = ['SN', 'Month#', 'ACCEPTTIME', 'ServiceTitle', 'City', 'Sub Region', 'Site ID',
+                  'Site Classification', 'Main Tagging', 'Routing Team']
+
+
+def _s(v):
+    return '' if v is None else str(v).strip()
+
+
+def _num(v):
+    try:
+        return float(v)
+    except (TypeError, ValueError):
+        return None          # '-' or blank = no value
+
+
+def _header_map(header):
+    """first occurrence of every header (the OFC files carry two 'Region' columns)"""
+    m = {}
+    for i, h in enumerate(header):
+        m.setdefault(_s(h), i)
+    return m
+
+
+@transaction.atomic
+def load_complaints(path):
+    wb = openpyxl.load_workbook(path, read_only=True, data_only=True)
+    ws = wb[COMPLAINT_TAB]
+    it = ws.iter_rows(values_only=True)
+    h = _header_map(next(it))
+    missing = [c for c in COMPLAINT_COLS if c not in h]
+    if missing:
+        raise ValueError(f'tab {COMPLAINT_TAB!r} is missing columns: {missing}')
+    ix = [h[c] for c in COMPLAINT_COLS]
+    Complaint.objects.all().delete()
+    batch, n = [], 0
+    for row in it:
+        sn = row[ix[0]]
+        if sn is None or _s(sn) == '':        # the tab carries ~980k empty trailing rows
+            continue
+        site = _num(row[ix[6]])
+        batch.append(Complaint(
+            sn=_s(sn), month=int(row[ix[1]]), accept_time=dt.datetime.strptime(_s(row[ix[2]]), '%Y/%m/%d %H:%M:%S'),
+            service_title=_s(row[ix[3]]), city=_s(row[ix[4]]), sub_region=_s(row[ix[5]]),
+            site_id=int(site) if site is not None else None, site_classification=_s(row[ix[7]]),
+            main_tagging=_s(row[ix[8]]), routing_team=_s(row[ix[9]])))
+        if len(batch) >= 2000:
+            Complaint.objects.bulk_create(batch); n += len(batch); batch = []
+    Complaint.objects.bulk_create(batch); n += len(batch)
+    return n
+
+
+@transaction.atomic
+def load_ofc(path, year):
+    wb = openpyxl.load_workbook(path, read_only=True, data_only=True)
+    ws = wb['Data']
+    it = ws.iter_rows(values_only=True)
+    h = _header_map(next(it))
+    sec = 'OFC Sections' if 'OFC Sections' in h else 'Fiber Sections'
+    flag = next((c for c in ('OFC / Non OFC Corrected', 'OFC / Non OFC', 'OFC /NON-OFC', 'OFC / Non-OFC') if c in h), None)
+    if flag is None:
+        raise ValueError("OFC workbook is missing an OFC / Non OFC classification column")
+    ev = 'CMPak Event# / S#'
+    OfcBreak.objects.filter(year=year).delete()
+    batch, n = [], 0
+    for row in it:
+        d = row[h['Date']]
+        if d is None:
+            continue
+        if isinstance(d, dt.datetime):
+            d = d.date()
+        if d.year != int(year):
+            continue
+        batch.append(OfcBreak(year=year, event_id=_s(row[h[ev]]), vendor=_s(row[h['OFC Vendor']]), date=d,
+                              sub_region=_s(row[h['Sub-Region']]), network_type=_s(row[h['Network Type (LH/Metro/FTTS)']]),
+                              sections=_s(row[h[sec]]), ofc_flag=_s(row[h[flag]]),
+                              duration_min=_num(row[h['Duration']])))
+        if len(batch) >= 2000:
+            OfcBreak.objects.bulk_create(batch); n += len(batch); batch = []
+    OfcBreak.objects.bulk_create(batch); n += len(batch)
+    return n
+
+
+@transaction.atomic
+def load_availability(path):
+    """Load either the current labeled Jan-2025..Oct-2026 workbook or the legacy layout."""
+    wb = openpyxl.load_workbook(path, read_only=True, data_only=True)
+    ws = wb.worksheets[0]
+    it = ws.iter_rows(values_only=True)
+    header = next(it)
+    h = _header_map(header)
+    SiteAvailability.objects.all().delete()
+    batch = []
+    current = 'site_id' in h and 'sub_region' in h and 'avail_jan_2025' in h
+    if current:
+        av_cols = [f'avail_{m}_{y}' for y in (2025, 2026) for m in
+                   (['jan','feb','mar','apr','may','jun','jul','aug','sep','oct','nov','dec'] if y == 2025
+                    else ['jan','feb','mar','apr','may','jun','jul','aug','sep','oct'])]
+        ls_cols = [f'ls_{m}_{y}' for y in (2025, 2026) for m in
+                   (['jan','feb','mar','apr','may','jun','jul','aug','sep','oct','nov','dec'] if y == 2025
+                    else ['jan','feb','mar','apr','may','jun','jul','aug','sep','oct'])]
+        missing = [c for c in av_cols + ls_cols if c not in h]
+        if missing:
+            raise ValueError(f"availability workbook is missing monthly fields: {missing[:6]}")
+        def pick(row, key, default=''):
+            i = h.get(key)
+            return row[i] if i is not None and i < len(row) else default
+        def truthy(v):
+            return str(v or '').strip().lower() in ('1', 'true', 'yes', 'y', 'on')
+        for row in it:
+            sid = pick(row, 'site_id')
+            if sid is None or _s(sid) == '':
+                continue
+            site = _num(sid)
+            if site is None:
+                continue
+            batch.append(SiteAvailability(
+                site_id=int(site), sub_region=_s(pick(row, 'sub_region')),
+                grid=_s(pick(row, 'grid')), group=_s(pick(row, 'site_group', pick(row, 'group'))),
+                bb_type=_s(pick(row, 'bb_type')), dg_operational=_s(pick(row, 'dg_operational')),
+                chronic=truthy(pick(row, 'chronic_below_target')),
+                avail=[_num(pick(row, c)) for c in av_cols],
+                ls=[_num(pick(row, c)) for c in ls_cols]))
+            if len(batch) >= 2000:
+                SiteAvailability.objects.bulk_create(batch); batch = []
+    else:
+        # Legacy source: SITE_ID, 22 availability columns, then 22 LS columns.
+        if (_s(header[0]).upper() != 'SITE_ID' or _s(header[19]) != 'Cell Avail%'
+                or _s(header[42]) != 'Load Shedding Trend' or len(header) < 65):
+            raise ValueError('unrecognized availability workbook layout')
+        for row in it:
+            if row[0] is None:
+                continue
+            batch.append(SiteAvailability(
+                site_id=int(row[0]), sub_region=_s(row[h.get('Sub-Region')]), grid=_s(row[h.get('Grid')]),
+                group=_s(row[h.get('Group')]), bb_type=_s(row[h.get('BB Type')]),
+                dg_operational=_s(row[h.get('DG Operational')]),
+                chronic=_s(row[h.get('Chronic Below Target')]) != '',
+                avail=[_num(v) for v in row[20:42]], ls=[_num(v) for v in row[43:65]]))
+            if len(batch) >= 2000:
+                SiteAvailability.objects.bulk_create(batch); batch = []
+    SiteAvailability.objects.bulk_create(batch)
+    return SiteAvailability.objects.count()

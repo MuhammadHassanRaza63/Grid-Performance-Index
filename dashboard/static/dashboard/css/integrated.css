@@ -1,0 +1,28 @@
+/* Integrated BI page: inherits the existing RCTO dashboard design tokens. */
+.ib-section { margin: 30px 0 38px; }
+.ib-section-title { display:flex; align-items:center; gap:16px; margin: 0 0 18px; }
+.ib-section-title > span { display:grid; place-items:center; width:38px; height:38px; flex:none; border-radius:12px; background:var(--chip); border:1px solid var(--line); color:var(--lime); font:800 13px var(--font); }
+.ib-section-title h2 { margin:0; color:var(--ink); font:800 21px/1.2 var(--font); letter-spacing:-.3px; }
+.ib-section-title p { margin:5px 0 0; color:var(--muted); font-size:13px; }
+.ib-toolbar { display:flex; align-items:end; gap:14px; flex-wrap:wrap; padding:16px 18px; margin: -18px 0 28px; border:1px solid var(--line); border-radius:16px; background:var(--card); box-shadow:var(--shadow); }
+.ib-toolbar > div { display:grid; gap:5px; }
+.ib-toolbar label { color:var(--muted); font:700 11px var(--font); letter-spacing:.8px; text-transform:uppercase; }
+.ib-toolbar select { min-width:145px; padding:9px 34px 9px 12px; border:1px solid var(--chip-line); border-radius:10px; background:var(--chip); color:var(--ink); font:600 13px var(--font); }
+.ib-period { margin-left:auto; color:var(--muted); font-size:12px; }
+.ib-note { color:var(--muted); font-size:11px; font-weight:600; }
+.ib-chart { height:340px; min-height:300px; }
+.ib-chart.tall { height:390px; }
+.ib-footnote { margin:8px 0 24px; color:var(--muted); font-size:12px; line-height:1.6; }
+.ib-section .head { display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; }
+.ib-section .head h2 { margin:0; }
+@media (max-width:760px) {
+  .ib-section-title h2 { font-size:18px; }
+  .ib-chart { height:310px; }
+  .ib-period { width:100%; margin:4px 0 0; }
+  .ib-toolbar select { min-width:125px; }
+}
+
+/* Keep the extra BI tab accessible without pushing the existing header controls off-screen. */
+.appbar .tabs { max-width: calc(100vw - 470px); overflow-x: auto; scrollbar-width: none; }
+.appbar .tabs::-webkit-scrollbar { display: none; }
+@media (max-width: 1100px) { .appbar .tabs { max-width: calc(100vw - 270px); } }

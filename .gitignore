@@ -1,0 +1,31 @@
+# Python / local env
+venv/
+.venv/
+__pycache__/
+*.py[cod]
+.env
+.vercel/
+
+# local databases and backups
+db.sqlite3
+*.sqlite3
+*.sqlite3.bak
+*.bak
+*.bak[0-9]
+*.json.prev
+
+# raw company data: stays on this machine, the site reads the built JSON files
+*.xlsx
+*.xlsb
+*.xls
+*.csv
+~$*
+*.zip
+
+# logs / OS
+*.log
+.DS_Store
+Thumbs.db
+
+# raw Grid Excellence exports (build inputs only, 100 MB)
+grid_report/data/Network_KPI_*.json

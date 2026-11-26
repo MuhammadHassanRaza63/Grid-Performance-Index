@@ -1,0 +1,16 @@
+{
+  "builds": [
+    {
+      "src": "config/wsgi.py",
+      "use": "@vercel/python",
+      "config": {
+        "excludeFiles": "{venv/**,.venv/**,staticfiles/**,**/__pycache__/**,**/*.xlsx,**/*.xlsb,**/*.xls,**/*.csv,**/*.zip,**/*.bak*,db.sqlite3*,**/tests.py,grid_report/data/Network_KPI_*.json,**/tools/**}"
+      }
+    },
+    { "src": "staticfiles/**", "use": "@vercel/static" }
+  ],
+  "routes": [
+    { "src": "/static/(.*)", "dest": "/staticfiles/$1", "headers": { "Cache-Control": "public, max-age=3600" } },
+    { "src": "/(.*)", "dest": "config/wsgi.py" }
+  ]
+}

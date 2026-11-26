@@ -1,0 +1,96 @@
+
+{% extends "base.html" %}
+{% load static %}
+
+{% block content %}
+<link rel="stylesheet"
+ href="{% static 'cross_analysis/css/integrated_dashboard.css' %}">
+<div class="integrated-dashboard">
+
+  <div class="dashboard-heading">
+    <div>
+      <h1>Network Performance Dashboard</h1>
+      <p>Availability · Load Shedding · 3 Basics · Complaints · Fiber Cuts</p>
+    </div>
+    <select id="periodFilter">
+      <option value="all">All Available Periods</option>
+      <option value="2025">2025</option>
+      <option value="2026">2026</option>
+    </select>
+  </div>
+
+  <section class="kpi-grid">
+    <div class="metric-card">
+      <span>Cell Availability</span>
+      <h2 id="availabilityKpi">--</h2>
+      <div id="availabilityTrend"></div>
+    </div>
+    <div class="metric-card">
+      <span>Load Shedding</span>
+      <h2 id="lsKpi">--</h2>
+      <div id="lsTrend"></div>
+    </div>
+    <div class="metric-card">
+      <span>Down Cells</span>
+      <h2 id="downKpi">--</h2>
+    </div>
+    <div class="metric-card">
+      <span>Zero Traffic</span>
+      <h2 id="zeroKpi">--</h2>
+    </div>
+    <div class="metric-card">
+      <span>Customer Complaints</span>
+      <h2 id="complaintKpi">--</h2>
+    </div>
+    <div class="metric-card">
+      <span>Fiber Cuts</span>
+      <h2 id="fiberKpi">--</h2>
+    </div>
+  </section>
+
+  <section class="chart-grid">
+
+    <article class="chart-card wide">
+      <h3>Availability & Load Shedding Trend</h3>
+      <div id="availabilityLsChart"></div>
+    </article>
+
+    <article class="chart-card">
+      <h3>3 Basics – Central Team Comparison</h3>
+      <div id="basicsChart"></div>
+    </article>
+
+    <article class="chart-card">
+      <h3>Down Cells & Zero Traffic by Grid</h3>
+      <div id="cellIssuesChart"></div>
+    </article>
+
+    <article class="chart-card wide">
+      <h3>Customer Complaints vs Fiber Cuts – Grid Comparison</h3>
+      <div id="complaintFiberChart"></div>
+    </article>
+
+    <article class="chart-card">
+      <h3>Grid Availability vs Complaint Burden</h3>
+      <div id="gridQualityChart"></div>
+    </article>
+
+    <article class="chart-card wide">
+      <h3>Top & Bottom Performing Grids</h3>
+      <div id="gridRankingChart"></div>
+    </article>
+
+    <article class="chart-card wide">
+      <h3>Repeat Complaints & Recurring Fiber Cuts</h3>
+      <div id="repeatIssuesChart"></div>
+    </article>
+
+  </section>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/apexcharts"></script>
+<script>
+  window.CROSS_DATA_URL = "{% url 'cross:integrated_data' %}";
+</script>
+<script src="{% static 'cross_analysis/js/integrated_dashboard.js' %}"></script>
+{% endblock %}

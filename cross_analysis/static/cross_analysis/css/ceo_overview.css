@@ -1,0 +1,19 @@
+/* CEO Executive Performance Overview — extends traffic_revenue.css */
+.ceo-section { margin-top: 26px; }
+.ceo-month { display:inline-block; margin-left:8px; padding:3px 9px; border:1px solid var(--line); border-radius:999px; color:var(--muted); font-size:10px; font-weight:800; letter-spacing:.08em; vertical-align:middle; }
+.ceo-controls, .ceo-modes { display:flex; gap:6px; flex-shrink:0; }
+.ceo-chart { height:330px; width:100%; }
+.ceo-legend { display:flex; flex-wrap:wrap; gap:6px; margin:10px 0 2px; min-height:26px; }
+.ceo-section.ceo-no-legend .ceo-legend { display:none; }
+.ceo-lg { display:inline-flex; align-items:center; gap:7px; border:1px solid var(--line); background:transparent; color:var(--ink); border-radius:999px; padding:4px 10px; font:650 10.5px var(--font); cursor:pointer; transition:opacity .15s, background .15s; }
+.ceo-lg:hover { background:var(--chip); }
+.ceo-lg i { display:inline-block; flex:none; }
+.ceo-lg i.sq  { width:9px;  height:9px; border-radius:3px; }
+.ceo-lg i.dot { width:9px;  height:9px; border-radius:50%; }
+.ceo-lg i.ln  { width:16px; height:3px; border-radius:2px; }
+.ceo-lg.off { opacity:.42; text-decoration:line-through; }
+.ceo-tip { padding:9px 11px; font-size:11px; line-height:1.55; min-width:150px; }
+.ceo-tip b { display:block; font-size:12.5px; }
+.ceo-tip span { display:block; color:#8B95A7; margin-bottom:3px; }
+.ceo-error { padding:26px 12px; text-align:center; color:#D64B55; font-size:12px; }
+@media (max-width:560px) { .ceo-chart { height:300px; } .ceo-controls { flex-wrap:wrap; } }

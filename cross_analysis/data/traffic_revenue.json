@@ -1,0 +1,417 @@
+{
+  "meta": {
+    "source_file": "Network KPI Reports - Grid Excellence v1.1.xlsb",
+    "source_sheet": "Tracker",
+    "comparison": "Oct-26 vs average of available Jan-26, Feb-26, Mar-26 values",
+    "traffic_unit": "GB/day",
+    "revenue_unit": "Rs/month",
+    "traffic_threshold_gb_day": 50.0,
+    "revenue_threshold_rs_month": 50000.0,
+    "missing_value_policy": "Q1 average uses the mean of available Jan/Feb/Mar observations; a site is excluded only when no Q1 value or no October value exists for either metric.",
+    "duplicate_policy": "no duplicate site IDs detected",
+    "duplicate_site_rows_excluded": 0,
+    "invalid_site_rows_skipped": 0,
+    "excluded_reasons": {
+      "no_q1_traffic": 272,
+      "no_q1_revenue": 268,
+      "no_oct_traffic": 55,
+      "no_oct_revenue": 39,
+      "excluded_any_required_field": 293
+    }
+  },
+  "summary": {
+    "tracker_sites": 7342,
+    "analysed_sites": 7049,
+    "excluded_sites": 293,
+    "aligned_sites": 3544,
+    "aligned_share_pct": 50.3,
+    "traffic_down_sites": 3941,
+    "traffic_down_revenue_held_or_up_sites": 2364,
+    "traffic_down_revenue_held_or_up_pct": 60.0,
+    "traffic_down_revenue_up_sites": 401,
+    "traffic_down_revenue_flat_sites": 1963,
+    "traffic_down_revenue_down_sites": 1577,
+    "revenue_up_without_traffic_growth_sites": 1273,
+    "revenue_up_without_traffic_growth_delta_rs_month": 171572079.0,
+    "traffic_up_revenue_not_up_sites": 153,
+    "traffic_up_revenue_not_up_delta_traffic_gb_day": 17015.7,
+    "traffic_up_revenue_not_up_delta_revenue_rs_month": -6521948.0,
+    "revenue_down_traffic_flat_sites": 116
+  },
+  "categories": {
+    "both_down": {
+      "sites": 1577,
+      "share_pct": 22.37,
+      "delta_traffic_gb_day": -343298.3,
+      "delta_traffic_pct": -18.9,
+      "delta_revenue_rs_month": -267613704.0,
+      "delta_revenue_pct": -16.2
+    },
+    "both_up": {
+      "sites": 811,
+      "share_pct": 11.51,
+      "delta_traffic_gb_day": 129535.6,
+      "delta_traffic_pct": 16.1,
+      "delta_revenue_rs_month": 146767883.0,
+      "delta_revenue_pct": 21.6
+    },
+    "both_flat": {
+      "sites": 1156,
+      "share_pct": 16.4,
+      "delta_traffic_gb_day": -15811.9,
+      "delta_traffic_pct": -1.8,
+      "delta_revenue_rs_month": 12011386.0,
+      "delta_revenue_pct": 1.6
+    },
+    "traffic_down_revenue_up": {
+      "sites": 401,
+      "delta_traffic_gb_day": -41089.6,
+      "delta_revenue_rs_month": 64961004.0
+    },
+    "traffic_down_revenue_flat": {
+      "sites": 1963,
+      "delta_traffic_gb_day": -222210.1,
+      "delta_revenue_rs_month": -13542867.0
+    },
+    "traffic_down_revenue_down": {
+      "sites": 1577,
+      "delta_traffic_gb_day": -343298.3,
+      "delta_revenue_rs_month": -267613704.0
+    }
+  },
+  "matrix": [
+    {
+      "traffic": "Traffic ↓",
+      "cells": [
+        {
+          "revenue": "Revenue ↑",
+          "sites": 401,
+          "delta_revenue_rs_month": 64961004.0,
+          "delta_traffic_gb_day": -41089.6
+        },
+        {
+          "revenue": "Revenue →",
+          "sites": 1963,
+          "delta_revenue_rs_month": -13542867.0,
+          "delta_traffic_gb_day": -222210.1
+        },
+        {
+          "revenue": "Revenue ↓",
+          "sites": 1577,
+          "delta_revenue_rs_month": -267613704.0,
+          "delta_traffic_gb_day": -343298.3
+        }
+      ]
+    },
+    {
+      "traffic": "Traffic →",
+      "cells": [
+        {
+          "revenue": "Revenue ↑",
+          "sites": 872,
+          "delta_revenue_rs_month": 106611075.0,
+          "delta_traffic_gb_day": 1969.3
+        },
+        {
+          "revenue": "Revenue →",
+          "sites": 1156,
+          "delta_revenue_rs_month": 12011386.0,
+          "delta_traffic_gb_day": -15811.9
+        },
+        {
+          "revenue": "Revenue ↓",
+          "sites": 116,
+          "delta_revenue_rs_month": -45832956.0,
+          "delta_traffic_gb_day": -1873.7
+        }
+      ]
+    },
+    {
+      "traffic": "Traffic ↑",
+      "cells": [
+        {
+          "revenue": "Revenue ↑",
+          "sites": 811,
+          "delta_revenue_rs_month": 146767883.0,
+          "delta_traffic_gb_day": 129535.6
+        },
+        {
+          "revenue": "Revenue →",
+          "sites": 135,
+          "delta_revenue_rs_month": 2016503.0,
+          "delta_traffic_gb_day": 14929.9
+        },
+        {
+          "revenue": "Revenue ↓",
+          "sites": 18,
+          "delta_revenue_rs_month": -8538451.0,
+          "delta_traffic_gb_day": 2085.8
+        }
+      ]
+    }
+  ],
+  "regions": [
+    {
+      "sub_region": "Central-1",
+      "sites": 1144,
+      "both_down_sites": 203,
+      "both_down_delta_revenue_rs_month": -35925542.0,
+      "both_up_sites": 138,
+      "both_up_delta_revenue_rs_month": 29591870.0,
+      "both_flat_sites": 277,
+      "aligned_delta_revenue_rs_month": -3874181.0,
+      "aligned_delta_traffic_gb_day": -17764.7,
+      "traffic_down_sites": 500,
+      "traffic_down_revenue_up_sites": 57,
+      "traffic_down_revenue_flat_sites": 240,
+      "traffic_down_revenue_down_sites": 203,
+      "traffic_down_revenue_held_up_pct": 59.4,
+      "traffic_down_revenue_up_delta_rs_month": 13126033.0,
+      "traffic_up_revenue_not_up_sites": 14,
+      "revenue_down_traffic_flat_sites": 39
+    },
+    {
+      "sub_region": "Central-2",
+      "sites": 1462,
+      "both_down_sites": 377,
+      "both_down_delta_revenue_rs_month": -50411927.0,
+      "both_up_sites": 166,
+      "both_up_delta_revenue_rs_month": 28824879.0,
+      "both_flat_sites": 220,
+      "aligned_delta_revenue_rs_month": -19481703.0,
+      "aligned_delta_traffic_gb_day": -66805.4,
+      "traffic_down_sites": 871,
+      "traffic_down_revenue_up_sites": 78,
+      "traffic_down_revenue_flat_sites": 416,
+      "traffic_down_revenue_down_sites": 377,
+      "traffic_down_revenue_held_up_pct": 56.7,
+      "traffic_down_revenue_up_delta_rs_month": 10179245.0,
+      "traffic_up_revenue_not_up_sites": 27,
+      "revenue_down_traffic_flat_sites": 16
+    },
+    {
+      "sub_region": "Central-3",
+      "sites": 1719,
+      "both_down_sites": 315,
+      "both_down_delta_revenue_rs_month": -58421294.0,
+      "both_up_sites": 219,
+      "both_up_delta_revenue_rs_month": 35662000.0,
+      "both_flat_sites": 240,
+      "aligned_delta_revenue_rs_month": -20417935.0,
+      "aligned_delta_traffic_gb_day": -38506.6,
+      "traffic_down_sites": 946,
+      "traffic_down_revenue_up_sites": 102,
+      "traffic_down_revenue_flat_sites": 529,
+      "traffic_down_revenue_down_sites": 315,
+      "traffic_down_revenue_held_up_pct": 66.7,
+      "traffic_down_revenue_up_delta_rs_month": 8876239.0,
+      "traffic_up_revenue_not_up_sites": 75,
+      "revenue_down_traffic_flat_sites": 24
+    },
+    {
+      "sub_region": "Central-4",
+      "sites": 803,
+      "both_down_sites": 120,
+      "both_down_delta_revenue_rs_month": -16306404.0,
+      "both_up_sites": 75,
+      "both_up_delta_revenue_rs_month": 13330484.0,
+      "both_flat_sites": 135,
+      "aligned_delta_revenue_rs_month": -843397.0,
+      "aligned_delta_traffic_gb_day": -16704.0,
+      "traffic_down_sites": 457,
+      "traffic_down_revenue_up_sites": 79,
+      "traffic_down_revenue_flat_sites": 258,
+      "traffic_down_revenue_down_sites": 120,
+      "traffic_down_revenue_held_up_pct": 73.7,
+      "traffic_down_revenue_up_delta_rs_month": 8075640.0,
+      "traffic_up_revenue_not_up_sites": 12,
+      "revenue_down_traffic_flat_sites": 9
+    },
+    {
+      "sub_region": "Central-5",
+      "sites": 1279,
+      "both_down_sites": 445,
+      "both_down_delta_revenue_rs_month": -88912243.0,
+      "both_up_sites": 111,
+      "both_up_delta_revenue_rs_month": 19341683.0,
+      "both_flat_sites": 199,
+      "aligned_delta_revenue_rs_month": -67819502.0,
+      "aligned_delta_traffic_gb_day": -85306.5,
+      "traffic_down_sites": 842,
+      "traffic_down_revenue_up_sites": 37,
+      "traffic_down_revenue_flat_sites": 360,
+      "traffic_down_revenue_down_sites": 445,
+      "traffic_down_revenue_held_up_pct": 47.1,
+      "traffic_down_revenue_up_delta_rs_month": 6076345.0,
+      "traffic_up_revenue_not_up_sites": 12,
+      "revenue_down_traffic_flat_sites": 17
+    },
+    {
+      "sub_region": "Central-6",
+      "sites": 642,
+      "both_down_sites": 117,
+      "both_down_delta_revenue_rs_month": -17636294.0,
+      "both_up_sites": 102,
+      "both_up_delta_revenue_rs_month": 20016967.0,
+      "both_flat_sites": 85,
+      "aligned_delta_revenue_rs_month": 3602283.0,
+      "aligned_delta_traffic_gb_day": -4487.3,
+      "traffic_down_sites": 325,
+      "traffic_down_revenue_up_sites": 48,
+      "traffic_down_revenue_flat_sites": 160,
+      "traffic_down_revenue_down_sites": 117,
+      "traffic_down_revenue_held_up_pct": 64.0,
+      "traffic_down_revenue_up_delta_rs_month": 18627501.0,
+      "traffic_up_revenue_not_up_sites": 13,
+      "revenue_down_traffic_flat_sites": 11
+    }
+  ],
+  "trends": {
+    "both_down": {
+      "traffic": [
+        99.3,
+        99.0,
+        101.7,
+        94.1,
+        92.3,
+        89.2,
+        87.7,
+        85.7,
+        83.3,
+        81.1
+      ],
+      "revenue": [
+        99.0,
+        98.7,
+        102.3,
+        98.9,
+        95.4,
+        92.7,
+        88.8,
+        87.0,
+        85.1,
+        83.8
+      ]
+    },
+    "both_up": {
+      "traffic": [
+        95.8,
+        99.6,
+        104.6,
+        101.4,
+        104.4,
+        105.7,
+        109.9,
+        112.4,
+        115.7,
+        117.1
+      ],
+      "revenue": [
+        93.7,
+        98.9,
+        107.4,
+        106.2,
+        110.7,
+        109.2,
+        112.8,
+        114.3,
+        117.5,
+        122.8
+      ]
+    },
+    "both_flat": {
+      "traffic": [
+        98.3,
+        99.2,
+        102.5,
+        97.6,
+        98.0,
+        98.0,
+        99.8,
+        99.0,
+        98.4,
+        98.2
+      ],
+      "revenue": [
+        97.0,
+        98.7,
+        104.3,
+        101.0,
+        102.1,
+        100.7,
+        101.8,
+        101.0,
+        101.1,
+        101.6
+      ]
+    },
+    "traffic_down": {
+      "traffic": [
+        98.9,
+        98.9,
+        102.2,
+        95.4,
+        94.4,
+        92.5,
+        91.9,
+        90.2,
+        88.1,
+        86.2
+      ]
+    },
+    "traffic_down_revenue_up": {
+      "revenue": [
+        96.5,
+        98.8,
+        104.7,
+        104.8,
+        108.5,
+        104.6,
+        105.0,
+        105.6,
+        106.2,
+        113.8
+      ]
+    },
+    "traffic_down_revenue_flat": {
+      "revenue": [
+        96.5,
+        98.7,
+        104.8,
+        102.8,
+        102.2,
+        100.8,
+        100.4,
+        99.6,
+        98.7,
+        99.2
+      ]
+    },
+    "traffic_down_revenue_down": {
+      "revenue": [
+        99.0,
+        98.7,
+        102.3,
+        98.9,
+        95.4,
+        92.7,
+        88.8,
+        87.0,
+        85.1,
+        83.8
+      ]
+    }
+  },
+  "months": [
+    "Jan",
+    "Feb",
+    "Mar",
+    "Apr",
+    "May",
+    "Jun",
+    "Jul",
+    "Aug",
+    "Sep",
+    "Oct"
+  ]
+}

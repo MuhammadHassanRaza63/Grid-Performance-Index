@@ -1,0 +1,44 @@
+{% load static %}<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dashboard · Zong RCTO Central</title>
+<meta name="theme-color" content="#040C07">
+{% include "site/_art.html" %}<script src="{% static 'site/js/theme.js' %}"></script>
+<link rel="icon" href="{% static 'site/img/favicon.svg' %}" type="image/svg+xml">
+<link rel="stylesheet" href="{% static 'site/css/site.css' %}">
+<link rel="stylesheet" href="{% static 'dashboard/css/dashboard.css' %}">
+<link rel="stylesheet" href="{% static 'dashboard/css/rcto_extra.css' %}?v=3">
+</head>
+<body class="app">
+{% include "site/_rcto_bar.html" with bar="dash" %}
+<header class="hero page">
+  <div class="wrap">
+    <div class="titles"><div class="crumb">RCTO Central</div><h1 id="h1">Dashboard</h1><p id="sub"></p></div>
+    <div class="kpis" id="hero-kpis"></div>
+  </div>
+</header>
+<main class="wrap"><div class="story" id="story"></div><div id="view"></div></main>
+<div class="tip" id="tip"></div>
+<script>
+var THEME = {
+  complaints: "#F0147F", cuts: "#FF9A1F", avail: "#14B870", ls: "#7B61FF", ink: "#0A1A10",
+  teams: ["#2F6BFF", "#00B8A9", "#FFB020", "#8B5CF6", "#F0558A", "#64748B"]
+};
+var DATA = {{ data_json|safe }};
+var QDATA = {{ quality_json|safe }};
+var DSETS = {{ sets_json|safe }};
+window.PAGE_KEY = window.__KEY = "{{ view_key }}";
+</script>
+<script src="{% static 'dashboard/js/d3.min.js' %}"></script>
+<script src="{% static 'dashboard/js/apexcharts.min.js' %}"></script>
+<script src="{% static 'dashboard/js/kpi.js' %}"></script>
+<script src="{% static 'dashboard/js/app.js' %}"></script>
+<script src="{% static 'dashboard/js/rcto_extra.js' %}?v=5"></script>
+<script src="{% static 'dashboard/js/scorecard.js' %}"></script>
+<script src="{% static 'dashboard/js/quality.js' %}"></script>
+<script src="{% static 'dashboard/js/boot.js' %}"></script>
+{% include "site/_fs.html" %}
+</body>
+</html>

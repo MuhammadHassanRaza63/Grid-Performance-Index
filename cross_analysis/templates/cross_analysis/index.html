@@ -1,0 +1,82 @@
+{% load static %}<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cross Analysis · Zong RCTO Central</title>
+<meta name="theme-color" content="#040C07">
+{% include "site/_art.html" %}<script src="{% static 'site/js/theme.js' %}"></script>
+<link rel="icon" href="{% static 'site/img/favicon.svg' %}" type="image/svg+xml">
+<link rel="stylesheet" href="{% static 'site/css/site.css' %}">
+<link rel="stylesheet" href="{% static 'dashboard/css/dashboard.css' %}">
+<link rel="stylesheet" href="{% static 'cross_analysis/css/cross.css' %}?v=14">
+<link rel="stylesheet" href="{% static 'cross_analysis/css/profit.css' %}?v=1">
+<link rel="stylesheet" href="{% static 'cross_analysis/css/lte360.css' %}?v=1">
+<link rel="stylesheet" href="{% static 'cross_analysis/css/gpi_dash.css' %}?v=1">
+<link rel="stylesheet" href="{% static 'cross_analysis/css/chain.css' %}?v=13">
+<link rel="stylesheet" href="{% static 'cross_analysis/css/lte_perf.css' %}?v=4">
+<link rel="stylesheet" href="{% static 'cross_analysis/vendor/maplibre-gl.css' %}">
+<link rel="stylesheet" href="{% static 'cross_analysis/css/geo3d.css' %}?v=14">
+<link rel="stylesheet" href="{% static 'cross_analysis/css/cross_light.css' %}?v=2">
+</head>
+<body class="app xa">
+<header class="appbar xbar">
+  <div class="in">
+    <div class="row1 xrow">
+      <div class="xbrand">{% include "site/_brand.html" %}</div>
+      <nav class="tabs" id="tabs" aria-label="Cross Analysis"></nav>
+      <div class="tools">
+        <a class="pillbtn" data-nav href="{% url 'dashboards' %}" title="RCTO Central dashboards"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>RCTO</span></a>
+        <a class="pillbtn" data-nav href="{% url 'grid_report:report' %}" title="Grid Excellence dashboard"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7.5" height="7.5" rx="1.5"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="1.5"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="1.5"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="1.5"/></svg><span>Grid</span></a>
+        <a class="pillbtn" data-nav href="{% url 'chat_agent:chat' %}" title="Zee Chatbot"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6.5A2.5 2.5 0 0 1 6.5 4h11A2.5 2.5 0 0 1 20 6.5v7a2.5 2.5 0 0 1-2.5 2.5H10l-4 4v-4a2.5 2.5 0 0 1-2-2.5z"/></svg><span>Chat</span></a>
+        <button class="icon-btn" id="fsBtn" type="button" aria-label="Fullscreen" title="Fullscreen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3M16 3h3a2 2 0 0 1 2 2v3M8 21H5a2 2 0 0 1-2-2v-3M16 21h3a2 2 0 0 0 2-2v-3"/></svg></button>
+        <a class="icon-btn" data-nav href="{% url 'home' %}" aria-label="Home" title="Home"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9.5 10 4l7 5.5V16a1 1 0 0 1-1 1h-3.5v-5h-5v5H4a1 1 0 0 1-1-1z"/></svg></a>
+        {% include "site/_theme_toggle.html" %}
+      </div>
+    </div>
+  </div>
+</header>
+<div id="xcap">
+<section class="xhero">
+  <div class="wrap">
+    <div class="xhero-top">
+      <div class="xtitles"><h1 id="h1"></h1><p id="sub"></p></div>
+      <div class="xperiod">
+        <button type="button" class="vchip on" id="vals" aria-pressed="true">Values</button>
+        <button type="button" class="vchip kc-hd" id="hdShot" title="Save this page as a high-resolution PNG"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h3l2-3h6l2 3h3v13H4z"/><circle cx="12" cy="13" r="4"/></svg>HD image</button>
+        <span class="count" id="pnote"></span>
+      </div>
+    </div>
+    <div class="kpis kpi-ref-grid" id="hero-kpis"></div>
+  </div>
+</section>
+<main class="wrap"><div id="view" data-dl-all></div><p class="xnote" id="foot"></p></main>
+</div>
+<div class="tip" id="tip"></div>
+
+<script>
+const THEME = {"teams": ["#2F6BFF", "#00B8A9", "#FFB020", "#8B5CF6", "#F0558A", "#64748B"], "complaints": "#F0147F", "cuts": "#FF9A1F", "avail": "#14B870", "ls": "#7B61FF", "ink": "#0A1A10"};
+const CROSS = {{ cross_json|safe }};
+</script>
+{{ grid_kpis|json_script:"grid-kpis" }}
+{{ chain_data|json_script:"chain-data" }}
+<script src="{% static 'dashboard/js/d3.min.js' %}"></script>
+<script src="{% static 'cross_analysis/js/charts.js' %}?v=7"></script>
+<script src="{% static 'cross_analysis/js/league.js' %}?v=3"></script>
+<script src="{% static 'cross_analysis/js/profit.js' %}?v=1"></script>
+<script src="{% static 'cross_analysis/js/lte_data.js' %}?v=1"></script>
+<script src="{% static 'cross_analysis/js/lte360.js' %}?v=1"></script>
+<script src="{% static 'cross_analysis/js/gpi_dash.js' %}?v=2"></script>
+<script src="{% static 'cross_analysis/js/lte_perf.js' %}?v=6"></script>
+<script src="{% static 'cross_analysis/js/chain.js' %}?v=25"></script>
+<script src="{% static 'cross_analysis/vendor/maplibre-gl.js' %}"></script>
+<script src="{% static 'cross_analysis/vendor/deckgl.min.js' %}"></script>
+<script src="{% static 'cross_analysis/js/geo3d_data.js' %}?v=1"></script>
+<script src="{% static 'cross_analysis/js/pak_geo.js' %}?v=1"></script>
+<script src="{% static 'cross_analysis/js/geo3d.js' %}?v=20"></script>
+<script src="{% static 'cross_analysis/js/cross.js' %}?v=32"></script>
+{% include "site/_fs.html" %}
+<script src="{% static 'site/js/chart-export.js' %}?v=2"></script>
+<script src="{% static 'cross_analysis/js/page-export.js' %}?v=4"></script>
+</body>
+</html>

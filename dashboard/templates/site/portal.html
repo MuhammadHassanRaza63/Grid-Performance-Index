@@ -1,0 +1,207 @@
+{% load static %}<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Zong · RCTO Central Performance Hub</title>
+<meta name="description" content="RCTO Central performance hub: RCTO Central and Grid Excellence dashboards in one place.">
+<meta name="theme-color" content="#040C07">
+<link rel="icon" href="{% static 'site/img/favicon.svg' %}" type="image/svg+xml">
+{% include "site/_art.html" %}
+<script src="{% static 'site/js/theme.js' %}"></script>
+<link rel="stylesheet" href="{% static 'site/css/site.css' %}">
+<link rel="stylesheet" href="{% static 'site/css/portal.css' %}">
+{% if hero_bg %}<style>
+/* hero photo, recoloured per theme (static/site/photos/hero-bg.* = dark/green, hero-bg-light.* = light/green); the normal theme text colours apply */
+:root{--lp-art:url('{% static hero_bg %}');--lp-veil:linear-gradient(90deg,rgba(3,16,10,.66) 0%,rgba(3,16,10,.34) 40%,rgba(3,16,10,0) 68%)}
+:root[data-theme="light"]{--lp-art:url('{% static hero_bg_light %}');--lp-veil:linear-gradient(90deg,rgba(244,252,246,.9) 0%,rgba(244,252,246,.62) 38%,rgba(244,252,246,0) 66%)}
+.lp-hero::before{background-position:center 40%;background-size:cover}
+/* the five flow cards: solid, high-contrast, bigger text, readable on top of the photo in both themes */
+.lp-hero .lp-flow{gap:7px}
+.lp-hero .lp-step{gap:8px;padding:8px 13px 8px 8px;border-radius:14px;font-size:13px;font-weight:700;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.lp-hero .lp-step em{width:23px;height:23px;font-size:11px;border-radius:7px}
+.lp-hero .lp-arr,.lp-hero .lp-arr svg{width:14px;height:14px}
+:root:not([data-theme="light"]) .lp-step{background:rgba(2,12,8,.9);border:1px solid rgba(180,240,60,.55);color:#F4FFF0;box-shadow:0 8px 22px -8px rgba(0,0,0,.8),0 0 0 1px rgba(0,0,0,.35)}
+:root:not([data-theme="light"]) .lp-arr{color:#B4F03C}
+:root:not([data-theme="light"]) .lp-btn-ghost{background:rgba(2,12,8,.85);border-color:rgba(255,255,255,.45)}
+:root[data-theme="light"] .lp-step{background:rgba(255,255,255,.96);border:1px solid rgba(14,130,70,.55);color:#06361D;box-shadow:0 8px 22px -10px rgba(10,80,40,.55)}
+:root[data-theme="light"] .lp-arr{color:#0B7A44}
+:root[data-theme="light"] .lp-btn-ghost{background:rgba(255,255,255,.95);border-color:rgba(14,130,70,.55)}
+@media (max-width:1100px){.lp-hero .lp-flow{flex-wrap:wrap;width:auto;gap:8px 4px}}
+@media (max-width:720px){.lp-hero .lp-step{font-size:12px}}
+</style>{% endif %}
+<style>
+/* hero text block: everything aligned to the left edge */
+.lp-copy{max-width:760px}
+.lp-copy .lp-title{font-size:clamp(38px,5.4vw,78px);letter-spacing:-2px;line-height:1.04}
+.lp-copy,.lp-copy .lp-title{text-align:left;text-align-last:left;word-spacing:normal}
+/* subtitle spread edge-to-edge under the title: same width as the title, words evenly spaced */
+.lp-head{display:grid;width:fit-content;max-width:100%}
+.lp-copy .lp-head .lp-sub{text-align:justify;text-align-last:justify}
+.lp-flow,.lp-cta{justify-content:flex-start;margin-left:0}
+/* hero flow: 4 compact glass pills in ONE row, green number badge, small arrows (portal.html only) */
+.lp-flow{margin:22px 0 0;display:flex;flex-wrap:nowrap;align-items:center;gap:5px;width:max-content;max-width:100%}
+.lp-step{display:inline-flex;align-items:center;gap:7px;padding:6px 10px 6px 6px;border-radius:13px;white-space:nowrap;font:600 11.5px/1.2 var(--font);color:var(--lp-lead);
+  background:var(--lp-glass);border:1px solid var(--lp-glass-line);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);
+  box-shadow:0 6px 16px -8px rgba(20,70,40,.35),inset 0 1px 0 rgba(255,255,255,.5);transition:transform .25s ease,box-shadow .25s ease}
+.lp-step:hover{transform:translateY(-3px);box-shadow:0 12px 22px -8px rgba(20,150,70,.45),inset 0 1px 0 rgba(255,255,255,.6)}
+.lp-step em{font-style:normal;display:grid;place-items:center;width:20px;height:20px;border-radius:6px;font:800 10px/1 var(--font);color:#fff;
+  background:linear-gradient(145deg,#3fcf7a,#14a05a);box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 2px 6px rgba(20,150,70,.4)}
+.lp-arr{display:grid;place-items:center;width:12px;height:12px;color:#1fae5f;flex:none}
+.lp-arr svg{width:12px;height:12px}
+@media (max-width:720px){.lp-flow{flex-wrap:wrap;width:auto;gap:8px 4px}}
+/* hero stat cards: colourful, each with an Apache ECharts mini chart */
+.lp-stats{gap:18px}
+.lp-stats > .lp-sc{--c:var(--m-complaints);position:relative;overflow:hidden;flex:1 1 200px;max-width:260px;min-width:190px;padding:16px 20px 0;border-radius:22px;
+  background:linear-gradient(160deg,color-mix(in srgb,var(--c) 30%,transparent) 0%,color-mix(in srgb,var(--c) 6%,transparent) 70%),var(--lp-glass);
+  border:1px solid color-mix(in srgb,var(--c) 55%,transparent);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 16px 36px -16px color-mix(in srgb,var(--c) 75%,transparent),0 0 0 1px color-mix(in srgb,var(--c) 12%,transparent);
+  transition:transform .35s cubic-bezier(.2,.8,.2,1),box-shadow .35s}
+.lp-stats > .lp-sc:hover{transform:translateY(-6px);box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 22px 44px -14px color-mix(in srgb,var(--c) 90%,transparent)}
+.lp-stats > .k-cuts{--c:var(--m-cuts)}
+.lp-stats > .k-avail{--c:var(--m-avail)}
+.lp-sc::before{content:"";position:absolute;left:0;right:0;top:0;height:4px;background:linear-gradient(90deg,var(--c),color-mix(in srgb,var(--c) 30%,#fff))}
+.lp-sc::after{content:"";position:absolute;right:-30px;top:-30px;width:110px;height:110px;border-radius:50%;background:radial-gradient(closest-side,color-mix(in srgb,var(--c) 45%,transparent),transparent);pointer-events:none}
+.lp-sc dt{position:relative;font-weight:700;letter-spacing:.2px}
+.lp-sc dd{position:relative;color:var(--c);text-shadow:0 0 22px color-mix(in srgb,var(--c) 55%,transparent)}
+.lp-mini{display:block;height:62px;margin:8px -20px 0;position:relative}
+@media (max-width:640px){.lp-stats > .lp-sc{flex:1 1 140px;min-width:0;max-width:none;padding:12px 14px 0}.lp-mini{height:52px;margin:6px -14px 0}}
+</style>
+</head>
+<body class="lp">
+<div class="lp-aurora" aria-hidden="true"><i></i><i></i><i></i></div>
+<header class="nav">
+  <div class="wrap">
+    {% include "site/_brand.html" %}
+    <div class="end"><button class="icon-btn" id="fsBtn" type="button" aria-label="Fullscreen" title="Fullscreen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3M16 3h3a2 2 0 0 1 2 2v3M8 21H5a2 2 0 0 1-2-2v-3M16 21h3a2 2 0 0 0 2-2v-3"/></svg></button>{% include "site/_theme_toggle.html" %}</div>
+  </div>
+</header>
+
+<main id="main">
+  <section class="lp-hero">
+    <div class="wrap lp-hero-in">
+      <div class="lp-copy">
+        {% for m in modules %}{% if m.k == 'rcto' and m.tag %}<span class="lp-live"><i aria-hidden="true"></i>Live data · {{ m.tag }}</span>{% endif %}{% endfor %}
+        <div class="lp-head">
+          <h1 class="lp-title">Network Performance<br>Excellence</h1>
+          <p class="lp-sub">Central Best Practices Operations</p>
+        </div>
+        <div class="lp-flow" role="list" aria-label="Network Availability%, Load Shedding, Fiber Cuts, Customer Complaints, Operational Efficiency KPIs">
+          <span class="lp-step" role="listitem" style="--c:#B4F03C;--d:0s"><em>01</em>Network Availability%</span>
+          <i class="lp-arr" aria-hidden="true"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10h12M11 5l5 5-5 5"/></svg></i>
+          <span class="lp-step" role="listitem" style="--c:#FFC24B;--d:.35s"><em>02</em>Load Shedding</span>
+          <i class="lp-arr" aria-hidden="true"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10h12M11 5l5 5-5 5"/></svg></i>
+          <span class="lp-step" role="listitem" style="--c:#4BC8FF;--d:.7s"><em>03</em>Fiber Cuts</span>
+          <i class="lp-arr" aria-hidden="true"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10h12M11 5l5 5-5 5"/></svg></i>
+          <span class="lp-step" role="listitem" style="--c:#FF7A8A;--d:1.05s"><em>04</em>Customer Complaints</span>
+          <i class="lp-arr" aria-hidden="true"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10h12M11 5l5 5-5 5"/></svg></i>
+          <span class="lp-step" role="listitem" style="--c:#B58CFF;--d:1.4s"><em>05</em>Operational Efficiency KPIs</span>
+        </div>
+        <div class="lp-cta">
+          <a class="lp-btn lp-btn-main" data-nav href="{% url 'dashboards' %}">Open RCTO dashboards <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg></a>
+          <a class="lp-btn lp-btn-ghost" href="#modules">Browse all modules</a>
+        </div>
+      </div>
+      {% for m in modules %}{% if m.k == 'rcto' and m.m %}
+      <dl class="lp-stats" aria-label="Latest figures">
+        {% for x in m.m %}<div class="lp-sc k-{{ x.k }}"><dt>{{ x.l }}</dt><dd>{{ x.v }}</dd>{% if x.sj %}<span class="lp-mini" data-s="{{ x.sj }}" aria-hidden="true"></span>{% endif %}</div>{% endfor %}
+      </dl>
+      {% endif %}{% endfor %}
+    </div>
+  </section>
+
+  <div class="lp-marq" aria-hidden="true"><div class="lp-track">
+    {% for k in "ab" %}<span class="lp-chip">FOPs C1–C6</span><span class="lp-chip">Fiber cuts</span><span class="lp-chip">Cell availability</span><span class="lp-chip">Load shedding</span><span class="lp-chip">Executive scorecard</span>{% endfor %}
+  </div></div>
+
+  <section class="lp-mods" id="modules">
+    <div class="wrap">
+      <div class="lp-mh"><h2>Choose a module</h2><p>Each module opens its own set of dashboards.</p></div>
+      <div class="lp-grid n{{ modules|length }}">
+        {% for m in modules %}
+        <a class="lp-card glass" data-nav style="--c:{{ m.c }}" href="{% url m.url %}">
+          <div class="lp-pic">
+            <span class="lp-img"><img src="{% static m.img %}" alt="" width="800" height="500" loading="lazy"></span>
+            <span class="lp-ico" aria-hidden="true">
+              {% if m.icon == 'bars' %}<svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 22V13M11 22V7M17 22v-8M23 22V10"/><path d="M4 25h20"/></svg>{% endif %}
+              {% if m.icon == 'grid' %}<svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="8.5" height="8.5" rx="2"/><rect x="15.5" y="4" width="8.5" height="8.5" rx="2"/><rect x="4" y="15.5" width="8.5" height="8.5" rx="2"/><path d="M15.5 19.8H24M19.8 15.5V24"/></svg>{% endif %}
+              {% if m.icon == 'chat' %}<svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 6.5A2.5 2.5 0 0 1 7.5 4h13A2.5 2.5 0 0 1 23 6.5v9a2.5 2.5 0 0 1-2.5 2.5H12l-5 4v-4h-.5A2.5 2.5 0 0 1 4 15.5z"/><path d="M9.5 9.5h9M9.5 13h5.5"/></svg>{% endif %}
+              {% if m.icon == 'cross' %}<svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="14" r="6.5"/><circle cx="17" cy="14" r="6.5"/></svg>{% endif %}
+            </span>
+            {% if m.tag %}<span class="lp-tag">{{ m.tag }}</span>{% endif %}
+          </div>
+          <div class="lp-body">
+            <h3>{{ m.t }}</h3>
+            <p>{{ m.p }}</p>
+            {% if m.m %}<div class="lp-m">{% for x in m.m %}<div><b>{{ x.v }}</b><span>{{ x.l }}</span></div>{% endfor %}</div>{% endif %}
+            <div class="lp-foot"><span class="lp-li">{% for li in m.li %}<i>{{ li }}</i>{% endfor %}</span>
+              <span class="lp-go">Open <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg></span></div>
+          </div>
+        </a>
+        {% endfor %}
+      </div>
+    </div>
+  </section>
+
+  <section class="lp-net">
+    <div class="wrap">
+      <div class="lp-mh"><h2>Built around the network</h2><p>The four things the RCTO dashboards keep an eye on.</p></div>
+      <div class="lp-tiles">
+        <a class="lp-tile glass" data-nav style="--c:var(--m-avail)" href="{% url 'dashboard_page' 'drivers' %}"><span class="lp-timg"><img src="{% static 'site/img/lp-cell.svg' %}" alt="" width="800" height="500" loading="lazy"></span><div><h3>Cell availability</h3><p>How every site and grid holds up, month after month.</p></div></a>
+        <a class="lp-tile glass" data-nav style="--c:var(--m-ls)" href="{% url 'dashboard_page' 'drivers' %}"><span class="lp-timg"><img src="{% static 'site/img/lp-power.svg' %}" alt="" width="800" height="500" loading="lazy"></span><div><h3>Power and load shedding</h3><p>Backup hours per site, and where power problems turn into complaints.</p></div></a>
+        <a class="lp-tile glass" data-nav style="--c:var(--m-cuts)" href="{% url 'dashboard_page' 'complaints' %}"><span class="lp-timg"><img src="{% static 'site/img/lp-fiber.svg' %}" alt="" width="800" height="500" loading="lazy"></span><div><h3>Fiber cuts</h3><p>OFC breaks, restoration time and the sections that keep failing.</p></div></a>
+        <a class="lp-tile glass" data-nav style="--c:var(--m-complaints)" href="{% url 'central_page' 'cpm' %}"><span class="lp-timg"><img src="{% static 'site/img/lp-handset.svg' %}" alt="" width="800" height="500" loading="lazy"></span><div><h3>Customer complaints</h3><p>CPM, CRR, CRS and L-3 TAT tickets, routed to FOPs C1–C6.</p></div></a>
+      </div>
+    </div>
+  </section>
+
+  <section class="lp-final">
+    <div class="wrap">
+      <div class="lp-fbox glass">
+        <div><h2>Start with the RCTO dashboards</h2><p>Four dashboards including an executive scorecard, one click apart.</p></div>
+        <a class="lp-btn lp-btn-main" data-nav href="{% url 'dashboards' %}">Open RCTO dashboards <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg></a>
+      </div>
+    </div>
+  </section>
+</main>
+<footer class="site"><div class="wrap"><div class="co"><img class="wm-dark" src="{% static 'site/img/zong-wordmark.svg' %}" alt="zong"><img class="wm-light" src="{% static 'site/img/zong-wordmark-light.svg' %}" alt="zong"><span>© {% now "Y" %} Zong · RCTO Central</span></div></div></footer>
+{% include "site/_fs.html" %}
+<script src="{% static 'dashboard/js/echarts.min.js' %}"></script>
+<script>
+/* hero stat cards: monthly mini charts (Apache ECharts), one per card */
+(function(){
+  if(!window.echarts) return;
+  var calm=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches, charts=[];
+  function rgba(h,a){h=(h||'').replace('#','');if(h.length===3)h=h[0]+h[0]+h[1]+h[1]+h[2]+h[2];var n=parseInt(h,16);return isNaN(n)?'rgba(120,200,120,'+a+')':'rgba('+(n>>16&255)+','+(n>>8&255)+','+(n&255)+','+a+')';}
+  function fade(c,a0,a1){return new echarts.graphic.LinearGradient(0,0,0,1,[{offset:0,color:rgba(c,a0)},{offset:1,color:rgba(c,a1)}]);}
+  document.querySelectorAll('.lp-mini[data-s]').forEach(function(el){
+    var d;try{d=JSON.parse(el.getAttribute('data-s'));}catch(e){return;}
+    if(!d||!d.v||!d.v.length) return;
+    var card=el.closest('.lp-sc'), c=getComputedStyle(card).getPropertyValue('--c').trim()||'#14B870';
+    var isBar=card.classList.contains('k-complaints'), isAv=card.classList.contains('k-avail'), n=d.v.length, last=n-1;
+    var unit=isAv?'%':'', fmt=function(v){return (Math.round(v*100)/100).toLocaleString()+unit;};
+    var series;
+    if(isBar){
+      series=[{type:'bar',barWidth:'58%',data:d.v.map(function(v,i){return {value:v,itemStyle:{color:i===last?fade(c,1,.75):fade(c,.85,.18),borderRadius:[5,5,0,0],shadowBlur:i===last?14:0,shadowColor:rgba(c,.8)}};})}];
+    }else{
+      series=[{type:'line',smooth:.35,symbol:'none',lineStyle:{width:3,color:c,shadowBlur:12,shadowColor:rgba(c,.7)},
+        areaStyle:{color:fade(c,.55,0)},
+        data:d.v.map(function(v,i){return i===last?{value:v,symbol:'circle',symbolSize:10,itemStyle:{color:'#fff',borderColor:c,borderWidth:3,shadowBlur:12,shadowColor:rgba(c,.9)}}:v;}),
+        markLine:isAv?{silent:true,symbol:'none',label:{show:false},lineStyle:{type:'dashed',color:rgba(c,.6),width:1},data:[{type:'average'}]}:undefined}];
+    }
+    var ch=echarts.init(el,null,{renderer:'svg'});
+    ch.setOption({animation:!calm,animationDuration:1100,animationEasing:'cubicOut',
+      grid:{left:0,right:0,top:isBar?10:12,bottom:0},
+      xAxis:{type:'category',data:d.l,show:false,boundaryGap:isBar},
+      yAxis:{type:'value',show:false,scale:!isBar,min:isBar?0:undefined},
+      tooltip:{trigger:'axis',confine:true,backgroundColor:'rgba(8,20,13,.92)',borderColor:c,borderWidth:1,padding:[5,9],textStyle:{color:'#fff',fontSize:12},
+        axisPointer:{type:isBar?'shadow':'line',lineStyle:{color:rgba(c,.7)},shadowStyle:{color:rgba(c,.12)}},
+        formatter:function(p){p=p[0];return p.name+' &nbsp;<b style="color:'+c+'">'+fmt(p.value)+'</b>';}},
+      series:series});
+    charts.push(ch);
+  });
+  var t;window.addEventListener('resize',function(){clearTimeout(t);t=setTimeout(function(){charts.forEach(function(x){x.resize();});},120);});
+})();
+</script>
+</body>
+</html>

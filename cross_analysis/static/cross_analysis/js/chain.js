@@ -1,0 +1,585 @@
+/* KPI Impact Chain: Load shedding -> Cell availability -> Customer complaints, with Fiber cuts as the uncontrollable shock.
+   Executive view: hierarchy, MoM / Q3 vs Oct, sub-region trends, link charts, Top 5 / Bottom 5 grids, grid driver check.
+   Data:
+     #chain-data  (grid_report multiyear.json): availability & LS monthly, Oct-24 .. Oct-26, Central / sub-regions / grids
+     CROSS.gridlink: complaints (c) & fiber cuts (o) per grid, Jan .. Oct 2026
+     CROSS.executive.ofc_yoy: OFC register 2025 vs 2026 monthly (fiber-cut YoY only)
+   Page calls KpiChain.mount(C, D, viewEl). */
+(function () {
+  const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct'];
+  const AX = '#66739A';
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const num = v => (v == null || v === '' || isNaN(v) ? null : Number(v));
+  const mean = a => { const v = (a || []).map(num).filter(x => x != null); return v.length ? v.reduce((s, x) => s + x, 0) / v.length : null; };
+  const st = { rank: 'level', driver: 'all' };
+
+  /* ---------- KPI definitions (hierarchy order) ---------- */
+  const DEF = [
+    { k: 'ls', n: 'Load shedding', s: 'LS', role: 'Driver · controllable', unit: ' hrs', dec: 2, lo: true, color: '#CA8A04', tone: 't-gold' },
+    { k: 'avl', n: 'Cell availability', s: 'Availability', role: 'Network health', unit: '%', dec: 2, lo: false, color: '#2563EB', tone: 't-blue' },
+    { k: 'cp', n: 'Customer complaints (CRR)', s: 'Complaints (CRR)', role: 'Customer outcome', unit: '', dec: 0, lo: true, color: '#E11D48', tone: 't-rose' },
+    { k: 'fc', n: 'Fiber cuts', s: 'Fiber cuts', role: 'External shock · uncontrollable', unit: '', dec: 0, lo: true, color: '#EA580C', tone: 't-coral' }
+  ];
+  const BY = Object.fromEntries(DEF.map(d => [d.k, d]));
+
+  const fv = (K, v) => (v == null ? '–' : K.dec ? Number(v).toFixed(K.dec) : Math.round(v).toLocaleString('en-US'));
+  const fu = (K, v) => (v == null ? '–' : fv(K, v) + (K.unit || ''));
+  /* change a -> b in % (availability with 2 decimals, the rest with 1) */
+  function chg(K, a, b) {
+    a = num(a); b = num(b);
+    if (a == null || b == null || !a) return null;
+    const dg = K.k === 'avl' ? 2 : 1;
+    const d = (b - a) / Math.abs(a) * 100;
+    const flat = Math.abs(d) < (dg === 2 ? 0.005 : 0.05);
+    const good = flat ? null : (K.lo ? b < a : b > a);
+    return { d, up: d >= 0, flat, good, txt: (flat ? '◆ ' : d >= 0 ? '▲ ' : '▼ ') + Math.abs(d).toFixed(dg) + '%' };
+  }
+  /* absolute change (used for grid movers so small grids are not exaggerated) */
+  const absTxt = (K, d) => (d == null ? '–' : (d > 0 ? '+' : d < 0 ? '−' : '') + (K.dec ? Math.abs(d).toFixed(K.dec) : Math.round(Math.abs(d)).toLocaleString('en-US')) + (K.k === 'avl' ? '%' : K.k === 'ls' ? ' hrs' : ''));
+  const cls = c => (!c || c.good == null ? 'nt' : c.good ? 'g' : 'b');
+  const chip = (lab, c, title) => `<span class="kc-chip ${cls(c)}"${title ? ` title="${esc(title)}"` : ''}><i>${lab}</i>${c ? c.txt : 'n/a'}</span>`;
+
+  /* ---------- data assembly ---------- */
+  function build(D) {
+    let CH = null;
+    try { const el = document.getElementById('chain-data'); CH = el ? JSON.parse(el.textContent) : null; } catch (e) { CH = null; }
+    const GL = (D && D.gridlink) || {};
+    if (!CH || !CH.labels || !CH.central || !GL.grids) return null;
+    const L = CH.labels, i26 = L.indexOf('Jan-26'), i25 = L.indexOf('Jan-25');
+    if (i26 < 0) return null;
+    const y26 = s => MON.map((_, i) => num((s || [])[i26 + i]));
+    const y25 = s => (i25 < 0 ? null : MON.map((_, i) => num((s || [])[i25 + i])));
+    const sumM = (rows, k) => MON.map((_, i) => rows.reduce((a, r) => a + (num((r[k] || [])[i]) || 0), 0));
+    const yoy = (D.executive && D.executive.ofc_yoy) || [];
+    const reg = y => ((yoy.find(r => r.year === y) || {}).monthly || null);
+
+    const cen = {
+      ls: { s26: y26(CH.central.ls), s25: y25(CH.central.ls) },
+      avl: { s26: y26(CH.central.avl), s25: y25(CH.central.avl) },
+      cp: { s26: (D.complaints && D.complaints.monthly) ? D.complaints.monthly.map(num) : sumM(GL.grids, 'c'), s25: null },
+      fc: { s26: sumM(GL.grids, 'o'), s25: null, reg26: reg(2026), reg25: reg(2025) }
+    };
+    const glBy = Object.fromEntries(GL.grids.map(g => [g.grid, g]));
+    const grids = (CH.grids || []).filter(g => glBy[g.name]).map(g => {
+      const x = glBy[g.name];
+      return { grid: g.name, sub: g.region || x.sub, sites: g.sites || x.sites,
+        ls: { s26: y26(g.ls), s25: y25(g.ls) }, avl: { s26: y26(g.avl), s25: y25(g.avl) },
+        cp: { s26: (x.c || []).map(num), s25: null }, fc: { s26: (x.o || []).map(num), s25: null } };
+    });
+    const subBy = Object.fromEntries((GL.subs || []).map(x => [x.sub, x]));
+    const subs = (CH.regions || []).filter(r => subBy[r.name]).map(r => {
+      const x = subBy[r.name];
+      return { name: r.name, sites: r.sites || x.sites,
+        ls: { s26: y26(r.ls), s25: y25(r.ls) }, avl: { s26: y26(r.avl), s25: y25(r.avl) },
+        cp: { s26: (x.c || []).map(num), s25: null }, fc: { s26: (x.o || []).map(num), s25: null } };
+    }).sort((a, b) => a.name.localeCompare(b.name));
+    return { cen, grids, subs };
+  }
+  /* Oct, Sep, Oct-25, Q3 average and the three comparisons for one KPI series */
+  function stat(K, o) {
+    const s = o.s26 || [], oct = num(s[9]), sep = num(s[8]), q3 = mean(s.slice(6, 9));
+    const oct25 = o.s25 ? num(o.s25[9]) : null;
+    let yoyC = chg(K, oct25, oct), yoyNote = '';
+    if (K.k === 'fc' && o.reg26 && o.reg25) { yoyC = chg(K, o.reg25[9], o.reg26[9]); yoyNote = `OFC register: Oct-25 ${fv(K, o.reg25[9])} → Oct-26 ${fv(K, o.reg26[9])}`; }
+    const ytd = mean(s), ytd25 = o.s25 ? mean(o.s25) : (K.k === 'fc' && o.reg25 ? mean(o.reg25) : null);
+    const ytdBase = K.k === 'fc' && o.reg26 ? mean(o.reg26) : ytd;
+    return { oct, sep, q3, oct25, ytd, ytd25, mom: chg(K, sep, oct), yoy: yoyC, yoyNote, q3c: chg(K, q3, oct), ytdc: chg(K, ytd25, ytdBase) };
+  }
+
+  /* ---------- hero cards (same card system as Insights) ---------- */
+  function badge(S) {
+    const one = (lab, c) => `<span class="${cls(c) === 'nt' ? '' : cls(c)}"><i>${lab}</i>${c ? c.txt : '–'}</span>`;
+    return `<div class="k-dl" title="MoM: Sep-26 vs Oct-26 · YoY: Oct-25 vs Oct-26">${one('MoM', S.mom)}${one('YoY', S.yoy)}</div>`;
+  }
+  /* hero cards: YTD-2026 (Jan–Oct). Rates = Jan–Oct average, counts = Jan–Oct total; badge = MoM (Oct vs Sep) */
+  function cards(X) {
+    const sum = a => (a || []).map(num).filter(v => v != null).reduce((s, v) => s + v, 0);
+    return DEF.map(K => {
+      const o = X.cen[K.k], s = o.s26 || [], rate = !!K.dec;
+      const ytd = rate ? mean(s) : sum(s);
+      const vs = chg(K, s[8], s[9]);
+      const pts = s.map((v, i) => ({ v: num(v), i })).filter(p => p.v != null);
+      const hi = pts.reduce((a, p) => (!a || p.v > a.v ? p : a), null), loP = pts.reduce((a, p) => (!a || p.v < a.v ? p : a), null);
+      const best = K.lo ? loP : hi, worst = K.lo ? hi : loP;
+      const bw = best && worst ? ` · best ${MON[best.i]} ${fu(K, best.v)} · worst ${MON[worst.i]} ${fu(K, worst.v)}` : '';
+      const cls_ = cls(vs);
+      const dl = `<div class="k-dl" title="Oct-26 vs Sep-26"><span class="${cls_ === 'nt' ? '' : cls_}"><i>MoM</i>${vs ? vs.txt : '–'}</span></div>`;
+      return { v: fv(K, ytd), unit: K.unit.trim() || undefined, l: `${K.k === 'fc' ? 'OFC · fiber cuts' : K.n} · YTD-26`, tone: K.tone, sparkColor: K.color, delta: dl,
+        sub: rate ? `Jan–Oct 2026 average${bw}` : `Jan–Oct 2026 total · avg ${fv(K, ytd / (pts.length || 1))}/month${bw}`,
+        spark: s, sparkLabels: MON, sparkFmt: v => fu(K, v), sparkName: `${K.n} 2026` };
+    });
+  }
+
+  /* inline sparkline (no d3), used in chain nodes and the scorecard */
+  let _spk = 0;
+  function spark(vals, color, w = 160, h = 38) {
+    const v = (vals || []).map(num), pts = v.map((y, i) => (y == null ? null : [i, y])).filter(Boolean);
+    if (pts.length < 2) return '';
+    const ys = pts.map(q => q[1]), lo = Math.min(...ys), hi = Math.max(...ys);
+    const X = i => 2 + i * (w - 4) / Math.max(1, v.length - 1), Y = y => h - 3 - (hi === lo ? 0.5 : (y - lo) / (hi - lo)) * (h - 8);
+    const d = pts.map((q, k) => (k ? 'L' : 'M') + X(q[0]).toFixed(1) + ',' + Y(q[1]).toFixed(1)).join('');
+    const a = d + `L${X(pts[pts.length - 1][0]).toFixed(1)},${h}L${X(pts[0][0]).toFixed(1)},${h}Z`, id = 'kcs' + (++_spk);
+    return `<svg class="kc-spk" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${color}" stop-opacity=".38"/><stop offset="1" stop-color="${color}" stop-opacity="0"/></linearGradient></defs><path d="${a}" fill="url(#${id})"/><path d="${d}" fill="none" stroke="${color}" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg>`;
+  }
+  const SECS = [['chain', 'Impact chain'], ['sub', 'Sub-regions'], ['rep', 'Repeats'], ['ofc', 'OFC cuts'], ['score', 'Scorecard'], ['link', 'KPI links'], ['rank', 'Top / Bottom 5'], ['drv', 'Driver check']];
+  const sec = (k, sub, tools) => { const i = SECS.findIndex(x => x[0] === k); return `<div class="kc-sec" id="kc-s-${k}"><span>${String(i + 1).padStart(2, '0')}</span><h3>${SECS[i][1]}</h3>${sub ? `<em>${sub}</em>` : ''}<i></i>${tools || ''}</div>`; };
+
+  /* ---------- 1 · impact chain diagram ---------- */
+  function node(K, S, area, series) {
+    const verdict = S.mom && S.mom.good != null ? (S.mom.good ? 'Better than Sep' : 'Worse than Sep') : 'Same as Sep';
+    return `<div class="kc-node${area === 'fc' ? ' wide' : ''}" style="--c:${K.color};grid-area:${area}">
+      <span class="kc-role">${K.role}</span>
+      <h3>${K.n}</h3>
+      <div class="kc-val">${fv(K, S.oct)}<small>${esc(K.unit.trim())}</small><em>Oct-26</em></div>
+      <div class="kc-chips">${chip('MoM', S.mom)}${chip('Q3→Oct', S.q3c)}</div>
+      <div class="kc-verdict ${cls(S.mom)}">${verdict}</div>
+      ${series ? `<div class="kc-nspark">${spark(series, K.color, 220, 44)}<span>Jan</span><span>Oct</span></div>` : ''}
+    </div>`;
+  }
+  function narrative(S) {
+    const w = (K, c, upWord, dnWord) => (!c ? 'had no comparison' : c.flat ? 'held flat' : `${c.up ? upWord : dnWord} ${c.txt.replace(/^[▲▼◆] /, '')}`);
+    const ls = S.ls.mom, av = S.avl.mom, cp = S.cp.mom, fc = S.fc.mom;
+    const lines = [
+      `<i style="background:${BY.ls.color}"></i><b>Power:</b> load shedding ${w(BY.ls, ls, 'rose', 'fell')} MoM to <b>${fu(BY.ls, S.ls.oct)}</b>.`,
+      `<i style="background:${BY.avl.color}"></i><b>Network:</b> cell availability ${w(BY.avl, av, 'rose', 'fell')} to <b>${fu(BY.avl, S.avl.oct)}</b>.`,
+      `<i style="background:${BY.cp.color}"></i><b>Customers:</b> CRR complaints ${w(BY.cp, cp, 'rose', 'fell')} to <b>${fu(BY.cp, S.cp.oct)}</b>.`,
+      `<i style="background:${BY.fc.color}"></i><b>Fiber:</b> cuts ${w(BY.fc, fc, 'rose', 'fell')} to <b>${fu(BY.fc, S.fc.oct)}</b>.`
+    ];
+    let read;
+    if (av && cp && av.good && cp.good) read = ls && ls.good ? 'LS down, availability up, CRR complaints down.' : 'Availability up, CRR complaints down.';
+    else if (av && cp && av.good === false && cp.good === false) read = ls && ls.good === false ? 'LS up, availability down, CRR complaints up.' : 'Availability down, CRR complaints up.';
+    else if (cp && cp.good === false && fc && fc.good === false) read = 'CRR complaints up along with fiber cuts.';
+    else if (cp && cp.good && fc && fc.good) read = 'CRR complaints down along with fiber cuts.';
+    else read = 'CRR complaints not following availability this month.';
+    return `<div class="kc-story" style="grid-area:nr"><span class="kc-role">Executive Insights · Oct-26 vs Sep-26</span><ul>${lines.map(l => `<li>${l}</li>`).join('')}</ul><p class="kc-read ${cp && cp.good ? 'g' : cp && cp.good === false ? 'b' : ''}">${read}</p></div>`;
+  }
+  const arrow = (area, dir, label) => `<div class="kc-arr ${dir}" style="grid-area:${area}"><span>${label}</span></div>`;
+
+
+  /* ---------- 1b · sub-region trends ---------- */
+  const SUBCOL = ['#2F6BFF', '#00B8A9', '#FFB020', '#8B5CF6', '#F0558A', '#64748B'];
+  const subColor = (name, i) => { const m = /(\d)/.exec(name || ''); return SUBCOL[(m ? +m[1] - 1 : i) % SUBCOL.length]; };
+  const short = n => String(n).replace('Central-', 'C-');
+  function subTable(X, D) {
+    const sum = a => (a || []).map(num).filter(v => v != null).reduce((t, v) => t + v, 0);
+    const rows = X.subs.map(r => {
+      const o = { r };
+      DEF.forEach(K => {
+        const s26 = r[K.k].s26, s25 = r[K.k].s25, rate = !!K.dec;
+        o[K.k] = rate ? mean(s26) : sum(s26);
+        o[K.k + 'c'] = s25 ? chg(K, mean(s25), mean(s26)) : null;
+        o[K.k + 'p'] = rate ? null : (r.sites ? o[K.k] / r.sites * 100 : null);
+        o[K.k + 'm'] = chg(K, s26[8], s26[9]);
+      });
+      return o;
+    });
+    /* best / worst per column: rates by value, counts by per-100-sites */
+    const key = K => (K.dec ? K.k : K.k + 'p');
+    const ext = {};
+    DEF.forEach(K => { const v = rows.map(o => o[key(K)]).filter(x => x != null); ext[K.k] = K.lo ? [d3.min(v), d3.max(v)] : [d3.max(v), d3.min(v)]; });
+    const mark = (K, o) => (o[key(K)] === ext[K.k][0] ? ' kc-best' : o[key(K)] === ext[K.k][1] ? ' kc-worst' : '');
+    const cell = (K, o) => `<td class="num${mark(K, o)}"><b>${fu(K, o[K.k])}</b>${K.dec ? ''
+        : `<span class="cellsub">${o[K.k + 'p'] == null ? '' : o[K.k + 'p'].toFixed(1) + ' per 100 sites'}</span>`}
+        <span class="kc-chip sm ${cls(o[K.k + 'm'])}" title="Oct-26 vs Sep-26">MoM ${o[K.k + 'm'] ? o[K.k + 'm'].txt : '–'}</span></td>`;
+    /* repeat complaints (sites with 2+) and repeat fiber cuts (sections with 2+), Jan–Oct, per sub-region */
+    const RB = [['cp', (D.complaints || {}).by_sub, 'sites', 'CRR complaints', (D.complaints || {}).site],
+                ['fc', (D.ofc || {}).by_sub, 'sections', 'cuts', (D.ofc || {}).section]].filter(x => x[1]);
+    const int = v => Math.round(v || 0).toLocaleString('en-US');
+    /* 5+ when fiber cuts have sections repeating 5+ times, else 2+ */
+    const fcBy = (D.ofc || {}).by_sub || {};
+    const TH = Object.values(fcBy).some(x => (x.repeat5 || 0) > 0) ? 5 : 2;
+    const RK = TH === 5 ? 'repeat5' : 'repeat', RE = RK + '_events', CK = TH === 5 ? 'chronic5' : 'chronic';
+    const shr = x => (x && x.total ? (x[RE] || 0) / x.total * 100 : null);
+    const CB = (D.complaints || {}).by_sub;
+    const cext = CB ? d3.extent(Object.values(CB), x => x.total) : null;
+    const tcCell = (name, t) => { if (!CB) return ''; const x = t || CB[name]; if (!x) return '<td class="num">–</td>';
+      const mk = t ? '' : x.total === cext[0] ? ' kc-best' : x.total === cext[1] ? ' kc-worst' : '';
+      return `<td class="num${mk}"><b>${int(x.total)}</b><span class="cellsub">${int(x.unique)} sites · ${int(x[RE])} from ${TH}+ sites</span></td>`; };
+    const rext = {};
+    RB.forEach(([k, by]) => { const v = rows.map(o => shr(by[o.r.name])).filter(x => x != null); rext[k] = [d3.min(v), d3.max(v)]; });
+    const rcell = ([k, by, what, noun], name, tot) => {
+      const x = tot || by[name]; if (!x) return '<td class="num">–</td>';
+      const sh = shr(x), mk = tot ? '' : sh === rext[k][0] ? ' kc-best' : sh === rext[k][1] ? ' kc-worst' : '';
+      return `<td class="num${mk}"><b>${int(x[RK])}</b> <small class="kc-mut">${what}</small><span class="cellsub">${sh == null ? '–' : sh.toFixed(0) + '%'} of ${noun} · ${int(x[CK])} in every period</span></td>`;
+    };
+    const head = '<thead><tr><th>Sub-region</th><th class="num">Sites</th>' + DEF.map(K => `<th class="num">${K.k === 'fc' ? 'OFC · fiber cuts' : K.n}<span class="cellsub">${K.dec ? 'YTD-26 avg' : 'YTD-26 total'}</span></th>`).join('')
+      + (CB ? '<th class="num kc-rh">Total complaints (CRR)<span class="cellsub">Jan–Oct 2026</span></th>' : '')
+      + RB.map(([k, , what, noun]) => `<th class="num kc-rh">Repeat ${noun}<span class="cellsub">${what} with ${TH}+</span></th>`).join('') + '</tr></thead><tbody>';
+    const body = rows.map((o, i) => `<tr><td><span class="kc-dot" style="background:${subColor(o.r.name, i)}"></span><b>${esc(o.r.name)}</b></td><td class="num">${(o.r.sites || 0).toLocaleString('en-US')}</td>${DEF.map(K => cell(K, o)).join('')}${tcCell(o.r.name)}${RB.map(b => rcell(b, o.r.name)).join('')}</tr>`).join('');
+    /* Central total row */
+    const tSites = rows.reduce((a, o) => a + (o.r.sites || 0), 0);
+    const tCell = K => { const s26 = X.cen[K.k].s26 || []; const v = K.dec ? mean(s26) : sum(s26); const m = chg(K, s26[8], s26[9]);
+      return `<td class="num"><b>${fu(K, v)}</b>${K.dec ? '' : `<span class="cellsub">${tSites ? (v / tSites * 100).toFixed(1) + ' per 100 sites' : ''}</span>`}<span class="kc-chip sm ${cls(m)}">MoM ${m ? m.txt : '–'}</span></td>`; };
+    /* Central = sum of the sub-regions */
+    const addUp = by => Object.values(by).reduce((a, x) => { Object.keys(x).forEach(k => { a[k] = (a[k] || 0) + (x[k] || 0); }); return a; }, {});
+    const tot = RB.map(b => rcell(b, null, addUp(b[1]))).join('');
+    const foot = `<tr class="kc-tot"><td><b>Central</b></td><td class="num"><b>${tSites.toLocaleString('en-US')}</b></td>${DEF.map(tCell).join('')}${CB ? tcCell(null, addUp(CB)) : ''}${tot}</tr>`;
+    return head + body + foot + '</tbody>';
+  }
+  function mline(C, sel, o) {
+    const n = o.labels.length;
+    C.chart(sel, { h: o.h || 270, m: { t: 16, r: 58, b: 28, l: 52 } }, (g, w, h, svg, anim) => {
+      if (!o.series.length) return;
+      const x = d3.scalePoint().domain(d3.range(n)).range([0, w]).padding(0.3);
+      const all = o.series.flatMap(s => s.values.filter(v => v != null));
+      const lo = d3.min(all), hi = d3.max(all), pad = (hi - lo) * 0.1 || 1;
+      const y = d3.scaleLinear().domain([o.zero ? 0 : lo - pad, hi + pad]).nice().range([h, 0]);
+      const half = x.step() / 2;
+      g.append('rect').attr('x', x(6) - half).attr('width', x.step() * 3).attr('y', 0).attr('height', h).attr('rx', 8).style('fill', 'var(--line)').attr('opacity', 0.45);
+      g.append('text').attr('x', x(7)).attr('y', 12).attr('text-anchor', 'middle').style('fill', AX).style('font', '700 12px var(--font)').text('Q3');
+      y.ticks(5).forEach(t => {
+        g.append('line').attr('x1', 0).attr('x2', w).attr('y1', y(t)).attr('y2', y(t)).style('stroke', 'var(--line)').attr('stroke-dasharray', '2 5');
+        g.append('text').attr('x', -8).attr('y', y(t) + 4).attr('text-anchor', 'end').style('fill', AX).attr('font-size', 12.5).text(o.tick(t));
+      });
+      o.labels.forEach((l, i) => g.append('text').attr('x', x(i)).attr('y', h + 19).attr('text-anchor', 'middle').style('fill', AX).attr('font-size', 13).text(l));
+      const line = d3.line().defined(d => d != null).x((d, i) => x(i)).y(d => y(d)).curve(d3.curveMonotoneX);
+      const ends = [];
+      o.series.forEach(s => {
+        const p = g.append('path').attr('d', line(s.values)).attr('fill', 'none').style('stroke', s.color).attr('stroke-width', s.w || 2.4)
+          .attr('stroke-dasharray', s.dash || null).attr('stroke-linecap', 'round');
+        g.selectAll(null).data(s.values.map((v, i) => ({ v, i })).filter(d => d.v != null)).join('circle').attr('cx', d => x(d.i)).attr('cy', d => y(d.v))
+          .attr('r', d => (d.i === n - 1 ? 4.2 : 2.4)).style('fill', s.color).style('stroke', 'var(--card)').style('stroke-width', 1.2);
+        const li = s.values.length - 1; if (s.values[li] != null) ends.push({ s, y: y(s.values[li]) });
+      });
+      ends.sort((a, b) => a.y - b.y); for (let k = 1; k < ends.length; k++) if (ends[k].y - ends[k - 1].y < 12) ends[k].y = ends[k - 1].y + 12;
+      ends.forEach(e => g.append('text').attr('x', x(n - 1) + 9).attr('y', e.y + 4).style('fill', e.s.color).style('font', '800 12px var(--font)').text(short(e.s.name)));
+      const guide = g.append('line').attr('y1', 0).attr('y2', h).style('stroke', 'var(--ink)').attr('opacity', 0).attr('stroke-dasharray', '3 4');
+      g.selectAll(null).data(d3.range(n)).join('rect').attr('x', i => x(i) - half).attr('width', x.step()).attr('y', 0).attr('height', h).attr('fill', 'transparent')
+        .on('mousemove', (ev, i) => {
+          guide.attr('x1', x(i)).attr('x2', x(i)).attr('opacity', 0.25);
+          const items = o.series.map(s => ({ s, v: s.values[i], p: i ? s.values[i - 1] : null })).filter(a => a.v != null).sort((a, b) => (o.K.lo ? a.v - b.v : b.v - a.v));
+          C.tip.show(`<b>${o.labels[i]}-26 · ${o.K.n}</b>` + items.map(a => { const c = chg(o.K, a.p, a.v);
+            return C.row(a.s.tipColor || a.s.color, `${esc(a.s.name)}: <b>${o.fmt(a.v)}</b>${c ? ` <span class="kc-tt ${cls(c)}">${c.txt} MoM</span>` : ''}`); }).join(''), ev);
+        })
+        .on('mouseleave', () => { guide.attr('opacity', 0); C.tip.hide(); });
+    });
+  }
+  function drawSubs(C, X) {
+    DEF.forEach(K => {
+      const ser = X.subs.map((r, i) => ({ key: r.name, name: r.name, color: subColor(r.name, i), values: r[K.k].s26 }));
+      if (K.dec) ser.push({ key: 'cen', name: 'Central', color: 'var(--ink)', tipColor: '#94A3B8', values: X.cen[K.k].s26, dash: '5 5', w: 2 });
+      /* one-line legend: full names when they fit, else C-1 .. C-6 like the line-end labels */
+      const host = document.getElementById('kc-sub-' + K.k), short = host && host.clientWidth < 600;
+      const items = ser.map(s => ({ key: s.key, label: short && s.key !== 'cen' ? s.name.replace('Central-', 'C-') : s.name, color: s.tipColor || s.color, type: s.key === 'cen' ? 'kc-dashlg' : '' }));
+      C.withLegend('#kc-sub-' + K.k, items, hd => mline(C, '#kc-sub-' + K.k, { labels: MON, K, series: ser.filter(s => !hd.has(s.key)),
+        fmt: v => fu(K, v), tick: v => (K.dec ? v.toFixed(1) : Math.round(v).toLocaleString('en-US')), zero: !K.dec }));
+      if (host && host.nextElementSibling) host.nextElementSibling.classList.add('kc-sublg');
+    });
+  }
+
+
+  /* ---------- 1c · repeat complaints (sites with 2+) and repeat fiber cuts (sections with 2+) ---------- */
+  function repBlocks(D) {
+    const C_ = D.complaints || {}, O_ = D.ofc || {}, RM = (D.gridlink && D.gridlink.repeat_monthly) || {};
+    const out = [];
+    if (C_.site && C_.site.kpi) out.push({ id: 'cp', K: BY.cp, b: C_.site, what: 'sites', one: 'Site', title: 'Repeat complaints (CRR)', noun: 'complaints', rep: RM.complaints, tot: C_.monthly });
+    if (O_.section && O_.section.kpi) out.push({ id: 'fc', K: BY.fc, b: O_.section, what: 'fiber sections', one: 'Fiber section', title: 'Repeat fiber cuts', noun: 'cuts', rep: RM.cuts, tot: O_.monthly });
+    return out;
+  }
+  function repTable(r) {
+    const L = (r.b.lists && r.b.lists.all) || [];
+    const mx = d3.max(L, x => x.all) || 1;
+    return `<article class="card c6" style="--c:${r.K.color}"><div class="head"><div><h2>Most repeated ${r.what}${r.id === 'cp' ? ' · CRR complaints' : ''} · Jan–Oct 2026</h2></div><span class="badge">top ${Math.min(10, L.length)}</span></div>
+      <div class="kc-full"><table class="tbl kc-rtbl"><thead><tr><th>#</th><th>${r.one}</th><th>Grid</th><th class="num">H1</th><th class="num">Q3</th><th class="num">Oct</th><th class="num">Total</th></tr></thead><tbody>` +
+      L.slice(0, 10).map((x, i) => `<tr><td><span class="kc-rk${i < 3 ? ' top' : ''}">${i + 1}</span></td><td class="cellname"><b>${esc(x.k)}</b><span class="cellsub">${esc(x.t)}</span></td><td>${esc(x.g)}</td>
+        <td class="num">${x.h1}</td><td class="num">${x.q3}</td><td class="num">${x.oct}</td>
+        <td class="num"><b>${x.all}</b><span class="kc-ibar"><i style="width:${x.all / mx * 100}%"></i></span></td></tr>`).join('') + '</tbody></table></div></article>';
+  }
+
+  /* ---------- 1d · OFC cut operations: link type, sub-regions, root cause, vendors, focus grids ---------- */
+  const LT = [['FTTS', 'ftts', '#EA580C'], ['Metro', 'metro', '#2563EB'], ['LH', 'lh', '#8B5CF6']];
+  const nf = v => (v == null ? '–' : Math.round(v).toLocaleString('en-US'));
+  const hf = v => (v == null ? '–' : Number(v).toFixed(1) + ' h');
+  function ofcHtml(O) {
+    const sla = O.sla_h;
+    const mix = r => `<span class="kc-mix">${LT.map(t => `<i style="width:${r.cuts ? r[t[1]] / r.cuts * 100 : 0}%;background:${t[2]}"></i>`).join('')}</span>`;
+    const subRow = (r, tot) => `<tr${tot ? ' class="kc-tot"' : ''}><td>${tot ? '<b>Central</b>' : `<span class="kc-dot" style="background:${subColor(r.sub, 0)}"></span><b>${esc(r.sub)}</b>`}</td>
+      <td class="num"><b>${nf(r.cuts)}</b>${mix(r)}</td>${LT.map(t => `<td class="num">${nf(r[t[1]])}<span class="cellsub">${r.cuts ? Math.round(r[t[1]] / r.cuts * 100) : 0}%</span></td>`).join('')}
+      <td class="num"><b>${nf(r.sla)}</b><span class="cellsub">${r.sla_pct == null ? '–' : r.sla_pct.toFixed(0) + '%'} of cuts</span></td>
+      <td class="num"><b>${hf(r.mean_h)}</b></td><td class="num"><b>${nf(r.out_sites)}</b><span class="cellsub">${nf(r.out_site_h)} site-h</span></td></tr>`;
+    const subs = [...O.subs].sort((a, b) => a.sub.localeCompare(b.sub));
+    const mxV = d3.max(O.vendors, v => v.mean_h) || 1;
+    const vend = O.vendors.map(v => `<tr><td><b>${esc(v.vendor)}</b></td><td class="num">${nf(v.cuts)}</td>
+      <td class="num kc-vbar"><b>${hf(v.mean_h)}</b><span><i style="width:${(v.mean_h || 0) / mxV * 100}%;background:${(v.mean_h || 0) > sla ? '#DC2626' : '#16A34A'}"></i></span></td>
+      <td class="num"><span class="kc-chip sm ${v.sla_pct == null || O.total.sla_pct == null ? '' : v.sla_pct > O.total.sla_pct + 1 ? 'b' : v.sla_pct < O.total.sla_pct - 1 ? 'g' : ''}" title="Central: ${O.total.sla_pct}%">${v.sla_pct == null ? '–' : v.sla_pct.toFixed(0) + '%'}</span></td><td class="num">${nf(v.out_site_h)}</td></tr>`).join('');
+    return `${sec('ofc', 'Jan–Oct 2026 · SLA ' + sla + ' h · mean restoration')}
+      <section class="grid">
+        <article class="card c7"><div class="head"><div><h2>OFC cuts per month by link type</h2></div><span class="badge">${nf(O.total.cuts)} cuts</span></div><div class="chart" id="kc-ofc-mon"></div></article>
+        <article class="card c5"><div class="head"><div><h2>Root cause of OFC cuts · % of cuts</h2></div><span class="badge">Jan–Oct 2026</span></div><div class="chart" id="kc-ofc-rca"></div></article>
+      </section>
+      <section class="grid">
+        <article class="card c12"><div class="head"><div><h2>Sub-region view · where cuts happen and their impact</h2></div><span class="badge">SLA ${sla} h</span></div>
+          <div class="kc-full"><table class="tbl kc-ofctbl"><thead><tr><th>Sub-region</th><th class="num">OFC cuts</th><th class="num">FTTS</th><th class="num">Metro</th><th class="num">LH</th><th class="num">SLA breached<span class="cellsub">over ${sla} h</span></th><th class="num">Mean h<span class="cellsub">restoration</span></th><th class="num">Outage sites</th></tr></thead>
+          <tbody>${subs.map(r => subRow(r)).join('')}${subRow(O.total, true)}</tbody></table></div></article>
+      </section>
+      <section class="grid">
+        <article class="card c5"><div class="head"><div><h2>Restoration by vendor · OFC cuts</h2></div><span class="badge">mean h</span></div>
+          <div class="kc-full"><table class="tbl kc-vtbl"><thead><tr><th>Vendor</th><th class="num">Cuts</th><th class="num">Mean restoration</th><th class="num">SLA breached</th><th class="num">Outage site-h</th></tr></thead><tbody>${vend}</tbody></table></div></article>
+        <article class="card c7"><div class="head"><div><h2>Focus grids</h2></div><span class="badge">top 12 by cuts</span></div>
+          <div class="kc-full"><table class="tbl kc-ftbl" id="kc-focus"></table></div></article>
+      </section>`;
+  }
+  function drawOfc(C, X, O) {
+    // monthly stacked bars by link type
+    C.withLegend('#kc-ofc-mon', LT.map(t => ({ key: t[0], label: t[0], color: t[2] })), hd => C.chart('#kc-ofc-mon', { h: 300, m: { t: 26, r: 10, b: 28, l: 44 } }, (g, w, h) => {
+      const on = LT.filter(t => !hd.has(t[0])), tot = MON.map((_, i) => d3.sum(on, t => O.by_type[t[0]][i] || 0));
+      const x = d3.scaleBand().domain(d3.range(MON.length)).range([0, w]).padding(0.3);
+      const y = d3.scaleLinear().domain([0, (d3.max(tot) || 1) * 1.12]).nice().range([h, 0]);
+      y.ticks(4).forEach(t => { g.append('line').attr('x1', 0).attr('x2', w).attr('y1', y(t)).attr('y2', y(t)).style('stroke', 'var(--line)').attr('stroke-dasharray', '2 5');
+        g.append('text').attr('x', -8).attr('y', y(t) + 4).attr('text-anchor', 'end').style('fill', AX).style('font', '600 12px var(--font)').text(nf(t)); });
+      MON.forEach((m, i) => {
+        let acc = 0;
+        on.forEach(t => { const v = O.by_type[t[0]][i] || 0, y0 = y(acc), y1 = y(acc + v); acc += v;
+          g.append('rect').attr('x', x(i)).attr('width', x.bandwidth()).attr('y', y1).attr('height', Math.max(0, y0 - y1)).attr('fill', t[2]).style('stroke', 'var(--card)').style('stroke-width', 1.5)
+            .on('mousemove', ev => C.tip.show(`<b>${m}-26</b>` + on.map(q => C.row(q[2], `${q[0]}: <b>${nf(O.by_type[q[0]][i])}</b>`)).join('') + C.row('#64748B', `Total: <b>${nf(tot[i])}</b>`), ev)).on('mouseleave', C.tip.hide);
+          if (y0 - y1 > 16) g.append('text').attr('x', x(i) + x.bandwidth() / 2).attr('y', (y0 + y1) / 2 + 4).attr('text-anchor', 'middle').attr('pointer-events', 'none').style('fill', '#fff').style('font', '700 11px var(--font)').text(nf(v));
+        });
+        g.append('text').attr('x', x(i) + x.bandwidth() / 2).attr('y', y(tot[i]) - 7).attr('text-anchor', 'middle').style('fill', 'var(--ink)').style('font', '800 12px var(--font)').text(nf(tot[i]));
+        g.append('text').attr('x', x(i) + x.bandwidth() / 2).attr('y', h + 19).attr('text-anchor', 'middle').style('fill', AX).style('font', '600 12px var(--font)').text(m);
+      });
+    }));
+    // root cause bars
+    const RC = O.causes.filter(c => c.n > 0);
+    C.chart('#kc-ofc-rca', { h: RC.length * 38 + 12, m: { t: 4, r: 150, b: 4, l: 196 } }, (g, w, h) => {
+      const y = d3.scaleBand().domain(d3.range(RC.length)).range([0, h]).padding(0.25);
+      const x = d3.scaleLinear().domain([0, d3.max(RC, c => c.pct) || 1]).range([0, w]);
+      RC.forEach((c, i) => {
+        const col = c.cause === 'Other' ? '#94A3B8' : '#EA580C';
+        g.append('text').attr('x', -10).attr('y', y(i) + y.bandwidth() / 2 + 5).attr('text-anchor', 'end').style('fill', 'var(--ink)').style('font', '700 15px var(--font)').text(c.cause);
+        g.append('rect').attr('x', 0).attr('y', y(i)).attr('height', y.bandwidth()).attr('width', Math.max(2, x(c.pct))).attr('rx', 5).attr('fill', col).attr('opacity', i < 3 ? 1 : 0.75)
+          .on('mousemove', ev => C.tip.show(`<b>${esc(c.cause)}</b>` + C.row(col, `${nf(c.n)} cuts · <b>${c.pct.toFixed(1)}%</b>`) + C.row('#64748B', `Mean restoration: <b>${hf(c.mean_h)}</b>`), ev)).on('mouseleave', C.tip.hide);
+        g.append('text').attr('x', x(c.pct) + 7).attr('y', y(i) + y.bandwidth() / 2 + 5).style('fill', 'var(--ink)').style('font', '800 15px var(--font)').text(c.pct.toFixed(1) + '%')
+          .append('tspan').attr('dx', 7).style('fill', AX).style('font', '600 13px var(--font)').text(`${nf(c.n)} · ${hf(c.mean_h)}`);
+      });
+    });
+    // focus grids: cuts, FTTS sites with 10+ cuts, outage site-hours, YTD availability, complaints per 100 sites, lens
+    const GL = Object.fromEntries(X.grids.map(g => [g.grid, g]));
+    const G = O.grids.slice(0, 12);
+    const q75 = (k) => { const v = O.grids.map(g => g[k]).filter(x => x > 0).sort((a, b) => a - b); return v.length ? v[Math.floor(v.length * 0.75)] : Infinity; };
+    const tOut = q75('out_site_h'), tFt = q75('ftts10');
+    document.getElementById('kc-focus').innerHTML = '<thead><tr><th>Grid</th><th class="num">Cuts</th><th class="num">FTTS sites<span class="cellsub">10+ cuts</span></th><th class="num">Outage<span class="cellsub">site-h</span></th><th class="num">YTD avail</th><th class="num">CRR complaints<span class="cellsub">/100 sites</span></th><th>Lens</th></tr></thead><tbody>'
+      + G.map(r => { const x = GL[r.grid], av = x ? mean(x.avl.s26) : null, cp = x && x.sites ? d3.sum(x.cp.s26 || []) / x.sites * 100 : null;
+        const tags = [r.out_site_h >= tOut ? '<span class="kc-tag" style="--c:#DC2626">Outage</span>' : '', r.ftts10 >= tFt ? '<span class="kc-tag" style="--c:#EA580C">FTTS</span>' : ''].join(' ');
+        return `<tr><td><b>${esc(r.grid)}</b><span class="cellsub">${esc(x ? x.sub : '')}</span></td><td class="num"><b>${nf(r.cuts)}</b></td><td class="num">${nf(r.ftts10)}</td><td class="num">${nf(r.out_site_h)}</td>
+          <td class="num">${av == null ? '–' : av.toFixed(2) + '%'}</td><td class="num">${cp == null ? '–' : cp.toFixed(0)}</td><td>${tags || '<span class="kc-mut">–</span>'}</td></tr>`; }).join('') + '</tbody>';
+  }
+
+  /* ---------- 2 · scorecard table ---------- */
+  function scorecard(S, X) {
+    const cell = c => `<td class="num"><span class="kc-chip ${cls(c)}">${c ? c.txt : 'n/a'}</span></td>`;
+    return '<thead><tr><th>KPI</th><th class="num">Oct-26</th><th class="num">Sep-26</th><th class="num">MoM</th><th class="num">Q3-26 avg</th><th class="num">Q3 → Oct</th><th class="num">Jan–Oct avg</th><th>Trend · Jan–Oct</th></tr></thead><tbody>' +
+      DEF.map(K => { const s = S[K.k];
+        return `<tr><td><span class="kc-dot" style="background:${K.color}"></span><b>${K.n}</b></td>
+          <td class="num"><b>${fu(K, s.oct)}</b></td><td class="num">${fu(K, s.sep)}</td>${cell(s.mom)}
+          <td class="num">${fu(K, s.q3)}</td>${cell(s.q3c)}<td class="num">${fu(K, s.ytd)}</td><td class="kc-trend">${spark(X.cen[K.k].s26, K.color, 160, 30)}</td></tr>`; }).join('') + '</tbody>';
+  }
+
+  /* ---------- 3 · link charts: bars = one KPI, line = the KPI it is linked to ---------- */
+  function dual(C, sel, o) {
+    const n = o.labels.length;
+    const exs = o.extra ? [].concat(o.extra) : [];
+    C.chart(sel, { h: (o.h || 260) + exs.length * 27, m: { t: 30, r: 50, b: 28 + exs.length * 27 + (exs.length ? 4 : 0), l: 50 } }, (g, w, h, svg, anim) => {
+      const x = d3.scaleBand().domain(d3.range(n)).range([0, w]).padding(0.32);
+      const bv = o.bars.filter(v => v != null), lv = o.line.filter(v => v != null);
+      const bLo = o.barsAuto ? d3.min(bv) * 0.8 : 0;
+      const yb = d3.scaleLinear().domain([bLo, (d3.max(bv) || 1) * 1.14]).nice().range([h, 0]);
+      const le = d3.extent(lv), pad = (le[1] - le[0]) * 0.35 || 0.5;
+      const yl = d3.scaleLinear().domain([le[0] - pad, le[1] + pad]).nice().range([h, 0]);
+      const half = (x.step() - x.bandwidth()) / 2;
+      if (n >= 10) {
+        g.append('rect').attr('x', x(6) - half).attr('width', x.step() * 3).attr('y', -22).attr('height', h + 22).attr('rx', 8).style('fill', 'var(--line)').attr('opacity', 0.55);
+        g.append('text').attr('x', x(6) - half + x.step() * 1.5).attr('y', -9).attr('text-anchor', 'middle').style('fill', AX).style('font', '700 12px var(--font)').text('Q3');
+      }
+      yb.ticks(4).forEach(t => {
+        g.append('line').attr('x1', 0).attr('x2', w).attr('y1', yb(t)).attr('y2', yb(t)).style('stroke', 'var(--line)').attr('stroke-dasharray', '2 5');
+        g.append('text').attr('x', -8).attr('y', yb(t) + 4).attr('text-anchor', 'end').style('fill', o.barColor).attr('font-size', 12.5).text(o.barTick ? o.barTick(t) : t);
+      });
+      yl.ticks(4).forEach(t => g.append('text').attr('x', w + 8).attr('y', yl(t) + 4).style('fill', o.lineColor).attr('font-size', 12.5).text(o.lineTick ? o.lineTick(t) : t));
+      o.labels.forEach((l, i) => g.append('text').attr('x', x(i) + x.bandwidth() / 2).attr('y', h + 19).attr('text-anchor', 'middle').style('fill', AX).style('font', `${i === n - 1 ? 800 : 500} 13px var(--font)`).text(l));
+      exs.forEach((ex, r) => {
+        const y0 = h + 32 + r * 27;
+        g.append('text').attr('x', -8).attr('y', y0 + 14).attr('text-anchor', 'end').style('fill', ex.color).style('font', '800 11px var(--font)').text(ex.short || ex.name);
+        ex.vals.forEach((v, i) => {
+          const cx = x(i) + x.bandwidth() / 2, last = i === n - 1;
+          g.append('rect').attr('x', cx - x.step() / 2 + 2).attr('width', x.step() - 4).attr('y', y0).attr('height', 21).attr('rx', 6)
+            .attr('fill', ex.color).attr('opacity', last ? 0.26 : 0.12);
+          g.append('text').attr('x', cx).attr('y', y0 + 14.5).attr('text-anchor', 'middle').style('fill', ex.color).style('font', `${last ? 800 : 700} 11.5px var(--font)`).text(ex.fmt(v));
+        });
+      });
+      g.selectAll(null).data(o.bars.map((v, i) => ({ v, i }))).join('rect').attr('x', d => x(d.i)).attr('width', x.bandwidth()).attr('rx', 4)
+        .attr('fill', o.barColor).attr('opacity', d => (d.i === n - 1 ? 1 : 0.5))
+        .attr('y', anim ? h : d => (d.v == null ? h : yb(d.v))).attr('height', anim ? 0 : d => (d.v == null ? 0 : h - yb(d.v)))
+        .call(r => { if (anim) r.transition().delay(d => 120 + d.i * 45).duration(600).ease(d3.easeCubicOut).attr('y', d => (d.v == null ? h : yb(d.v))).attr('height', d => (d.v == null ? 0 : h - yb(d.v))); });
+      if (window.__vals !== false) g.selectAll(null).data(o.bars.map((v, i) => ({ v, i }))).join('text').attr('x', d => x(d.i) + x.bandwidth() / 2).attr('y', d => (d.v == null ? h : yb(d.v)) - 5)
+        .attr('text-anchor', 'middle').style('fill', 'var(--ink)').attr('opacity', d => (d.i === n - 1 ? 1 : 0.65)).style('font', d => `${d.i === n - 1 ? 800 : 600} 11.5px var(--font)`).text(d => (d.v == null ? '' : (o.barLbl || o.barFmt)(d.v)));
+      const pts = o.line.map((v, i) => ({ v, i })).filter(d => d.v != null);
+      const line = d3.line().x(d => x(d.i) + x.bandwidth() / 2).y(d => yl(d.v)).curve(d3.curveMonotoneX);
+      const p = g.append('path').attr('d', line(pts)).attr('fill', 'none').attr('stroke', o.lineColor).attr('stroke-width', 2.8).attr('stroke-linecap', 'round');
+      if (anim) { const Lp = p.node().getTotalLength(); p.attr('stroke-dasharray', `${Lp} ${Lp}`).attr('stroke-dashoffset', Lp).transition().delay(250).duration(900).attr('stroke-dashoffset', 0); }
+      g.selectAll(null).data(pts).join('circle').attr('cx', d => x(d.i) + x.bandwidth() / 2).attr('cy', d => yl(d.v)).attr('r', d => (d.i === n - 1 ? 5.5 : 3.2))
+        .attr('fill', o.lineColor).style('stroke', 'var(--card)').style('stroke-width', 1.6);
+      const last = pts[pts.length - 1];
+      if (last) g.append('text').attr('x', x(last.i) + x.bandwidth() / 2).attr('y', yl(last.v) - 14).attr('text-anchor', 'middle').style('fill', o.lineColor).style('paint-order', 'stroke').style('stroke', 'var(--card)').style('stroke-width', 3).style('font', '800 12.5px var(--font)').text(o.lineFmt(last.v));
+      g.selectAll(null).data(d3.range(n)).join('rect').attr('x', i => x(i) - half).attr('width', x.step()).attr('y', -22).attr('height', h + 22).attr('fill', 'transparent')
+        .on('mousemove', (ev, i) => {
+          const pb = i ? o.bars[i - 1] : null, pl = i ? o.line[i - 1] : null;
+          const dd = (K, a, b) => { const c = chg(K, a, b); return c ? ` <span class="kc-tt ${cls(c)}">${c.txt} MoM</span>` : ''; };
+          C.tip.show(`<b>${o.labels[i]}-26</b>${C.row(o.barColor, `${o.barName}: <b>${o.barFmt(o.bars[i])}</b>${dd(o.barK, pb, o.bars[i])}`)}${C.row(o.lineColor, `${o.lineName}: <b>${o.lineFmt(o.line[i])}</b>${dd(o.lineK, pl, o.line[i])}`)}${exs.map(ex => C.row(ex.color, `${ex.name}:${ex.tip ? `<b>${ex.tip(i)}</b>` : ` <b>${ex.fmt(ex.vals[i])}</b>`}`)).join('')}`, ev);
+        })
+        .on('mouseleave', C.tip.hide);
+    });
+  }
+
+  /* ---------- 4 · Top 5 / Bottom 5 grids ---------- */
+  const RANK_MODES = [['level', 'Oct-26 level'], ['mom', 'MoM change'], ['q3', 'Q3 → Oct change']];
+  function rankCard(K, grids) {
+    const val = g => { const s = g[K.k].s26 || []; const oct = num(s[9]);
+      if (st.rank === 'level') return oct;
+      const base = st.rank === 'mom' ? num(s[8]) : mean(s.slice(6, 9));
+      if (oct == null || base == null) return null;
+      return K.k === 'avl' ? (base ? (oct - base) / base * 100 : null) : oct - base; };
+    const rows = grids.map(g => ({ g, v: val(g), oct: num((g[K.k].s26 || [])[9]), mom: chg(K, (g[K.k].s26 || [])[8], (g[K.k].s26 || [])[9]) })).filter(r => r.v != null);
+    const better = (a, b) => (K.lo ? a.v - b.v : b.v - a.v);
+    const best = [...rows].sort(better).slice(0, 5), worst = [...rows].sort((a, b) => better(b, a)).slice(0, 5);
+    const mx = d3.max(rows, r => Math.abs(r.v)) || 1;
+    const lvl = st.rank === 'level';
+    const li = (r, i, tone) => `<li><span class="kc-rk">${i + 1}</span><span class="kc-gn"><b>${esc(r.g.grid)}</b><small>${esc(r.g.sub)} · ${r.g.sites || '–'} sites</small></span>
+        <span class="kc-bar"><i class="${tone}" style="width:${Math.max(4, Math.abs(r.v) / mx * 100)}%"></i></span>
+        <span class="kc-v">${lvl ? fu(K, r.v) : absTxt(K, r.v)}</span>${lvl ? `<span class="kc-chip sm ${cls(r.mom)}" title="MoM">${r.mom ? r.mom.txt : '–'}</span>` : `<span class="kc-mut">→ ${fu(K, r.oct)}</span>`}</li>`;
+    const hb = lvl ? ['Top 5 · best', 'Bottom 5 · needs attention'] : ['Top 5 · most improved', 'Bottom 5 · most declined'];
+    return `<article class="card c6 kc-rcard" style="--c:${K.color}"><div class="head"><div><h2>${K.n}</h2></div></div>
+      <div class="kc-rank"><div><h4 class="g">${hb[0]}</h4><ol>${best.map((r, i) => li(r, i, 'g')).join('')}</ol></div>
+      <div><h4 class="b">${hb[1]}</h4><ol>${worst.map((r, i) => li(r, i, 'b')).join('')}</ol></div></div></article>`;
+  }
+
+  /* ---------- 5 · grid driver check ---------- */
+  const DRV = [
+    ['ls', 'Load shedding', '#CA8A04'], ['fc', 'Fiber cuts', '#EA580C'], ['avl', 'Availability', '#2563EB'],
+    ['oth', 'Non-network', '#8B5CF6'], ['ok', 'CRR complaints down', '#16A34A']
+  ];
+  function driverOf(r) {
+    const up = (K, c) => c && c.good === false;
+    if (!(r.cp && r.cp.good === false)) return 'ok';
+    if (up(BY.avl, r.avl) && up(BY.ls, r.ls)) return 'ls';
+    if (up(BY.avl, r.avl) && up(BY.fc, r.fc)) return 'fc';
+    if (up(BY.avl, r.avl)) return 'avl';
+    if (up(BY.fc, r.fc)) return 'fc';
+    return 'oth';
+  }
+  function driverRows(grids) {
+    return grids.map(g => {
+      const r = { g };
+      DEF.forEach(K => { const s = g[K.k].s26 || []; r[K.k] = chg(K, s[8], s[9]); r[K.k + 'v'] = num(s[9]); });
+      r.drv = driverOf(r);
+      return r;
+    }).sort((a, b) => (b.cpv || 0) - (a.cpv || 0));
+  }
+  function driverTable(rows) {
+    const shown = st.driver === 'all' ? rows : rows.filter(r => r.drv === st.driver);
+    const td = (K, r) => `<td class="num">${fu(K, r[K.k + 'v'])}<span class="kc-chip sm ${cls(r[K.k])}">${r[K.k] ? r[K.k].txt : '–'}</span></td>`;
+    const D_ = Object.fromEntries(DRV.map(d => [d[0], d]));
+    return '<thead><tr><th>#</th><th>Grid</th><th>Sub-region</th><th class="num">Sites</th><th class="num">Load shedding</th><th class="num">Availability</th><th class="num">Fiber cuts</th><th class="num">Complaints (CRR)</th><th>Likely driver of CRR complaints</th></tr></thead><tbody>' +
+      (shown.length ? shown.map((r, i) => `<tr><td>${i + 1}</td><td class="cellname"><b>${esc(r.g.grid)}</b></td><td>${esc(r.g.sub)}</td><td class="num">${r.g.sites || '–'}</td>
+        ${td(BY.ls, r)}${td(BY.avl, r)}${td(BY.fc, r)}${td(BY.cp, r)}<td><span class="kc-tag" style="--c:${D_[r.drv][2]}">${D_[r.drv][1]}</span></td></tr>`).join('')
+        : '<tr><td colspan="9" class="kc-mut">No grids in this group.</td></tr>') + '</tbody>';
+  }
+
+  /* ---------- mount ---------- */
+  function mount(C, D, view) {
+    const X = build(D);
+    if (!X) { const kp = document.getElementById('hero-kpis'); if (kp) kp.innerHTML = ''; view.innerHTML = '<div class="empty-note">KPI chain data is missing: needs grid_report/data/multiyear.json and the grid link data in cross.json.</div>'; return; }
+    const S = Object.fromEntries(DEF.map(K => [K.k, stat(K, X.cen[K.k])]));
+    const OPS = (D.ofc && D.ofc.ops && D.ofc.ops.subs) ? D.ofc.ops : null;
+    const OUT = OPS && OPS.out_min_mon ? OPS.out_min_mon : null, OUTC = '#C026D3', SITES = OPS && OPS.out_mon, SITC = '#DB2777';
+    const avgM = OUT ? Math.round(d3.mean(OUT)) : 0, avgS = SITES ? Math.round(d3.mean(SITES)) : 0;
+    const HOT = D.complaints && D.complaints.hot && D.complaints.hot.sites ? D.complaints.hot : null;
+    const HS = '#DB2777', HC = '#C026D3';
+    C.kpis(cards(X));
+    const DR = driverRows(X.grids);
+    const cnt = Object.fromEntries(DRV.map(d => [d[0], DR.filter(r => r.drv === d[0]).length]));
+    const improvedAv = X.grids.filter(g => { const c = chg(BY.avl, g.avl.s26[8], g.avl.s26[9]); return c && c.good; }).length;
+    const fewerCp = X.grids.filter(g => { const c = chg(BY.cp, g.cp.s26[8], g.cp.s26[9]); return c && c.good; }).length;
+
+    view.innerHTML = `
+      <nav class="kc-nav" id="kc-nav" aria-label="Sections">${SECS.map(x => `<button type="button" data-kcgo="${x[0]}">${x[1]}</button>`).join('')}</nav>
+      ${sec('chain', 'Central · Oct-26 vs Sep-26')}
+      <section class="grid">
+        <article class="card c12"><div class="head"><div><h2>KPI impact chain · how power, network, fiber and customers connect</h2></div><span class="badge">Central · Oct-26</span></div>
+          <div class="kc-flow">
+            <span class="kc-tier" style="grid-area:t1">1 · Cause</span><span class="kc-tier" style="grid-area:t2">2 · Network effect</span><span class="kc-tier" style="grid-area:t3">3 · Customer impact</span>
+            ${node(BY.ls, S.ls, 'ls', X.cen.ls.s26)}${arrow('a1', 'h', 'site outages')}
+            ${node(BY.avl, S.avl, 'av', X.cen.avl.s26)}${arrow('a2', 'h', 'site downtime')}
+            ${node(BY.cp, S.cp, 'cp', X.cen.cp.s26)}
+            ${arrow('u1', 'v', 'sites down')}${arrow('u2', 'v', 'service hit')}
+            ${node(BY.fc, S.fc, 'fc', X.cen.fc.s26)}
+            ${narrative(S)}
+          </div>
+          <div class="kc-foot"><span><b>${improvedAv}</b> of ${X.grids.length} grids improved availability MoM</span><span><b>${fewerCp}</b> of ${X.grids.length} grids reduced CRR complaints MoM</span><span><b>${cnt.ls}</b> grids: CRR complaints up with load shedding up and availability down</span><span><b>${cnt.fc}</b> grids: CRR complaints up with fiber cuts up</span></div>
+        </article>
+      </section>
+      ${sec('sub', 'YTD-26 · Jan–Oct 2026')}
+      <section class="grid">
+        <article class="card c12"><div class="head"><div><h2>Sub-region trends · YTD-26 (Jan–Oct 2026)</h2></div><span class="badge">${X.subs.length} sub-regions</span></div>
+          <div class="kc-full"><table class="tbl kc-subtbl" id="kc-subtbl"></table></div></article>
+      </section>
+      <section class="grid">
+        ${DEF.map(K => `<article class="card c6" style="--c:${K.color}"><div class="head"><div><h2>${K.k === 'fc' ? 'OFC · fiber cuts' : K.n} by sub-region · Jan–Oct 2026</h2></div></div><div class="chart" id="kc-sub-${K.k}"></div></article>`).join('')}
+      </section>
+      ${repBlocks(D).length ? `${sec('rep', 'sites and fiber sections with 2+')}<section class="grid">${repBlocks(D).map(repTable).join('')}</section>` : ''}
+      ${OPS ? ofcHtml(OPS) : ''}
+      ${sec('score', 'Central')}
+      <section class="grid">
+        <article class="card c12"><div class="head"><div><h2>Scorecard · MoM and Q3 vs Oct</h2></div><span class="badge">Central</span></div><div class="tscroll"><table class="tbl kc-score" id="kc-score"></table></div></article>
+      </section>
+      ${sec('link', 'Jan–Oct 2026')}
+      <section class="grid">
+        <article class="card c4"><div class="head"><div><h2>Load shedding → Availability</h2></div></div><div class="chart" id="kc-l1"></div><div class="legend static"><span><i style="background:${BY.ls.color}"></i>Load shedding (hrs)</span><span><i style="background:${BY.avl.color}"></i>Cell availability %</span></div></article>
+        <article class="card c4"><div class="head"><div><h2>Availability → Complaints (CRR)</h2></div>${HOT ? `<span class="badge kc-outb" title="Sites with ${HOT.min}+ CRR complaints in the month">Avg/month · ${Math.round(d3.mean(HOT.sites))} sites ${HOT.min}+ · ${Math.round(d3.mean(HOT.cmp))} CRR complaints</span>` : ''}</div><div class="chart" id="kc-l2"></div><div class="legend static"><span><i style="background:${BY.cp.color}"></i>Complaints (CRR)</span><span><i style="background:${BY.avl.color}"></i>Cell availability %</span></div></article>
+        <article class="card c4"><div class="head"><div><h2>Fiber cuts → Complaints (CRR)</h2></div>${OUT ? `<span class="badge kc-outb">Avg/month · ${Math.round(avgM / 1000)}k min${SITES ? ` · ${d3.format(',')(avgS)} sites` : ''}</span>` : ''}</div><div class="chart" id="kc-l3"></div><div class="legend static"><span><i style="background:${BY.fc.color}"></i>Fiber cuts</span><span><i style="background:${BY.cp.color}"></i>Complaints (CRR)</span></div></article>
+      </section>
+      ${sec('rank', 'grids per KPI', `<div class="xtool kc-stool" id="kc-rmode">${RANK_MODES.map(m => `<button type="button" class="vchip${st.rank === m[0] ? ' on' : ''}" data-kcrank="${m[0]}">${m[1]}</button>`).join('')}</div>`)}
+      <section class="grid" id="kc-ranks"></section>
+      ${sec('drv', 'Oct-26 vs Sep-26')}
+      <section class="grid">
+        <article class="card c12"><div class="head"><div><h2>Grid driver check · Oct-26 vs Sep-26</h2></div><span class="badge">${X.grids.length} grids · sorted by Oct CRR complaints</span></div>
+          <div class="xtool" id="kc-dmode"><button type="button" class="vchip${st.driver === 'all' ? ' on' : ''}" data-kcdrv="all">All · ${DR.length}</button>${DRV.map(d => `<button type="button" class="vchip kc-dchip${st.driver === d[0] ? ' on' : ''}" style="--c:${d[2]}" data-kcdrv="${d[0]}"><i></i>${d[1]} · ${cnt[d[0]]}</button>`).join('')}</div>
+          <div class="tscroll xtable"><table class="tbl kc-drv" id="kc-drv"></table></div>
+        </article>
+      </section>`;
+
+    document.getElementById('kc-score').innerHTML = scorecard(S, X);
+    if (X.subs.length) { document.getElementById('kc-subtbl').innerHTML = subTable(X, D); drawSubs(C, X); }
+    if (OPS) drawOfc(C, X, OPS);
+    const c = X.cen;
+    dual(C, '#kc-l1', { labels: MON, bars: c.ls.s26, line: c.avl.s26, barsAuto: true, barColor: BY.ls.color, lineColor: BY.avl.color, barName: 'Load shedding', lineName: 'Availability',
+      barK: BY.ls, lineK: BY.avl, barFmt: v => fu(BY.ls, v), barLbl: v => v.toFixed(2), lineFmt: v => fu(BY.avl, v), barTick: v => v.toFixed(1), lineTick: v => v.toFixed(1) });
+    dual(C, '#kc-l2', { labels: MON, bars: c.cp.s26, line: c.avl.s26, barColor: BY.cp.color, lineColor: BY.avl.color, barName: 'Complaints (CRR)', lineName: 'Availability',
+      barK: BY.cp, lineK: BY.avl, barFmt: v => fv(BY.cp, v), lineFmt: v => fu(BY.avl, v), lineTick: v => v.toFixed(1),
+      extra: HOT ? [
+        { vals: HOT.sites, name: `Sites with ${HOT.min}+ CRR complaints`, short: `Sites ${HOT.min}+`, color: HS, fmt: v => d3.format(',')(v || 0) },
+        { vals: HOT.cmp, name: 'Their CRR complaints', short: 'CRR', color: HC, fmt: v => d3.format(',')(v || 0),
+          tip: i => ` ${d3.format(',')(HOT.cmp[i])} <span class="kc-mut">· ${c.cp.s26[i] ? (HOT.cmp[i] / c.cp.s26[i] * 100).toFixed(1) : '–'}% of all</span>` }] : null });
+    dual(C, '#kc-l3', { labels: MON, bars: c.fc.s26, line: c.cp.s26, barColor: BY.fc.color, lineColor: BY.cp.color, barName: 'Fiber cuts', lineName: 'Complaints (CRR)',
+      barK: BY.fc, lineK: BY.cp, barFmt: v => fv(BY.fc, v), lineFmt: v => fv(BY.cp, v),
+      extra: OUT ? [{ vals: OUT, name: 'Outage', short: 'Out min', color: OUTC, fmt: v => Math.round((v || 0) / 1000) + 'k',
+        tip: i => ` ${d3.format(',')(OUT[i])} min <span class="kc-mut">· ${d3.format(',')(Math.round(OUT[i] / 60))} h</span>` }]
+        .concat(SITES ? [{ vals: SITES, name: 'Sites affected', short: 'Sites', color: SITC, fmt: v => d3.format(',')(v || 0) }] : []) : null });
+
+    const drawRanks = () => { document.getElementById('kc-ranks').innerHTML = DEF.map(K => rankCard(K, X.grids)).join(''); };
+    const drawDrv = () => { document.getElementById('kc-drv').innerHTML = driverTable(DR); };
+    drawRanks(); drawDrv();
+    document.getElementById('kc-nav').onclick = e => { const b = e.target.closest('[data-kcgo]'); if (!b) return;
+      const t = document.getElementById('kc-s-' + b.dataset.kcgo); if (t) t.scrollIntoView({ behavior: 'smooth', block: 'start' }); };
+    if ('IntersectionObserver' in window) {
+      const io = new IntersectionObserver(es => es.forEach(en => { if (!en.isIntersecting) return; const k = en.target.id.replace('kc-s-', '');
+        document.querySelectorAll('#kc-nav button').forEach(x => x.classList.toggle('on', x.dataset.kcgo === k)); }), { rootMargin: '-15% 0px -75% 0px' });
+      document.querySelectorAll('.kc-sec').forEach(el => io.observe(el));
+    }
+    document.getElementById('kc-rmode').onclick = e => { const b = e.target.closest('[data-kcrank]'); if (!b) return; st.rank = b.dataset.kcrank;
+      document.querySelectorAll('#kc-rmode .vchip').forEach(x => x.classList.toggle('on', x === b)); drawRanks(); };
+    document.getElementById('kc-dmode').onclick = e => { const b = e.target.closest('[data-kcdrv]'); if (!b) return; st.driver = b.dataset.kcdrv;
+      document.querySelectorAll('#kc-dmode .vchip').forEach(x => x.classList.toggle('on', x === b)); drawDrv(); };
+  }
+
+  window.KpiChain = { mount };
+})();
