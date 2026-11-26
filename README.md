@@ -78,3 +78,37 @@ Fullscreen works on every page (portal, RCTO, Grid, Analysis) and stays on when 
 
 ## Chart download
 `site/js/chart-export.js` adds a small download button to every chart card (RCTO and Grid). Menu: PNG (4x, high quality) or SVG (vector). Include it on a new page with `<script src="{% static 'site/js/chart-export.js' %}"></script>`.
+
+## Deploy on Vercel
+The site runs as one Python function (`config/wsgi.py`); `/static/` is served by Vercel's CDN from `staticfiles/`. Config: `vercel.json`, `.vercelignore`, `.python-version` (3.12).
+
+1. **Database (cloud Postgres).** Vercel cannot use the local Postgres or `db.sqlite3`. Create a free Postgres on **Neon** (Vercel > Storage > Neon, or neon.tech) and copy its connection string.
+   Copy the local data once (from a terminal on this PC, with the Neon string in quotes):
+   ```
+   pg_dump -Fc -d ZeeDashboard -U postgres -h localhost -f zee.dump
+   pg_restore --no-owner --no-acl -d "postgres://USER:PASS@HOST/DB?sslmode=require" zee.dump
+   ```
+2. **Static files.** Before every deploy: `python manage.py collectstatic --noinput`, then commit `staticfiles/`.
+3. **Vercel project.** Push this repo to GitHub and import it in Vercel (Framework preset: Other), or run `vercel` from this folder.
+   Environment variables (Settings > Environment Variables):
+
+   | Name | Value |
+   |---|---|
+   | `SECRET_KEY` | long random string (`python -c "import secrets;print(secrets.token_urlsafe(50))"`) |
+   | `DATABASE_URL` | the Neon connection string (`...?sslmode=require`) |
+   | `DASHBOARD_USER`, `DASHBOARD_PASSWORD` | login for the whole site (company data) |
+   | `GROQ_API_KEY` | chatbot |
+   | `ALLOWED_HOSTS` | only for a custom domain, e.g. `rcto.example.com` (`*.vercel.app` hosts are added automatically) |
+   | `CSRF_TRUSTED_ORIGINS` | only for a custom domain, e.g. `https://rcto.example.com` |
+   | `ELEVENLABS_API_KEY`, `VOICE_WEBHOOK_SECRET`, `ELEVENLABS_AGENT_ID` | only if the voice agent is used |
+
+   `DEBUG` stays unset (off).
+4. **Monthly data refresh** (on this PC, Excel files in `chat_agent/data/`):
+   ```
+   python manage.py build_cross_data --map     # Cross Analysis + 3D map data
+   python manage.py collectstatic --noinput
+   git add -A && git commit -m "Data Nov-26" && git push   # Vercel redeploys
+   ```
+   Data that lives in the database (RCTO dashboards, chatbot) is loaded into Neon with the same `load_data` / `load_central` / `load_chat_data` commands, run locally with `DATABASE_URL` set to Neon.
+
+Limits to know: a Vercel function bundle must stay under Vercel's Python size limit (pandas + numpy + langchain take most of it; raw Excel/CSV and the 100 MB Grid exports are excluded); a request has a time limit (long chatbot questions can hit it on the free plan); files under `/static/` are public, as on Azure.
