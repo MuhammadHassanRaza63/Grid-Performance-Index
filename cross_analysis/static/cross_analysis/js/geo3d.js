@@ -396,5 +396,31 @@
     $('g3-3d').onclick = () => { st.flat = !st.flat; $('g3-3d').innerHTML = st.flat ? IC.tilt : IC.flat; $('g3-3d').title = st.flat ? 'Switch to 3D view' : 'Switch to flat 2D view'; fly({ ...curView(), pitch: st.flat ? 0 : 52, bearing: st.flat ? 0 : -14 }, 1000); };
   }
 
-  window.Geo3D = { mount };
+  /* HD export: draw the base map and the 3D layers again at a higher pixel ratio, read both canvases, then go back */
+  const nextFrame = () => new Promise(r => requestAnimationFrame(() => r()));
+  async function capture(k) {
+    const host = document.getElementById('g3-map'); if (!deckgl || !host) return null;
+    const mp = deckgl.getMapboxMap && deckgl.getMapboxMap();
+    const pr = Math.max(1, Math.min(3, Math.ceil(k || 2))), dpr0 = window.devicePixelRatio || 1;
+    try {
+      if (mp && mp.setPixelRatio) mp.setPixelRatio(pr);
+      deckgl.setProps({ useDevicePixels: pr });
+      await nextFrame(); await nextFrame(); await nextFrame();
+      /* WebGL buffers are only readable in the same task as the draw: redraw both, then copy them onto one 2D canvas */
+      if (mp && mp.redraw) mp.redraw();
+      deckgl.redraw('hd');
+      const base = mp && mp.getCanvas ? mp.getCanvas() : null, top = deckgl.canvas || host.querySelector(':scope > canvas');
+      const W = host.clientWidth, H = host.clientHeight, out = document.createElement('canvas');
+      out.width = Math.round(W * pr); out.height = Math.round(H * pr);
+      const g = out.getContext('2d');
+      if (base) g.drawImage(base, 0, 0, out.width, out.height);
+      if (top) g.drawImage(top, 0, 0, out.width, out.height);
+      return { url: out.toDataURL('image/png'), canvases: [base, top].filter(Boolean) };
+    } finally {
+      if (mp && mp.setPixelRatio) mp.setPixelRatio(dpr0);
+      deckgl.setProps({ useDevicePixels: true });
+    }
+  }
+
+  window.Geo3D = { mount, capture };
 })();

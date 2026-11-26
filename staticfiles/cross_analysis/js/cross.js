@@ -225,7 +225,8 @@
     let k = (location.hash || '#executive').slice(1); if (!pages[k]) k = 'executive';
     document.querySelectorAll('#tabs a').forEach(a => { const on = a.dataset.k === k; a.classList.toggle('on', on); a.setAttribute('aria-current', on ? 'page' : 'false'); });
     document.getElementById('h1').textContent = HEAD[k][0]; document.getElementById('sub').textContent = HEAD[k][1];
-    const _xp = document.querySelector('.xperiod'); if (_xp) _xp.style.display = (k === 'cluster360' || k === 'map3d') ? 'none' : '';   /* no period switch on spatial complaints page */
+    const _xp = document.querySelector('.xperiod'); if (_xp) _xp.style.display = k === 'cluster360' ? 'none' : '';   /* no period switch on spatial complaints page */
+    ['vals', 'pnote'].forEach(id => { const e = document.getElementById(id); if (e) e.style.display = k === 'map3d' ? 'none' : ''; });   /* 3D map: HD image only */
     const _hero = document.querySelector('.xhero'); if (_hero) _hero.style.display = '';
     document.title = (HEAD[k][0] || (TABS.find(t => t[0] === k) || [])[1] || 'Cross Analysis') + ' · RCTO Central Performance Hub';
     try {
