@@ -205,39 +205,62 @@ input[type=range]{width:100%;accent-color:var(--accent);height:28px;cursor:point
 .bd-foot{font-size:11.5px;color:var(--faint);margin-top:8px}
 
 
-/* ---------- hierarchy 2024-26 ---------- */
-.hy-bar{display:flex;flex-wrap:wrap;align-items:center;gap:10px 22px}
-.hy-crumb{display:flex;align-items:center;flex-wrap:wrap;gap:4px;font-weight:700;font-size:14px}
-.hy-crumb button{border:0;background:transparent;color:var(--accent);font:inherit;cursor:pointer;padding:4px 8px;border-radius:8px}
-.hy-crumb button:hover{background:color-mix(in srgb,var(--accent) 12%,transparent)}
-.hy-crumb b{padding:4px 10px;border-radius:8px;color:#fff;background:linear-gradient(135deg,var(--accent),var(--accent-2))}
-.hy-crumb i{font-style:normal;color:var(--faint)}
-.hy-ctl{display:flex;align-items:center;gap:8px}
-.hy-chips{display:flex;flex-wrap:wrap;gap:5px}
-.hy-chips button{border:1px solid var(--line);background:var(--surface2);color:var(--muted);font:600 12.5px var(--font);padding:5px 11px;border-radius:999px;cursor:pointer}
-.hy-chips button[aria-pressed="true"]{color:#fff;border-color:transparent;background:linear-gradient(135deg,var(--accent),var(--accent-2))}
-.hy-kpis{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:12px}
-@media (max-width:1300px){.hy-kpis{grid-template-columns:repeat(4,minmax(0,1fr))}}
-@media (max-width:760px){.hy-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
-.hy-k{--k:var(--accent);cursor:pointer;padding:12px 13px!important;display:flex;flex-direction:column;gap:3px;
-  background:linear-gradient(165deg,color-mix(in srgb,var(--k) 14%,var(--surface)),var(--surface) 62%)!important;border-color:color-mix(in srgb,var(--k) 34%,var(--line))!important;transition:transform .15s}
-.hy-k:hover{transform:translateY(-2px)}
-.hy-k.on{box-shadow:0 0 0 2px var(--k),0 12px 26px -14px var(--k)}
-.hy-k .l{font-size:10.5px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:800}
-.hy-k .v{font-family:var(--mono);font-size:21px;font-weight:700;letter-spacing:-.02em;white-space:nowrap}
-.hy-k .v small{font-size:11px;color:var(--muted);margin-left:3px;font-weight:600}
-.hy-k .d{font-family:var(--mono);font-size:12px;font-weight:800}
-.hy-k .s{font-size:11px;color:var(--faint);font-family:var(--mono)}
-.hy-k svg{width:100%;height:30px;margin-top:2px}
-.hy-up{color:var(--good)}.hy-dn{color:var(--crit)}.hy-eq{color:var(--muted)}
-.hy-ins ul{margin:4px 0 0;padding:0;list-style:none;display:grid;gap:9px}
-.hy-ins li{display:grid;grid-template-columns:10px 1fr;gap:9px;font-size:13px;line-height:1.45}
-.hy-ins li::before{content:"";width:8px;height:8px;border-radius:50%;margin-top:6px;background:var(--c,var(--accent))}
-.hy-ins b{font-weight:800}
-.hy-tbl tbody tr{cursor:pointer}
-.hy-tbl td svg{display:block}
-.hy-go{color:var(--accent);font-weight:800}
-.hy-search{margin:2px 0 8px}.hy-search input{width:100%}
+
+
+/* ---------- 3-year story ---------- */
+.y3-top{display:flex;flex-wrap:wrap;align-items:center;gap:12px 24px;padding:18px 20px!important;
+  background:linear-gradient(120deg,color-mix(in srgb,var(--accent) 15%,var(--surface)) 0%,var(--surface) 55%,color-mix(in srgb,var(--accent-2) 11%,var(--surface)) 100%)!important;
+  border-color:color-mix(in srgb,var(--accent) 30%,var(--line))!important}
+.y3-hl{flex:1;min-width:280px;display:flex;flex-direction:column;gap:5px}
+.y3-hl h2{font-size:22px;font-weight:800;line-height:1.3;margin:0;letter-spacing:-.01em}
+.y3-hl h2 b{background:linear-gradient(90deg,var(--accent),var(--accent-2) 60%,var(--s5));-webkit-background-clip:text;background-clip:text;color:transparent}
+.y3-hl span{color:var(--muted);font-size:12.5px;font-family:var(--mono)}
+.y3-ctl{display:flex;align-items:center;gap:8px}
+.y3-steps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.y3-steps a{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--fg);text-decoration:none;font-weight:700;font-size:13px;transition:transform .15s,border-color .15s}
+.y3-steps a:hover{border-color:var(--accent);transform:translateY(-1px)}
+.y3-steps a b,.y3-ch>b{flex:none;width:30px;height:30px;display:grid;place-items:center;border-radius:50%;font-family:var(--mono);font-size:12.5px;font-weight:800;color:#fff;background:linear-gradient(135deg,var(--accent),var(--accent-2));box-shadow:0 6px 16px -8px var(--accent)}
+.y3-steps a small{display:block;font-weight:500;color:var(--faint);font-size:11px;font-family:var(--mono)}
+@media (max-width:900px){.y3-steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.y3-ch{display:flex;align-items:center;gap:12px;margin-top:16px;scroll-margin-top:90px}
+.y3-ch>b{width:36px;height:36px;font-size:14px}
+.y3-ch h3{margin:0;font-size:18px;font-weight:800;letter-spacing:-.01em}
+.y3-ch span{color:var(--muted);font-size:12.5px}
+.y3-ch::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--line),transparent)}
+.y3-tiles{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:12px}
+@media (max-width:1300px){.y3-tiles{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media (max-width:760px){.y3-tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.y3-t{--c:var(--accent);cursor:pointer;display:flex;flex-direction:column;gap:4px;padding:12px 13px;border-radius:16px;min-width:0;
+  border:1px solid color-mix(in srgb,var(--c) 35%,var(--line));background:linear-gradient(165deg,color-mix(in srgb,var(--c) 12%,var(--surface)),var(--surface) 62%);transition:transform .15s,box-shadow .15s}
+.y3-t:hover{transform:translateY(-2px)}
+.y3-t.on{box-shadow:0 0 0 2px var(--c),0 12px 26px -14px var(--c)}
+.y3-t .l{font-size:10.5px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.y3-t .v{font-family:var(--mono);font-size:22px;font-weight:700;letter-spacing:-.02em;white-space:nowrap}
+.y3-t .v small{font-size:11px;color:var(--faint);font-weight:600;margin-left:4px}
+.y3-t svg{width:100%;height:44px;display:block;overflow:visible}
+.y3-yrs{display:grid;grid-template-columns:repeat(3,1fr);font-size:10px;color:var(--faint);font-family:var(--mono)}
+.y3-yrs span{display:flex;flex-direction:column}.y3-yrs span:nth-child(2){text-align:center}.y3-yrs span:last-child{text-align:right}
+.y3-yrs b{font-size:11.5px;color:var(--muted);font-weight:700}
+.y3-chg{display:flex;justify-content:space-between;gap:6px;font-family:var(--mono);font-size:12.5px;font-weight:800;border-top:1px dashed var(--line);padding-top:6px;margin-top:2px;white-space:nowrap}
+.y3-chg i{font-style:normal;font-weight:600;color:var(--faint);font-size:10.5px;margin-left:3px}
+.y3-ins ul{margin:4px 0 0;padding:0;list-style:none;display:grid;gap:11px}
+.y3-ins li{display:grid;grid-template-columns:10px 1fr;gap:9px;font-size:13px;line-height:1.45}
+.y3-ins li::before{content:"";width:8px;height:8px;border-radius:50%;margin-top:6px;background:var(--c,var(--accent))}
+.y3-ins li b{font-weight:800}
+.y3-seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;padding:2px;background:var(--surface2)}
+.y3-seg button{border:0;background:transparent;color:var(--muted);font:600 12px var(--font);padding:4px 12px;border-radius:999px;cursor:pointer}
+.y3-seg button[aria-pressed="true"]{color:#fff;background:linear-gradient(135deg,var(--accent),var(--accent-2))}
+.y3-pick{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;color:var(--faint);font-weight:700}
+.y3-pick select{padding:4px 8px;font-size:12px;width:auto}
+.y3-quad{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:8px}
+.y3-quad div{--c:var(--muted);border:1px solid color-mix(in srgb,var(--c) 40%,var(--line));border-radius:12px;padding:8px 10px;background:color-mix(in srgb,var(--c) 8%,var(--surface))}
+.y3-quad b{display:block;font-family:var(--mono);font-size:21px;color:var(--c)}
+.y3-quad span{font-size:11.5px;color:var(--muted);font-weight:600}
+@media (max-width:760px){.y3-quad{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.y3-hc{font-family:var(--mono);font-weight:700;text-align:right}
+.y3-strip{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.y3-strip span{--c:var(--accent);font-size:12px;padding:5px 10px;border-radius:999px;border:1px solid color-mix(in srgb,var(--c) 40%,var(--line));background:color-mix(in srgb,var(--c) 9%,transparent)}
+.y3-strip b{font-family:var(--mono);color:var(--c)}
 
 /* compact stat cards (short label, one value, one short line) */
 .minis{display:grid;grid-template-columns:repeat(auto-fit,minmax(168px,1fr));gap:12px}
@@ -283,8 +306,7 @@ body{background-image:
     <div class="tabs" role="tablist" id="tabs">
       <button class="tab" role="tab" data-t="break" aria-selected="true">Breakdown</button>
       <button class="tab" role="tab" data-t="action" aria-selected="false">Grid actions</button>
-      <button class="tab" role="tab" data-t="three_yr" aria-selected="false">3-Year &amp; Fault Impact</button>
-      <button class="tab" role="tab" data-t="hier" aria-selected="false">Hierarchy 2024–26</button>
+      <button class="tab" role="tab" data-t="three_yr" aria-selected="false">3-Year &amp; Impact</button>
     </div>
     <div class="tools">
       <a class="iconbtn" data-nav href="{% url 'dashboards' %}" style="text-decoration:none" title="RCTO Central dashboards"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V11M12 21V4M19 21v-7"/></svg>RCTO</a>
@@ -354,67 +376,73 @@ body{background-image:
 
 
 
-  <!-- ============ HIERARCHY 2024-26 (Tracker sheet only) ============ -->
-  <section class="panel" id="p-hier" hidden>
-    <div class="card hy-bar">
-      <nav class="hy-crumb" id="hyCrumb" aria-label="Level"></nav>
-      <div class="hy-ctl"><span class="glab">KPI</span><div class="hy-chips" id="hyKpi"></div></div>
-      <div class="hy-ctl"><span class="glab">Compare</span><div class="hy-chips" id="hyCmp"></div></div>
-    </div>
-    <div class="tr-head"><h2 id="hyH"></h2><span id="hyS"></span></div>
-    <div class="hy-kpis" id="hyCards"></div>
-    <div class="grid12">
-      <div class="card c8"><h2 id="hyTrendH">Monthly trend</h2><div id="hyTrend"></div></div>
-      <div class="card c4 hy-ins"><h2>Insights <em id="hyInsSub"></em></h2><ul id="hyIns"></ul></div>
-    </div>
-    <div class="grid12">
-      <div class="card c7"><h2 id="hyTblH"></h2><div class="hy-search" id="hySearchWrap" hidden><input class="field" id="hyQ" type="search" placeholder="Search site…" aria-label="Search site"></div>
-        <div class="tablewrap scroll"><table class="tr-tbl hy-tbl" id="hyTbl"><thead></thead><tbody></tbody></table></div></div>
-      <div class="card c5"><h2 id="hyBarsH"></h2><div id="hyBars"></div><div class="bd-foot" id="hyBarsNote"></div></div>
-    </div>
-    <div class="grid12">
-      <div class="card c6"><h2>By site class <em id="hySegSub"></em></h2><div class="tablewrap"><table class="tr-tbl" id="hySeg"><thead></thead><tbody></tbody></table></div></div>
-      <div class="card c6"><h2>Sites better vs worse <em id="hyDistSub"></em></h2><div class="tr-lg" id="hyDistLg"></div><div class="tr-mix" id="hyDist"></div><div class="bd-foot" id="hyDistNote"></div></div>
-    </div>
-  </section>
-
   <!-- ============ 3-YEAR & FAULT IMPACT (2024 - 2026) ============ -->
   <section class="panel" id="p-three_yr" hidden>
-    <div class="card">
-      <div class="grp">
-        <span class="glab">KPI</span>
+    <div class="card y3-top">
+      <div class="y3-hl"><h2 id="y3H"></h2><span id="y3S"></span></div>
+      <div class="y3-ctl"><span class="glab">KPI</span>
         <select class="field" id="yr3-metric" aria-label="KPI" style="width:230px">
-          <option value="rev">Revenue / site / month (PKR)</option>
+          <option value="rev">Revenue / site / month</option>
+          <option value="data">Data traffic (GB/site/day)</option>
+          <option value="voice">Voice traffic (Erl/site/day)</option>
           <option value="avl">Cell availability (%)</option>
           <option value="ls">Load shedding (hrs)</option>
-          <option value="voice">Voice traffic (Erl/site/day)</option>
-          <option value="data">Data traffic (GB/site/day)</option>
           <option value="units">Power units / site / month</option>
           <option value="fuel">Fuel, DG sites (L/day)</option>
-        </select>
-        <span class="count" id="yr3-scope-note"></span>
-      </div>
+        </select></div>
     </div>
+    <nav class="y3-steps" aria-label="Chapters">
+      <a href="#y3c1"><b>01</b><span>Three Octobers<small>Oct-24 · 25 · 26</small></span></a>
+      <a href="#y3c2"><b>02</b><span>January to October<small>2025 vs 2026</small></span></a>
+      <a href="#y3c3"><b>03</b><span>Q3 to October<small>Jul–Sep vs Oct</small></span></a>
+      <a href="#y3c4"><b>04</b><span>Impact<small>what moved the numbers</small></span></a>
+      <a href="#y3c5"><b>05</b><span>Cross analysis<small>all KPIs together</small></span></a>
+    </nav>
 
-    <div class="minis" id="yr3-minis"></div>
-
-    <div class="sechead"><h2>Three-year scorecard</h2><span>Same month (October) each year · Oct-24, Oct-25, Oct-26 · follows the sub-region filter above</span></div>
-    <div class="card"><div class="tablewrap" id="yr3-score"></div></div>
-
-    <div class="sechead"><h2>Same month, three years</h2><span>2024 (Oct–Dec) · 2025 (Jan–Dec) · 2026 (Jan–Oct) laid over one calendar</span></div>
+    <div class="y3-ch" id="y3c1"><b>01</b><div><h3>Three Octobers</h3><span>Oct-24 · Oct-25 · Oct-26</span></div></div>
+    <div class="y3-tiles" id="y3Tiles"></div>
     <div class="grid12">
-      <div class="card c12"><h2>Year-over-year overlay <em id="yr3-ov-sub"></em></h2><div id="yr3-overlay"></div></div>
+      <div class="card c8"><h2>Same month, three years <em id="yr3-ov-sub"></em></h2><div id="yr3-overlay"></div></div>
+      <div class="card c4 y3-ins"><h2>Highlights</h2><ul id="y3Ins1"></ul></div>
     </div>
 
-    <div class="sechead"><h2>Who improved, and where to act</h2><span>Jan–Oct 2026 vs Jan–Oct 2025</span></div>
+    <div class="y3-ch" id="y3c2"><b>02</b><div><h3>January to October</h3><span>Jan–Oct 2025 vs Jan–Oct 2026</span></div></div>
     <div class="grid12">
-      <div class="card c5"><h2>Change heatmap <em>green = better, red = worse</em></h2><div id="yr3-heat"></div></div>
-      <div class="card c7"><h2>Grid movement: availability vs revenue <em>Jan–Oct 2026 vs Jan–Oct 2025</em></h2><div id="yr3-quad"></div></div>
+      <div class="card c7"><h2>Change by KPI <em>Jan–Oct 26 vs 25</em></h2><div id="y3Ytd"></div></div>
+      <div class="card c5"><h2>Jan–Oct averages</h2><div class="tablewrap"><table class="tr-tbl" id="y3YtdTbl"></table></div><div class="y3-strip" id="y3YtdStrip"></div></div>
     </div>
     <div class="grid12">
-      <div class="card c12"><h2>Contribution to network change <em id="yr3-contrib-sub"></em></h2><div id="yr3-contrib"></div></div>
+      <div class="card c6"><h2>Month by month <em id="y3MonSub"></em></h2><div id="y3Mon"></div></div>
+      <div class="card c6"><h2>Sub-regions × KPIs <em>Jan–Oct 26 vs 25</em></h2><div id="yr3-heat"></div></div>
     </div>
-    <div class="foot" id="yr3-foot"></div>
+
+    <div class="y3-ch" id="y3c3"><b>03</b><div><h3>Q3 to October</h3><span>Jul–Sep average vs October · 2025 and 2026</span></div></div>
+    <div class="grid12">
+      <div class="card c7"><h2>Q3 → Oct change</h2><div id="y3Q3"></div></div>
+      <div class="card c5"><h2>Q3 and October</h2><div class="tablewrap"><table class="tr-tbl" id="y3Q3Tbl"></table></div></div>
+    </div>
+    <div class="grid12">
+      <div class="card c7"><h2>Sub-regions, Q3 → Oct <em id="y3Q3RegSub"></em></h2><div id="y3Q3Reg"></div></div>
+      <div class="card c5 y3-ins"><h2>Highlights</h2><ul id="y3Ins3"></ul></div>
+    </div>
+
+    <div class="y3-ch" id="y3c4"><b>04</b><div><h3>Impact</h3><span>Load shedding, availability, sub-regions and site classes</span></div></div>
+    <div class="grid12">
+      <div class="card c7"><h2>Availability and load shedding <em id="y3PulseSub"></em></h2><div id="y3Pulse"></div></div>
+      <div class="card c5 y3-ins"><h2>Highlights</h2><ul id="y3Ins4"></ul></div>
+    </div>
+    <div class="grid12">
+      <div class="card c7"><h2>Load-shedding bands <em>Central · sites by Oct-26 LS</em></h2><div class="tablewrap"><table class="tr-tbl" id="y3Ls"></table></div></div>
+      <div class="card c5"><h2>Contribution to the change <em id="yr3-contrib-sub"></em></h2><div id="yr3-contrib"></div></div>
+    </div>
+    <div class="card"><h2>Site class <em>Jan–Oct 26 vs 25</em></h2><div class="tablewrap"><table class="tr-tbl" id="y3Cls"></table></div></div>
+
+    <div class="y3-ch" id="y3c5"><b>05</b><div><h3>Cross analysis</h3><span>All KPIs together, grid by grid</span></div></div>
+    <div class="grid12">
+      <div class="card c6"><h2>KPI correlation <span class="y3-seg" id="y3CorrMode"><button type="button" data-cm="grid" aria-pressed="true">Grids · Jan–Oct change</button><button type="button" data-cm="month" aria-pressed="false">25 months</button></span></h2><div id="y3Corr"></div></div>
+      <div class="card c6"><h2>Pair view <span class="y3-pick">X <select class="field" id="y3X" aria-label="X KPI"></select> Y <select class="field" id="y3Y" aria-label="Y KPI"></select></span></h2><div id="y3Pair"></div><div class="y3-quad" id="y3Quad"></div></div>
+    </div>
+    <div class="card"><h2>KPI combinations <em id="y3ComboSub"></em></h2><div class="tablewrap"><table class="tr-tbl" id="y3Combo"></table></div></div>
   </section>
 
 </div>
@@ -696,199 +724,6 @@ body{background-image:
     $('trTblB').querySelector('tbody').innerHTML = subs.map(sb => rowB(sb, TR.scopes[sb], sb===key?'on':'')).join('') + rowB('Central', TR.scopes.Central, 'tot');
   }
 
-  /* ---------- Hierarchy 2024-26: Central > sub-region > grid > site, Tracker sheet only ----------
-     Central / sub-region / grid figures: multiyear.json (means over site-month cells of the Tracker).
-     Class, site and better/worse figures: the same Tracker rows (hier_sites.json), averaged the same way. */
-  let HY = null;   /* read on first draw: the multiyear <script> tag comes later in the page */
-  const HK = {
-    rev:  {n:'Revenue / site / month', s:'Revenue', u:'PKR', good:1,  c:'--s5', f:v=>v>=1e6?(v/1e6).toFixed(2)+'M':(v/1e3).toFixed(1)+'K', site:1},
-    data: {n:'Data traffic', s:'Data', u:'GB/site/day', good:1, c:'--s3', f:v=>v.toFixed(1), site:1},
-    voice:{n:'Voice traffic', s:'Voice', u:'Erl/site/day', good:1, c:'--s2', f:v=>v.toFixed(1), site:1},
-    avl:  {n:'Cell availability', s:'Availability', u:'%', good:1, c:'--s1', f:v=>v.toFixed(2), site:1, diff:1},
-    ls:   {n:'Load shedding', s:'Load shedding', u:'h/day', good:-1, c:'--s4', f:v=>v.toFixed(2), site:1},
-    units:{n:'Power units / site / month', s:'Power units', u:'units', good:-1, c:'--s6', f:v=>Math.round(v).toLocaleString('en-US')},
-    fuel: {n:'Fuel, DG sites', s:'Fuel (DG)', u:'L/day', good:-1, c:'--accent-2', f:v=>v.toFixed(1)}
-  };
-  const HKO = ['rev','data','voice','avl','ls','units','fuel'];
-  const HC = {oct:{n:'Oct-26 vs Oct-25', cur:'oct26', base:'oct25', cl:'Oct-26', bl:'Oct-25'},
-              ytd:{n:'Jan–Oct 26 vs 25', cur:'jan_oct26', base:'jan_oct25', cl:'Jan–Oct 26', bl:'Jan–Oct 25'},
-              y2: {n:'Oct-26 vs Oct-24', cur:'oct26', base:'oct24', cl:'Oct-26', bl:'Oct-24'}};
-  const H = {k:'rev', cmp:'oct', grid:null, site:null, q:'', rows:null, loading:false, ix:null};
-  const hDelta = (k, cur, base) => (cur==null || base==null) ? null : (HK[k].diff ? cur-base : (base ? (cur-base)/Math.abs(base)*100 : null));
-  const hDtxt = (k, d) => d==null ? '–' : (d>0?'+':d<0?'−':'') + Math.abs(d).toFixed(HK[k].diff?2:1) + '%';
-  const hTone = (k, d) => d==null || Math.abs(d) < 1e-9 ? 'hy-eq' : (d*HK[k].good > 0 ? 'hy-up' : 'hy-dn');
-  const hBetter = (k, d) => d!=null && d*HK[k].good > 0;
-  function hSpark(series, col, w, h){
-    const v = (series||[]).map((x,i)=>[i,x]).filter(p=>p[1]!=null); if (v.length < 2) return '';
-    const lo = Math.min(...v.map(p=>p[1])), hi = Math.max(...v.map(p=>p[1])), n = (series.length-1)||1, sy = hi>lo ? (h-4)/(hi-lo) : 0;
-    const pts = v.map(p => (p[0]/n*(w-2)+1).toFixed(1)+','+(h-2-(p[1]-lo)*sy).toFixed(1)).join(' ');
-    return '<svg viewBox="0 0 '+w+' '+h+'" width="'+w+'" height="'+h+'" preserveAspectRatio="none"><polyline points="'+pts+'" fill="none" stroke="'+col+'" stroke-width="1.8" stroke-linejoin="round"/></svg>';
-  }
-  /* site rows: aggregate like multiyear.json (Oct = mean over sites; Jan-Oct = sum / count of site-months) */
-  function hAgg(rows, k, w){
-    const I = H.ix; if (!I || !rows.length) return null;
-    if (w==='oct24'||w==='oct25'||w==='oct26') { const c = I[k+'_o'+w.slice(3)]; let t=0, m=0; rows.forEach(r=>{ if (r[c]!=null){ t+=r[c]; m++; } }); return m ? t/m : null; }
-    const yy = w==='jan_oct25' ? '25' : '26', cs = I[k+'_s'+yy], cc = I[k+'_c'+yy]; let t=0, m=0; rows.forEach(r=>{ if (r[cs]!=null){ t+=r[cs]; m+=r[cc]; } }); return m ? t/m : null;
-  }
-  const hSiteVal = (r, k, w) => { const I = H.ix; if (w.startsWith('oct')) return r[I[k+'_o'+w.slice(3)]]; const yy = w==='jan_oct25'?'25':'26', c = r[I[k+'_c'+yy]]; return c ? r[I[k+'_s'+yy]]/c : null; };
-  function hLoad(){
-    if (H.rows || H.loading) return; H.loading = true;
-    fetch('{% url "grid_report:hier_sites" %}').then(r => r.json()).then(j => {
-      if (!j.rows) throw new Error(j.error || 'no rows');
-      H.ix = {}; j.fields.forEach((f,i) => H.ix[f] = i); H.rows = j.rows;
-    }).catch(e => { H.err = String(e.message || e); }).finally(() => { H.loading = false; if (state.tab==='hier') drawHier(); });
-  }
-  /* current node: Central, a sub-region, a grid or a site */
-  function hNode(){
-    const reg = state.region==='All' ? null : state.region;
-    if (H.grid && !HY.grids.some(g => g.name===H.grid && (!reg || g.region===reg))) { H.grid = null; H.site = null; }
-    if (H.site && H.grid) { const r = (H.rows||[]).find(x => x[0]===H.site); if (r) return {lvl:3, name:'Site '+H.site, site:r, grid:HY.grids.find(g=>g.name===H.grid)}; H.site = null; }
-    if (H.grid) { const g = HY.grids.find(x => x.name===H.grid); return {lvl:2, name:g.name, sites:g.sites, kpi:g.kpi, region:g.region}; }
-    if (reg) { const r = HY.regions.find(x => x.name===reg); return {lvl:1, name:r.name, sites:r.sites, kpi:r.kpi}; }
-    return {lvl:0, name:'Central', sites:HY.total_sites, kpi:HY.network};
-  }
-  const hRowsOf = N => !H.rows ? null : N.lvl===0 ? H.rows : N.lvl===1 ? H.rows.filter(r => r[H.ix.sub]===N.name) : N.lvl===2 ? H.rows.filter(r => r[H.ix.grid]===N.name) : [N.site];
-  const hVal = (N, k, w) => N.lvl===3 ? (HK[k].site ? hSiteVal(N.site, k, w) : null) : (N.kpi[k] ? N.kpi[k][w] : null);
-
-  function drawHier(){
-    if (!HY) { try { HY = JSON.parse(document.getElementById('multi-year-json-data').textContent); } catch(e){ HY = null; } }
-    if (!HY) { $('hyH').textContent = 'multiyear.json not loaded'; return; }
-    hLoad();
-    const N = hNode(), C = HC[H.cmp], k = H.k, K = HK[k], col = css(K.c);
-    if (N.lvl===3 && !K.site) { H.k = 'rev'; return drawHier(); }
-
-    /* controls */
-    const crumbs = [['Central', () => { H.grid=null; H.site=null; if (state.region!=='All'){ state.region='All'; renderAll(); } else drawHier(); }]];
-    const reg = N.lvl===1 ? N.name : N.lvl>=2 ? (N.region || (N.grid && N.grid.region)) : null;
-    if (reg) crumbs.push([reg, () => { H.grid=null; H.site=null; if (state.region!==reg){ state.region=reg; renderAll(); } else drawHier(); }]);
-    if (N.lvl>=2) crumbs.push([H.grid, () => { H.site=null; drawHier(); }]);
-    if (N.lvl===3) crumbs.push([N.name, null]);
-    $('hyCrumb').innerHTML = crumbs.map((c,i) => i===crumbs.length-1 ? '<b>'+esc(c[0])+'</b>' : '<button type="button" data-hc="'+i+'">'+esc(c[0])+'</button><i>›</i>').join('');
-    $('hyCrumb').onclick = e => { const b = e.target.closest('[data-hc]'); if (b) crumbs[+b.dataset.hc][1](); };
-    $('hyKpi').innerHTML = HKO.filter(x => N.lvl<3 || HK[x].site).map(x => '<button type="button" data-hk="'+x+'" aria-pressed="'+(x===k)+'">'+HK[x].s+'</button>').join('');
-    $('hyCmp').innerHTML = Object.keys(HC).map(x => '<button type="button" data-hm="'+x+'" aria-pressed="'+(x===H.cmp)+'">'+HC[x].n+'</button>').join('');
-
-    /* headline */
-    const cur = hVal(N,k,C.cur), base = hVal(N,k,C.base), d = hDelta(k,cur,base);
-    const lvlName = ['Central','Sub-region','Grid','Site'][N.lvl];
-    $('hyH').innerHTML = esc(N.name) + ' · ' + esc(K.n) + ' <b>' + (cur!=null?K.f(cur):'–') + '</b> <span class="'+hTone(k,d)+'">' + hDtxt(k,d) + '</span>';
-    $('hyS').textContent = C.cl + ' vs ' + C.bl + ' · ' + lvlName + (N.lvl<3 ? ' · ' + nfmt0(N.sites) + ' sites' : ' · ' + N.site[H.ix.city] + ' · ' + N.site[H.ix.class]) + ' · Grid Excellence tracker, Oct-24 to Oct-26';
-
-    /* KPI cards */
-    $('hyCards').innerHTML = HKO.filter(x => N.lvl<3 || HK[x].site).map(x => { const c1 = hVal(N,x,C.cur), b1 = hVal(N,x,C.base), d1 = hDelta(x,c1,b1);
-      const ser = N.lvl<3 && N.kpi[x] ? N.kpi[x].series : null;
-      return '<div class="card hy-k'+(x===k?' on':'')+'" data-hk="'+x+'" style="--k:var('+HK[x].c+')"><div class="l">'+HK[x].s+'</div>'
-        + '<div class="v">'+(c1!=null?HK[x].f(c1):'–')+'<small>'+HK[x].u+'</small></div>'
-        + '<div class="d '+hTone(x,d1)+'">'+hDtxt(x,d1)+' <span class="s">vs '+C.bl+'</span></div>'
-        + (ser ? hSpark(ser, css(HK[x].c), 160, 30) : '<div class="s">'+C.bl+' '+(b1!=null?HK[x].f(b1):'–')+'</div>') + '</div>'; }).join('');
-
-    /* trend: node + children (25 months) */
-    const L = HY.labels;
-    let tser = [], tcol = [];
-    if (N.lvl===0) { tser = [{name:'Central', data:N.kpi[k].series}].concat(HY.regions.map(r=>({name:r.name, data:r.kpi[k].series}))); tcol = [css('--fg')].concat(HY.regions.map((r,i)=>css('--s'+(i+1)))); }
-    else if (N.lvl===1) { const gs = HY.grids.filter(g=>g.region===N.name); tser = [{name:N.name, data:N.kpi[k].series}].concat(gs.map(g=>({name:g.name, data:g.kpi[k].series}))); tcol = [css('--fg')].concat(gs.map((g,i)=>css('--s'+((i%6)+1)))); }
-    else { const g = N.lvl===2 ? N : {name:N.grid.name, kpi:N.grid.kpi, region:N.grid.region}, r = HY.regions.find(x=>x.name===g.region);
-      tser = [{name:g.name, data:g.kpi[k].series},{name:r.name, data:r.kpi[k].series},{name:'Central', data:HY.network[k].series}]; tcol = [css(K.c), css('--s1'), css('--faint')];
-      if (N.lvl===3) { const sv = new Array(L.length).fill(null); sv[0] = hSiteVal(N.site,k,'oct24'); sv[12] = hSiteVal(N.site,k,'oct25'); sv[24] = hSiteVal(N.site,k,'oct26'); tser.push({name:'Site '+H.site+' (Oct)', data:sv}); tcol.push(css('--crit')); } }
-    $('hyTrendH').innerHTML = 'Monthly trend · ' + esc(K.n) + ' <em>Oct-24 → Oct-26 · '+K.u+'</em>';
-    draw('hyTrend', {chart:{type:'line', height:330}, series:tser, colors:tcol,
-      stroke:{width:tser.map((s,i)=>i===0?3.5:(N.lvl===3&&i===tser.length-1?0:1.8)), curve:'smooth', dashArray:tser.map((s,i)=>i===0?0:(N.lvl>=2&&i>0?4:0))},
-      markers:{size:tser.map((s,i)=>N.lvl===3&&i===tser.length-1?7:0), strokeWidth:0},
-      xaxis:{categories:L, tickAmount:12, labels:{rotate:0, style:{fontSize:'10.5px'}}}, yaxis:{labels:{formatter:v=>v==null?'':K.f(+v)}},
-      annotations:{xaxis:[{x:'Jan-25', borderColor:css('--line'), strokeDashArray:3},{x:'Jan-26', borderColor:css('--line'), strokeDashArray:3}]},
-      legend:{show:true, position:'top', horizontalAlign:'left', fontSize:'11.5px'}, tooltip:{shared:true, y:{formatter:v=>v==null?'–':K.f(+v)+' '+K.u}}}, 'auto');
-
-    /* children */
-    let kids = [], kidName = '';
-    if (N.lvl===0) { kids = HY.regions.map(r => ({name:r.name, sites:r.sites, cur:r.kpi[k][C.cur], base:r.kpi[k][C.base], o24:r.kpi[k].oct24, ser:r.kpi[k].series, go:() => { state.region=r.name; renderAll(); }})); kidName = 'Sub-regions'; }
-    else if (N.lvl===1) { kids = HY.grids.filter(g=>g.region===N.name).map(g => ({name:g.name, sites:g.sites, cur:g.kpi[k][C.cur], base:g.kpi[k][C.base], o24:g.kpi[k].oct24, ser:g.kpi[k].series, go:() => { H.grid=g.name; H.site=null; drawHier(); }})); kidName = 'Grids'; }
-    else if (N.lvl===2 && H.rows && K.site) { kids = hRowsOf(N).map(r => ({name:r[0], sites:null, city:r[H.ix.city], cls:r[H.ix.class], cur:hSiteVal(r,k,C.cur), base:hSiteVal(r,k,C.base), o24:hSiteVal(r,k,'oct24'), go:() => { H.site=r[0]; drawHier(); }})); kidName = 'Sites'; }
-    kids.forEach(x => { x.d = hDelta(k, x.cur, x.base); x.abs = (x.cur!=null && x.base!=null) ? x.cur-x.base : null;
-      /* a 5x jump between the two months in rev / data / voice usually means a one-off value in the source */
-      x.jump = N.lvl===2 && ['rev','data','voice'].includes(k) && x.cur>0 && x.base>0 && (x.cur/x.base>=5 || x.base/x.cur>=5); });
-    /* sites are ranked by the change in value (a site with a tiny base month would dominate a % ranking) */
-    const rk = N.lvl===2 ? 'abs' : 'd';
-    const sorted = kids.filter(x=>x[rk]!=null).sort((a,b) => (b[rk]-a[rk])*K.good).concat(kids.filter(x=>x[rk]==null));
-    const sAbs = v => v==null ? '–' : (v>0?'+':v<0?'−':'') + K.f(Math.abs(v));
-    $('hySearchWrap').hidden = N.lvl!==2;
-    const q = (H.q||'').trim().toLowerCase(), shown = q ? sorted.filter(x => (x.name+' '+(x.city||'')).toLowerCase().includes(q)) : sorted;
-    $('hyTblH').innerHTML = (kidName || (N.lvl===3 ? 'Site detail' : 'Sites')) + ' <em>' + (kidName ? 'ranked by ' + esc(K.s) + (N.lvl===2?' change in '+K.u:' change') + ' · click to open' : '') + '</em>';
-    if (N.lvl===3) {
-      const r = N.site;
-      $('hyTbl').querySelector('thead').innerHTML = '<tr><th>KPI</th><th class="num">Oct-24</th><th class="num">Oct-25</th><th class="num">Oct-26</th><th class="num">Jan–Oct 25</th><th class="num">Jan–Oct 26</th><th class="num">Δ '+C.n+'</th></tr>';
-      $('hyTbl').querySelector('tbody').innerHTML = HKO.filter(x=>HK[x].site).map(x => { const v = w => hSiteVal(r,x,w), dd = hDelta(x, v(C.cur), v(C.base));
-        return '<tr><td><b>'+HK[x].s+'</b> <small style="color:var(--faint)">'+HK[x].u+'</small></td>'+['oct24','oct25','oct26','jan_oct25','jan_oct26'].map(w=>'<td class="num mono">'+(v(w)!=null?HK[x].f(v(w)):'–')+'</td>').join('')+'<td class="num mono '+hTone(x,dd)+'" style="font-weight:800">'+hDtxt(x,dd)+'</td></tr>'; }).join('');
-    } else if (N.lvl===2 && !H.rows) {
-      $('hyTbl').querySelector('thead').innerHTML = ''; $('hyTbl').querySelector('tbody').innerHTML = '<tr><td>'+(H.err ? 'Site rows not available: '+esc(H.err) : 'Loading sites…')+'</td></tr>';
-    } else if (N.lvl===2 && !K.site) {
-      $('hyTbl').querySelector('thead').innerHTML = ''; $('hyTbl').querySelector('tbody').innerHTML = '<tr><td>'+esc(K.s)+' is kept per grid only in the tracker summary; pick Revenue, Data, Voice, Availability or Load shedding to see sites.</td></tr>';
-    } else {
-      const head = N.lvl===2 ? '<th>Site</th><th>City · class</th>' : '<th>'+(N.lvl===0?'Sub-region':'Grid')+'</th><th class="num">Sites</th>';
-      $('hyTbl').querySelector('thead').innerHTML = '<tr>'+head+'<th class="num">Oct-24</th><th class="num">'+C.bl+'</th><th class="num">'+C.cl+'</th>'+(N.lvl===2?'<th class="num">Δ value</th>':'')+'<th class="num">Δ</th>'+(N.lvl<2?'<th>25 months</th>':'')+'<th></th></tr>';
-      $('hyTbl').querySelector('tbody').innerHTML = shown.slice(0, 400).map((x,i) => '<tr data-hi="'+sorted.indexOf(x)+'"><td><b>'+esc(x.name)+'</b>'+(x.jump?' <span title="5× or more between the two months: check the source value" style="color:var(--warn)">⚠</span>':'')+'</td>'
-        + (N.lvl===2 ? '<td style="color:var(--muted)">'+esc(x.city)+' · '+esc(x.cls)+'</td>' : '<td class="num mono">'+nfmt0(x.sites)+'</td>')
-        + '<td class="num mono">'+(x.o24!=null?K.f(x.o24):'–')+'</td><td class="num mono">'+(x.base!=null?K.f(x.base):'–')+'</td><td class="num mono" style="font-weight:700">'+(x.cur!=null?K.f(x.cur):'–')+'</td>'
-        + (N.lvl===2 ? '<td class="num mono '+hTone(k,x.abs)+'" style="font-weight:800">'+sAbs(x.abs)+'</td>' : '')
-        + '<td class="num mono '+hTone(k,x.d)+'" style="font-weight:'+(N.lvl===2?600:800)+'">'+hDtxt(k,x.d)+'</td>'+(N.lvl<2?'<td>'+hSpark(x.ser, col, 110, 24)+'</td>':'')+'<td class="hy-go">›</td></tr>').join('')
-        + (shown.length>400 ? '<tr><td colspan="8" style="color:var(--muted)">'+(shown.length-400)+' more · use search</td></tr>' : '');
-      $('hyTbl').querySelector('tbody').onclick = e => { const tr = e.target.closest('[data-hi]'); if (tr) sorted[+tr.dataset.hi].go(); };
-    }
-
-    /* change by child (bars) */
-    const nJump = sorted.filter(x=>x.jump).length;
-    $('hyBarsNote').textContent = nJump ? '⚠ ' + nJump + ' site' + (nJump>1?'s':'') + ' with a 5× or larger jump between ' + C.bl + ' and ' + C.cl + ' left out of this chart; shown in the table.' : '';
-    const withV = sorted.filter(x=>x[rk]!=null && !x.jump), barSet = N.lvl===2 ? (withV.length>20 ? withV.slice(0,10).concat(withV.slice(-10)) : withV) : withV;
-    const bv = x => N.lvl===2 ? x.abs : x.d, bt = v => N.lvl===2 ? sAbs(v) : hDtxt(k,v);
-    $('hyBarsH').innerHTML = (N.lvl===2 ? 'Best 10 and worst 10 sites · change in '+K.u : 'Change by '+(N.lvl===0?'sub-region':'grid')) + ' <em>' + C.n + '</em>';
-    if (N.lvl===3 || !barSet.length) noData('hyBars');
-    else draw('hyBars', {chart:{type:'bar', height:Math.max(240, barSet.length*24+40)}, series:[{name:'Δ '+K.s, data:barSet.map(x=>+bv(x).toFixed(3))}],
-      colors:barSet.map(x => hBetter(k,bv(x)) ? css('--good') : css('--crit')), plotOptions:{bar:{horizontal:true, distributed:true, borderRadius:4, barHeight:'72%'}},
-      dataLabels:{enabled:true, formatter:v=>bt(v), style:{fontSize:'11px', fontWeight:700}}, xaxis:{categories:barSet.map(x=>x.name), labels:{formatter:v=>bt(+v)}},
-      annotations:{xaxis:[{x:0, borderColor:css('--faint')}]}, tooltip:{y:{formatter:v=>bt(v)+(N.lvl===2?' '+K.u:'')}}});
-
-    /* insights (computed, short) */
-    const ins = [];
-    const tone = d => hBetter(k,d) ? '--good' : '--crit';
-    if (cur!=null) ins.push(['<b>'+esc(K.s)+'</b> '+K.f(cur)+' '+K.u+' in '+C.cl+', <span class="'+hTone(k,d)+'">'+hDtxt(k,d)+'</span> vs '+C.bl+'.', tone(d)]);
-    if (N.lvl<3) { const c24 = hVal(N,k,'oct24'), c26 = hVal(N,k,'oct26'), d2 = hDelta(k,c26,c24); if (d2!=null && H.cmp!=='y2') ins.push(['Two years: '+K.f(c24)+' (Oct-24) → '+K.f(c26)+' (Oct-26), <span class="'+hTone(k,d2)+'">'+hDtxt(k,d2)+'</span>.', tone(d2)]); }
-    const kd = sorted.filter(x=>x.d!=null);
-    if (kd.length >= 2 && N.lvl<2) { const nb = kd.filter(x=>hBetter(k,x.d)).length;
-      ins.push(['Best: <b>'+esc(kd[0].name)+'</b> '+hDtxt(k,kd[0].d)+' · weakest: <b>'+esc(kd[kd.length-1].name)+'</b> '+hDtxt(k,kd[kd.length-1].d)+'.', '--accent']);
-      ins.push([nb+' of '+kd.length+' '+kidName.toLowerCase()+' better than '+C.bl+'.', nb*2>=kd.length?'--good':'--crit']); }
-    const others = HKO.filter(x => x!==k && hVal(N,x,C.cur)!=null).map(x => [x, hDelta(x, hVal(N,x,C.cur), hVal(N,x,C.base))]).filter(x=>x[1]!=null);
-    const up = others.filter(x=>hBetter(x[0],x[1])).map(x=>HK[x[0]].s), dn = others.filter(x=>!hBetter(x[0],x[1]) && Math.abs(x[1])>1e-9).map(x=>HK[x[0]].s);
-    if (up.length) ins.push(['Better vs '+C.bl+': '+up.join(', ')+'.', '--good']);
-    if (dn.length) ins.push(['Worse vs '+C.bl+': '+dn.join(', ')+'.', '--crit']);
-    $('hyInsSub').textContent = C.n; $('hyIns').innerHTML = ins.map(([t,c]) => '<li style="--c:var('+c+')"><span>'+t+'</span></li>').join('');
-
-    /* by site class + better / worse sites (Tracker rows) */
-    const R = hRowsOf(N);
-    $('hySegSub').textContent = K.s + ' · ' + C.n; $('hyDistSub').textContent = C.n;
-    if (!R) { $('hySeg').querySelector('tbody').innerHTML = '<tr><td>'+(H.err?esc(H.err):'Loading sites…')+'</td></tr>'; $('hySeg').querySelector('thead').innerHTML=''; $('hyDist').innerHTML=''; return; }
-    if (!K.site) { $('hySeg').querySelector('thead').innerHTML=''; $('hySeg').querySelector('tbody').innerHTML = '<tr><td style="color:var(--muted)">'+esc(K.s)+' has no site rows in the tracker; pick another KPI.</td></tr>'; }
-    else {
-      const order = ['Platinum +','P+','Platinum','Gold','Silver','Bronze','Strategic','LRS'], groups = {};
-      R.forEach(r => { const c = r[H.ix.class] || '–'; (groups[c] = groups[c] || []).push(r); });
-      const keys = Object.keys(groups).sort((a,b) => (order.indexOf(a)<0?99:order.indexOf(a)) - (order.indexOf(b)<0?99:order.indexOf(b)));
-      $('hySeg').querySelector('thead').innerHTML = '<tr><th>Class</th><th class="num">Sites</th><th class="num">'+C.bl+'</th><th class="num">'+C.cl+'</th><th class="num">Δ</th><th>Share of '+esc(N.name)+'</th></tr>';
-      $('hySeg').querySelector('tbody').innerHTML = keys.map(c => { const g = groups[c], a = hAgg(g,k,C.cur), b = hAgg(g,k,C.base), dd = hDelta(k,a,b), sh = g.length/R.length*100;
-        return '<tr><td><b>'+esc(c)+'</b></td><td class="num mono">'+nfmt0(g.length)+'</td><td class="num mono">'+(b!=null?K.f(b):'–')+'</td><td class="num mono" style="font-weight:700">'+(a!=null?K.f(a):'–')+'</td><td class="num mono '+hTone(k,dd)+'" style="font-weight:800">'+hDtxt(k,dd)+'</td>'
-          + '<td><div class="bd-mini"><i style="width:'+sh.toFixed(1)+'%;background:'+col+'"></i></div></td></tr>'; }).join('');
-    }
-    const kk = HKO.filter(x => HK[x].site);
-    $('hyDistLg').innerHTML = '<span><i style="background:'+css('--good')+'"></i>Better</span><span><i style="background:'+css('--crit')+'"></i>Worse</span><span><i style="background:'+css('--line')+'"></i>No change / no value</span>';
-    $('hyDist').innerHTML = kk.map(x => { let b=0, w=0;
-      R.forEach(r => { const dd = hDelta(x, hSiteVal(r,x,C.cur), hSiteVal(r,x,C.base)); if (dd==null || Math.abs(dd)<1e-9) return; if (hBetter(x,dd)) b++; else w++; });
-      const n = R.length, o = n-b-w, seg = (v,c,fg) => { const p = v/n*100; return '<i style="flex-basis:'+p.toFixed(2)+'%;background:'+c+(fg?';color:var(--fg)':'')+'" title="'+nfmt0(v)+' sites">'+(p>=9?Math.round(p)+'%':'')+'</i>'; };
-      return '<div class="r'+(x===k?' on':'')+'"><span>'+HK[x].s+'</span><div class="tr-bar">'+seg(b,css('--good'))+seg(w,css('--crit'))+seg(o,css('--line'),1)+'</div></div>'; }).join('');
-    $('hyDistNote').textContent = 'Each site compared with itself, ' + C.cl + ' vs ' + C.bl + ' · ' + nfmt0(R.length) + ' site' + (R.length>1?'s':'') + (K.site ? '' : ' · fuel and power units are not kept per site in the tracker');
-  }
-  const nfmt0 = v => v==null ? '–' : Math.round(v).toLocaleString('en-US');
-  document.addEventListener('click', e => {
-    const a = e.target.closest('#p-hier [data-hk]'); if (a) { H.k = a.dataset.hk; drawHier(); return; }
-    const m = e.target.closest('#p-hier [data-hm]'); if (m) { H.cmp = m.dataset.hm; drawHier(); }
-  });
-  let hqT = 0; document.addEventListener('input', e => { if (e.target && e.target.id==='hyQ') { H.q = e.target.value; clearTimeout(hqT); hqT = setTimeout(drawHier, 220); } });
   function drawBreak(){
     drawTrRev();
     const rows = [CEN].concat(REG);
@@ -1001,7 +836,7 @@ body{background-image:
   }
 
   /* ================================================================ IMPACT: cause -> effect */
-  const TABS = ['break','action','three_yr','hier'];
+  const TABS = ['break','action','three_yr'];
   function setTab(t){
     state.tab = t;
     TABS.forEach(x => { $('p-'+x).hidden = x!==t; });
@@ -1012,8 +847,7 @@ body{background-image:
   function drawTab(){
     if (state.tab==='break') drawBreak();
     else if (state.tab==='action') drawAction();
-    else if (state.tab==='three_yr') drawThreeYr();
-    else if (state.tab==='hier') drawHier();
+    else if (state.tab==='three_yr' && window.drawThreeYr) window.drawThreeYr();
   }
   function renderAll(){ drawFilters(); drawKpis(); drawTab(); }
 
@@ -1046,6 +880,7 @@ body{background-image:
 <script>
 (function(){
   'use strict';
+  /* 3-Year story: Oct-24 .. Oct-26 from the Tracker sheet (multiyear.json). Every value is a mean over site-month cells. */
   const el = document.getElementById('multi-year-json-data');
   if (!el) return;
   const MY = JSON.parse(el.textContent);
@@ -1053,45 +888,46 @@ body{background-image:
   const MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
   const YC = { y24:'#8795AF', y25:'#3987e5', y26:'#199e70' };
   const PAL = ['#3987e5','#d95926','#199e70','#c98500','#d55181','#7C6CFF','#0ca30c'];
-  const GOOD = '#0ca30c', BAD = '#d03b3b';
-  // good: +1 = higher is better, -1 = lower is better.  d: decimals.  pp: change shown in percentage points.
+  // good: +1 higher is better, -1 lower is better · d: decimals · dif: change = difference (value is already a %)
   const MET = {
     rev:  { n:'Revenue / site / month', s:'Revenue', u:'PKR', d:0, good:1,  col:'#d55181' },
-    avl:  { n:'Cell availability',      s:'Availability', u:'%', d:2, good:1, col:'#3987e5', pp:true },
-    ls:   { n:'Load shedding',          s:'Load shedding', u:'hrs', d:2, good:-1, col:'#c98500' },
-    voice:{ n:'Voice traffic',          s:'Voice', u:'Erl/site/d', d:1, good:1, col:'#d95926' },
     data: { n:'Data traffic',           s:'Data', u:'GB/site/d', d:1, good:1, col:'#199e70' },
+    voice:{ n:'Voice traffic',          s:'Voice', u:'Erl/site/d', d:1, good:1, col:'#d95926' },
+    avl:  { n:'Cell availability',      s:'Availability', u:'%', d:2, good:1, col:'#3987e5', dif:true },
+    ls:   { n:'Load shedding',          s:'Load shedding', u:'hrs', d:2, good:-1, col:'#c98500' },
     units:{ n:'Power units / site / month', s:'Power units', u:'units', d:0, good:-1, col:'#008300' },
-    fuel: { n:'Fuel, DG sites',         s:'Fuel (DG sites)', u:'L/day', d:1, good:-1, col:'#7C6CFF' }
+    fuel: { n:'Fuel, DG sites',         s:'Fuel (DG)', u:'L/day', d:1, good:-1, col:'#7C6CFF' }
   };
-  const ORDER = ['rev','avl','data','voice','ls','units','fuel'];
+  const ORDER = ['rev','data','voice','avl','ls','units','fuel'];
+  const CORE = ['avl','ls','voice','data','rev'];
   const $ = id => document.getElementById(id);
-  const mSel = $('yr3-metric'), sSel = $('yr3-sort'), fSel = $('yr3-fault-sel');
+  const mSel = $('yr3-metric'), xSel = $('y3X'), ySel = $('y3Y');
+  let corrMode = 'grid';
 
+  const cv = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+  const GOOD = () => cv('--good') || '#0ca30c', BAD = () => cv('--crit') || '#d03b3b';
   function nfmt(v, d){ return (v === null || v === undefined || Number.isNaN(Number(v))) ? '–' : Number(v).toLocaleString('en-US', { minimumFractionDigits:d, maximumFractionDigits:d }); }
   function esc(x){ return String(x === null || x === undefined ? '–' : x).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
   function dark(){ return document.documentElement.getAttribute('data-theme') !== 'light'; }
   function isOpen(){ const p = $('p-three_yr'); return p && !p.hidden; }
   function activeRegion(){ const b = document.querySelector('#filters [data-region][aria-pressed="true"]'); return b ? b.dataset.region : 'All'; }
 
-  // change between two values: percentage points for availability, % for everything else
+  function vf(m, v){
+    if (v === null || v === undefined) return '–';
+    if (m === 'rev') return v >= 1e6 ? (v / 1e6).toFixed(2) + 'M' : (v / 1000).toFixed(1) + 'K';
+    if (m === 'avl') return v.toFixed(2) + '%';
+    return nfmt(v, MET[m].d);
+  }
   function delta(m, a, b){
     if (a === null || a === undefined || b === null || b === undefined) return null;
-    return MET[m].pp ? (b - a) : (a ? (b - a) / Math.abs(a) * 100 : null);
+    return MET[m].dif ? (b - a) : (a ? (b - a) / Math.abs(a) * 100 : null);
   }
-  function dtxt(m, dv){ if (dv === null) return '–'; return (dv >= 0 ? '+' : '') + dv.toFixed(MET[m].pp ? 2 : 1) + (MET[m].pp ? ' pp' : '%'); }
-  function dcls(m, dv){ if (dv === null || Math.abs(dv) < (MET[m].pp ? 0.005 : 0.05)) return ''; return dv * MET[m].good > 0 ? 'up' : 'dn'; }
-  function dspan(m, dv){ return '<span class="mono ' + dcls(m, dv) + '">' + dtxt(m, dv) + '</span>'; }
-
-  function spark(arr, color){
-    const pts = arr.map((v, i) => [i, v]).filter(p => p[1] !== null && p[1] !== undefined);
-    if (pts.length < 2) return '';
-    const lo = Math.min.apply(null, pts.map(p => p[1])), hi = Math.max.apply(null, pts.map(p => p[1])), rg = (hi - lo) || 1;
-    const W = 96, H = 24;
-    const d = pts.map((p, k) => (k ? 'L' : 'M') + (p[0] / (arr.length - 1) * W).toFixed(1) + ' ' + (H - 2 - (p[1] - lo) / rg * (H - 4)).toFixed(1)).join(' ');
-    const last = pts[pts.length - 1];
-    return '<svg width="' + W + '" height="' + H + '" viewBox="0 0 ' + W + ' ' + H + '" aria-hidden="true"><path d="' + d + '" fill="none" stroke="' + color + '" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="' + (last[0] / (arr.length - 1) * W).toFixed(1) + '" cy="' + (H - 2 - (last[1] - lo) / rg * (H - 4)).toFixed(1) + '" r="2.4" fill="' + color + '"/></svg>';
-  }
+  function dtxt(m, dv){ if (dv === null || dv === undefined) return '–'; const t = dv.toFixed(MET[m].dif ? 2 : 1); return (/^-0\.0+$/.test(t) ? t.slice(1) : (dv >= 0 ? '+' : '') + t) + '%'; }
+  function tone(m, dv){ if (dv === null || dv === undefined || Math.abs(dv) < (MET[m].dif ? 0.005 : 0.05)) return ''; return dv * MET[m].good > 0 ? 'up' : 'dn'; }
+  function dspan(m, dv){ return '<span class="mono ' + tone(m, dv) + '" style="font-weight:800">' + dtxt(m, dv) + '</span>'; }
+  const tcol = (m, dv) => tone(m, dv) === 'up' ? GOOD() : tone(m, dv) === 'dn' ? BAD() : '#8795AF';
+  const names = ks => ks.map(k => MET[k].s).join(', ');
+  const li = (c, html) => '<li style="--c:' + c + '"><span>' + html + '</span></li>';
 
   function renderApex(id, opts){
     const host = $(id);
@@ -1114,48 +950,51 @@ body{background-image:
     ch.render();
   }
 
-  if (fSel && Array.isArray(MY.fault_sheets)) {
-    fSel.innerHTML = MY.fault_sheets.map((f, i) => '<option value="' + i + '">' + esc(f.sheet) + ' (' + f.row_count + ')</option>').join('');
-    fSel.addEventListener('change', () => { if (isOpen()) drawFaultTable(); });
-  }
-  [mSel, sSel].forEach(s => s && s.addEventListener('change', () => { if (isOpen()) drawThreeYr(); }));
-
   function scopeData(){
     const r = activeRegion();
-    if (r === 'All') return { name:'Central (all sub-regions)', short:'Central', kpi:MY.network, sites:MY.total_sites, region:null };
+    const cen = { name:'Central', kpi:MY.network, sites:MY.total_sites, region:null };
+    if (r === 'All') return cen;
     const f = MY.regions.find(x => x.name === r);
-    return f ? { name:f.name, short:f.name, kpi:f.kpi, sites:f.sites, region:f.name } : { name:'Central (all sub-regions)', short:'Central', kpi:MY.network, sites:MY.total_sites, region:null };
+    return f ? { name:f.name, kpi:f.kpi, sites:f.sites, region:f.name } : cen;
+  }
+  const gridsIn = sc => MY.grids.filter(g => !sc.region || g.region === sc.region);
+  const ytd = (k, m) => delta(m, k[m].jan_oct25, k[m].jan_oct26);
+
+  /* ---------- headline ---------- */
+  function drawHead(sc){
+    const two = m => delta(m, sc.kpi[m].oct24, sc.kpi[m].oct26);
+    $('y3H').innerHTML = esc(sc.name) + ' · Oct-24 → Oct-26: revenue <b>' + dtxt('rev', two('rev')) + '</b>, data <b>' + dtxt('data', two('data')) + '</b>, availability <b>' + vf('avl', sc.kpi.avl.oct24) + ' → ' + vf('avl', sc.kpi.avl.oct26) + '</b>';
+    $('y3S').textContent = nfmt(sc.sites, 0) + ' sites · ' + LAB[0] + ' to ' + LAB[LAB.length - 1] + ' · ' + LAB.length + ' months';
   }
 
-  /* ---------- 1. headline minis + scorecard ---------- */
-  function drawTop(sc){
-    $('yr3-scope-note').textContent = sc.name + ' · ' + nfmt(sc.sites, 0) + ' sites';
-    const minis = ['rev','avl','data','voice','ls','units'].map(m => {
-      const k = sc.kpi[m], cfg = MET[m], two = delta(m, k.oct24, k.oct26);
-      return '<div class="mc" style="--c:' + cfg.col + '"><span class="l">' + cfg.s + ' · 2-year</span>'
-        + '<span class="v ' + dcls(m, two) + '">' + dtxt(m, two) + '</span>'
-        + '<span class="s">Oct-24 ' + nfmt(k.oct24, cfg.d) + ' → Oct-26 ' + nfmt(k.oct26, cfg.d) + '</span></div>';
-    }).join('');
-    $('yr3-minis').innerHTML = minis;
-
-    const rows = ORDER.map(m => {
-      const k = sc.kpi[m], cfg = MET[m];
-      const yoy = delta(m, k.oct25, k.oct26), two = delta(m, k.oct24, k.oct26), ytd = delta(m, k.jan_oct25, k.jan_oct26);
-      return '<tr><td><b>' + cfg.n + '</b> <span style="color:var(--faint)">' + cfg.u + '</span></td>'
-        + '<td class="num mono">' + nfmt(k.oct24, cfg.d) + '</td><td class="num mono">' + nfmt(k.oct25, cfg.d) + '</td><td class="num mono"><b>' + nfmt(k.oct26, cfg.d) + '</b></td>'
-        + '<td class="num">' + dspan(m, yoy) + '</td><td class="num">' + dspan(m, two) + '</td><td class="num">' + dspan(m, ytd) + '</td>'
-        + '<td>' + spark(k.series, cfg.col) + '</td></tr>';
-    }).join('');
-    $('yr3-score').innerHTML = '<table><thead><tr><th>KPI</th><th class="num">Oct-24</th><th class="num">Oct-25</th><th class="num">Oct-26</th><th class="num">vs Oct-25</th><th class="num">vs Oct-24</th><th class="num">Jan–Oct YoY</th><th>25 months</th></tr></thead><tbody>' + rows + '</tbody></table>';
+  /* ---------- 01 three Octobers ---------- */
+  function slope(vals, col){
+    const W = 100, H = 44, pts = vals.map((v, i) => [i, v]).filter(p => p[1] !== null && p[1] !== undefined);
+    if (pts.length < 2) return '<svg viewBox="0 0 100 44"></svg>';
+    const lo = Math.min.apply(null, pts.map(p => p[1])), hi = Math.max.apply(null, pts.map(p => p[1])), rg = (hi - lo) || 1;
+    const X = i => 6 + i * (W - 12) / 2, Y = v => H - 7 - (v - lo) / rg * (H - 14);
+    const d = pts.map((p, k) => (k ? 'L' : 'M') + X(p[0]).toFixed(1) + ' ' + Y(p[1]).toFixed(1)).join(' ');
+    return '<svg viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none" aria-hidden="true">'
+      + '<path d="' + d + ' L' + X(pts[pts.length - 1][0]).toFixed(1) + ' ' + H + ' L' + X(pts[0][0]).toFixed(1) + ' ' + H + 'Z" fill="' + col + '" opacity=".12"/>'
+      + '<path d="' + d + '" fill="none" stroke="' + col + '" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>'
+      + pts.map((p, k) => '<circle cx="' + X(p[0]).toFixed(1) + '" cy="' + Y(p[1]).toFixed(1) + '" r="' + (k === pts.length - 1 ? 3.6 : 2.6) + '" fill="' + col + '" vector-effect="non-scaling-stroke"/>').join('') + '</svg>';
   }
-
-  /* ---------- 2. same month, three years ---------- */
+  function drawTiles(sc, sel){
+    $('y3Tiles').innerHTML = ORDER.map(m => {
+      const k = sc.kpi[m], c = MET[m], y = delta(m, k.oct25, k.oct26), t = delta(m, k.oct24, k.oct26);
+      return '<div class="y3-t' + (m === sel ? ' on' : '') + '" data-y3k="' + m + '" style="--c:' + c.col + '" title="' + esc(c.n) + '">'
+        + '<div class="l">' + esc(c.s) + '</div><div class="v">' + vf(m, k.oct26) + '<small>' + esc(m === 'avl' ? '' : c.u) + '</small></div>'
+        + slope([k.oct24, k.oct25, k.oct26], c.col)
+        + '<div class="y3-yrs"><span>Oct-24<b>' + vf(m, k.oct24) + '</b></span><span>Oct-25<b>' + vf(m, k.oct25) + '</b></span><span>Oct-26<b>' + vf(m, k.oct26) + '</b></span></div>'
+        + '<div class="y3-chg"><span class="' + tone(m, y) + '">' + dtxt(m, y) + '<i>1 yr</i></span><span class="' + tone(m, t) + '">' + dtxt(m, t) + '<i>2 yrs</i></span></div></div>';
+    }).join('');
+  }
   function drawOverlay(sc, m){
     const cfg = MET[m], s = sc.kpi[m].series;
     const y24 = MON.map((_, i) => i >= 9 ? s[i - 9] : null);
     const y25 = MON.map((_, i) => s[3 + i]);
     const y26 = MON.map((_, i) => i <= 9 ? s[15 + i] : null);
-    $('yr3-ov-sub').textContent = cfg.n + ' · ' + sc.short;
+    $('yr3-ov-sub').textContent = cfg.n + ' · ' + sc.name;
     renderApex('yr3-overlay', {
       chart:{ type:'line', height:330 },
       series:[{ name:'2024', data:y24 }, { name:'2025', data:y25 }, { name:'2026', data:y26 }],
@@ -1163,199 +1002,296 @@ body{background-image:
       stroke:{ width:[3, 3, 3.5], curve:'smooth' },
       markers:{ size:[5, 4, 4], strokeWidth:0 },
       xaxis:{ categories:MON, axisBorder:{ show:false } },
-      yaxis:{ labels:{ formatter: v => nfmt(v, cfg.d) } },
+      yaxis:{ labels:{ formatter: v => vf(m, v) } },
       tooltip:{ shared:true, y:{ formatter: v => v === null || v === undefined ? '–' : nfmt(v, cfg.d) } }
     });
   }
+  function drawIns1(sc, m){
+    const two = ORDER.map(k => ({ k, d:delta(k, sc.kpi[k].oct24, sc.kpi[k].oct26) }));
+    const up = two.filter(x => tone(x.k, x.d) === 'up').map(x => x.k), dn = two.filter(x => tone(x.k, x.d) === 'dn').map(x => x.k);
+    const rel = two.filter(x => !MET[x.k].dif && x.d !== null);
+    const big = rel.slice().sort((a, b) => b.d * MET[b.k].good - a.d * MET[a.k].good)[0], low = rel.slice().sort((a, b) => a.d * MET[a.k].good - b.d * MET[b.k].good)[0];
+    const k = sc.kpi[m], s = k.series, ok = s.map((v, i) => [v, i]).filter(p => p[0] !== null);
+    const hi = ok.reduce((a, b) => b[0] > a[0] ? b : a), lo = ok.reduce((a, b) => b[0] < a[0] ? b : a);
+    const out = [];
+    if (up.length) out.push(li(GOOD(), '<b>Better in two years:</b> ' + esc(names(up))));
+    if (dn.length) out.push(li(BAD(), '<b>Worse in two years:</b> ' + esc(names(dn))));
+    if (big) out.push(li(MET[big.k].col, '<b>Most improved:</b> ' + esc(MET[big.k].s) + ' ' + dtxt(big.k, big.d) + ' · <b>most declined:</b> ' + esc(MET[low.k].s) + ' ' + dtxt(low.k, low.d)));
+    out.push(li(MET[m].col, '<b>' + esc(MET[m].s) + ', Oct–Dec:</b> ' + vf(m, k.q4_24) + ' (2024) → ' + vf(m, k.q4_25) + ' (2025), ' + dspan(m, delta(m, k.q4_24, k.q4_25))));
+    out.push(li(MET[m].col, '<b>Highest month:</b> ' + LAB[hi[1]] + ' ' + vf(m, hi[0]) + ' · <b>lowest:</b> ' + LAB[lo[1]] + ' ' + vf(m, lo[0])));
+    $('y3Ins1').innerHTML = out.join('');
+  }
 
-  function drawOctRegion(m){
-    const cfg = MET[m], rows = [{ name:'Central', kpi:MY.network }].concat(MY.regions);
-    renderApex('yr3-oct-region', {
+  /* ---------- 02 January to October ---------- */
+  function drawYtd(sc){
+    const rows = ORDER.map(m => ({ m, d:ytd(sc.kpi, m) }));
+    renderApex('y3Ytd', {
       chart:{ type:'bar', height:330 },
-      series:[{ name:'Oct-24', data:rows.map(r => r.kpi[m].oct24) }, { name:'Oct-25', data:rows.map(r => r.kpi[m].oct25) }, { name:'Oct-26', data:rows.map(r => r.kpi[m].oct26) }],
-      colors:[YC.y24, YC.y25, YC.y26],
-      plotOptions:{ bar:{ borderRadius:3, columnWidth:'72%' } },
-      xaxis:{ categories:rows.map(r => r.name), axisBorder:{ show:false }, labels:{ rotate:-30, style:{ fontSize:'11px' } } },
-      yaxis:{ min: cfg.pp ? 96 : undefined, labels:{ formatter: v => nfmt(v, cfg.pp ? 1 : cfg.d) } },
-      tooltip:{ y:{ formatter: v => nfmt(v, cfg.d) } }
+      series:[{ name:'Jan–Oct 26 vs 25', data:rows.map(r => r.d === null ? null : +r.d.toFixed(2)) }],
+      plotOptions:{ bar:{ horizontal:true, distributed:true, borderRadius:4, barHeight:'58%' } },
+      colors: rows.map(r => tcol(r.m, r.d)),
+      legend:{ show:false },
+      dataLabels:{ enabled:true, formatter:(v, o) => dtxt(rows[o.dataPointIndex].m, v), style:{ fontSize:'11.5px', fontWeight:700 }, offsetX:4 },
+      xaxis:{ categories:rows.map(r => MET[r.m].s), labels:{ formatter: v => (+v).toFixed(0) + '%' } },
+      tooltip:{ custom: ({ dataPointIndex }) => { const r = rows[dataPointIndex], k = sc.kpi[r.m];
+        return '<div class="tt"><b>' + esc(MET[r.m].n) + '</b><br><span>Jan–Oct 25</span> ' + vf(r.m, k[r.m].jan_oct25) + '<br><span>Jan–Oct 26</span> ' + vf(r.m, k[r.m].jan_oct26) + '<br>' + dtxt(r.m, r.d) + '</div>'; } }
+    });
+    $('y3YtdTbl').innerHTML = '<thead><tr><th>KPI</th><th class="num">Jan–Oct 25</th><th class="num">Jan–Oct 26</th><th class="num">Change</th></tr></thead><tbody>'
+      + rows.map(r => '<tr><td><b>' + esc(MET[r.m].s) + '</b> <span style="color:var(--faint)">' + esc(MET[r.m].u) + '</span></td><td class="num mono">' + vf(r.m, sc.kpi[r.m].jan_oct25) + '</td><td class="num mono"><b>' + vf(r.m, sc.kpi[r.m].jan_oct26) + '</b></td><td class="num">' + dspan(r.m, r.d) + '</td></tr>').join('') + '</tbody>';
+    const up = rows.filter(r => tone(r.m, r.d) === 'up').length, dn = rows.filter(r => tone(r.m, r.d) === 'dn').length;
+    $('y3YtdStrip').innerHTML = '<span style="--c:' + GOOD() + '"><b>' + up + '</b> KPIs better</span><span style="--c:' + BAD() + '"><b>' + dn + '</b> KPIs worse</span>';
+  }
+  function drawMon(sc, m){
+    const s = sc.kpi[m].series, d = MON.slice(0, 10).map((_, i) => delta(m, s[3 + i], s[15 + i]));
+    const better = d.filter(v => tone(m, v) === 'up').length;
+    $('y3MonSub').textContent = MET[m].s + ' · 2026 vs 2025 · ' + better + ' of 10 months better';
+    renderApex('y3Mon', {
+      chart:{ type:'bar', height:330 },
+      series:[{ name:'2026 vs 2025', data:d.map(v => v === null ? null : +v.toFixed(2)) }],
+      plotOptions:{ bar:{ distributed:true, borderRadius:4, columnWidth:'58%' } },
+      colors: d.map(v => tcol(m, v)),
+      legend:{ show:false },
+      dataLabels:{ enabled:true, formatter: v => dtxt(m, v), style:{ fontSize:'10.5px', fontWeight:700 }, offsetY:-2 },
+      xaxis:{ categories:MON.slice(0, 10), axisBorder:{ show:false } },
+      yaxis:{ labels:{ formatter: v => (+v).toFixed(MET[m].dif ? 1 : 0) + '%' } },
+      tooltip:{ custom: ({ dataPointIndex:i }) => '<div class="tt"><b>' + MON[i] + '</b> · ' + esc(MET[m].s) + '<br><span>2025</span> ' + vf(m, s[3 + i]) + '<br><span>2026</span> ' + vf(m, s[15 + i]) + '<br>' + dtxt(m, d[i]) + '</div>' }
     });
   }
-
-  /* ---------- 3. sub-region story ---------- */
-  function drawTraj(m){
-    const cfg = MET[m];
-    renderApex('yr3-traj', {
-      chart:{ type:'line', height:340 },
-      series: MY.regions.map(r => ({ name:r.name, data:r.kpi[m].series })),
-      colors: PAL,
-      stroke:{ width:2.4, curve:'smooth' },
-      markers:{ size:0, hover:{ size:5 } },
-      xaxis:{ categories:LAB, tickAmount:12, axisBorder:{ show:false }, labels:{ rotate:-45, style:{ fontSize:'10.5px' } } },
-      yaxis:{ labels:{ formatter: v => nfmt(v, cfg.pp ? 1 : cfg.d) } },
-      tooltip:{ shared:true, y:{ formatter: v => nfmt(v, cfg.d) } }
-    });
-  }
-
   function drawHeat(){
-    const regs = MY.regions, mets = ORDER;
-    const raw = {}, score = {};
-    regs.concat([{ name:'Central', kpi:MY.network }]).forEach(r => {
-      raw[r.name] = mets.map(m => delta(m, r.kpi[m].jan_oct25, r.kpi[m].jan_oct26));
-    });
-    const maxAbs = mets.map((m, j) => Math.max.apply(null, Object.keys(raw).map(k => Math.abs(raw[k][j] || 0))) || 1);
-    const names = ['Central'].concat(regs.map(r => r.name));
-    const series = names.map(n => ({
-      name:n,
-      data: mets.map((m, j) => ({ x:MET[m].s, y: raw[n][j] === null ? null : Math.round(raw[n][j] * MET[m].good / maxAbs[j] * 100) }))
-    })).reverse();
+    const mets = ORDER, raw = {};
+    const rows = [{ name:'Central', kpi:MY.network }].concat(MY.regions);
+    rows.forEach(r => { raw[r.name] = mets.map(m => ytd(r.kpi, m)); });
+    const maxAbs = mets.map((m, j) => Math.max.apply(null, rows.map(r => Math.abs(raw[r.name][j] || 0))) || 1);
+    const series = rows.map(r => ({ name:r.name, data:mets.map((m, j) => ({ x:MET[m].s, y: raw[r.name][j] === null ? null : Math.round(raw[r.name][j] * MET[m].good / maxAbs[j] * 100) })) })).reverse();
     renderApex('yr3-heat', {
-      chart:{ type:'heatmap', height:340 },
+      chart:{ type:'heatmap', height:330 },
       series:series,
       plotOptions:{ heatmap:{ radius:4, enableShades:false, colorScale:{ ranges:[
         { from:-100, to:-61, color:'#b02a2a', name:'Much worse' }, { from:-60, to:-21, color:'#d96a5a', name:'Worse' },
         { from:-20, to:20, color:'#5f6f8f', name:'Flat' },
         { from:21, to:60, color:'#4aa86a', name:'Better' }, { from:61, to:100, color:'#0c8a2e', name:'Much better' } ] } } },
       dataLabels:{ enabled:true, style:{ fontSize:'11px', fontWeight:600, colors:['#fff'] },
-        formatter: (val, o) => { const n = series[o.seriesIndex].name, j = o.dataPointIndex; const dv = raw[n][j]; return dv === null ? '–' : (dv >= 0 ? '+' : '') + dv.toFixed(MET[mets[j]].pp ? 2 : 1) + (MET[mets[j]].pp ? 'pp' : '%'); } },
-      tooltip:{ custom: ({ seriesIndex, dataPointIndex }) => { const n = series[seriesIndex].name, m = mets[dataPointIndex], dv = raw[n][dataPointIndex];
-        return '<div class="tt"><b>' + esc(n) + '</b> · ' + MET[m].n + '<br><span>Jan–Oct 25 → 26:</span> ' + dtxt(m, dv) + '</div>'; } },
+        formatter: (val, o) => dtxt(mets[o.dataPointIndex], raw[series[o.seriesIndex].name][o.dataPointIndex]) },
+      tooltip:{ custom: ({ seriesIndex, dataPointIndex }) => { const n = series[seriesIndex].name, m = mets[dataPointIndex], r = rows.find(x => x.name === n);
+        return '<div class="tt"><b>' + esc(n) + '</b> · ' + esc(MET[m].n) + '<br><span>Jan–Oct 25</span> ' + vf(m, r.kpi[m].jan_oct25) + '<br><span>Jan–Oct 26</span> ' + vf(m, r.kpi[m].jan_oct26) + '<br>' + dtxt(m, raw[n][dataPointIndex]) + '</div>'; } },
       legend:{ show:true, position:'bottom' },
       xaxis:{ labels:{ style:{ fontSize:'11px' } } }
     });
   }
 
-  /* ---------- 4. where to act ---------- */
-  function drawQuad(sc){
-    const grids = MY.grids.filter(g => !sc.region || g.region === sc.region);
-    const regs = Array.from(new Set(grids.map(g => g.region))).sort();
-    const pts = {};
-    grids.forEach(g => {
-      const a = g.kpi.avl, r = g.kpi.rev;
-      const x = delta('avl', a.jan_oct25, a.jan_oct26), y = delta('rev', r.jan_oct25, r.jan_oct26);
-      if (x === null || y === null) return;
-      (pts[g.region] = pts[g.region] || []).push({ x:+x.toFixed(3), y:+y.toFixed(2), g:g });
+  /* ---------- 03 Q3 to October ---------- */
+  function drawQ3(sc){
+    const rows = ORDER.map(m => { const k = sc.kpi[m]; return { m, a:delta(m, k.q3_25, k.oct25), b:delta(m, k.q3_26, k.oct26), q:delta(m, k.q3_25, k.q3_26) }; });
+    renderApex('y3Q3', {
+      chart:{ type:'bar', height:330 },
+      series:[{ name:'Q3-25 → Oct-25', data:rows.map(r => r.a === null ? null : +r.a.toFixed(2)) }, { name:'Q3-26 → Oct-26', data:rows.map(r => r.b === null ? null : +r.b.toFixed(2)) }],
+      colors:[YC.y25, YC.y26],
+      plotOptions:{ bar:{ borderRadius:3, columnWidth:'68%' } },
+      xaxis:{ categories:rows.map(r => MET[r.m].s), axisBorder:{ show:false }, labels:{ style:{ fontSize:'11px' } } },
+      yaxis:{ labels:{ formatter: v => (+v).toFixed(0) + '%' } },
+      annotations:{ yaxis:[{ y:0, borderColor:'#8795AF' }] },
+      tooltip:{ custom: ({ dataPointIndex:i, seriesIndex:j }) => { const r = rows[i], k = sc.kpi[r.m], yy = j ? '26' : '25';
+        return '<div class="tt"><b>' + esc(MET[r.m].n) + '</b> · 20' + yy + '<br><span>Q3 (Jul–Sep)</span> ' + vf(r.m, k['q3_' + yy]) + '<br><span>October</span> ' + vf(r.m, k['oct' + yy]) + '<br>' + dtxt(r.m, j ? r.b : r.a) + '</div>'; } }
     });
-    const series = regs.filter(r => pts[r]).map(r => ({ name:r, data:pts[r].map(p => [p.x, p.y]) }));
-    renderApex('yr3-quad', {
-      chart:{ type:'scatter', height:380, zoom:{ enabled:false } },
-      series:series,
-      colors:PAL,
-      markers:{ size:8, strokeWidth:0, hover:{ sizeOffset:3 } },
-      xaxis:{ type:'numeric', tickAmount:8, title:{ text:'Availability change (pp)' }, labels:{ formatter: v => (+v).toFixed(2) } },
-      yaxis:{ title:{ text:'Revenue change (%)' }, labels:{ formatter: v => (+v).toFixed(0) } },
-      annotations:{ xaxis:[{ x:0, borderColor:'#8795AF', strokeDashArray:4 }], yaxis:[{ y:0, borderColor:'#8795AF', strokeDashArray:4 }] },
-      tooltip:{ custom: ({ seriesIndex, dataPointIndex }) => {
-        const nm = series[seriesIndex].name, p = pts[nm][dataPointIndex], g = p.g;
-        return '<div class="tt"><b>' + esc(g.name) + '</b> · ' + esc(g.region) + ' · ' + g.sites + ' sites<br><span>Availability</span> ' + nfmt(g.kpi.avl.jan_oct25, 2) + ' → ' + nfmt(g.kpi.avl.jan_oct26, 2) + ' (' + dtxt('avl', p.x) + ')<br><span>Revenue</span> ' + nfmt(g.kpi.rev.jan_oct25, 0) + ' → ' + nfmt(g.kpi.rev.jan_oct26, 0) + ' (' + dtxt('rev', p.y) + ')</div>'; } }
+    $('y3Q3Tbl').innerHTML = '<thead><tr><th>KPI</th><th class="num">Q3-25</th><th class="num">Oct-25</th><th class="num">Q3-26</th><th class="num">Oct-26</th><th class="num">Q3-26 vs Q3-25</th></tr></thead><tbody>'
+      + rows.map(r => { const k = sc.kpi[r.m];
+        return '<tr><td><b>' + esc(MET[r.m].s) + '</b></td><td class="num mono">' + vf(r.m, k.q3_25) + '</td><td class="num mono">' + vf(r.m, k.oct25) + ' ' + dspan(r.m, r.a) + '</td><td class="num mono">' + vf(r.m, k.q3_26) + '</td><td class="num mono"><b>' + vf(r.m, k.oct26) + '</b> ' + dspan(r.m, r.b) + '</td><td class="num">' + dspan(r.m, r.q) + '</td></tr>'; }).join('') + '</tbody>';
+    return rows;
+  }
+  function drawQ3Reg(sc, m, rows){
+    const regs = [{ name:'Central', kpi:MY.network }].concat(MY.regions);
+    const a = regs.map(r => delta(m, r.kpi[m].q3_25, r.kpi[m].oct25)), b = regs.map(r => delta(m, r.kpi[m].q3_26, r.kpi[m].oct26));
+    $('y3Q3RegSub').textContent = MET[m].s;
+    renderApex('y3Q3Reg', {
+      chart:{ type:'bar', height:330 },
+      series:[{ name:'Q3-25 → Oct-25', data:a.map(v => v === null ? null : +v.toFixed(2)) }, { name:'Q3-26 → Oct-26', data:b.map(v => v === null ? null : +v.toFixed(2)) }],
+      colors:[YC.y25, YC.y26],
+      plotOptions:{ bar:{ borderRadius:3, columnWidth:'66%' } },
+      xaxis:{ categories:regs.map(r => r.name), axisBorder:{ show:false } },
+      yaxis:{ labels:{ formatter: v => (+v).toFixed(MET[m].dif ? 1 : 0) + '%' } },
+      annotations:{ yaxis:[{ y:0, borderColor:'#8795AF' }] },
+      tooltip:{ shared:true, intersect:false, y:{ formatter: v => dtxt(m, v) } }
     });
+    const k = sc.kpi[m], up = rows.filter(r => tone(r.m, r.b) === 'up').map(r => r.m), dn = rows.filter(r => tone(r.m, r.b) === 'dn').map(r => r.m);
+    const sub = MY.regions.map((r, i) => ({ n:r.name, d:b[i + 1] })).filter(x => x.d !== null).sort((x, y) => (y.d - x.d) * MET[m].good);
+    const out = [];
+    if (up.length) out.push(li(GOOD(), '<b>Oct-26 better than Q3-26:</b> ' + esc(names(up))));
+    if (dn.length) out.push(li(BAD(), '<b>Oct-26 worse than Q3-26:</b> ' + esc(names(dn))));
+    out.push(li(MET[m].col, '<b>' + esc(MET[m].s) + ', Q3 → Oct:</b> 2025 ' + dspan(m, delta(m, k.q3_25, k.oct25)) + ' · 2026 ' + dspan(m, delta(m, k.q3_26, k.oct26))));
+    out.push(li(MET[m].col, '<b>Q3-26 vs Q3-25:</b> ' + vf(m, k.q3_25) + ' → ' + vf(m, k.q3_26) + ', ' + dspan(m, delta(m, k.q3_25, k.q3_26))));
+    if (sub.length > 1) out.push(li(MET[m].col, '<b>Best Q3 → Oct-26:</b> ' + esc(sub[0].n) + ' ' + dspan(m, sub[0].d) + ' · <b>weakest:</b> ' + esc(sub[sub.length - 1].n) + ' ' + dspan(m, sub[sub.length - 1].d)));
+    $('y3Ins3').innerHTML = out.join('');
   }
 
+  /* ---------- 04 impact ---------- */
+  function drawPulse(sc){
+    const a = sc.kpi.avl.series, l = sc.kpi.ls.series;
+    const lows = a.map((v, i) => [v, i]).filter(p => p[0] !== null).sort((x, y) => x[0] - y[0]).slice(0, 2);
+    $('y3PulseSub').textContent = sc.name + ' · 25 months';
+    const av = a.filter(v => v !== null), lv = l.filter(v => v !== null);
+    const aLo = Math.floor(Math.min.apply(null, av) - 0.3), aHi = Math.ceil(Math.max.apply(null, av) + 0.1), lLo = Math.max(0, Math.floor(Math.min.apply(null, lv) - 0.5)), lHi = Math.ceil(Math.max.apply(null, lv) + 0.5);
+    renderApex('y3Pulse', {
+      chart:{ type:'line', height:330 },
+      series:[{ name:'Availability (%)', data:a }, { name:'Load shedding (hrs)', data:l }],
+      colors:[MET.avl.col, MET.ls.col],
+      stroke:{ width:[3, 2.6], curve:'smooth', dashArray:[0, 4] },
+      markers:{ size:0, hover:{ size:5 } },
+      xaxis:{ categories:LAB, tickAmount:12, axisBorder:{ show:false }, labels:{ rotate:-45, style:{ fontSize:'10.5px' } } },
+      yaxis:[{ title:{ text:'Availability %' }, min:aLo, max:aHi, tickAmount:5, labels:{ formatter: v => (+v).toFixed(1) } }, { opposite:true, title:{ text:'LS hrs' }, min:lLo, max:lHi, tickAmount:5, labels:{ formatter: v => (+v).toFixed(1) } }],
+      annotations:{ points: lows.map((p, k) => ({ x:LAB[p[1]], y:p[0], yAxisIndex:0, marker:{ size:5, fillColor:BAD(), strokeColor:'#fff' }, label:{ text:LAB[p[1]] + ' · ' + p[0].toFixed(2) + '%', offsetY:k ? 40 : -2, borderWidth:0, style:{ background:'transparent', color:BAD(), fontSize:'11px', fontWeight:700 } } })) },
+      tooltip:{ shared:true, y:{ formatter: v => v === null || v === undefined ? '–' : (+v).toFixed(2) } }
+    });
+    return lows;
+  }
+  function drawLs(){
+    const B = MY.ls_bands || [];
+    const lab = n => n.replace('<=', '≤ ').replace('>', '> ').replace('h LS', ' h');
+    $('y3Ls').innerHTML = '<thead><tr><th>LS band</th><th class="num">Sites</th><th class="num">Availability</th><th class="num">Data</th><th class="num">Voice</th><th class="num">Revenue</th><th class="num">Availability vs Oct-25</th><th class="num">Revenue vs Oct-25</th></tr></thead><tbody>'
+      + B.map(b => { const k = b.kpi;
+        return '<tr><td><b>' + esc(lab(b.name)) + '</b> <span style="color:var(--faint)">' + vf('ls', k.ls.oct26) + ' h</span></td><td class="num mono">' + nfmt(b.sites, 0) + '</td><td class="num mono"><b>' + vf('avl', k.avl.oct26) + '</b></td><td class="num mono">' + vf('data', k.data.oct26) + '</td><td class="num mono">' + vf('voice', k.voice.oct26) + '</td><td class="num mono">' + vf('rev', k.rev.oct26) + '</td><td class="num">' + dspan('avl', delta('avl', k.avl.oct25, k.avl.oct26)) + '</td><td class="num">' + dspan('rev', delta('rev', k.rev.oct25, k.rev.oct26)) + '</td></tr>'; }).join('') + '</tbody>';
+    return B;
+  }
+  function drawIns4(sc, lows, B){
+    const out = [], a = sc.kpi.avl.series, l = sc.kpi.ls.series, d = sc.kpi.data.series, r = sc.kpi.rev.series;
+    lows.forEach(p => { const i = p[1]; if (i < 1) return;
+      out.push(li(BAD(), '<b>' + LAB[i] + ':</b> availability ' + vf('avl', a[i - 1]) + ' → ' + vf('avl', a[i]) + ' · LS ' + vf('ls', l[i - 1]) + ' → ' + vf('ls', l[i]) + ' h · data ' + dspan('data', delta('data', d[i - 1], d[i])) + ' · revenue ' + dspan('rev', delta('rev', r[i - 1], r[i])) + ' vs ' + LAB[i - 1]));
+    });
+    if (B.length > 1) { const lo = B[0], hi = B[B.length - 1];
+      out.push(li(MET.ls.col, '<b>' + esc(hi.name.replace('h LS', ' h LS')) + ' vs ' + esc(lo.name.replace('<=', '≤ ').replace('h LS', ' h LS')) + ' (Oct-26):</b> availability ' + vf('avl', hi.kpi.avl.oct26) + ' vs ' + vf('avl', lo.kpi.avl.oct26) + ' · revenue ' + vf('rev', hi.kpi.rev.oct26) + ' vs ' + vf('rev', lo.kpi.rev.oct26)));
+    }
+    const ls = delta('ls', sc.kpi.ls.jan_oct25, sc.kpi.ls.jan_oct26), av = delta('avl', sc.kpi.avl.jan_oct25, sc.kpi.avl.jan_oct26);
+    out.push(li(MET.ls.col, '<b>Jan–Oct 26 vs 25:</b> load shedding ' + vf('ls', sc.kpi.ls.jan_oct25) + ' → ' + vf('ls', sc.kpi.ls.jan_oct26) + ' h (' + dspan('ls', ls) + ') · availability ' + dspan('avl', av)));
+    $('y3Ins4').innerHTML = out.join('');
+  }
   function drawContrib(m){
     const cfg = MET[m];
-    const rows = MY.regions.map(r => {
-      const k = r.kpi[m];
-      return { n:r.name, v:(k.jan_oct26 !== null && k.jan_oct25 !== null) ? (r.sites / MY.total_sites) * (k.jan_oct26 - k.jan_oct25) : 0 };
-    }).sort((a, b) => b.v * cfg.good - a.v * cfg.good);
-    const tot = rows.reduce((a, b) => a + b.v, 0), nt = MY.network[m];
-    $('yr3-contrib-sub').textContent = cfg.s + ' · network ' + dtxt(m, delta(m, nt.jan_oct25, nt.jan_oct26));
-    const dec = cfg.pp ? 3 : cfg.d + (cfg.d === 0 ? 0 : 1);
+    const rows = MY.regions.map(r => { const k = r.kpi[m];
+      return { n:r.name, v:(k.jan_oct26 !== null && k.jan_oct25 !== null) ? (r.sites / MY.total_sites) * (k.jan_oct26 - k.jan_oct25) : 0 }; })
+      .sort((a, b) => b.v * cfg.good - a.v * cfg.good);
+    const nt = MY.network[m];
+    $('yr3-contrib-sub').textContent = cfg.s + ' · Central ' + vf(m, nt.jan_oct25) + ' → ' + vf(m, nt.jan_oct26);
+    const dec = m === 'avl' ? 3 : cfg.d === 0 ? 0 : 2;
     renderApex('yr3-contrib', {
-      chart:{ type:'bar', height:340 },
-      series:[{ name:'Contribution', data:rows.map(r => +r.v.toFixed(cfg.pp ? 4 : 2)) }],
+      chart:{ type:'bar', height:300 },
+      series:[{ name:'Contribution', data:rows.map(r => +r.v.toFixed(m === 'avl' ? 4 : 2)) }],
       plotOptions:{ bar:{ horizontal:true, distributed:true, borderRadius:3, barHeight:'62%' } },
-      colors: rows.map(r => r.v * cfg.good >= 0 ? GOOD : BAD),
+      colors: rows.map(r => r.v * cfg.good >= 0 ? GOOD() : BAD()),
       legend:{ show:false },
-      xaxis:{ categories:rows.map(r => r.n), labels:{ formatter: v => nfmt(v, cfg.pp ? 2 : cfg.d) } },
-      tooltip:{ y:{ formatter: v => (v >= 0 ? '+' : '') + nfmt(v, dec) + ' ' + cfg.u } },
-      subtitle:{ text:'Site-weighted change in the network average · sub-regions add up to ' + (tot >= 0 ? '+' : '') + nfmt(tot, dec) + ' ' + cfg.u, align:'left', style:{ fontSize:'11.5px' } }
+      dataLabels:{ enabled:true, formatter: v => (v >= 0 ? '+' : '') + nfmt(v, dec), style:{ fontSize:'11px', fontWeight:700 } },
+      xaxis:{ categories:rows.map(r => r.n), labels:{ formatter: v => nfmt(v, m === 'avl' ? 2 : cfg.d) } },
+      tooltip:{ y:{ formatter: v => (v >= 0 ? '+' : '') + nfmt(v, dec) + ' ' + cfg.u } }
     });
   }
+  function drawCls(){
+    const C = MY.classes || [];
+    const cell = (m, dv) => { const t = tone(m, dv), c = t === 'up' ? GOOD() : t === 'dn' ? BAD() : 'transparent';
+      return '<td class="y3-hc" style="background:color-mix(in srgb,' + c + ' ' + (t ? Math.min(34, 8 + Math.abs(dv) * (MET[m].dif ? 30 : 2)) : 0) + '%,transparent)"><span class="' + t + '">' + dtxt(m, dv) + '</span></td>'; };
+    $('y3Cls').innerHTML = '<thead><tr><th>Site class</th><th class="num">Sites</th><th class="num">Revenue Jan–Oct 26</th>' + ORDER.map(m => '<th class="num">' + esc(MET[m].s) + '</th>').join('') + '</tr></thead><tbody>'
+      + C.map(c => '<tr><td><b>' + esc(c.name) + '</b></td><td class="num mono">' + nfmt(c.sites, 0) + '</td><td class="num mono">' + vf('rev', c.kpi.rev.jan_oct26) + '</td>' + ORDER.map(m => cell(m, ytd(c.kpi, m))).join('') + '</tr>').join('')
+      + '<tr class="tot"><td>Central</td><td class="num mono">' + nfmt(MY.total_sites, 0) + '</td><td class="num mono">' + vf('rev', MY.network.rev.jan_oct26) + '</td>' + ORDER.map(m => cell(m, ytd(MY.network, m))).join('') + '</tr></tbody>';
+  }
 
-  /* ---------- 5. tier and load shedding ---------- */
-  function groupBars(id, items, m){
-    const cfg = MET[m];
-    renderApex(id, {
-      chart:{ type:'bar', height:330 },
-      series:[{ name:'Oct-24', data:items.map(r => r.kpi[m].oct24) }, { name:'Oct-25', data:items.map(r => r.kpi[m].oct25) }, { name:'Oct-26', data:items.map(r => r.kpi[m].oct26) }],
-      colors:[YC.y24, YC.y25, YC.y26],
-      plotOptions:{ bar:{ borderRadius:3, columnWidth:'70%' } },
-      xaxis:{ categories:items.map(r => r.name + ' · ' + nfmt(r.sites, 0)), axisBorder:{ show:false }, labels:{ rotate:-25, style:{ fontSize:'11px' } } },
-      yaxis:{ min: cfg.pp ? 94 : undefined, labels:{ formatter: v => nfmt(v, cfg.pp ? 1 : cfg.d) } },
-      tooltip:{ y:{ formatter: v => nfmt(v, cfg.d) } }
+  /* ---------- 05 cross analysis ---------- */
+  function pearson(xs, ys){
+    const p = xs.map((x, i) => [x, ys[i]]).filter(q => q[0] !== null && q[1] !== null && q[0] !== undefined && q[1] !== undefined);
+    const n = p.length; if (n < 3) return { r:null, n };
+    const mx = p.reduce((a, q) => a + q[0], 0) / n, my = p.reduce((a, q) => a + q[1], 0) / n;
+    let sxy = 0, sxx = 0, syy = 0;
+    p.forEach(q => { sxy += (q[0] - mx) * (q[1] - my); sxx += (q[0] - mx) ** 2; syy += (q[1] - my) ** 2; });
+    return { r: sxx && syy ? sxy / Math.sqrt(sxx * syy) : null, n };
+  }
+  function vectors(sc){
+    if (corrMode === 'month') { const v = {}; ORDER.forEach(m => { v[m] = sc.kpi[m].series; }); return v; }
+    const G = gridsIn(sc), v = {}; ORDER.forEach(m => { v[m] = G.map(g => ytd(g.kpi, m)); }); return v;
+  }
+  function drawCorr(sc){
+    const V = vectors(sc), R = {};
+    ORDER.forEach(a => { R[a] = ORDER.map(b => a === b ? { r:1, n:0 } : pearson(V[a], V[b])); });
+    const series = ORDER.map(a => ({ name:MET[a].s, data:ORDER.map((b, j) => ({ x:MET[b].s, y: R[a][j].r === null ? null : +R[a][j].r.toFixed(2) })) })).reverse();
+    const n = corrMode === 'month' ? LAB.length + ' months' : gridsIn(sc).length + ' grids';
+    renderApex('y3Corr', {
+      chart:{ type:'heatmap', height:380 },
+      series:series,
+      plotOptions:{ heatmap:{ radius:4, enableShades:false, colorScale:{ ranges:[
+        { from:-1, to:-0.6, color:'#c0521f', name:'Strong opposite' }, { from:-0.6, to:-0.3, color:'#e0915f', name:'Opposite' },
+        { from:-0.3, to:0.3, color:'#5f6f8f', name:'Weak' },
+        { from:0.3, to:0.6, color:'#5c9be0', name:'Together' }, { from:0.6, to:1, color:'#2563b8', name:'Strong together' } ] } } },
+      dataLabels:{ enabled:true, style:{ fontSize:'11px', fontWeight:700, colors:['#fff'] }, formatter: v => v === null ? '–' : (+v).toFixed(2) },
+      legend:{ show:true, position:'bottom', fontSize:'11px' },
+      xaxis:{ labels:{ style:{ fontSize:'10.5px' } } },
+      title:{ text:'r · ' + n + (sc.region ? ' · ' + sc.name : ''), align:'right', style:{ fontSize:'11px', fontWeight:600, color:'#8795AF' } },
+      tooltip:{ custom: ({ seriesIndex, dataPointIndex }) => { const a = ORDER[ORDER.length - 1 - seriesIndex], b = ORDER[dataPointIndex], x = R[a][dataPointIndex];
+        return '<div class="tt"><b>' + esc(MET[a].s) + ' ↔ ' + esc(MET[b].s) + '</b><br><span>r</span> ' + (x.r === null ? '–' : x.r.toFixed(2)) + (x.n ? ' · ' + x.n + (corrMode === 'month' ? ' months' : ' grids') : '') + '</div>'; } }
     });
   }
-
-  /* ---------- 6. grid league table ---------- */
-  function drawLeague(sc, m){
-    const cfg = MET[m], mode = sSel ? sSel.value : 'value';
-    let rows = MY.grids.filter(g => !sc.region || g.region === sc.region).map(g => {
-      const k = g.kpi[m];
-      return { g:g, k:k, yoy:delta(m, k.oct25, k.oct26), two:delta(m, k.oct24, k.oct26) };
+  function quadCount(G, x, y){
+    const q = { bb:0, xo:0, yo:0, ww:0 };
+    G.forEach(g => { const dx = ytd(g.kpi, x), dy = ytd(g.kpi, y); if (dx === null || dy === null) return;
+      const bx = tone(x, dx), by = tone(y, dy); if (!bx || !by) return;
+      if (bx === 'up' && by === 'up') q.bb++; else if (bx === 'up') q.xo++; else if (by === 'up') q.yo++; else q.ww++; });
+    return q;
+  }
+  function drawPair(sc){
+    const x = xSel.value, y = ySel.value, G = gridsIn(sc);
+    const regs = Array.from(new Set(G.map(g => g.region))).sort(), pts = {};
+    G.forEach(g => { const dx = ytd(g.kpi, x), dy = ytd(g.kpi, y); if (dx === null || dy === null) return;
+      (pts[g.region] = pts[g.region] || []).push({ x:+dx.toFixed(3), y:+dy.toFixed(3), g }); });
+    const series = regs.filter(r => pts[r]).map(r => ({ name:r, data:pts[r].map(p => [p.x, p.y]) }));
+    const pr = pearson(G.map(g => ytd(g.kpi, x)), G.map(g => ytd(g.kpi, y)));
+    renderApex('y3Pair', {
+      chart:{ type:'scatter', height:330, zoom:{ enabled:false } },
+      series:series, colors:PAL,
+      markers:{ size:8, strokeWidth:0, hover:{ sizeOffset:3 } },
+      xaxis:{ type:'numeric', tickAmount:8, title:{ text:MET[x].s + ' change (%)' }, labels:{ formatter: v => (+v).toFixed(MET[x].dif ? 2 : 0) } },
+      yaxis:{ title:{ text:MET[y].s + ' change (%)' }, labels:{ formatter: v => (+v).toFixed(MET[y].dif ? 2 : 0) } },
+      annotations:{ xaxis:[{ x:0, borderColor:'#8795AF', strokeDashArray:4 }], yaxis:[{ y:0, borderColor:'#8795AF', strokeDashArray:4 }] },
+      title:{ text:'r = ' + (pr.r === null ? '–' : pr.r.toFixed(2)) + ' · ' + pr.n + ' grids', align:'right', style:{ fontSize:'11px', fontWeight:600, color:'#8795AF' } },
+      tooltip:{ custom: ({ seriesIndex, dataPointIndex }) => { const p = pts[series[seriesIndex].name][dataPointIndex], g = p.g;
+        return '<div class="tt"><b>' + esc(g.name) + '</b> · ' + esc(g.region) + ' · ' + g.sites + ' sites<br><span>' + esc(MET[x].s) + '</span> ' + vf(x, g.kpi[x].jan_oct25) + ' → ' + vf(x, g.kpi[x].jan_oct26) + ' (' + dtxt(x, p.x) + ')<br><span>' + esc(MET[y].s) + '</span> ' + vf(y, g.kpi[y].jan_oct25) + ' → ' + vf(y, g.kpi[y].jan_oct26) + ' (' + dtxt(y, p.y) + ')</div>'; } }
     });
-    const sgn = v => v === null ? -1e9 : v * cfg.good;
-    rows.sort((a, b) => mode === 'yoy_best' ? sgn(b.yoy) - sgn(a.yoy) : mode === 'yoy_worst' ? sgn(a.yoy) - sgn(b.yoy)
-      : mode === 'two_best' ? sgn(b.two) - sgn(a.two) : mode === 'two_worst' ? sgn(a.two) - sgn(b.two) : (b.k.oct26 === null ? -1e18 : b.k.oct26) - (a.k.oct26 === null ? -1e18 : a.k.oct26));
-    const body = rows.map((r, i) => '<tr><td class="num mono" style="color:var(--faint)">' + (i + 1) + '</td><td><b>' + esc(r.g.name) + '</b></td><td>' + esc(r.g.region) + '</td><td class="num mono">' + nfmt(r.g.sites, 0) + '</td>'
-      + '<td class="num mono">' + nfmt(r.k.oct24, cfg.d) + '</td><td class="num mono">' + nfmt(r.k.oct25, cfg.d) + '</td><td class="num mono"><b>' + nfmt(r.k.oct26, cfg.d) + '</b></td>'
-      + '<td class="num">' + dspan(m, r.yoy) + '</td><td class="num">' + dspan(m, r.two) + '</td><td>' + spark(r.k.series, cfg.col) + '</td></tr>').join('');
-    $('yr3-league').innerHTML = '<table><thead><tr><th class="num">#</th><th>Grid</th><th>Sub-region</th><th class="num">Sites</th><th class="num">Oct-24</th><th class="num">Oct-25</th><th class="num">Oct-26</th><th class="num">vs Oct-25</th><th class="num">vs Oct-24</th><th>25 months</th></tr></thead><tbody>' + (body || '<tr><td colspan="10"><div class="empty">No grids in this scope</div></td></tr>') + '</tbody></table>';
+    const q = quadCount(G, x, y);
+    $('y3Quad').innerHTML = [['bb', 'Both better', GOOD()], ['xo', MET[x].s + ' better only', MET[x].col], ['yo', MET[y].s + ' better only', MET[y].col], ['ww', 'Both worse', BAD()]]
+      .map(([k, t, c]) => '<div style="--c:' + c + '"><b>' + q[k] + '</b><span>' + esc(t) + '</span></div>').join('');
+  }
+  function drawCombo(sc){
+    const G = gridsIn(sc), rows = [];
+    for (let i = 0; i < CORE.length; i++) for (let j = i + 1; j < CORE.length; j++) {
+      const a = CORE[i], b = CORE[j], q = quadCount(G, a, b), pr = pearson(G.map(g => ytd(g.kpi, a)), G.map(g => ytd(g.kpi, b)));
+      rows.push({ a, b, q, r:pr.r });
+    }
+    rows.sort((u, v) => v.q.bb - u.q.bb);
+    const bar = (v, t, c) => '<td class="num"><div style="display:flex;align-items:center;gap:8px;justify-content:flex-end"><div class="bd-mini" style="width:70px;min-width:70px"><i style="width:' + (t ? v / t * 100 : 0).toFixed(1) + '%;background:' + c + '"></i></div><b class="mono" style="min-width:22px">' + v + '</b></div></td>';
+    $('y3ComboSub').textContent = G.length + ' grids · Jan–Oct 26 vs 25' + (sc.region ? ' · ' + sc.name : '');
+    $('y3Combo').innerHTML = '<thead><tr><th>KPI pair</th><th class="num">Both better</th><th class="num">First better only</th><th class="num">Second better only</th><th class="num">Both worse</th><th class="num">r</th></tr></thead><tbody>'
+      + rows.map(x => { const t = x.q.bb + x.q.xo + x.q.yo + x.q.ww;
+        return '<tr data-pair="' + x.a + ',' + x.b + '" style="cursor:pointer"><td><b>' + esc(MET[x.a].s) + '</b> × <b>' + esc(MET[x.b].s) + '</b></td>' + bar(x.q.bb, t, GOOD()) + bar(x.q.xo, t, MET[x.a].col) + bar(x.q.yo, t, MET[x.b].col) + bar(x.q.ww, t, BAD())
+          + '<td class="num mono" style="font-weight:800;color:' + (x.r === null ? 'inherit' : x.r >= 0 ? '#3987e5' : '#d95926') + '">' + (x.r === null ? '–' : x.r.toFixed(2)) + '</td></tr>'; }).join('') + '</tbody>';
   }
 
-  /* ---------- 7. relationships and faults ---------- */
-  function drawCorr(){
-    const nm = { ls:'Load shedding', avl:'Availability', rev:'Revenue', voice:'Voice', data:'Data', fuel:'Fuel' };
-    const rows = (MY.monthly_corr || []).slice().sort((a, b) => Math.abs(b.r) - Math.abs(a.r));
-    renderApex('yr3-corr', {
-      chart:{ type:'bar', height:320 },
-      series:[{ name:'Correlation (r)', data:rows.map(r => r.r) }],
-      plotOptions:{ bar:{ horizontal:true, distributed:true, borderRadius:3, barHeight:'60%' } },
-      colors: rows.map(r => r.r >= 0 ? '#3987e5' : '#d95926'),
-      legend:{ show:false },
-      xaxis:{ categories: rows.map(r => nm[r.a] + ' \u2194 ' + nm[r.b]), min:-1, max:1, tickAmount:4, labels:{ formatter: v => (+v).toFixed(1) } },
-      tooltip:{ y:{ formatter: v => 'r = ' + (+v).toFixed(2) } },
-      subtitle:{ text:'Blue = move together · orange = move opposite · near 0 = no link', align:'left', style:{ fontSize:'11.5px' } }
-    });
-  }
-
-  function drawFaultChart(){
-    const sheets = (MY.fault_sheets || []).filter(f => f.region_col && f.sheet !== 'E-Band Availability');
-    const regs = MY.regions.map(r => r.name);
-    const na = sheets.some(f => f.by_region && f.by_region['#N/A']);   // records the workbook could not map to a sub-region
-    const cats = na ? regs.concat(['Unassigned']) : regs;
-    renderApex('yr3-fault-chart', {
-      chart:{ type:'bar', height:320, stacked:true },
-      series: sheets.map(f => ({ name:f.sheet, data:cats.map(r => (f.by_region && f.by_region[r === 'Unassigned' ? '#N/A' : r]) || 0) })),
-      colors:['#3987e5','#d95926','#199e70','#c98500','#d55181','#7C6CFF','#0ca30c','#8795AF','#2fb5c9','#b06fd8'],
-      plotOptions:{ bar:{ borderRadius:2, columnWidth:'62%' } },
-      xaxis:{ categories:cats, axisBorder:{ show:false } },
-      yaxis:{ labels:{ formatter: v => nfmt(v, 0) } },
-      legend:{ position:'top', horizontalAlign:'left', fontSize:'11px' },
-      tooltip:{ shared:true, intersect:false }
-    });
-  }
-
-  function drawFaultTable(){
-    const host = $('yr3-fault-tbl');
-    if (!host || !Array.isArray(MY.fault_sheets)) return;
-    const f = MY.fault_sheets[Number(fSel ? fSel.value : 0) || 0] || MY.fault_sheets[0];
-    const recs = (f && f.sample_records) || [];
-    if (!recs.length) { host.innerHTML = '<div class="empty">No records in ' + esc(f ? f.sheet : '') + '</div>'; return; }
-    const cols = f.columns.filter(c => recs.some(r => r[c] !== undefined)).slice(0, 8);
-    host.innerHTML = '<table><thead><tr>' + cols.map(c => '<th>' + esc(c) + '</th>').join('') + '</tr></thead><tbody>'
-      + recs.slice(0, 25).map(r => '<tr>' + cols.map(c => '<td>' + esc(typeof r[c] === 'number' ? (Number.isInteger(r[c]) ? r[c] : +r[c].toFixed(2)) : r[c]) + '</td>').join('') + '</tr>').join('')
-      + '</tbody></table>' + '<div class="note" style="padding:6px 10px">Showing ' + Math.min(25, recs.length) + ' of ' + f.row_count + ' records · first ' + cols.length + ' columns</div>';
-  }
+  /* ---------- wiring ---------- */
+  const opt = (sel, v) => ORDER.map(m => '<option value="' + m + '"' + (m === v ? ' selected' : '') + '>' + esc(MET[m].s) + '</option>').join('');
+  if (xSel && ySel) { xSel.innerHTML = opt(xSel, 'avl'); ySel.innerHTML = opt(ySel, 'rev'); }
+  [mSel].forEach(s => s && s.addEventListener('change', () => { if (isOpen()) drawThreeYr(); }));
+  [xSel, ySel].forEach(s => s && s.addEventListener('change', () => { if (isOpen()) drawPair(scopeData()); }));
+  document.addEventListener('click', e => {
+    const t = e.target.closest('#p-three_yr [data-y3k]'); if (t) { mSel.value = t.dataset.y3k; drawThreeYr(); return; }
+    const c = e.target.closest('#y3CorrMode [data-cm]');
+    if (c) { corrMode = c.dataset.cm; document.querySelectorAll('#y3CorrMode [data-cm]').forEach(b => b.setAttribute('aria-pressed', b === c)); drawCorr(scopeData()); return; }
+    const pr = e.target.closest('#y3Combo [data-pair]');
+    if (pr) { const [a, b] = pr.dataset.pair.split(','); xSel.value = a; ySel.value = b; drawPair(scopeData()); $('y3Pair').scrollIntoView({ behavior:'smooth', block:'center' }); return; }
+    const st = e.target.closest('.y3-steps a');
+    if (st) { e.preventDefault(); const tg = $(st.getAttribute('href').slice(1)); if (tg) tg.scrollIntoView({ behavior:'smooth', block:'start' }); }
+  });
 
   window.drawThreeYr = function(){
-    if (!$('yr3-minis')) return;
+    if (!$('y3Tiles')) return;
     const sc = scopeData(), m = (mSel && mSel.value) || 'rev';
-    drawTop(sc);
-    drawOverlay(sc, m);
-    drawHeat();
-    drawQuad(sc);
-    drawContrib(m);
-    const f = $('yr3-foot');
-    if (f) f.innerHTML = 'Source: ' + esc(MY.source) + ' · Tracker sheet, ' + nfmt(MY.total_sites, 0) + ' sites, ' + LAB[0] + ' to ' + LAB[LAB.length - 1] + '. Every change compares the same month or the same Jan–Oct window. Averages are per site. Fuel covers the DG sites that report fuel; revenue is the Tracker site average.';
+    drawHead(sc);
+    drawTiles(sc, m); drawOverlay(sc, m); drawIns1(sc, m);
+    drawYtd(sc); drawMon(sc, m); drawHeat();
+    const q = drawQ3(sc); drawQ3Reg(sc, m, q);
+    const lows = drawPulse(sc), B = drawLs(); drawIns4(sc, lows, B); drawContrib(m); drawCls();
+    drawCorr(sc); drawPair(sc); drawCombo(sc);
   };
 
   // redraw when the theme is switched while this tab is open

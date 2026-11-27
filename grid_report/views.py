@@ -1,8 +1,7 @@
 import json
 from pathlib import Path
 
-from django.http import HttpResponse, JsonResponse
-from django.views.decorators.gzip import gzip_page
+from django.http import JsonResponse
 from django.shortcuts import render
 from django.views.decorators.clickjacking import xframe_options_sameorigin
 
@@ -87,20 +86,6 @@ def report_json(request):
     return JsonResponse(_load())
 
 
-HIER_FILE = Path(__file__).resolve().parent / "data" / "hier_sites.json"   # built by grid_report/tools/build_hier.py
-_hier_cache = {"mtime": None, "data": None}
-
-
-@gzip_page
-def hier_sites_json(request):
-    """Tracker rows (one per site) for the Hierarchy 2024-26 tab; loaded only when that tab is opened."""
-    if not HIER_FILE.exists():
-        return JsonResponse({"error": "run: python -m grid_report.tools.build_hier"}, status=404)
-    mtime = HIER_FILE.stat().st_mtime
-    if _hier_cache["mtime"] != mtime:
-        _hier_cache["data"] = HIER_FILE.read_bytes()
-        _hier_cache["mtime"] = mtime
-    return HttpResponse(_hier_cache["data"], content_type="application/json")
 
 
 def multiyear_json(request):

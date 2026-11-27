@@ -31,7 +31,7 @@ REGION_COLS = ("Sub Region", "SubRegion", "Sub-Region", "Subregion", "Sub region
 # windows (indices into the 25 months)
 W = dict(
     oct24=(0, 0), q4_24=(0, 2), y25=(3, 14), jan_oct25=(3, 12), oct25=(12, 12), q4_25=(12, 14),
-    jan_oct26=(15, 24), oct26=(24, 24), last3_26=(22, 24),
+    jan_oct26=(15, 24), oct26=(24, 24), last3_26=(22, 24), q3_25=(9, 11), q3_26=(21, 23),
 )
 
 

@@ -13,5 +13,4 @@ urlpatterns = [
     path("production/", views.production_dashboard, name="production"),  # /grid/production/
     path("data.json", views.report_json, name="data"),
     path("multiyear.json", views.multiyear_json, name="multiyear_data"),
-    path("hier-sites.json", views.hier_sites_json, name="hier_sites"),
 ]
