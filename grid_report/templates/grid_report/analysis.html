@@ -468,16 +468,16 @@ body{background-image:
 
   /* measures: t = monthly series key, good = +1 higher is better, -1 lower is better */
   const F = {
-    avl:  {n:'Availability', sh:'Avail',  t:'t_avl',   good:1,  c:'--s1', f:v=>v.toFixed(2)+'%', ax:v=>v.toFixed(1)+'%', step:1,      stepL:'1 pt'},
+    avl:  {n:'Availability', sh:'Avail',  t:'t_avl',   good:1,  c:'--s1', f:v=>v.toFixed(2)+'%', ax:v=>v.toFixed(1)+'%', step:1,      stepL:'1%'},
     ls:   {n:'Load shedding', sh:'LS', t:'t_ls',    good:-1, c:'--s4', f:v=>v.toFixed(2),     ax:v=>v.toFixed(1),     step:1,      stepL:'1 unit'},
     voice:{n:'Voice', sh:'Voice',         t:'t_voice', good:1,  c:'--s2', f:v=>v.toFixed(0),     ax:v=>v.toFixed(0),     step:100,    stepL:'100'},
     data: {n:'Data', sh:'Data',          t:'t_data',  good:1,  c:'--s3', f:v=>v.toFixed(0),     ax:v=>v.toFixed(0),     step:100,    stepL:'100'},
     rev:  {n:'Revenue', sh:'Revenue',       t:'t_rev',   good:1,  c:'--s5', f:v=>(v/1000).toFixed(0)+'K', ax:v=>(v/1000).toFixed(0)+'K', step:100000, stepL:'100K'},
-    prem: {n:'Premium-tier share', t:null, good:1,  c:'--accent', f:v=>v.toFixed(1)+'%', ax:v=>v.toFixed(0)+'%', step:10, stepL:'10 pts'},
+    prem: {n:'Premium-tier share', t:null, good:1,  c:'--accent', f:v=>v.toFixed(1)+'%', ax:v=>v.toFixed(0)+'%', step:10, stepL:'10%'},
     sites:{n:'Sites',         t:null,      good:0,  c:'--faint', f:v=>v.toFixed(0), ax:v=>v.toFixed(0), step:10, stepL:'10 sites'}
   };
   const MK = ['avl','ls','voice','data','rev'];
-  const fD = (k,v) => k==='rev' ? (v/1000).toFixed(1)+'K' : k==='avl' ? v.toFixed(2)+' pt' : k==='ls' ? v.toFixed(2) : k==='prem' ? v.toFixed(1)+' pts' : v.toFixed(0);
+  const fD = (k,v) => k==='rev' ? (v/1000).toFixed(1)+'K' : k==='avl' ? v.toFixed(2)+'%' : k==='ls' ? v.toFixed(2) : k==='prem' ? v.toFixed(1)+'%' : v.toFixed(0);
   const PAIRS = [
     {id:'avl_rev',  x:'avl',   y:'rev',   t:'Availability vs Revenue'},
     {id:'data_voice',x:'data', y:'voice', t:'Data vs Voice'},
@@ -763,13 +763,13 @@ body{background-image:
   }
 
 
-  /* ---------- both-down sites: availability fell (Oct >= 1 pp below Q1) vs held; measured values only ---------- */
+  /* ---------- both-down sites: availability fell (Oct >= 1% below Q1) vs held; measured values only ---------- */
   function drawBd(){
     if (!TR || !TR.scopes || !TR.scopes.Central.bd) { const e=$('bdCards'); if (e) e.innerHTML = '<div class="empty">Run: python -m grid_report.tools.build_trrev</div>'; return; }
     const key = state.region==='All' ? 'Central' : state.region, S = TR.scopes[key] || TR.scopes.Central, B = S.bd, n = B.fell.n + B.held.n;
     const subs = Object.keys(TR.scopes).filter(k => k!=='Central'), pp = TR.avail_drop_pp;
     $('bdH').innerHTML = 'Both-down sites' + (key==='Central' ? '' : ' in ' + esc(key)) + ': availability fell at <b>' + trN(B.fell.n) + '</b> of ' + trN(n) + ' (' + Math.round(trP(B.fell.n, n)) + '%)';
-    $('bdS').textContent = trN(n) + ' sites lost >' + TR.band_data + ' GB/day and >Rs ' + (TR.band_rev/1000) + 'K/month · ' + TR.period + ' · availability fell = Oct-26 at least ' + Math.abs(pp) + ' pp below the site\'s Q1-26 average';
+    $('bdS').textContent = trN(n) + ' sites lost >' + TR.band_data + ' GB/day and >Rs ' + (TR.band_rev/1000) + 'K/month · ' + TR.period + ' · availability fell = Oct-26 at least ' + Math.abs(pp) + '% below the site\'s Q1-26 average';
 
     const groups = [['fell','Availability fell','--crit',TRI.dn],['held','Availability held','--s4',TRI.fl]];
     $('bdCards').innerHTML = groups.map(([k,t,col,ic]) => { const g = B[k];
@@ -786,12 +786,12 @@ body{background-image:
     const ymin = Math.max(-100, Math.floor(Math.min(-10, ...pts.map(p=>p[3])) / 10) * 10);
     draw('bdScatter', {chart:{type:'scatter', height:420, zoom:{enabled:false}}, series:ser, colors:[css('--crit'), css('--s4')],
       markers:{size:4.5, strokeWidth:0, fillOpacity:.75},
-      xaxis:{type:'numeric', min:-10, max:3, tickAmount:13, title:{text:'Δ availability, Oct-26 vs Q1 (pp, clipped at −10) · dashed line = '+sg(pp,0)+' pp'}, labels:{formatter:v=>Math.round(v)}},
+      xaxis:{type:'numeric', min:-10, max:3, tickAmount:13, title:{text:'Δ availability, Oct-26 vs Q1 (%, clipped at −10) · dashed line = '+sg(pp,0)+'%'}, labels:{formatter:v=>Math.round(v)}},
       yaxis:{min:ymin, max:0, tickAmount:Math.round(-ymin/10), title:{text:'Δ site traffic, % of Q1'}, labels:{formatter:v=>Math.round(v)+'%'}},
       annotations:{xaxis:[{x:pp, borderColor:css('--fg'), strokeDashArray:5}]},
       legend:{show:true, position:'top', horizontalAlign:'left'},
       tooltip:{custom:({seriesIndex,dataPointIndex,w}) => { const d = w.config.series[seriesIndex].data[dataPointIndex];
-        return '<div class="tt"><b>'+esc(d.id)+'</b> · '+esc(d.c)+' · '+esc(d.s)+'<br><span>Δ availability</span> '+sg(d.ax,2)+' pp<br><span>Δ traffic</span> '+sg(d.ay,1)+'% of Q1</div>'; }}}, 'auto');
+        return '<div class="tt"><b>'+esc(d.id)+'</b> · '+esc(d.c)+' · '+esc(d.s)+'<br><span>Δ availability</span> '+sg(d.ax,2)+'%<br><span>Δ traffic</span> '+sg(d.ay,1)+'% of Q1</div>'; }}}, 'auto');
 
     const cols = {fell:css('--crit'), held:css('--s4')};
     $('bdSubLg').innerHTML = '<span><i style="background:'+cols.fell+'"></i>Availability fell</span><span><i style="background:'+cols.held+'"></i>Availability held</span>';
