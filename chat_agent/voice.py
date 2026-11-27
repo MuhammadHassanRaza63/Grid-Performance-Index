@@ -204,13 +204,14 @@ If the question is garbled STT noise or completely unrelated to telecom network 
 SCHEMA:
 {schema}
 
+{chat_views.accuracy.table_notes(tables)}
+
 STRICT VOICE SQL RULES:
 1. Return ONLY raw read-only SQL (`SELECT ...`) or `NO_DATA`. Never generate INSERT, UPDATE, DELETE, DROP, ALTER, or CREATE.
 2. Wrap all table and column names in double quotes using exact `snake_case` names from SCHEMA.
 3. NEVER use `SELECT *`! Select only the 1 to 5 aggregated columns needed.
 4. When grouping by team, sub_region, region, grid, or month, DO NOT put `LIMIT 5` or `LIMIT 10` so ALL groups are returned!
 5. For ungrouped top-N rankings without a specified number, use `LIMIT 5`.
-6. `"revenue_norm30_oct_2026"` DOES NOT EXIST in `"grid_tracker"` (use `"revenue_norm30_sep_2026"` or `"ytd_revenue_jan_sep_2026"`).
 {chat_views.sql_rules(dialect)}
 
 Caller Question: {user_query}
@@ -233,6 +234,8 @@ Fix it using ONLY exact snake_case column names below; double-quote all table an
 {chat_views.sql_rules(dialect)}
 
 {schema}
+
+{chat_views.accuracy.table_notes(tables)}
 
 Caller Question: {user_query}
 Corrected SQL:"""

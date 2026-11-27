@@ -8,6 +8,8 @@ from django.views.decorators.clickjacking import xframe_options_sameorigin
 from django.views.decorators.csrf import ensure_csrf_cookie
 from django.views.decorators.http import require_POST
 
+from . import accuracy
+
 SCHEMA_AND_VALUES_CACHE = {}
 
 LAST_CONVERSATION_CONTEXT = {
@@ -17,6 +19,20 @@ LAST_CONVERSATION_CONTEXT = {
     "last_cols": [],
     "last_rows": []
 }
+_SESSION_CONTEXTS = {}
+
+
+def _context(request):
+    """Conversation memory of one browser session, so a follow-up never picks up another user's question."""
+    try:
+        if not request.session.session_key:
+            request.session.save()
+        key = request.session.session_key
+    except Exception:
+        return LAST_CONVERSATION_CONTEXT
+    if len(_SESSION_CONTEXTS) > 500:
+        _SESSION_CONTEXTS.clear()
+    return _SESSION_CONTEXTS.setdefault(key, {"last_user_query": "", "last_sql_query": "", "last_tables": [], "last_cols": [], "last_rows": []})
 
 # Exact Official Telecom & RCTO Acronym Definitions (Instant 0-token & 100% accurate!)
 TELECOM_ACRONYMS = {
@@ -114,7 +130,7 @@ _VISUAL_INTENT_RE = re.compile(
 def _check_acronym_definition_query(query: str):
     q = query.lower().strip()
     is_def_intent = any(p in q for p in ['stand for', 'stands for', 'full form', 'fullform', 'meaning of', 'what is ', 'what are '])
-    has_data_words = any(w in q for w in ['avg', 'average', 'total', 'count', 'sum', 'how many', 'compare', 'difference', 'diffrence', 'trend', '2025', '2026', 'central', 'fops', 'site', 'cut', 'cuts', 'break'])
+    has_data_words = any(w in q for w in ['percentage', 'percent', '%', 'rate', 'ratio', 'share', 'avg', 'average', 'total', 'count', 'sum', 'how many', 'compare', 'difference', 'diffrence', 'trend', '2025', '2026', 'central', 'fops', 'site', 'cut', 'cuts', 'break'])
     if not is_def_intent or has_data_words:
         return None
 
@@ -179,7 +195,7 @@ def new_grid_csv_rules(dialect: str) -> str:
     `"vswr"`, `"zero_traffic"`, and `"chat_agent_networkkpigrid"`.
   - CRITICAL COLUMN NAME RULE: Because these tables were imported directly from CSVs, column names may have mixed casing, spaces, or hyphens (e.g., `"Sub-Region"`, `"SubRegion"`, `"Sub region"`, `"Site ID"`, `"Sites "`, `"Grid"`).
   - NEVER guess `snake_case` column names! Look at `Exact Columns` in `SCHEMA` above and copy the EXACT column name character-for-character inside double quotes `"..."`.
-  - When filtering regions or sub-regions, check the exact region/sub-region column present in that table's `Exact Columns` and match with `LOWER(TRIM("col"::text)) {like_op} \'%central-1%\'`.
+  - When filtering regions or sub-regions, use the exact values listed for that column in SCHEMA (e.g. `TRIM("sub_region") = 'Central-1'`); RCTO complaint tables use 'Central I'..'Central VI'.
   - Cast text-formatted numeric columns cleanly using `{cast_expr}` before `AVG` or `SUM` if the column is stored as text/varchar.
 """
 
@@ -200,7 +216,8 @@ def telecom_domain_rules(dialect: str) -> str:
 
 2. CASE-NORMALIZATION & AGGREGATION RULES (CRITICAL):
   - When grouping by text status/category columns like `"ofc_non_ofc"` in `chat_agent_ofcbreak`, ALWAYS normalize case (`UPPER(TRIM("ofc_non_ofc"))`) so `'OFC'` and `'ofc'` or `'NON-OFC'`, `'Non OFC'`, and `'NoN OFC'` do NOT split into duplicate rows!
-  - When the user asks "What is the Fiber Cut and Power Cut?" or "Difference between X and Y?", NEVER dump 100+ raw rows! Write a `GROUP BY` summary query counting incidents, total duration, and average duration for Fiber Cut (`rca {like} '%fiber%' OR rca {like} '%ofc%'`) vs Power Cut (`rca {like} '%power%' OR rca {like} '%wapda%' OR rca {like} '%electric%'`).
+  - OFC / fiber cut counts use ONLY `UPPER(TRIM("ofc___non_ofc")) = 'OFC'`. Only when the user explicitly asks about power cuts, look for them in "rca" text (`rca {like} '%power%' OR rca {like} '%wapda%' OR rca {like} '%electric%'`).
+  - NEVER dump 100+ raw rows for a summary question; aggregate with GROUP BY.
   - MULTI-TABLE RCTO COMPARISON RULE:
     When comparing counts across CPM, CRR, CRS, TAT, use `UNION ALL`:
     SELECT 'CPM (Main Complaints)' AS "Category", COUNT(*) AS "Total_Complaints" FROM "chat_agent_rctocomplaint"
@@ -213,8 +230,9 @@ def telecom_domain_rules(dialect: str) -> str:
 3. ANALYTICAL, COMPARISON & ENTITY RULES:
   - Comparisons ("compare", "vs", "difference", "MoM", "YoY"): Compute BOTH metrics AND their difference (`Delta`) in the `SELECT` clause.
   - Charts / Plots / Dashboards: ALWAYS return an aggregated query (`GROUP BY` or `LIMIT 15`), Column 1 = Label, Columns 2..N = Numeric KPIs.
-  - Sub-Regions ("Central 1".."Central 6", "Central I".."Central VI", "FOPs C1".."FOPs C6"):
-    - Match flexibly across `"sub_region"`, `"subregion"`, `"region"`, or `"Sub Region"` with `{like}` / `LOWER(TRIM(...))`.
+  - Sub-Regions ("Central 1".."Central 6", "Central I".."Central VI", "FOPs C1".."FOPs C6") are the same six areas:
+    use the sub-region column of the chosen table with its exact value (tracker/OFC/fault tables 'Central-2'; RCTO complaint tables 'Central II').
+  - "Central", "overall", "network", "all" = no sub-region filter (the whole table).
   - NEVER write `SELECT * FROM "tracker"` or `SELECT * FROM "chat_agent_ofcbreak"`.
 {new_grid_csv_rules(dialect)}
 """
@@ -230,15 +248,16 @@ def sql_rules(dialect: str) -> str:
 def is_followup_query(query: str) -> bool:
     q = query.lower().strip()
     followup_phrases = [
-        'this data', 'that data', 'above data', 'same data', 'previous',
-        'month on month', 'month by month', 'mom', 'sub region wise', 'grid wise',
-        'create a table', 'make a table', 'show in table', 'plot', 'chart', 'graph',
-        'dashboard', 'visualize', 'visualise', 'compare this', 'analyze this'
+        'this data', 'that data', 'above data', 'same data', 'previous', 'same for', 'what about', 'and for',
+        'iss ko', 'is ko', 'isko', 'iska', 'is ka', 'iss ka', 'yehi', 'yahi', 'isi ', 'usi ', 'upar wal', 'pichl',
+        'create a table', 'make a table', 'show in table', 'compare this', 'analyze this', 'plot this', 'chart this',
+        'graph this', 'visualize this', 'visualise this', 'plot it', 'chart it'
     ]
-    return len(q.split()) <= 7 or any(p in q for p in followup_phrases)
+    return len(q.split()) <= 4 or q.startswith(('and ', 'aur ', 'ab ', 'or ')) or any(p in q for p in followup_phrases)
 
 
-def select_relevant_tables(query: str) -> list:
+def select_relevant_tables(query: str, last_tables=None) -> list:
+    last_tables = LAST_CONVERSATION_CONTEXT["last_tables"] if last_tables is None else last_tables
     q = query.lower()
     q_compact = re.sub(r'[^a-z0-9]', '', q)
     selected = []
@@ -327,17 +346,21 @@ def select_relevant_tables(query: str) -> list:
         if 'tracker' not in selected:
             selected.append('tracker')
     elif any(k in q for k in ['avail', 'vaial', 'avial', 'ls', 'load', 'shedding', '2025', '2026', 'mom', 'month']) and not selected:
-        if is_followup_query(query) and LAST_CONVERSATION_CONTEXT["last_tables"]:
-            selected.extend(LAST_CONVERSATION_CONTEXT["last_tables"])
-        else:
+        if is_followup_query(query) and last_tables:
+            selected.extend(last_tables)
+        elif 'network availability report' in q or 'networkavailability' in q_compact:
             selected.append('chat_agent_networkavailability')
+        else:
+            selected.append('tracker')          # availability / load shedding: the same Tracker sheet the dashboards use
 
     if any(k in q for k in ['pending', 'current status', 'missing']) and not selected:
         selected = ['tracker', 'down_cell']
+    if 'not_operational_dg' in selected and 'fuel_trend' in selected and not any(k in q_compact for k in ['fuel', 'litre', 'liter']):
+        selected.remove('fuel_trend')
 
     if not selected:
-        if is_followup_query(query) and LAST_CONVERSATION_CONTEXT["last_tables"]:
-            selected = list(LAST_CONVERSATION_CONTEXT["last_tables"])
+        if is_followup_query(query) and last_tables:
+            selected = list(last_tables)
         else:
             selected = ['tracker']
 
@@ -362,7 +385,8 @@ def get_table_metadata_with_categories(table_names: list) -> str:
         'sharing_status', 'bb_type', 'hub_single', 'main_tagging', 'main tagging',
         'month', 'unnamed: 0', 'satisfaction', 'ivr status', 'tat status',
         'routing team', 'team', 'crr indicator', 'desk for crr', 'ofc', 'power_source',
-        'alarm_title', 'severity', 'now_score_bins', 'revenue_category', 'grid'
+        'alarm_title', 'severity', 'now_score_bins', 'revenue_category', 'grid', 'ofc___non_ofc', 'year',
+        'source month', 'operational_status', 'city'
     ]
 
     with engine.connect() as conn:
@@ -379,10 +403,11 @@ def get_table_metadata_with_categories(table_names: list) -> str:
             for col in cols:
                 if any(ck in col.lower() for ck in category_keywords):
                     try:
-                        res = conn.execute(text(f'SELECT DISTINCT "{col}" FROM "{table}" WHERE "{col}" IS NOT NULL LIMIT 8'))
-                        vals = [str(r[0]).strip() for r in res if r[0] is not None and str(r[0]).strip() != '']
+                        res = conn.execute(text(f'SELECT DISTINCT "{col}" FROM "{table}" WHERE "{col}" IS NOT NULL LIMIT 41'))
+                        vals = sorted({str(r[0]).strip() for r in res if r[0] is not None and str(r[0]).strip() != ''})
                         if vals:
-                            cat_samples.append(f'  * "{col}" values: {vals}')
+                            tag = 'ALL values' if len(vals) <= 40 else 'sample values'
+                            cat_samples.append(f'  * "{col}" {tag}: {vals[:40] if len(vals) <= 40 else vals[:8]}')
                     except Exception:
                         pass
 
@@ -451,8 +476,8 @@ def extract_sql(raw_text: str, user_query: str = "") -> str:
     if _dialect() == 'postgresql':
         sql = fix_postgres_sql(sql)
     if user_query:
-        sql = adjust_sql_limit(sql, user_query)
-    return sql
+        sql = accuracy.adjust_limit(sql, user_query)
+    return accuracy.harden_sql(sql, _dialect())
 
 
 def is_safe_select(sql: str) -> bool:
@@ -576,6 +601,7 @@ def chat_with_data(request):
         return JsonResponse({"error": "Please enter a question."}, status=400)
 
     q_lower = user_query.lower()
+    ctx = _context(request)
 
     if q_lower in ['hi', 'hello', 'hey', 'salam', 'assalam o alaikum', 'aoa']:
         return JsonResponse({
@@ -617,19 +643,21 @@ def chat_with_data(request):
         )
 
         wants_visual = bool(_VISUAL_INTENT_RE.search(user_query))
+        is_followup = is_followup_query(user_query)
         is_pure_visual_followup = (
             wants_visual
-            and is_followup_query(user_query)
-            and len(LAST_CONVERSATION_CONTEXT["last_rows"]) > 0
+            and is_followup
+            and len(ctx["last_rows"]) > 0
             and not any(k in q_lower for k in ['site', 'ofc', 'tat', 'crr', 'crs', 'vswr', 'down', 'fuel', '2025', '2026'])
         )
 
-        if is_pure_visual_followup and len(LAST_CONVERSATION_CONTEXT["last_rows"]) <= 50:
-            col_names = LAST_CONVERSATION_CONTEXT["last_cols"]
-            compact_rows = LAST_CONVERSATION_CONTEXT["last_rows"]
-            sql_query = LAST_CONVERSATION_CONTEXT["last_sql_query"]
+        capped = False
+        if is_pure_visual_followup and len(ctx["last_rows"]) <= 50:
+            col_names = ctx["last_cols"]
+            compact_rows = ctx["last_rows"]
+            sql_query = ctx["last_sql_query"]
         else:
-            relevant_tables = select_relevant_tables(user_query)
+            relevant_tables = select_relevant_tables(user_query, ctx["last_tables"])
             schema_with_categories = get_table_metadata_with_categories(relevant_tables)
             if not schema_with_categories:
                 return JsonResponse({
@@ -637,11 +665,11 @@ def chat_with_data(request):
                 })
 
             followup_context_block = ""
-            if LAST_CONVERSATION_CONTEXT["last_user_query"]:
+            if is_followup and ctx["last_user_query"]:
                 followup_context_block = f"""
-PREVIOUS CONVERSATION TURN (Use ONLY if the current User Question is a follow-up):
-- Previous User Question: {LAST_CONVERSATION_CONTEXT["last_user_query"]}
-- Previous SQL Executed: {LAST_CONVERSATION_CONTEXT["last_sql_query"]}
+PREVIOUS CONVERSATION TURN (the current question is a follow-up of it):
+- Previous User Question: {ctx["last_user_query"]}
+- Previous SQL Executed: {ctx["last_sql_query"]}
 """
 
             visual_sql_hint = ""
@@ -660,6 +688,8 @@ Write ONLY a valid read-only {dialect_label} `SELECT` query to answer the user's
 
 SCHEMA:
 {schema_with_categories}
+
+{accuracy.table_notes(relevant_tables)}
 
 STRICT SQL RULES:
 1. Return ONLY raw read-only SQL (`SELECT ...`). Never generate INSERT, UPDATE, DELETE, DROP, ALTER, or CREATE.
@@ -700,6 +730,8 @@ Fix the read-only SELECT query using ONLY the exact column names from the schema
 
 {schema_with_categories}
 
+{accuracy.table_notes(relevant_tables)}
+
 User Question: {user_query}
 Corrected SQL:"""
                 retry_response = invoke_llm_with_retry(llm, fix_prompt)
@@ -708,15 +740,16 @@ Corrected SQL:"""
                     return JsonResponse({"answer": "🔒 **Security Policy Restriction:** Only read-only queries are supported."})
                 col_names, rows = _run_query(sql_query)
 
+            capped = len(rows) >= 200
             compact_rows = []
             for r in rows:
                 compact_rows.append(tuple(round(float(v), 2) if isinstance(v, float) or type(v).__name__ == 'Decimal' else v for v in r))
 
-            LAST_CONVERSATION_CONTEXT["last_user_query"] = user_query
-            LAST_CONVERSATION_CONTEXT["last_sql_query"] = sql_query
-            LAST_CONVERSATION_CONTEXT["last_tables"] = relevant_tables
-            LAST_CONVERSATION_CONTEXT["last_cols"] = col_names
-            LAST_CONVERSATION_CONTEXT["last_rows"] = compact_rows
+            ctx["last_user_query"] = user_query
+            ctx["last_sql_query"] = sql_query
+            ctx["last_tables"] = relevant_tables
+            ctx["last_cols"] = col_names
+            ctx["last_rows"] = compact_rows
 
         visual_payload = None
         if wants_visual or any(k in q_lower for k in ['compare', 'comparison', 'trend', 'vs', 'versus', 'diffrence', 'difference']):
@@ -724,30 +757,7 @@ Corrected SQL:"""
 
         full_markdown_table = build_markdown_table(col_names, compact_rows)
 
-        sample_for_summary = compact_rows[:6] + compact_rows[-6:] if len(compact_rows) > 12 else compact_rows
-        summary_only_prompt = f"""You are a Senior Telecom Intelligence Analyst.
-User Question: {user_query}
-SQL Executed: {sql_query}
-Exact Total Rows Rendered in Table Above: {len(compact_rows)} rows
-Columns: {col_names}
-Data Sample: {sample_for_summary}
-
-STRICT GROUNDING & ANTI-HALLUCINATION INSTRUCTIONS:
-1. The complete {len(compact_rows)}-row Markdown Table has ALREADY been displayed above your text. Do NOT repeat any Markdown table!
-2. Write ONLY the **### 📊 Analytical & Comparative Insights** section (3 to 4 sharp bullet points).
-3. ZERO HALLUCINATION RULE: Every single number, percentage, or count you write MUST come directly from `Data Sample` or `Exact Total Rows Rendered ({len(compact_rows)})` above! NEVER invent external benchmarks, hypothetical percentages, or unverified claims.
-4. ALWAYS call "LS" **Load Shedding** (never Lost-Signal or traffic throttling).
-5. If a complaint query for 2025 returned `0`, note that the RCTO Complaint tables in the database cover **2026 (Jan–Oct 2026)**."""
-
-        try:
-            exec_summary = invoke_llm_with_retry(llm, summary_only_prompt)
-            exec_summary = re.sub(r"<think>.*?</think>", "", exec_summary, flags=re.DOTALL).strip()
-        except Exception:
-            exec_summary = (
-                "### 📊 Analytical & Comparative Insights\n"
-                f"- **Complete Dataset Rendered:** Displaying all **{len(compact_rows)}** matching records across **{len(col_names)}** columns.\n"
-                "- **Operational Insight:** Use the live table filter or CSV export above to inspect specific thresholds."
-            )
+        exec_summary = accuracy.grounded_summary(user_query, col_names, compact_rows, capped)
 
         answer_text = f"{full_markdown_table}\n\n{exec_summary}" if full_markdown_table else exec_summary
         return JsonResponse({"answer": answer_text, "visual": visual_payload})
