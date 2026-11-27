@@ -90,7 +90,21 @@ def multiyear_json(request):
     return JsonResponse(_load_multiyear())
 
 
+TRREV_FILE = Path(__file__).resolve().parent / "data" / "trrev.json"   # built by grid_report/tools/build_trrev.py
+_trrev_cache = {"mtime": None, "data": None}
+
+
+def _load_trrev():
+    if not TRREV_FILE.exists():
+        return None
+    mtime = TRREV_FILE.stat().st_mtime
+    if _trrev_cache["mtime"] != mtime:
+        _trrev_cache["data"] = json.loads(TRREV_FILE.read_text(encoding="utf-8"))
+        _trrev_cache["mtime"] = mtime
+    return _trrev_cache["data"]
+
+
 @xframe_options_sameorigin
 def analysis(request):
     """Cross-metric analysis dashboard (correlations, pair analysis, site classes, 3D)."""
-    return render(request, "grid_report/analysis.html", {"report_data": _load(), "multi_year": _load_multiyear()})
+    return render(request, "grid_report/analysis.html", {"report_data": _load(), "multi_year": _load_multiyear(), "trrev": _load_trrev()})

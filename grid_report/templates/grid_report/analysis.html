@@ -146,6 +146,54 @@ td.num,th.num{text-align:right}
 input[type=range]{width:100%;accent-color:var(--accent);height:28px;cursor:pointer}
 .tt{padding:8px 11px;font-size:12px;line-height:1.55}.tt span{color:var(--muted)}
 
+
+/* ---------- traffic x revenue (Breakdown) ---------- */
+.tr-head{display:flex;flex-direction:column;gap:4px;margin:4px 0 2px}
+.tr-head h2{font-size:21px;font-weight:800;letter-spacing:-.01em;line-height:1.25}
+.tr-head h2 b{background:linear-gradient(90deg,var(--accent),var(--accent-2) 60%,var(--s5));-webkit-background-clip:text;background-clip:text;color:transparent}
+.tr-head span{color:var(--muted);font-size:13px}
+.tr-card{--k:var(--accent);display:flex;flex-direction:column;gap:10px;padding:18px 18px 14px!important;
+  background:linear-gradient(165deg,color-mix(in srgb,var(--k) 13%,var(--surface)) 0%,var(--surface) 58%)!important;border-color:color-mix(in srgb,var(--k) 38%,var(--line))!important}
+.tr-card .tt1{display:flex;align-items:center;gap:12px;font-size:17px;font-weight:800}
+.tr-ic{width:42px;height:42px;flex:none;display:grid;place-items:center;border-radius:50%;color:var(--k);border:2px solid var(--k);
+  background:color-mix(in srgb,var(--k) 12%,transparent);box-shadow:0 0 0 5px color-mix(in srgb,var(--k) 8%,transparent)}
+.tr-big{display:flex;align-items:baseline;gap:10px}
+.tr-big b{font-size:46px;font-weight:800;line-height:1;letter-spacing:-.03em;color:var(--k);font-variant-numeric:tabular-nums}
+.tr-big span{color:var(--muted);font-size:15px;font-weight:600}
+.tr-dl{display:grid;grid-template-columns:1fr 1fr;gap:8px 14px}
+.tr-dl i{display:block;font-style:normal;font-size:12px;color:var(--muted);font-weight:600}
+.tr-dl b{font-family:var(--mono);font-size:17px;font-weight:700;white-space:nowrap}
+.tr-dl small{font-family:var(--mono);font-size:12px;font-weight:700;margin-left:6px}
+.tr-up{color:var(--s3)}.tr-dn{color:var(--crit)}.tr-fl{color:var(--muted)}
+.tr-foot{font-size:12px;color:var(--muted);border-top:1px dashed var(--line);padding-top:8px}
+.tr-mix{display:grid;gap:9px;margin-top:6px}
+.tr-mix .r{display:grid;grid-template-columns:78px 1fr;align-items:center;gap:10px;font-size:12.5px;color:var(--muted);font-weight:600}
+.tr-mix .tr-bar{display:flex;height:22px;border-radius:7px;overflow:hidden;background:var(--surface2)}
+.tr-mix .tr-bar i{display:grid;place-items:center;font-style:normal;font-family:var(--mono);font-size:11px;font-weight:700;color:#fff;min-width:0;white-space:nowrap;overflow:hidden;transition:flex-basis .5s}
+.tr-mix .r.on{color:var(--fg)}
+.tr-lg{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px;color:var(--muted);margin-top:2px}
+.tr-lg span{display:inline-flex;align-items:center;gap:6px}.tr-lg i{width:10px;height:10px;border-radius:3px}
+.tr-tbl td.num,.tr-tbl th.num{text-align:right}
+.tr-tbl th{white-space:normal;line-height:1.25;vertical-align:bottom;font-size:10.5px}.tr-tbl td{padding-left:8px;padding-right:8px}
+.tr-tbl tr.tot td{font-weight:800;border-top:2px solid var(--line);background:color-mix(in srgb,var(--accent) 7%,transparent)}
+.tr-tbl tr.tot td:first-child{color:var(--accent)}
+.tr-tbl tr.on td{background:color-mix(in srgb,var(--accent) 10%,transparent)}
+.tr-mx{display:grid;grid-template-columns:62px repeat(3,minmax(0,1fr));gap:8px;align-items:stretch;margin-top:4px}
+.tr-mx .ch{text-align:center;font-size:12.5px;font-weight:700;color:var(--muted);padding-bottom:2px}
+.tr-mx .rh{display:flex;align-items:center;font-size:12.5px;font-weight:700;color:var(--muted)}
+.tr-cell{--k:var(--faint);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:84px;border-radius:12px;
+  background:linear-gradient(160deg,color-mix(in srgb,var(--k) 34%,var(--surface)),color-mix(in srgb,var(--k) 16%,var(--surface)));border:1px solid color-mix(in srgb,var(--k) 55%,transparent)}
+.tr-cell b{font-size:24px;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.tr-cell span{font-family:var(--mono);font-size:12px;font-weight:700;opacity:.85}
+.tr-cell.hl{box-shadow:0 0 0 3px var(--s4),0 10px 24px -12px var(--s4)}
+.tr-call{display:flex;align-items:center;gap:18px;padding:16px 18px!important}
+.tr-call .ic{--k:var(--accent);width:58px;height:58px;flex:none;display:grid;place-items:center;border-radius:50%;color:var(--k);border:2px solid var(--k);background:color-mix(in srgb,var(--k) 12%,transparent)}
+.tr-call .ic svg{width:28px;height:28px}
+.tr-call .v{font-size:40px;font-weight:800;letter-spacing:-.03em;font-variant-numeric:tabular-nums;color:var(--k)}
+.tr-call h3{font-size:15px;font-weight:800;margin:0 0 2px}.tr-call p{margin:0;font-size:12.5px;color:var(--muted)}
+.tr-dlg{display:grid;gap:8px;margin-top:4px}.tr-dlg div{display:flex;align-items:center;gap:8px;font-size:13px}
+.tr-dlg i{width:12px;height:12px;border-radius:50%}.tr-dlg em{font-style:normal;color:var(--muted);font-family:var(--mono);font-size:12px}
+
 /* compact stat cards (short label, one value, one short line) */
 .minis{display:grid;grid-template-columns:repeat(auto-fit,minmax(168px,1fr));gap:12px}
 .mc{--c:var(--accent);border:1px solid color-mix(in srgb,var(--c) 40%,var(--line));border-radius:14px;padding:10px 14px;min-width:0;display:flex;flex-direction:column;gap:1px;
@@ -207,6 +255,27 @@ body{background-image:
 
   <!-- ============ BREAKDOWN ============ -->
   <section class="panel" id="p-break">
+    <!-- traffic x revenue: moved together -->
+    <div class="tr-head"><h2 id="trH1"></h2><span id="trS1"></span></div>
+    <div class="grid12" id="trCards"></div>
+    <div class="grid12">
+      <div class="card c5"><h2>Sub-region mix <em>share of sites</em></h2><div class="tr-lg" id="trMixLg"></div><div class="tr-mix" id="trMix"></div></div>
+      <div class="card c7"><h2>Aligned movement by sub-region <em>Oct-26 vs Q1-26</em></h2><div class="tablewrap"><table class="tr-tbl" id="trTblA"><thead></thead><tbody></tbody></table></div></div>
+    </div>
+    <!-- traffic x revenue: divergence -->
+    <div class="tr-head" style="margin-top:10px"><h2 id="trH2"></h2><span id="trS2"></span></div>
+    <div class="grid12">
+      <div class="card c5"><h2>Traffic × revenue matrix <em>sites · Δ Rev/month</em></h2><div class="tr-mx" id="trMx"></div><div class="tr-lg" id="trMxLg" style="margin-top:10px"></div></div>
+      <div class="card c3"><h2 id="trDonutH">Revenue at traffic-drop sites</h2><div id="trDonut"></div><div class="tr-dlg" id="trDonutLg"></div></div>
+      <div class="card c4"><h2>Trend at traffic-drop sites <em>Q1 = 100</em></h2><div id="trTrend"></div></div>
+    </div>
+    <div class="grid12">
+      <div class="c5" style="display:grid;gap:16px">
+        <div class="card tr-call" id="trCallA"></div>
+        <div class="card tr-call" id="trCallB"></div>
+      </div>
+      <div class="card c7"><h2>Divergence by sub-region</h2><div class="tablewrap"><table class="tr-tbl" id="trTblB"><thead></thead><tbody></tbody></table></div></div>
+    </div>
     <div class="sechead"><h2>Sub-region wise</h2></div>
     <div class="grid12" id="smRow"></div>
     <div class="card"><h2>Sub-region scorecard</h2><div class="tablewrap"><table id="tblReg"><thead></thead><tbody></tbody></table></div></div>
@@ -270,6 +339,7 @@ body{background-image:
 </div>
 
 {{ report_data|json_script:"report-data" }}
+{{ trrev|json_script:"trrev-data" }}
 {% include "grid_report/_legend.html" %}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/apexcharts/3.45.1/apexcharts.min.js"></script>
 <script>
@@ -449,7 +519,103 @@ body{background-image:
     });
   }
 
+
+  /* ---------- traffic x revenue (Breakdown): Oct-26 vs Q1-26, bands ±50 GB/day and ±Rs 50K/month ---------- */
+  const TR = (() => { try { return JSON.parse(document.getElementById('trrev-data').textContent); } catch(e){ return null; } })();
+  const trM = v => (v<0?'−':v>0?'+':'') + 'Rs ' + (Math.abs(v)/1e6).toFixed(1) + 'M';
+  const trK = v => (v<0?'−':v>0?'+':'') + (Math.abs(v)/1e3).toFixed(1) + 'K';
+  const trP = (a,b) => b ? (a/b*100) : 0;
+  const trPc = v => (v<0?'−':v>0?'+':'') + Math.abs(v).toFixed(1) + '%';
+  const trN = v => Math.round(v).toLocaleString('en-US');
+  const trTone = v => v>0 ? 'tr-up' : v<0 ? 'tr-dn' : 'tr-fl';
+  const TRI = {
+    dn:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M6 13l6 6 6-6"/></svg>',
+    up:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg>',
+    fl:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M8 8l-4 4 4 4M16 8l4 4-4 4"/></svg>',
+    coin:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v4c0 1.7 3.1 3 7 3s7-1.3 7-3V6M5 10v4c0 1.7 3.1 3 7 3s7-1.3 7-3v-4M5 14v4c0 1.7 3.1 3 7 3s7-1.3 7-3v-4"/></svg>',
+    sig:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 20v-3M9.5 20v-6M14 20v-9M18.5 20V7"/></svg>'
+  };
+  function drawTrRev(){
+    if (!TR || !TR.scopes) { ['trCards','trMix','trMx'].forEach(id => { const e=$(id); if (e) e.innerHTML = '<div class="empty">Traffic × revenue data not built. Run: python -m grid_report.tools.build_trrev</div>'; }); return; }
+    const key = state.region==='All' ? 'Central' : state.region, S = TR.scopes[key] || TR.scopes.Central, C = S.cls, M = TR.months;
+    const subs = Object.keys(TR.scopes).filter(k => k!=='Central');
+    const al = C.dd.n + C.uu.n + C.ff.n, ratio = C.uu.dr ? Math.abs(C.dd.dr / C.uu.dr) : 0;
+    const scopeTxt = key==='Central' ? '' : ' in ' + key;
+
+    /* --- moved together --- */
+    $('trH1').innerHTML = 'Traffic and revenue moved together at <b>' + trN(al) + ' sites</b>' + esc(scopeTxt) + (ratio>=1 ? ' · losses outweigh gains ' + ratio.toFixed(1) + ' : 1' : ' · gains outweigh losses');
+    $('trS1').textContent = TR.period + ' · traffic band ±' + TR.band_data + ' GB/day, revenue band ±Rs ' + (TR.band_rev/1000) + 'K/month · ' + Math.round(trP(al, S.n)) + '% of ' + trN(S.n) + ' existing sites';
+    const cardDefs = [['dd','Traffic ↓ & Revenue ↓','dn','--crit'],['uu','Traffic ↑ & Revenue ↑','up','--s3'],['ff','Traffic & Revenue stagnant','fl','--faint']];
+    $('trCards').innerHTML = cardDefs.map(([k,t,ic,col]) => { const b = C[k];
+      return '<div class="card c4 tr-card" style="--k:var('+col+')"><div class="tt1"><span class="tr-ic">'+TRI[ic]+'</span>'+t+'</div>'
+        + '<div class="tr-big"><b>'+trN(b.n)+'</b><span>sites · '+Math.round(trP(b.n,S.n))+'%</span></div>'
+        + '<div class="tr-dl"><div><i>Δ Data</i><b>'+trK(b.dd)+' GB/d</b><small class="'+trTone(b.dd)+'">'+trPc(trP(b.dd,b.q1d))+'</small></div>'
+        + '<div><i>Δ Revenue</i><b>'+trM(b.dr)+'/mo</b><small class="'+trTone(b.dr)+'">'+trPc(trP(b.dr,b.q1r))+'</small></div></div>'
+        + '<div id="trSp-'+k+'"></div>'
+        + '<div class="tr-foot">Q1 = 100 · Avail '+(b.av_q1!=null?b.av_q1.toFixed(1)+'%':'–')+' → '+(b.av_oct!=null?b.av_oct.toFixed(1)+'%':'–')+'</div></div>'; }).join('');
+    cardDefs.forEach(([k]) => { const b = C[k];
+      const vals = b.tidx.concat(b.ridx).filter(v=>v!=null), lo = Math.floor((Math.min(...vals)-1)/10)*10, hi = Math.ceil((Math.max(...vals)+1)/10)*10;
+      draw('trSp-'+k, {chart:{type:'line', height:150, sparkline:{enabled:false}}, series:[{name:'Traffic idx', data:b.tidx},{name:'Revenue idx', data:b.ridx}],
+        colors:[css('--s1'), css('--s4')], stroke:{width:3, curve:'smooth'}, markers:{size:3.5, strokeWidth:0},
+        xaxis:{categories:M, labels:{style:{fontSize:'10.5px'}}, axisBorder:{show:false}, axisTicks:{show:false}}, yaxis:{min:lo, max:hi, tickAmount:Math.round((hi-lo)/10), labels:{formatter:v=>Math.round(v), style:{fontSize:'10.5px'}}},
+        grid:{padding:{left:2,right:6,top:-10,bottom:-6}}, legend:{show:true, position:'top', horizontalAlign:'right', fontSize:'11.5px', markers:{size:5}},
+        tooltip:{shared:true, y:{formatter:v=>v==null?'–':(+v).toFixed(1)}}}, 'auto'); });
+
+    const mixCols = {dd:css('--crit'), uu:css('--s3'), ff:css('--faint'), dv:css('--line')};
+    $('trMixLg').innerHTML = [['dd','Both ↓'],['uu','Both ↑'],['ff','Both flat'],['dv','Divergent']].map(([k,l]) => '<span><i style="background:'+mixCols[k]+'"></i>'+l+'</span>').join('');
+    $('trMix').innerHTML = subs.map(sb => { const X = TR.scopes[sb].cls, n = TR.scopes[sb].n;
+      const parts = [['dd',X.dd.n],['uu',X.uu.n],['ff',X.ff.n],['dv',n-X.dd.n-X.uu.n-X.ff.n]];
+      return '<div class="r'+(sb===key?' on':'')+'"><span>'+esc(sb)+'</span><div class="tr-bar">'+parts.map(([k,v]) => { const p = trP(v,n);
+        return '<i style="flex-basis:'+p.toFixed(2)+'%;background:'+mixCols[k]+(k==='dv'?';color:var(--fg)':'')+'" title="'+trN(v)+' sites">'+(p>=7?Math.round(p)+'%':'')+'</i>'; }).join('')+'</div></div>'; }).join('');
+
+    const rowA = (name, X, cls) => { const net = X.dd.dr+X.uu.dr+X.ff.dr, netD = X.dd.dd+X.uu.dd+X.ff.dd;
+      return '<tr class="'+cls+'"><td><b>'+esc(name)+'</b></td><td class="num mono tr-dn">'+trN(X.dd.n)+'</td><td class="num mono tr-dn">'+trM(X.dd.dr)+'</td>'
+        + '<td class="num mono tr-up">'+trN(X.uu.n)+'</td><td class="num mono tr-up">'+trM(X.uu.dr)+'</td><td class="num mono">'+trN(X.ff.n)+'</td>'
+        + '<td class="num mono '+trTone(net)+'">'+trM(net)+'</td><td class="num mono '+trTone(netD)+'">'+trK(netD)+'</td></tr>'; };
+    $('trTblA').querySelector('thead').innerHTML = '<tr><th>Sub-region</th><th class="num">Both ↓ sites</th><th class="num">Both ↓ Δ Rev</th><th class="num">Both ↑ sites</th><th class="num">Both ↑ Δ Rev</th><th class="num">Flat sites</th><th class="num">Aligned net Δ Rev</th><th class="num">Aligned net Δ Data</th></tr>';
+    $('trTblA').querySelector('tbody').innerHTML = subs.map(sb => rowA(sb, TR.scopes[sb].cls, sb===key?'on':'')).join('') + rowA('Central', TR.scopes.Central.cls, 'tot');
+
+    /* --- divergence --- */
+    const D = S.drop, held = C.du.n + C.df.n;
+    $('trH2').innerHTML = 'Traffic fell at <b>' + trN(D.n) + ' sites</b>' + esc(scopeTxt) + ', yet revenue held or improved at ' + Math.round(trP(held, D.n)) + '% of them';
+    $('trS2').textContent = 'Divergence between traffic and revenue · ' + TR.period + ' · same ±' + TR.band_data + ' GB/day and ±Rs ' + (TR.band_rev/1000) + 'K/month bands';
+    const tone = {du:'--s4', df:'--s4', dd:'--crit', fu:'--s1', ff:'--faint', fd:'--s5', uu:'--s3', uf:'--s1', ud:'--s5'};
+    const cell = k => '<div class="tr-cell'+(k==='du'?' hl':'')+'" style="--k:var('+tone[k]+')"><b>'+trN(C[k].n)+'</b><span class="'+trTone(C[k].dr)+'">'+trM(C[k].dr)+'</span></div>';
+    $('trMx').innerHTML = '<span></span><div class="ch">Traffic ↓</div><div class="ch">Traffic →</div><div class="ch">Traffic ↑</div>'
+      + [['u','Rev ↑'],['f','Rev →'],['d','Rev ↓']].map(([r,l]) => '<div class="rh">'+l+'</div>' + ['d','f','u'].map(t => cell(t+r)).join('')).join('');
+    $('trMxLg').innerHTML = [['--s4','Traffic ↓, rev held / up'],['--s5','Rev ↓, traffic not ↓'],['--s1','One up, other flat']].map(([c,l]) => '<span><i style="background:var('+c+')"></i>'+l+'</span>').join('');
+
+    $('trDonutH').textContent = 'Revenue at the ' + trN(D.n) + ' traffic-drop sites';
+    const dn = [['du','Revenue ↑','--s3'],['df','Revenue flat','--s4'],['dd','Revenue ↓','--crit']];
+    draw('trDonut', {chart:{type:'donut', height:230}, series:dn.map(x=>C[x[0]].n), labels:dn.map(x=>x[1]), colors:dn.map(x=>css(x[2])),
+      stroke:{width:3, colors:[css('--surface')]}, dataLabels:{enabled:true, formatter:v=>Math.round(v)+'%', style:{fontSize:'12.5px', fontWeight:800}, dropShadow:{enabled:false}},
+      plotOptions:{pie:{donut:{size:'62%', labels:{show:true, value:{fontSize:'26px', fontWeight:800, color:css('--fg'), formatter:v=>trN(+v)}, total:{show:true, label:'sites', color:css('--muted'), formatter:()=>trN(D.n)}}}}},
+      tooltip:{y:{formatter:v=>trN(v)+' sites'}}});
+    $('trDonutLg').innerHTML = dn.map(([k,l,c]) => '<div><i style="background:var('+c+')"></i><b>'+l+'</b><em>'+trN(C[k].n)+' · '+trM(C[k].dr)+'/mo</em></div>').join('');
+
+    const tser = [{name:'Traffic (all drop sites)', data:D.tidx},{name:'Rev · rev ↑ group', data:C.du.ridx},{name:'Rev · rev flat group', data:C.df.ridx},{name:'Rev · rev ↓ group', data:C.dd.ridx}];
+    const tv = tser.flatMap(x=>x.data).filter(v=>v!=null);
+    draw('trTrend', {chart:{type:'line', height:300}, series:tser, colors:[css('--s1'), css('--s3'), css('--s4'), css('--crit')],
+      stroke:{width:[3,3,3,3], curve:'straight'}, markers:{size:4, strokeWidth:0},
+      xaxis:{categories:M, axisBorder:{show:false}, axisTicks:{show:false}}, yaxis:{min:Math.floor((Math.min(...tv)-1)/5)*5, max:Math.ceil((Math.max(...tv)+1)/5)*5, tickAmount:Math.round((Math.ceil((Math.max(...tv)+1)/5)*5-Math.floor((Math.min(...tv)-1)/5)*5)/5), labels:{formatter:v=>Math.round(v)}},
+      annotations:{yaxis:[{y:100, borderColor:css('--faint'), strokeDashArray:4}]}, legend:{show:true, position:'bottom', fontSize:'11.5px'},
+      tooltip:{shared:true, y:{formatter:v=>v==null?'–':(+v).toFixed(1)}}}, 'auto');
+
+    const ra = C.fu.n + C.du.n, rb = C.uf.n + C.ud.n;
+    $('trCallA').innerHTML = '<div class="ic" style="--k:var(--s1)">'+TRI.coin+'</div><div class="v" style="--k:var(--s1);color:var(--s1)">'+trN(ra)+'</div>'
+      + '<div><h3>Revenue ↑ without traffic growth</h3><p>'+trN(C.fu.n)+' flat-traffic + '+trN(C.du.n)+' traffic-drop sites · '+trM(C.fu.dr+C.du.dr)+'/mo</p></div>';
+    $('trCallB').innerHTML = '<div class="ic" style="--k:var(--s5)">'+TRI.sig+'</div><div class="v" style="color:var(--s5)">'+trN(rb)+'</div>'
+      + '<div><h3>Traffic ↑ but revenue not up</h3><p>'+trN(C.uf.n)+' rev flat + '+trN(C.ud.n)+' rev down · '+trK(C.uf.dd+C.ud.dd)+' GB/d, '+trM(C.uf.dr+C.ud.dr)+'/mo</p></div>';
+
+    const rowB = (name, sc, cls) => { const X = sc.cls, d = sc.drop.n, h = X.du.n + X.df.n;
+      return '<tr class="'+cls+'"><td><b>'+esc(name)+'</b></td><td class="num mono">'+trN(d)+'</td><td class="num mono tr-up">'+trN(X.du.n)+'</td><td class="num mono" style="color:var(--s4)">'+trN(X.df.n)+'</td>'
+        + '<td class="num mono tr-dn">'+trN(X.dd.n)+'</td><td class="num mono" style="color:var(--s4);font-weight:800">'+Math.round(trP(h,d))+'%</td><td class="num mono tr-up">'+trM(X.du.dr)+'</td>'
+        + '<td class="num mono" style="color:var(--s5)">'+trN(X.uf.n+X.ud.n)+'</td><td class="num mono" style="color:var(--s5)">'+trN(X.fd.n)+'</td></tr>'; };
+    $('trTblB').querySelector('thead').innerHTML = '<tr><th>Sub-region</th><th class="num">Traffic ↓ sites</th><th class="num">… rev ↑</th><th class="num">… rev flat</th><th class="num">… rev ↓</th><th class="num">Rev held / up</th><th class="num">Δ Rev (traffic ↓, rev ↑)</th><th class="num">Traffic ↑, rev not ↑</th><th class="num">Rev ↓, traffic flat</th></tr>';
+    $('trTblB').querySelector('tbody').innerHTML = subs.map(sb => rowB(sb, TR.scopes[sb], sb===key?'on':'')).join('') + rowB('Central', TR.scopes.Central, 'tot');
+  }
   function drawBreak(){
+    drawTrRev();
     const rows = [CEN].concat(REG);
     $('smRow').innerHTML = MK.map(k => '<div class="card c4"><h2>'+F[k].n+(F[k].good<0?' <em>lower is better</em>':'')+'</h2><div id="sm-'+k+'"></div></div>').join('')
       + '<div class="card c4"><h2>Sites per sub-region</h2><div id="sm-sites"></div></div>';
