@@ -301,9 +301,6 @@ body{background-image:
 
   <!-- ============ GRID ACTIONS ============ -->
   <section class="panel" id="p-action" hidden>
-    <div class="grid12" id="quadTiles"></div>
-    <div class="card"><h2>Grid action list <input class="field" id="q" type="search" placeholder="Search grid…" aria-label="Search grid"></h2>
-      <div class="tablewrap scroll"><table id="tblGrid"><thead></thead><tbody></tbody></table></div></div>
 
     <!-- both-down sites: availability vs traffic (measured values only) -->
     <div class="tr-head" style="margin-top:10px"><h2 id="bdH"></h2><span id="bdS"></span></div>
@@ -315,6 +312,8 @@ body{background-image:
       <div class="card c5"><h2>Sub-region profile <em>share of both-down sites</em></h2><div class="tr-lg" id="bdSubLg"></div><div class="tr-mix" id="bdSub"></div></div>
       <div class="card c7"><h2>Cities with the most traffic lost <em>both-down sites</em></h2><div class="tablewrap"><table class="tr-tbl" id="bdCity"><thead></thead><tbody></tbody></table></div><div class="bd-foot" id="bdNote"></div></div>
     </div>
+    <div class="card"><h2>Grid action list <input class="field" id="q" type="search" placeholder="Search grid…" aria-label="Search grid"></h2>
+      <div class="tablewrap scroll"><table id="tblGrid"><thead></thead><tbody></tbody></table></div></div>
   </section>
 
 
@@ -722,8 +721,6 @@ body{background-image:
   function drawAction(){
     drawBd();
     const L = vis();
-    const cnt = {star:0, protect:0, grow:0, fix:0}; L.forEach(g => cnt[quadOf(g)]++);
-    $('quadTiles').innerHTML = Object.keys(QUADS).map(q => '<div class="qt c3 half" style="--c:var('+QUADS[q].c+')"><div class="l">'+QUADS[q].n+'</div><div class="n">'+cnt[q]+'</div><div class="d">'+QUADS[q].d+'</div></div>').join('');
     if (!L.length) { $('tblGrid').querySelector('tbody').innerHTML = ''; return; }
     drawTable(L);
   }
