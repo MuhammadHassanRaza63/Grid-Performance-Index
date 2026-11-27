@@ -19,6 +19,7 @@
       </nav>
       {% endif %}
       <div class="tools">
+        <button type="button" class="vchip on" id="vals" aria-pressed="true" title="Show values on the charts">Values</button>
         {% if bar == 'central' %}
         <a class="pillbtn" data-nav href="{% url 'dashboards' %}" title="RCTO Central dashboards"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 20V12M12 20V5M19 20v-9"/></svg>RCTO</a>
         {% else %}
@@ -33,10 +34,5 @@
       </div>
     </div>
     <div class="row2" id="dsbar" style="display:none"></div>
-    <div class="row2">
-      <span class="glab">Chart</span>
-      <button type="button" class="vchip on" id="vals" aria-pressed="true">Values</button>
-      <span class="count">{% if bar == 'central' %}RCTO Central · CPM · CRR · CRS · L-3 TAT{% else %} {% endif %}</span>
-    </div>
   </div>
 </header>

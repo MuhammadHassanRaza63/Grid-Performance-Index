@@ -5,3 +5,101 @@
 :root[data-theme="dark"] .brand .wm-light,:root:not([data-theme="light"]) .brand .wm-light{display:none}
 :root[data-theme="light"] .brand .wm-dark{display:none}
 .brand .name{display:inline-flex;flex-direction:column;line-height:1.15}
+
+/* ==========================================================================
+   Same colours and look as the Complaints & Fiber Cuts (RCTO) module:
+   dark green canvas with lime accents, glass cards, green-outlined KPI cards, pill tabs and buttons.
+   Data colours (series, score bands, status) stay as they are.
+   ========================================================================== */
+:root,:root[data-theme="dark"]{
+  --bg:#03100A; --surface:#081A11; --surface2:#0C2117; --line:rgba(180,240,60,.16);
+  --fg:#EAF3EC; --muted:#8FA999; --faint:#6B8778;
+  --lime:#B4F03C; --on-lime:#07200F; --emerald:#12B26A;
+  --chip:rgba(255,255,255,.06); --chip-line:rgba(255,255,255,.2); --chip-hover:rgba(180,240,60,.14);
+  --glass-a:rgba(255,255,255,.085); --glass-b:rgba(255,255,255,.025); --glass-line:rgba(255,255,255,.14); --glass-hi:rgba(255,255,255,.18);
+  --glass-shadow:0 30px 60px -34px rgba(0,0,0,.85),0 2px 6px rgba(0,0,0,.35);
+  --nav-bg:rgba(3,16,10,.55);
+  --canvas-art:var(--art-page-dark);
+  --orb-a:rgba(180,240,60,.16); --orb-b:rgba(18,178,106,.20);
+  --font:Calibri,Carlito,"Segoe UI","Helvetica Neue",Arial,sans-serif;
+  --shadow:0 1px 2px rgba(0,0,0,.5),0 18px 40px -22px rgba(0,0,0,.8);
+  color-scheme:dark;
+}
+:root[data-theme="light"]{
+  --bg:#EAF4E1; --surface:#FFFFFF; --surface2:#F2F8EC; --line:rgba(20,70,30,.13);
+  --fg:#0A1A10; --muted:#587063; --faint:#7E9488;
+  --chip:rgba(255,255,255,.6); --chip-line:rgba(20,70,30,.18); --chip-hover:rgba(180,240,60,.35);
+  --glass-a:rgba(255,255,255,.78); --glass-b:rgba(255,255,255,.42); --glass-line:rgba(255,255,255,.95); --glass-hi:rgba(255,255,255,1);
+  --glass-shadow:0 28px 50px -30px rgba(20,80,30,.38),0 0 0 1px rgba(20,70,30,.07);
+  --nav-bg:rgba(245,250,239,.7);
+  --canvas-art:radial-gradient(60% 46% at 88% 4%,rgba(180,240,60,.55),transparent 72%),radial-gradient(46% 44% at 4% 38%,rgba(18,178,106,.26),transparent 72%),
+    radial-gradient(44% 40% at 72% 92%,rgba(123,97,255,.14),transparent 72%),linear-gradient(180deg,#F5FAEF,#E1F0D5);
+  --orb-a:rgba(180,240,60,.55); --orb-b:rgba(18,178,106,.32);
+  --shadow:0 1px 2px rgba(20,70,30,.08),0 18px 40px -24px rgba(20,80,30,.35);
+  color-scheme:light;
+}
+
+/* canvas: the same art + drifting orbs as the RCTO pages */
+html{background:var(--bg)}
+body,:root[data-theme="light"] body{background:transparent;background-image:none;font-family:var(--font)}
+body::after{content:"";position:fixed;inset:0;z-index:-9;pointer-events:none;
+  background:radial-gradient(closest-side at 18% 30%,var(--orb-b),transparent) 0 0/46vmax 46vmax no-repeat,radial-gradient(closest-side at 80% 70%,var(--orb-a),transparent) 100% 100%/52vmax 52vmax no-repeat}
+html::before{content:"";position:fixed;inset:0;z-index:-10;background:var(--canvas-art) center/cover no-repeat,var(--bg)}
+body::before{background:transparent}
+:focus-visible{outline-color:var(--lime)}
+:root[data-theme="light"] :focus-visible{outline-color:#3E9A18}
+
+/* command bar: compact, one glass row + filters */
+.bar{padding-top:6px;padding-bottom:6px;background:var(--nav-bg);-webkit-backdrop-filter:blur(20px) saturate(1.5);backdrop-filter:blur(20px) saturate(1.5);border-bottom:1px solid var(--line)}
+.bar .in{gap:6px}
+.row1{gap:10px}
+.brand .mark{width:30px!important;height:30px!important}
+.brand .name b{font-size:14px!important}
+.brand .name small{font-size:10px!important;letter-spacing:1.8px;text-transform:uppercase;font-weight:700;color:var(--lime)!important}
+:root[data-theme="light"] .brand .name small{color:#2F7D0E!important}
+.tabs{border-radius:999px;padding:3px;background:var(--chip);border-color:var(--line)}
+.tab{border-radius:999px;padding:5px 14px;font-size:13px;color:var(--muted)}
+.tab:hover{color:var(--fg);background:var(--chip-hover)}
+.tab[aria-selected="true"]{background:var(--lime);color:var(--on-lime);box-shadow:0 8px 20px -8px rgba(180,240,60,.7)}
+.tools{gap:6px}
+.iconbtn,.periodchip,.hd-pill{height:32px;min-width:32px;border-radius:999px;background:var(--chip);border:1px solid var(--chip-line);color:var(--fg)}
+.iconbtn{padding:0 10px}
+.iconbtn:hover,.hd-pill:hover{background:var(--chip-hover);border-color:var(--lime);color:var(--fg)}
+.periodchip{display:inline-flex;align-items:center;padding:0 12px;font-size:12.5px;font-weight:600;color:var(--fg);white-space:nowrap}
+.chip{border-color:var(--chip-line);background:var(--chip);padding:3px 10px;font-size:12px}
+.chip:hover{border-color:var(--lime);color:var(--fg)}
+.chip[aria-pressed="true"]{background:color-mix(in srgb,var(--c,var(--lime)) 26%,transparent);border-color:var(--c,var(--lime))}
+.glab{color:var(--muted)}
+.field{border-radius:999px;background:var(--chip);border-color:var(--chip-line);height:30px}
+
+/* KPI cards: green outline, no fill (as on the Complaints & Fiber page) */
+.kpi{--c:#12B26A;background:transparent;border:1.5px solid #12B26A;border-radius:22px;box-shadow:none}
+.kpi:hover{border-color:#1FD184;box-shadow:0 0 0 3px rgba(18,178,106,.16)}
+.kpi .val{color:var(--fg)}
+.kpi .lab{color:var(--fg);letter-spacing:.09em}
+
+/* chart cards: glass */
+.card,.hero .card,.card:nth-child(n){background:linear-gradient(150deg,var(--glass-a),var(--glass-b));-webkit-backdrop-filter:blur(22px) saturate(1.5);backdrop-filter:blur(22px) saturate(1.5);
+  border:1px solid var(--glass-line);border-radius:22px;box-shadow:var(--glass-shadow),inset 0 1px 0 var(--glass-hi)}
+:root[data-theme="dark"] .card,:root[data-theme="dark"] .card:nth-child(n){border-color:rgba(180,240,60,.14)}
+.hero{background:transparent;border:0;padding:0}
+.card>h2{font-weight:700}
+.reg{border-radius:18px;background:var(--surface)}
+.stat,.k10 div,.lbr{background:var(--surface2)}
+.drawer{background:var(--bg)}
+.scrim{background:rgba(2,10,6,.6)}
+.tablewrap{border-radius:14px}
+thead th{background:var(--surface2)}
+
+/* no coloured top bars; headline text, step numbers and toggles in lime / emerald */
+.card::before,.kpi::before{content:none!important;display:none!important}
+.tr-head h2 b,.y3-hl h2 b{background:linear-gradient(90deg,var(--lime),#4FD28A);-webkit-background-clip:text;background-clip:text;color:transparent}
+:root[data-theme="light"] .tr-head h2 b,:root[data-theme="light"] .y3-hl h2 b{background-image:linear-gradient(90deg,#2F7D0E,#12B26A)}
+.y3-hl{background:linear-gradient(150deg,var(--glass-a),var(--glass-b))!important;border:1.5px solid #12B26A!important;border-radius:22px!important}
+.y3-steps a b,.y3-ch>b{background:var(--lime);color:var(--on-lime);box-shadow:0 6px 16px -8px rgba(180,240,60,.7)}
+.y3-seg button[aria-pressed="true"]{background:var(--lime);color:var(--on-lime)}
+.logo{background:var(--lime);color:var(--on-lime);box-shadow:none}
+#aRoot .tab[aria-selected="true"],.jump .tab.on{background:var(--lime);color:var(--on-lime);box-shadow:0 8px 20px -8px rgba(180,240,60,.7)}
+#aRoot .tab,.jump .tab{border-radius:999px}
+.brand,.brand .name b{color:var(--fg)!important}
+.band{border-left-color:var(--lime)}:root[data-theme="light"] .band{border-left-color:#3E9A18}

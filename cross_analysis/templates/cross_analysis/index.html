@@ -8,8 +8,8 @@
 {% include "site/_art.html" %}<script src="{% static 'site/js/theme.js' %}"></script>
 <link rel="icon" href="{% static 'site/img/favicon.svg' %}" type="image/svg+xml">
 <link rel="stylesheet" href="{% static 'site/css/site.css' %}">
-<link rel="stylesheet" href="{% static 'dashboard/css/dashboard.css' %}">
-<link rel="stylesheet" href="{% static 'cross_analysis/css/cross.css' %}?v=14">
+<link rel="stylesheet" href="{% static 'dashboard/css/dashboard.css' %}?v=2">
+<link rel="stylesheet" href="{% static 'cross_analysis/css/cross.css' %}?v=15">
 <link rel="stylesheet" href="{% static 'cross_analysis/css/profit.css' %}?v=1">
 <link rel="stylesheet" href="{% static 'cross_analysis/css/lte360.css' %}?v=1">
 <link rel="stylesheet" href="{% static 'cross_analysis/css/gpi_dash.css' %}?v=1">
@@ -26,6 +26,8 @@
       <div class="xbrand">{% include "site/_brand.html" %}</div>
       <nav class="tabs" id="tabs" aria-label="Cross Analysis"></nav>
       <div class="tools">
+        <button type="button" class="vchip kc-hd xtool" id="hdShot" title="Save this page as a high-resolution PNG"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h3l2-3h6l2 3h3v13H4z"/><circle cx="12" cy="13" r="4"/></svg>HD image</button>
+        <button type="button" class="vchip on xtool" id="vals" aria-pressed="true">Values</button>
         <a class="pillbtn" data-nav href="{% url 'dashboards' %}" title="RCTO Central dashboards"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>RCTO</span></a>
         <a class="pillbtn" data-nav href="{% url 'grid_report:report' %}" title="Grid Excellence dashboard"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7.5" height="7.5" rx="1.5"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="1.5"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="1.5"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="1.5"/></svg><span>Grid</span></a>
         <a class="pillbtn" data-nav href="{% url 'chat_agent:chat' %}" title="Zee Chatbot"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6.5A2.5 2.5 0 0 1 6.5 4h11A2.5 2.5 0 0 1 20 6.5v7a2.5 2.5 0 0 1-2.5 2.5H10l-4 4v-4a2.5 2.5 0 0 1-2-2.5z"/></svg><span>Chat</span></a>
@@ -42,8 +44,6 @@
     <div class="xhero-top">
       <div class="xtitles"><h1 id="h1"></h1><p id="sub"></p></div>
       <div class="xperiod">
-        <button type="button" class="vchip on" id="vals" aria-pressed="true">Values</button>
-        <button type="button" class="vchip kc-hd" id="hdShot" title="Save this page as a high-resolution PNG"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h3l2-3h6l2 3h3v13H4z"/><circle cx="12" cy="13" r="4"/></svg>HD image</button>
         <span class="count" id="pnote"></span>
       </div>
     </div>
@@ -74,7 +74,7 @@ const CROSS = {{ cross_json|safe }};
 <script src="{% static 'cross_analysis/js/geo3d_data.js' %}?v=2"></script>
 <script src="{% static 'cross_analysis/js/pak_geo.js' %}?v=2"></script>
 <script src="{% static 'cross_analysis/js/geo3d.js' %}?v=23"></script>
-<script src="{% static 'cross_analysis/js/cross.js' %}?v=33"></script>
+<script src="{% static 'cross_analysis/js/cross.js' %}?v=34"></script>
 {% include "site/_fs.html" %}
 <script src="{% static 'site/js/chart-export.js' %}?v=2"></script>
 <script src="{% static 'site/js/hd-export.js' %}?v=3"></script>

@@ -241,3 +241,9 @@ body.app header.xbar.xwrap .tabs a { padding: 7px 12px; }
 .kpi-ref .k-dl i { font-style: normal; font-weight: 700; color: var(--muted); margin-right: 4px; }
 .kpi-ref .k-dl .g { color: #16A34A; } .kpi-ref .k-dl .b { color: #DC2626; }
 .kpi-ref .k-dl ~ .k-head { padding-right: 64px; }
+
+/* Values + HD image live in the header now */
+body.app header.xbar .tools .xtool { height: 34px; padding: 0 12px; display: inline-flex; align-items: center; gap: 6px; font: 700 13px var(--font); white-space: nowrap; }
+body.app header.xbar .tools .kc-hd[disabled] { opacity: .6; cursor: progress; }
+@media (max-width: 1500px) { body.app header.xbar .tools .kc-hd { font-size: 0; gap: 0; padding: 0 10px; } }
+.xhero-top:not(:has(.xtitles h1:not(:empty))):not(:has(#pnote:not(:empty))) { display: none; }
