@@ -133,6 +133,11 @@ else:
 GROQ_API_KEY = os.environ.get("GROQ_API_KEY")
 CHAT_MODEL = os.environ.get("GROQ_MODEL", "openai/gpt-oss-120b")
 
+# Zee voice agent (ElevenLabs): the API key never leaves the server; the page asks /chat/voice/session/ for a signed URL
+ELEVENLABS_API_KEY = os.environ.get("ELEVENLABS_API_KEY", "").strip()
+ELEVENLABS_AGENT_ID = os.environ.get("ELEVENLABS_AGENT_ID", "").strip()
+VOICE_WEBHOOK_SECRET = os.environ.get("VOICE_WEBHOOK_SECRET", "").strip()
+
 AUTH_PASSWORD_VALIDATORS = [
     {
         "NAME": "django.contrib.auth.password_validation.UserAttributeSimilarityValidator",

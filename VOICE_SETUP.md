@@ -1,6 +1,15 @@
 # Voice agent (ElevenLabs) -> Database : setup
 
-Agent id: agent_2301m7q53mm2ex4vrfhja8sk8n0z
+## Z Chatbot page par voice call (recommended, public URL ki zaroorat nahi)
+1. `.env` (aur Render > Environment) mein: `ELEVENLABS_API_KEY` aur `ELEVENLABS_AGENT_ID`. Server restart.
+2. Ek dafa: `python setup_voice_agent.py` (default `--mode client`). Ye agent par `query_zee_database` **client tool** lagata hai:
+   agent jab database se poochna chahe, Chatbot page khud `POST /chat/voice/ask/` chalata hai aur jawab agent ko wapas deta hai
+   (table chat mein bhi dikhta hai). Agent ka prompt / voice / language nahi badalta.
+3. Chatbot page > **Voice call** button. Browser `GET /chat/voice/session/` se signed URL leta hai (API key server par hi rehti hai).
+- Credits khatam hon (free plan 10,000/month) to page foran bata deta hai; ElevenLabs us waqt har call band kar deta hai.
+- Purana webhook tareeqa (public https URL ke saath) ab bhi hai: `python setup_voice_agent.py --mode webhook --base-url https://...`
+
+## Webhook tareeqa (ElevenLabs widget / phone ke liye)
 
 ## Sabse tez tareeqa (1 command)
 1. Project ko **public https URL** par chalao (Azure ya local par `ngrok http 8000`). ElevenLabs localhost tak nahi pahunch sakta —

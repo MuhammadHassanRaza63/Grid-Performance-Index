@@ -10,7 +10,9 @@ except ImportError:
 BASE_URL = os.environ.get("VOICE_BASE_URL", "https://yellowly-reckonable-princess.ngrok-free.dev")
 ELEVENLABS_API_KEY = os.environ.get("ELEVENLABS_API_KEY", "")          # from .env
 VOICE_WEBHOOK_SECRET = os.environ.get("VOICE_WEBHOOK_SECRET", "")      # from .env
-ELEVENLABS_AGENT_ID = "agent_2301m7q53mm2ex4vrfhja8sk8n0z"
+ELEVENLABS_AGENT_ID = os.environ.get("ELEVENLABS_AGENT_ID", "").strip()   # from .env; empty -> a new agent is created
+AGENT_ID = ELEVENLABS_AGENT_ID
+AGENT_ID_SOURCE = ".env ELEVENLABS_AGENT_ID" if AGENT_ID else "none"
 # ===================================================================================
 
 API = "https://api.elevenlabs.io"
@@ -106,12 +108,74 @@ def check_project(base, secret):
     print("   test question ->", ans.get("answer"))
 
 
+TOOL_DESC = ("Reads the network database. Use it ONLY when the caller asks a clear question about network availability, "
+             "load shedding, revenue, voice/data traffic, OFC fiber cuts, RCTO complaints (CPM / CRR / CRS / L-3 TAT), or Grid KPIs. "
+             "Do NOT call it for background noise or keyboard clacking. Pass the user's complete question including region, team, month, or site ID.")
+QUERY_PARAMS = {"type": "object", "required": ["query"], "description": "The user's clear data question.",
+                "properties": {"query": {"type": "string",
+                                         "description": "The caller's full question, with region / FOPs team / month / year / site if mentioned."}}}
+
+
+def configure_agent(key, tool_id, drop_ids=()):
+    """Attach tool_id (and detach drop_ids), set prompt, first message and turn settings."""
+    global AGENT_ID
+    agent = call("GET", f"/v1/convai/agents/{AGENT_ID}", key, ok_codes=(404,)) if AGENT_ID else None
+    if agent is None:
+        created = call("POST", "/v1/convai/agents/create", key, {
+            "name": "Zee Voice Assistant",
+            "conversation_config": {"agent": {"first_message": FIRST_MESSAGE,
+                                              "prompt": {"prompt": SYSTEM_PROMPT, "tool_ids": [tool_id]}}}})
+        AGENT_ID = created["agent_id"]
+        _save_env_value("ELEVENLABS_AGENT_ID", AGENT_ID)
+        agent = call("GET", f"/v1/convai/agents/{AGENT_ID}", key)
+    cc = agent.get("conversation_config", {})
+    tool_ids = [t for t in ((cc.get("agent", {}).get("prompt", {}) or {}).get("tool_ids", []) or []) if t not in drop_ids]
+    if tool_id not in tool_ids:
+        tool_ids.append(tool_id)
+    events = ["audio", "interruption", "user_transcript", "agent_response", "agent_response_correction", "client_tool_call"]
+    old_events = (cc.get("conversation", {}) or {}).get("client_events") or []
+    events = list(dict.fromkeys(list(old_events) + events))
+    # only the tool list and the client events change: the prompt, voice, language and turn settings stay as they are
+    call("PATCH", f"/v1/convai/agents/{AGENT_ID}", key, {"conversation_config": {
+        "agent": {"prompt": {"tool_ids": tool_ids}},
+        "conversation": {"client_events": events},
+    }})
+    cc = call("GET", f"/v1/convai/agents/{AGENT_ID}", key).get("conversation_config", {})
+    print("   tool_ids        :", cc.get("agent", {}).get("prompt", {}).get("tool_ids"))
+    print("   client_events   :", cc.get("conversation", {}).get("client_events"))
+    print(f"\nDONE. Agent id: {AGENT_ID}")
+
+
+def setup_client_tool(key):
+    """The Chatbot page runs query_zee_database itself (POST /chat/voice/ask/), so no public URL or secret is needed."""
+    print("1) Creating / updating the client tool ...")
+    cfg = {"type": "client", "name": TOOL_NAME, "description": TOOL_DESC, "parameters": QUERY_PARAMS,
+           "expects_response": True, "response_timeout_secs": 40, "disable_interruptions": True}
+    tools = call("GET", "/v1/convai/tools", key).get("tools", [])
+    same = [t for t in tools if (t.get("tool_config") or {}).get("name") == TOOL_NAME]
+    client = [t for t in same if (t.get("tool_config") or {}).get("type") == "client"]
+    if client:
+        tool_id = client[0]["id"]
+        call("PATCH", f"/v1/convai/tools/{tool_id}", key, {"tool_config": cfg})
+        print(f"   updated tool {tool_id}")
+    else:
+        tool_id = call("POST", "/v1/convai/tools", key, {"tool_config": cfg})["id"]
+        print(f"   created tool {tool_id}")
+    print("2) Configuring the agent (Zee) ...")
+    configure_agent(key, tool_id, drop_ids={t["id"] for t in same if t["id"] != tool_id})
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--base-url", default=BASE_URL)
     ap.add_argument("--skip-check", action="store_true")
+    ap.add_argument("--mode", choices=["client", "webhook"], default="client",
+                    help="client (default): the Chatbot page runs the database tool itself, no public URL needed. "
+                         "webhook: ElevenLabs calls BASE_URL/chat/voice/query/ (needs a public https URL).")
     a = ap.parse_args()
     key = (ELEVENLABS_API_KEY or os.environ.get("ELEVENLABS_API_KEY") or "").strip() or sys.exit("ELEVENLABS_API_KEY missing.")
+    if a.mode == "client":
+        return setup_client_tool(key)
     secret = (VOICE_WEBHOOK_SECRET or os.environ.get("VOICE_WEBHOOK_SECRET") or _env_file_value("VOICE_WEBHOOK_SECRET") or "").strip() or sys.exit("VOICE_WEBHOOK_SECRET missing.")
     base = (a.base_url or "").strip().rstrip("/")
     if not base.startswith("https://"):

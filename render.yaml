@@ -22,6 +22,12 @@ services:
         sync: false
       - key: GROQ_API_KEY
         sync: false
+      - key: ELEVENLABS_API_KEY
+        sync: false
+      - key: ELEVENLABS_AGENT_ID
+        sync: false
+      - key: VOICE_WEBHOOK_SECRET
+        sync: false
 
 databases:
   - name: rcto-db

@@ -8,5 +8,7 @@ urlpatterns = [
     path("", views.chat_ui, name="chat"),                    # Zee Chatbot page
     path("api/", views.chat_with_data, name="api"),          # POST {"query": "..."} -> {"answer": "..."}
     path("voice/query/", voice.voice_query, name="voice_query"),   # ElevenLabs voice agent tool (webhook)
+    path("voice/session/", voice.voice_session, name="voice_session"),   # in-page voice call: signed ElevenLabs URL
+    path("voice/ask/", voice.voice_ask, name="voice_ask"),               # in-page voice call: client tool -> database
     path("voice/health/", voice.voice_health, name="voice_health"),   # DB connectivity check for the voice webhook
 ]

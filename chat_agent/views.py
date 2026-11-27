@@ -171,7 +171,7 @@ def chat_ui(request):
     return render(request, 'chat_agent/chat.html', {
         'tables': tables, 'n_tables': len(CHAT_TABLES), 'n_loaded': loaded, 'tracker_rows': tracker,
         'model': getattr(settings, 'CHAT_MODEL', ''),
-        'elevenlabs_agent_id': getattr(settings, 'ELEVENLABS_AGENT_ID', ''),
+        'voice_enabled': bool(getattr(settings, 'ELEVENLABS_AGENT_ID', '')),
     })
 
 

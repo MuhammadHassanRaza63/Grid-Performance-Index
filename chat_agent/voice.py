@@ -1,8 +1,10 @@
 """Voice agent (ElevenLabs) <-> project database bridge — Multi-Team Complete Data, Noise Filter, Tabular + Spoken TTS, & Zero-CUD.
 
-Endpoint:
-    POST /chat/voice/query/     header X-Voice-Secret: <VOICE_WEBHOOK_SECRET>     body {"query": "..."}
+Endpoints:
+    POST /chat/voice/query/     header X-Voice-Secret: <VOICE_WEBHOOK_SECRET>     body {"query": "..."}   (ElevenLabs webhook tool)
     GET  /chat/voice/health/    header X-Voice-Secret: <VOICE_WEBHOOK_SECRET>
+    GET  /chat/voice/session/   browser voice panel: signed ElevenLabs conversation URL (the API key stays on the server)
+    POST /chat/voice/ask/       browser voice panel: the agent's client tool `query_zee_database` (CSRF-protected)
 """
 import hmac
 import json
@@ -12,7 +14,7 @@ from decimal import Decimal
 from django.conf import settings
 from django.http import JsonResponse
 from django.views.decorators.csrf import csrf_exempt
-from django.views.decorators.http import require_POST
+from django.views.decorators.http import require_GET, require_POST
 
 from . import views as chat_views
 
@@ -126,18 +128,83 @@ _SAY_RULES = """STRICT VOICE & WRITTEN TRANSCRIPT RULES (live voice database ana
 8. Never mention any telecom operator or company brand name."""
 
 
+def _query_from(request) -> str:
+    try:
+        payload = json.loads(request.body or b'{}')
+    except ValueError:
+        payload = {}
+    return re.sub(r'^[@#.\s]+', '', str(payload.get('query', '')).strip()).strip()
+
+
+_SESSION_CTX = {}
+
+
+def _session_ctx(request):
+    """Voice follow-up memory per browser session (the webhook keeps the shared one)."""
+    try:
+        if not request.session.session_key:
+            request.session.save()
+        key = request.session.session_key
+    except Exception:
+        return VOICE_CONVERSATION_CONTEXT
+    if len(_SESSION_CTX) > 500:
+        _SESSION_CTX.clear()
+    return _SESSION_CTX.setdefault(key, {"last_user_query": "", "last_sql_query": "", "last_tables": [], "last_answer": ""})
+
+
 @csrf_exempt
 @require_POST
 def voice_query(request):
     if not _authorized(request):
         return JsonResponse({"error": "unauthorized"}, status=401)
-    try:
-        payload = json.loads(request.body or b'{}')
-    except ValueError:
-        payload = {}
-    user_query = str(payload.get('query', '')).strip()
-    user_query = re.sub(r'^[@#.\s]+', '', user_query).strip()
+    return _respond(_query_from(request), VOICE_CONVERSATION_CONTEXT)
 
+
+@require_POST
+def voice_ask(request):
+    """Client tool of the in-page voice agent: same answer as the webhook, plus the result table for the chat."""
+    return _respond(_query_from(request), _session_ctx(request))
+
+
+@require_GET
+def voice_session(request):
+    """Start of an in-page voice call: a signed conversation URL from ElevenLabs (or the agent id if no API key is set)."""
+    agent = getattr(settings, 'ELEVENLABS_AGENT_ID', '')
+    key = getattr(settings, 'ELEVENLABS_API_KEY', '')
+    if not agent:
+        return JsonResponse({"error": "Voice agent is not configured: set ELEVENLABS_AGENT_ID (and ELEVENLABS_API_KEY) on the server."}, status=503)
+    if not key:
+        return JsonResponse({"agent_id": agent})
+    import urllib.error
+    import urllib.parse
+    import urllib.request
+    try:                                # no credits left -> ElevenLabs drops every call after ~20 s; say so straight away
+        with urllib.request.urlopen(urllib.request.Request("https://api.elevenlabs.io/v1/user/subscription", headers={"xi-api-key": key}), timeout=10) as r:
+            sub = json.loads(r.read())
+        used, limit = sub.get("character_count"), sub.get("character_limit")
+        if isinstance(used, int) and isinstance(limit, int) and limit and used >= limit:
+            import datetime
+            reset = sub.get("next_character_count_reset_unix")
+            when = datetime.datetime.fromtimestamp(reset).strftime("%d %b %Y") if reset else "the next billing date"
+            return JsonResponse({"error": f"ElevenLabs voice credits are used up ({used:,}/{limit:,}, {sub.get('tier', '')} plan). "
+                                          f"Voice calls work again after {when}, or with a paid plan / another API key.",
+                                 "code": "no_credits"}, status=503)
+    except Exception:
+        pass                            # key without User permission: let the call try
+    url = "https://api.elevenlabs.io/v1/convai/conversation/get-signed-url?agent_id=" + urllib.parse.quote(agent)
+    try:
+        with urllib.request.urlopen(urllib.request.Request(url, headers={"xi-api-key": key}), timeout=15) as r:
+            signed = json.loads(r.read()).get("signed_url")
+    except urllib.error.HTTPError as e:
+        return JsonResponse({"error": f"ElevenLabs refused the session (HTTP {e.code}). Check ELEVENLABS_API_KEY / ELEVENLABS_AGENT_ID."}, status=502)
+    except Exception:
+        return JsonResponse({"error": "ElevenLabs could not be reached from the server."}, status=502)
+    if not signed:
+        return JsonResponse({"error": "ElevenLabs did not return a session URL."}, status=502)
+    return JsonResponse({"signed_url": signed})
+
+
+def _respond(user_query, ctx):
     if not user_query or _NOISE_RE.search(user_query) or len(user_query) < 3:
         return JsonResponse({"answer": "Awaaz clear nahi aayi, please apna network data sawal dobara poochein."})
 
@@ -176,20 +243,20 @@ def voice_query(request):
         )
 
         is_followup = chat_views.is_followup_query(user_query)
-        tables = chat_views.select_relevant_tables(user_query)
-        if is_followup and VOICE_CONVERSATION_CONTEXT["last_tables"] and not tables:
-            tables = list(VOICE_CONVERSATION_CONTEXT["last_tables"])
+        tables = chat_views.select_relevant_tables(user_query, ctx["last_tables"])
+        if is_followup and ctx["last_tables"] and not tables:
+            tables = list(ctx["last_tables"])
 
         schema = chat_views.get_table_metadata_with_categories(tables)
         if not schema:
             return JsonResponse({"answer": "Data abhi load nahi hua. Admin se load_chat_data chalwayen."})
 
         followup_block = ""
-        if VOICE_CONVERSATION_CONTEXT["last_user_query"]:
+        if ctx["last_user_query"]:
             followup_block = f"""
 PREVIOUS VOICE TURN (Use ONLY if the caller is asking a follow-up like "aur Central 2 ka?", "baqi teams ka?", or "month on month"):
-- Previous Caller Question: {VOICE_CONVERSATION_CONTEXT["last_user_query"]}
-- Previous SQL Executed: {VOICE_CONVERSATION_CONTEXT["last_sql_query"]}
+- Previous Caller Question: {ctx["last_user_query"]}
+- Previous SQL Executed: {ctx["last_sql_query"]}
 """
 
         is_multi_group = any(k in q for k in ['each', 'every', 'all', 'per', 'wise', 'month on month', 'mom', 'fops', 'sub region', 'sub-region', 'central', 'grid'])
@@ -279,10 +346,10 @@ Spoken answer (use numeric digits like 410 and 98.22%, never spelled-out words, 
 
         table_md = chat_views.build_markdown_table(cols, shown)
 
-        VOICE_CONVERSATION_CONTEXT["last_user_query"] = user_query
-        VOICE_CONVERSATION_CONTEXT["last_sql_query"] = sql
-        VOICE_CONVERSATION_CONTEXT["last_tables"] = tables
-        VOICE_CONVERSATION_CONTEXT["last_answer"] = answer
+        ctx["last_user_query"] = user_query
+        ctx["last_sql_query"] = sql
+        ctx["last_tables"] = tables
+        ctx["last_answer"] = answer
 
         return JsonResponse({
             "answer": answer,
@@ -295,6 +362,10 @@ Spoken answer (use numeric digits like 410 and 98.22%, never spelled-out words, 
         return JsonResponse({"answer": f"Server package missing: {e.name}"}, status=503)
     except Exception as e:
         print(f"[Voice query error]: {e}")
+        if 'rate_limit' in str(e) or 'Error code: 429' in str(e):
+            wait = re.search(r'try again in ([\dhms.]+)', str(e))
+            return JsonResponse({"answer": "Abhi AI model ki limit poori ho gayi hai, is liye database query nahi ho saki. "
+                                           + (f"Taqreeban {wait.group(1).split('.')[0]}s baad dobara poochein." if wait else "Thori der baad dobara poochein.")})
         return JsonResponse({"answer": RETRY_MSG})
 
 
