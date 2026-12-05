@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Grid Excellence - One-Page Dashboard</title>
-{% include "site/_art.html" %}<script src="{% static 'site/js/theme.js' %}"></script>
+{% include "site/_art.html" %}<script src="{% static 'site/js/theme.js' %}?v=3"></script>
 <style>
 
 /* Layout: sticky command bar (tabs + cross-filters) > 4 tab panels of KPI cards and charts; grid drill-down drawer. Dark-first, gradient cards. */
@@ -122,8 +122,30 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .track i{position:absolute;inset:0 auto 0 0;border-radius:4px 3px 3px 4px}
 .track u{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--fg);opacity:.5;border-radius:1px}
 
-/* grid wall */
-.wall{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px}
+/* grid wall: one card per sub-region (same cards as the Grid report): white card, 4px colour strip, score in the header line */
+.wall{display:grid;grid-template-columns:repeat(auto-fit,minmax(188px,1fr));gap:14px;align-items:start}
+:root{--rg6:#5B5BD6}:root[data-theme="dark"]{--rg6:#8B8BF0}   /* Central-5 colour (indigo, so it is not a second green next to Central-3) */
+.reg{--rc:var(--accent);border:1px solid var(--line);border-top:4px solid var(--rc);border-radius:12px;background:var(--surface);overflow:hidden;box-shadow:none}
+:root[data-theme="light"] .reg{border-color:#F0F0F0;border-top-color:var(--rc)}
+.rh{display:flex;align-items:center;gap:7px;height:30px;padding:0 12px;color:var(--fg);background:var(--surface);border-bottom:1px solid var(--line);white-space:nowrap}
+.rh .dot{width:8px;height:8px;border-radius:50%;background:var(--rc);flex:none}
+.rh .rk{font-family:var(--mono);font-size:11.5px;font-weight:600;color:var(--muted)}
+.rh b{font-size:13.5px;font-weight:700;letter-spacing:.01em}
+.rh .sc{margin-left:auto;font-family:var(--mono);font-size:12px;color:var(--muted)}
+.rh .sc strong{font-size:13.5px;color:var(--fg);font-weight:700}
+.rc,.gr{display:grid;grid-template-columns:76px 36px 1fr 42px;align-items:center;gap:6px;padding:0 12px}
+.rc{height:20px;background:color-mix(in srgb,var(--fg) 4%,var(--surface));font-size:11px;font-weight:700;color:var(--muted)}
+.rc span:nth-child(2){text-align:right}.rc span:nth-child(3){grid-column:3 / 5;text-align:left;padding-left:3ch}
+.gr{width:100%;height:22px;background:none;border:0;border-bottom:1px dashed var(--line);cursor:pointer;text-align:left;font:inherit;color:inherit}
+.gr:last-child{border-bottom:0}
+.gr:hover,.gr:focus-visible{background:color-mix(in srgb,var(--rc) 10%,transparent);outline:none}
+.gr b{font-family:var(--mono);font-size:12.5px;font-weight:700;white-space:nowrap}
+.gr .pv{font-family:var(--mono);font-size:12.5px;color:var(--muted);text-align:right;white-space:nowrap}
+.gr .gbar{position:relative;height:9px;border-radius:5px;background:color-mix(in srgb,var(--fg) 7%,transparent)}
+.gr .gbar i{position:absolute;inset:0 auto 0 0;border-radius:5px;background:linear-gradient(90deg,color-mix(in srgb,var(--c) 45%,transparent),var(--c))}
+.gr .gbar u{position:absolute;top:-3px;bottom:-3px;left:81.8%;border-left:2px dashed color-mix(in srgb,var(--fg) 55%,transparent)}
+.gr .nv{font-family:var(--mono);font-size:13.5px;font-weight:700;text-align:right}
+.gr .nv.ok{color:var(--fg)}.gr .nv.bad{color:var(--crit)}
 .tile{--c:var(--accent);text-align:left;cursor:pointer;border:1px solid color-mix(in srgb,var(--c) 50%,var(--line));border-radius:12px;padding:9px 10px;
   background:linear-gradient(150deg,color-mix(in srgb,var(--c) 26%,var(--surface)),var(--surface) 80%);display:flex;flex-direction:column;gap:1px}
 .tile:hover{transform:translateY(-2px);box-shadow:var(--shadow)}
@@ -360,6 +382,9 @@ html{scroll-behavior:smooth}
 
 </style>
 <link rel="stylesheet" href="{% static 'grid_report/css/grid-theme.css' %}?v=3">
+<link rel="stylesheet" href="{% static 'grid_report/css/grid_cards.css' %}?v=8">
+<link rel="stylesheet" href="{% static 'site/css/white.css' %}?v=6">
+<link rel="stylesheet" href="{% static 'site/css/fit.css' %}?v=12"><script src="{% static 'site/js/fit.js' %}?v=9"></script>
 </head>
 <body>
 <div class="bar"><div class="in">
@@ -413,10 +438,17 @@ html{scroll-behavior:smooth}
         .cmap-kpi span{font-size:11px;color:var(--faint);text-transform:uppercase;letter-spacing:.06em;font-weight:700}
         .cmap-wrap{position:relative}
         .cmap-wrap svg{width:100%;height:auto;display:block}
-        .cmap-tip{position:absolute;pointer-events:none;z-index:5;display:none;min-width:170px;padding:8px 11px;border-radius:10px;font-size:12px;line-height:1.5;background:var(--surface,#fff);color:var(--fg);border:1px solid var(--line);box-shadow:0 6px 22px rgba(0,0,0,.18)}
+        /* hover card: see-through, so the map under it stays visible */
+        .cmap-tip{position:absolute;pointer-events:none;z-index:5;display:none;min-width:170px;padding:8px 11px;border-radius:10px;font-size:12px;line-height:1.5;background:color-mix(in srgb,var(--surface,#fff) 34%,transparent);-webkit-backdrop-filter:blur(1px);backdrop-filter:blur(1px);text-shadow:0 0 4px var(--surface,#fff),0 0 2px var(--surface,#fff),0 0 1px var(--surface,#fff);font-weight:600;color:var(--fg);border:1px solid var(--line);box-shadow:0 4px 14px rgba(0,0,0,.10)}
         .cmap-tip b{font-size:13px}
         .cmap-leg{display:flex;flex-wrap:wrap;gap:14px;font-size:11.5px;color:var(--muted);margin-top:6px;align-items:center}
         .cmap-leg i{display:inline-block;border-radius:50%;vertical-align:middle;margin-right:5px}
+        /* legend toggles: each item hides / shows one layer of the map */
+        .cmap-leg .cgl{display:inline-flex;align-items:center;border:1px solid var(--line);background:var(--surface);color:var(--fg);border-radius:999px;padding:3px 10px;font:inherit;font-size:11.5px;cursor:pointer;transition:opacity .15s}
+        .cmap-leg .cgl:hover{border-color:var(--accent)}
+        .cmap-leg .cgl.off{opacity:.45;text-decoration:line-through;background:transparent}
+        .cmap-leg .cmap-note{font-size:11px;color:var(--faint)}
+        .cmap-wrap.h-bub .cm-bub,.cmap-wrap.h-rep .cm-rep,.cmap-wrap.h-pts .cm-pts,.cmap-wrap.h-lab .cm-lab{display:none}
         .cmap-list{display:flex;flex-direction:column;gap:7px}
         .cmap-row{display:grid;grid-template-columns:118px minmax(0,1fr) 92px;gap:8px;align-items:center;font-size:12.5px;cursor:default}
         .cmap-row .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
@@ -435,7 +467,7 @@ html{scroll-behavior:smooth}
       <div class="cmap-kpis" id="cmapKpis"></div>
       <div class="cmap">
         <div><div class="cmap-wrap" id="cmapWrap"></div>
-          <div class="cmap-leg"><span><i style="width:12px;height:12px;background:var(--accent);opacity:.55"></i>Oct complaints (bubble size)</span><span><i style="width:9px;height:9px;background:var(--crit)"></i>Repeat sites &gt;5 complaints (red dot)</span><span><i style="width:5px;height:5px;background:var(--faint);opacity:.6"></i>All sites</span></div></div>
+          <div class="cmap-leg" id="cmapLeg"><button type="button" class="cgl" data-k="bub" title="Click to hide / show"><i style="width:12px;height:12px;background:var(--accent);opacity:.55"></i>Oct complaints (bubble size)</button><button type="button" class="cgl" data-k="rep" title="Click to hide / show"><i style="width:9px;height:9px;background:var(--crit)"></i>Repeat sites &gt;5 complaints (red dot)</button><button type="button" class="cgl" data-k="pts" title="Click to hide / show"><i style="width:5px;height:5px;background:var(--faint);opacity:.6"></i>All sites</button><button type="button" class="cgl" data-k="lab" title="Click to hide / show"><i style="width:12px;height:2px;border-radius:0;background:var(--fg)"></i>District names</button><span class="cmap-note">click an item to hide / show</span></div></div>
         <div><div class="cmap-h">Top districts by Oct complaints</div><div class="cmap-list" id="cmapList"></div>
           <div id="cmapFcBox" style="margin-top:18px"><div class="cmap-h">Top districts by Oct fiber cuts</div><div class="cmap-list" id="cmapFcList"></div></div></div>
       </div>
@@ -620,8 +652,12 @@ html{scroll-behavior:smooth}
 
 {{ report_data|json_script:"report-data" }}
 {{ fe_data|json_script:"fe-data" }}
+{{ y25_data|json_script:"y25-data" }}
 {{ cmap_data|json_script:"cmap-data" }}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/apexcharts/3.45.1/apexcharts.min.js"></script>
+<script src="{% static 'grid_report/js/grid_cards.js' %}?v=8"></script>
+<script src="{% static 'dashboard/js/d3.min.js' %}"></script>
+<script src="{% static 'site/js/donut.js' %}?v=2"></script>
 <script>window.ApexCharts||document.write('<script src="https://cdn.jsdelivr.net/npm/apexcharts@3.45.1/dist/apexcharts.min.js"><\/script>');</script>
 <script>window.ApexCharts||document.write('<script src="{% static "grid_report/js/apexcharts.min.js" %}"><\/script>');</script>
 <script>
@@ -638,7 +674,7 @@ html{scroll-behavior:smooth}
   $('periodLbl').textContent = META.period + ' · ' + META.title.replace(/.*\(/,'').replace(')','');
   document.querySelectorAll('.lastLbl').forEach(e=>e.textContent=META.last); document.querySelectorAll('.nowLbl').forEach(e=>e.textContent=META.now);
   const nz = v => v==null ? null : Number(v);
-  const _FB = {'--accent':'#3987e5','--accent-2':'#7C6CFF','--good':'#0ca30c','--warn':'#fab219','--serious':'#ec835a','--crit':'#d03b3b','--muted':'#93A3C2','--faint':'#62749B','--fg':'#E8EDF8','--surface':'#111A2E','--surface2':'#16213A','--line':'#243352','--band-95':'#0ca30c','--band-90':'#3987e5','--band-80':'#fab219','--band-0':'#d03b3b','--s1':'#3987e5','--s2':'#d95926','--s3':'#199e70','--s4':'#c98500','--s5':'#d55181','--s6':'#008300'};
+  const _FB = {'--accent':'#3987e5','--rg6':'#5B5BD6','--accent-2':'#7C6CFF','--good':'#0ca30c','--warn':'#fab219','--serious':'#ec835a','--crit':'#d03b3b','--muted':'#93A3C2','--faint':'#62749B','--fg':'#E8EDF8','--surface':'#111A2E','--surface2':'#16213A','--line':'#243352','--band-95':'#0ca30c','--band-90':'#3987e5','--band-80':'#fab219','--band-0':'#d03b3b','--s1':'#3987e5','--s2':'#d95926','--s3':'#199e70','--s4':'#c98500','--s5':'#d55181','--s6':'#008300'};
   const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim() || _FB[n] || '#3987e5';
   const isDark = () => { const t = document.documentElement.getAttribute('data-theme'); return t ? t==='dark' : matchMedia('(prefers-color-scheme: dark)').matches; };
   const esc = s => String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -731,9 +767,11 @@ html{scroll-behavior:smooth}
     charts[id] = new ApexCharts(el, merge(base(), opts)); charts[id].render();
   }
   const noData = id => { if (charts[id]){ try{charts[id].destroy();}catch(e){} delete charts[id]; } const el=$(id); if (el) el.innerHTML = '<div class="empty">No data for this filter</div>'; };
+  /* donuts: same look as the RCTO FOPs donut (site/js/donut.js) */
+  function nd(id, o){ if (charts[id]) { try{ charts[id].destroy(); }catch(e){} delete charts[id]; } const lb = document.getElementById('lg-'+id); if (lb) lb.remove(); const el = $(id); if (!el) return; if (!window.NiceDonut) { el.innerHTML = '<div class="empty">Charts could not load.</div>'; return; } NiceDonut(el, o); }
   const mono = {fontSize:'11px',fontFamily:'Calibri, Carlito, Arial, sans-serif'};
   const line90 = (txt) => ({y:90,borderColor:css('--warn'),strokeDashArray:4,label:{text:txt||'90',position:'left',textAnchor:'start',offsetY:-4,style:{color:'#1a1200',background:css('--warn'),fontSize:'10px',fontWeight:600}}});
-  const regColors = () => ['--s1','--s2','--s3','--s4','--s5','--s6'].map(css);
+  const regColors = () => ['--s1','--s2','--s3','--s4','--s5','--rg6'].map(css);
 
   /* ---------- KPI cards ---------- */
   function feSer(k){ try { const FE = JSON.parse(document.getElementById('fe-data').textContent); const o = state.region === 'All' ? FE.Central : FE.regions[state.region]; return o ? o[k] : null; } catch(e){ return null; } }
@@ -742,31 +780,10 @@ html{scroll-behavior:smooth}
     const n90 = grids.filter(g=>g.score>=90).length, d = s.now - s.last;
     const open = sum(grids, openIssues);
     const topK = KPIS.map(x=>({n:x.a, v:sum(grids,g=>g[x.k]||0)})).sort((a,b)=>b.v-a.v)[0];
-    const tiles = [
-      {c:'--good', l:'Grids ≥ 90%', v:n90+'<small> / '+grids.length+'</small>', s:Math.round(100*n90/grids.length)+'% on target', mini:[100*n90/grids.length, 90]},
-      {c:'--s1', l:'Cell availability', v:f2(row.avl)+'<small>%</small>', s:'YTD '+f2(row.avl_ytd), sp:'t_avl', fmt:v=>v.toFixed(2)+'%'},
-      {c:'--s3', l:'Revenue / site / month · '+M[META.rev_months-1], v:f1(row.rev/1000)+'<small>K</small>', s:'YTD '+f1(row.rev_ytd/1000)+'K', sp:'t_rev', fmt:v=>(v/1000).toFixed(0)+'K'},
-      {c:'--s2', l:'Voice Erl / site / day', v:int(row.voice), s:'YTD '+int(row.voice_ytd), sp:'t_voice', fmt:v=>v.toFixed(0)},
-      {c:'--s5', l:'Data GB / site / day', v:int(row.data), s:'YTD '+int(row.data_ytd), sp:'t_data', fmt:v=>v.toFixed(0)},
-      {c:'--s4', l:'Load shedding', v:f2(row.ls), s:'YTD '+f2(row.ls_ytd)+' · lower is better', sp:'t_ls', fmt:v=>v.toFixed(2)},
-      {c:'--s6', l:'Fuel / site · MTD', v:int(row.fuel)+'<small> /site</small>', s:'YTD '+int(row.fuel_ytd)+' · target '+int(TGT_FUEL)+' · lower is better', sp:'t_fuel', series:feSer('fuel'), fmt:v=>Math.round(v).toLocaleString()},
-      {c:'--accent', l:'Electricity (Units) / site', v:int(row.units)+'<small> /site</small>', s:'YTD '+int(row.units_ytd)+' · target '+int(TGT_UNITS)+' · lower is better', sp:'t_units', series:feSer('units'), fmt:v=>Math.round(v).toLocaleString()}
-    ];
-    $('kpis').innerHTML = tiles.map((t,i)=>{
-      let extra = '';
-      if (t.sp && (t.series || row[t.sp])) extra = '<div class="sp" id="sp'+i+'"></div>';
-      else if (t.mini){ extra = '<div class="track mini"><i style="width:'+Math.min(100,t.mini[0])+'%;background:var('+t.c+')"></i>'+(t.mini[1]?'<u style="left:'+t.mini[1]+'%"></u>':'')+'</div>'; }
-      return '<div class="kpi" style="--c:var('+t.c+')"><div class="lab">'+t.l+'</div><div class="val">'+t.v+'</div><div class="sub">'+t.s+'</div>'+extra+'</div>';
-    }).join('');
-    tiles.forEach((t,i)=>{
-      if (!t.sp || !(t.series || row[t.sp])) return;
-      const col = css(t.c), vals = (t.series || row[t.sp] || []).map(nz); const lastI = vals.reduce((a,v,i)=>v==null?a:i,0);
-      draw('sp'+i,{chart:{type:'area',height:46,sparkline:{enabled:true}},series:[{name:'Month',data:vals}],colors:[col],stroke:{width:2,curve:'smooth'},
-        fill:{type:'solid',opacity:0},xaxis:{categories:M},
-        tooltip:{fixed:{enabled:false},x:{show:true},y:{formatter:t.fmt},marker:{show:false}},
-        markers:{size:0,hover:{size:4}},
-        annotations:{points:[{x:M[lastI],y:vals[lastI],marker:{size:4,fillColor:col,strokeColor:css('--surface'),strokeWidth:2}}]}});
-    });
+    /* the 8 cards are built by grid_cards.js (same cards as the Grid report and the Analysis page) */
+    GridCards.render({ el: $('kpis'), row, grids, KD: (D.kpi_delta || {})[state.region === 'All' ? 'Central' : state.region] || {},
+      sF: feSer('fuel'), sU: feSer('units'), M, META, TGT_FUEL, TGT_UNITS, draw, css,
+      y25: (() => { try { const Y = JSON.parse(document.getElementById('y25-data').textContent); return Y && (state.region === 'All' ? Y.Central : Y.regions[state.region]); } catch (e) { return null; } })() });
   }
 
   /* ---------- overview ---------- */
@@ -788,13 +805,8 @@ html{scroll-behavior:smooth}
       yaxis:{min:0,max:115,tickAmount:5,labels:{formatter:v=>v.toFixed(0)}},annotations:{yaxis:[line90()]},legend:{show:false}});
   }
   function donut(id, labels, vals, cols, key, keys){
-    draw(id,{chart:{type:'donut',height:230,events:{dataPointSelection:(e,c,cfg)=>toggle(key, keys[cfg.dataPointIndex])}},
-      series:vals,labels:labels,colors:cols,
-      stroke:{width:2,colors:[css('--surface')]},legend:{show:false},
-      dataLabels:{enabled:true,style:{fontSize:'12px',fontFamily:'Calibri, Carlito, Arial, sans-serif',colors:['#fff']},dropShadow:{enabled:false},formatter:(v,o)=>o.w.config.series[o.seriesIndex]||''},
-      plotOptions:{pie:{donut:{size:'62%',labels:{show:true,name:{show:true,fontSize:'11px',color:css('--muted'),offsetY:18},value:{show:true,fontSize:'26px',fontWeight:600,color:css('--fg'),fontFamily:'Calibri, Carlito, Arial, sans-serif',offsetY:-8},
-        total:{show:true,showAlways:true,label:'grids',fontSize:'11px',color:css('--muted'),formatter:w=>w.globals.seriesTotals.reduce((a,b)=>a+b,0)}}}}},
-      tooltip:{y:{formatter:v=>v+' grids'}}});
+    nd(id, {labels, values:vals, colors:cols, h:200, inside:'pct', minShare:.05, centerLabel:'grids', legend:'bottom', legendLayout:'list',
+      tip:i=>'<b>'+labels[i]+'</b> · '+vals[i]+' grids ('+(vals.reduce((a,b)=>a+b,0)?(100*vals[i]/vals.reduce((a,b)=>a+b,0)).toFixed(1):0)+'%)', onClick:i=>toggle(key, keys[i])});
   }
   function cDonuts(){
     const g = regionGrids();
@@ -915,12 +927,19 @@ html{scroll-behavior:smooth}
     const mx = Math.max.apply(null, D.map(a => a.oct).concat([1])), R = v => 3 + 30 * Math.sqrt(v / mx);
     const mr = Math.max.apply(null, D.map(a => a.rep).concat([1])), RR = v => v ? 2.5 + 7 * Math.sqrt(v / mr) : 0;
     const bub = D.slice().sort((a, b) => b.oct - a.oct).map((a, i) =>
-      '<g class="cm-d" data-i="' + D.indexOf(a) + '"><circle cx="' + X(a.lon).toFixed(1) + '" cy="' + Y(a.lat).toFixed(1) + '" r="' + R(a.oct).toFixed(1) + '" style="fill:var(--accent);fill-opacity:.42;stroke:var(--accent);stroke-width:1.2"/>' +
-      (a.rep ? '<circle cx="' + X(a.lon).toFixed(1) + '" cy="' + Y(a.lat).toFixed(1) + '" r="' + RR(a.rep).toFixed(1) + '" style="fill:var(--crit);stroke:#fff;stroke-width:1"/>' : '') + '</g>').join('');
+      '<g class="cm-d" data-i="' + D.indexOf(a) + '"><circle cx="' + X(a.lon).toFixed(1) + '" cy="' + Y(a.lat).toFixed(1) + '" r="' + R(a.oct).toFixed(1) + '" class="cm-bub" style="fill:var(--accent);fill-opacity:.42;stroke:var(--accent);stroke-width:1.2"/>' +
+      (a.rep ? '<circle cx="' + X(a.lon).toFixed(1) + '" cy="' + Y(a.lat).toFixed(1) + '" r="' + RR(a.rep).toFixed(1) + '" class="cm-rep" style="fill:var(--crit);stroke:#fff;stroke-width:1"/>' : '') + '</g>').join('');
     const lab = D.slice(0, 8).map(a => '<text x="' + (X(a.lon) + R(a.oct) + 3).toFixed(1) + '" y="' + (Y(a.lat) + 4).toFixed(1) + '" style="font-size:11px;font-weight:700;fill:var(--fg);paint-order:stroke;stroke:var(--surface,#fff);stroke-width:3px">' + a.d + ' ' + fmt(a.oct) + '</text>').join('');
     wrap.innerHTML = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Complaints map by district">' +
       '<g style="stroke:var(--line);stroke-width:.6;stroke-dasharray:3 4;opacity:.7">' + grid.replace(/<text/g, '<text style="stroke:none;fill:var(--faint);font-size:10px"') + '</g>' +
-      '<path d="' + dots + '" style="stroke:var(--faint);stroke-opacity:.38;stroke-width:3;stroke-linecap:round;fill:none"/>' + bub + lab + '</svg><div class="cmap-tip" id="cmapTip"></div>';
+      '<path class="cm-pts" d="' + dots + '" style="stroke:var(--faint);stroke-opacity:.38;stroke-width:3;stroke-linecap:round;fill:none"/>' + bub + '<g class="cm-lab">' + lab + '</g></svg><div class="cmap-tip" id="cmapTip"></div>';
+    /* legend toggles: hidden layers are kept while filters change the map */
+    const CMH = window.__cmapHide || (window.__cmapHide = {});
+    const applyHide = () => { ['bub','rep','pts','lab'].forEach(k => wrap.classList.toggle('h-' + k, !!CMH[k]));
+      document.querySelectorAll('#cmapLeg .cgl').forEach(b => b.classList.toggle('off', !!CMH[b.dataset.k])); };
+    applyHide();
+    const lg = document.getElementById('cmapLeg');
+    if (lg) lg.onclick = e => { const b = e.target.closest('.cgl'); if (!b) return; CMH[b.dataset.k] = !CMH[b.dataset.k]; applyHide(); };
 
     const tip = document.getElementById('cmapTip');
     const show = (a, ev) => {
@@ -955,7 +974,7 @@ html{scroll-behavior:smooth}
     cFuelElecTrend();
     cComplaintsMap();
   }
-  document.addEventListener('click', e=>{ const r = e.target.closest('.lbr,.tile'); if (r) openGrid(r.dataset.g); });
+  document.addEventListener('click', e=>{ const r = e.target.closest('.lbr,.tile,.gr'); if (r) openGrid(r.dataset.g); });
   document.addEventListener('keydown', e=>{ if (e.key==='Enter'){ const r = e.target.closest('.lbr,.tile,tr.row'); if (r && r.dataset.g) openGrid(r.dataset.g); } if (e.key==='Escape' && state.open) closeGrid(); });
   function cAvl(){
     const cols = regColors();
@@ -969,9 +988,19 @@ html{scroll-behavior:smooth}
 
   /* ---------- grids tab ---------- */
   function drawWall(){
-    const l = vis().slice().sort((a,b)=>b.score-a.score);
+    /* one card per sub-region, grids by name: Q3 average (baseline) and this month's score */
+    const l = vis();
     $('wallN').textContent = l.length+' grids';
-    $('wall').innerHTML = l.length ? l.map(g=>{ const d = delta(g); return '<button type="button" class="tile" style="--c:var('+BAND[bandOf(g.score)].c+')" data-g="'+g.name+'"><b>'+g.name+'</b><span class="s">'+f1(g.score)+'</span><span class="d '+(d>=0?'up':'dn')+'">'+(d>=0?'▲':'▼')+' '+Math.abs(d).toFixed(1)+'</span></button>'; }).join('') : '<div class="empty" style="grid-column:1/-1">No grids match</div>';
+    const ord = n => { const s = ['th','st','nd','rd'], v = n % 100; return n + (s[(v-20)%10] || s[v] || s[0]); };
+    const regs = REG.filter(r=>l.some(g=>g.region===r.name)), cols = regColors();
+    $('wall').innerHTML = regs.length ? regs.map(r=>{
+      const rows = l.filter(g=>g.region===r.name).sort((a,b)=>a.name.localeCompare(b.name));
+      const ok = rows.filter(g=>g.score>=90).length;
+      const body = rows.map(g=>'<button type="button" class="gr" data-g="'+esc(g.name)+'" style="--c:var('+BAND[bandOf(g.score)].c+')"><b>'+esc(g.name)+'</b><span class="pv" title="Q3 average">'+f1(g.q3)+'</span>'
+        +'<span class="gbar"><i style="width:'+Math.min(100,Math.max(0,g.score/110*100)).toFixed(1)+'%"></i><u></u></span><span class="nv '+(g.score>=90?'ok':'bad')+'">'+f1(g.score)+'</span></button>').join('');
+      return '<article class="reg" style="--rc:'+cols[REG.indexOf(r)]+'"><header class="rh"><i class="dot"></i><span class="rk">'+(r.rank?ord(r.rank):'')+'</span><b>'+esc(r.name)+'</b><span class="sc" title="'+META.now+' score · grids at 90% or more"><strong>'+f1(r.score)+'%</strong> · '+ok+'/'+rows.length+' ≥90</span></header>'
+        +'<div class="rc"><span>Grid</span><span>Q3</span><span>'+META.now+'</span></div>'+body+'</article>';
+    }).join('') : '<div class="empty" style="grid-column:1/-1">No grids match</div>';
   }
   function cBub(){
     const l = vis();
@@ -1085,7 +1114,7 @@ html{scroll-behavior:smooth}
 dataPointSelection:(e,c,cfg)=>{ const s = cfg.w.config.series[cfg.seriesIndex]; if (s && s.type==='scatter' && s.data[cfg.dataPointIndex]) openGrid(s.data[cfg.dataPointIndex].g); }}},
       series:series, colors:keys.map(k=>css(MOVEBY[k].c)).concat([css('--faint')]),
       stroke:{width:keys.map(()=>0).concat([1.5]), dashArray:keys.map(()=>0).concat([5]), curve:'straight'},
-      markers:{size:keys.map(k=>k==='imp'?16:8).concat([0]), strokeWidth:1.5, strokeColors:css('--surface'), fillOpacity:.92, hover:{sizeOffset:3}},
+      markers:{size:keys.map(k=>k==='imp'?11:8).concat([0]), strokeWidth:1.5, strokeColors:css('--surface'), fillOpacity:.92, hover:{sizeOffset:3}},
       legend:{show:true, position:'top', horizontalAlign:'left', fontSize:'13px', fontWeight:600, itemMargin:{horizontal:10, vertical:4},
         markers:{width:11, height:11, radius:3}, onItemClick:{toggleDataSeries:true}, onItemHover:{highlightDataSeries:true}},
       xaxis:{type:'numeric', min:lo, max:hi, tickAmount:(hi-lo)/5, title:{text:'Q3 Avg Score %', style:{fontSize:'12px',fontWeight:600}}, labels:{formatter:v=>Math.round(v)}},
@@ -1166,11 +1195,7 @@ dataPointSelection:(e,c,cfg)=>{ const s = cfg.w.config.series[cfg.seriesIndex]; 
   function cIssue(){
     const it = allItems(); if (!it.length) return noData('chIssue');
     const o = it.filter(isOpen).length, r = it.length-o;
-    draw('chIssue',{chart:{type:'donut',height:330},series:[o,r],labels:['Open','Resolved'],colors:[css('--serious'),css('--good')],
-      stroke:{width:2,colors:[css('--surface')]},legend:{position:'bottom'},
-      dataLabels:{enabled:true,style:{fontSize:'12px',fontFamily:'Calibri, Carlito, Arial, sans-serif',colors:['#fff']},dropShadow:{enabled:false},formatter:(v,x)=>x.w.config.series[x.seriesIndex]},
-      plotOptions:{pie:{donut:{size:'64%',labels:{show:true,name:{show:true,color:css('--muted'),fontSize:'12px'},value:{show:true,color:css('--fg'),fontSize:'28px',fontWeight:600,fontFamily:'Calibri, Carlito, Arial, sans-serif'},
-        total:{show:true,showAlways:true,label:'Items',color:css('--muted'),formatter:w=>w.globals.seriesTotals.reduce((a,b)=>a+b,0)}}}}}});
+    nd('chIssue', {labels:['Open','Resolved'], values:[o,r], colors:[css('--serious'),css('--good')], h:300, inside:'pct', centerLabel:'Items', legend:'bottom', legendVal:'both'});
   }
   function cLoss(){
     const rows = state.region==='All' ? R : R.filter(r=>r.name===state.region || r.name==='Central');
@@ -1485,15 +1510,22 @@ dataPointSelection:(e,c,cfg)=>{ const s = cfg.w.config.series[cfg.seriesIndex]; 
   /* -------------------------------------------------------------------- KPIs */
   function drawKpis(){
     const L = vis();
-    $('a_kpis').innerHTML = MK.map(k => '<div class="kpi" style="--c:var('+F[k].c+')"><span class="lab">'+F[k].n+'</span><span class="val" id="kv-'+k+'">–</span><span class="sub" id="ks-'+k+'"></span><div class="sp" id="ksp-'+k+'"></div></div>').join('');
+  /* card value like the Grid dashboard cards: number + small unit; YTD = Jan–Oct 2026 average of the monthly values */
+  const KU = {avl:['%',2], ls:[' hrs',2], voice:[' ERL',0], data:[' GB',0], rev:[' K',1]};
+  const kval = (k, v) => v == null ? '–' : (k === 'rev' ? (v/1000).toFixed(1) : v.toFixed(KU[k][1])) + '<small>' + KU[k][0] + '</small>';
+  const ktxt = (k, v) => v == null ? '–' : (k === 'rev' ? (v/1000).toFixed(1) : v.toFixed(KU[k][1])) + KU[k][0];
+  const kytd = ser => { const v = ser.filter(x => x != null && !isNaN(x)); return v.length ? v.reduce((a, b) => a + b, 0) / v.length : null; };
+    $('a_kpis').innerHTML = MK.map(k => '<div class="kpi" style="--c:var('+F[k].c+')"><span class="lab" id="kl-'+k+'">'+F[k].n+'</span><span class="val" id="kv-'+k+'">–</span><span class="sub" id="ks-'+k+'"></span><span class="sub" id="km-'+k+'"></span><div class="sp" id="ksp-'+k+'"></div></div>').join('');
     if (!L.length) return;
     MK.forEach(k => {
       const ser = M.map((_,i) => wm(L,F[k].t,i));
       const ix = ser.map((v,i)=>v==null?-1:i).filter(i=>i>=0), nn = ix.map(i=>ser[i]), cur = nn[nn.length-1], prev = nn[nn.length-2], pl = M[ix[ix.length-2]], late = ix[ix.length-1]!==M.length-1 ? ' · '+M[ix[ix.length-1]]+' latest' : '';  // revenue lags one month
-      $('kv-'+k).textContent = F[k].f(cur);
+      $('kv-'+k).innerHTML = kval(k, cur);
+      $('km-'+k).textContent = 'YTD '+ktxt(k, kytd(nn));
+      $('kl-'+k).innerHTML = F[k].n+' <i>· '+M[ix[ix.length-1]]+(META.period && META.period.indexOf('-')>0 ? '-'+META.period.split('-')[1] : '')+'</i>';
       if (prev != null && prev !== 0) {
         const d = (cur-prev)/prev*100, good = d*F[k].good > 0;
-        $('ks-'+k).innerHTML = '<span class="'+(Math.abs(d)<.05?'':(good?'up':'dn'))+'">'+(d>=0?'▲':'▼')+' '+Math.abs(d).toFixed(2)+'%</span> vs '+pl+late;
+        $('ks-'+k).innerHTML = '<span class="'+(Math.abs(d)<.05?'':(good?'up':'dn'))+'">'+(d>=0?'▲':'▼')+' '+Math.abs(d).toFixed(2)+'%</span> vs '+pl;
       }
       draw('ksp-'+k, {chart:{type:'area', height:44, background:'transparent', sparkline:{enabled:true}, toolbar:{show:false, tools:{download:false}}}, series:[{name:F[k].n, data:ser}], colors:[css(F[k].c)],
         stroke:{width:2, curve:'smooth'}, fill:{type:'gradient', gradient:{opacityFrom:.35, opacityTo:0}}, xaxis:{categories:M},
@@ -1892,7 +1924,7 @@ dataPointSelection:(e,c,cfg)=>{ const s = cfg.w.config.series[cfg.seriesIndex]; 
     const lagVals = lagR.map(s => s ? +s.r.toFixed(3) : null);
     draw('chImpLag', {
       chart:{type:'bar', height:290}, series:[{name:'Inside-grid r', data:lagVals}],
-      colors:lagPts.map((p,i)=>((p.y!=null && p.y<0)?css('--s2'):css('--s3'))+(i===bestI?'':'88')),
+      colors:lagVals.map((v,i)=>((v!=null && v<0)?css('--s2'):css('--s3'))+(i===bestI?'':'88')),
       plotOptions:{bar:{borderRadius:8, columnWidth:'52%', borderRadiusApplication:'end'}},
       dataLabels:{enabled:true, formatter:v=>v==null?'':sg(v,2), style:{fontSize:'11px', fontFamily:css('--mono'), colors:[css('--fg')]}, background:{enabled:false}, dropShadow:{enabled:false}, offsetY:-20},
       xaxis:{categories:['−2 mo','−1 mo','Same month','+1 mo','+2 mo'], title:{text:'Offset: + means '+C.sh+' moves first, − means '+E.sh+' moves first'}, axisBorder:{show:false}},

@@ -127,6 +127,35 @@ def to_month(v):
 MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
 
 
+def open_cases(bk):
+    """Open (Pending) cases per KPI from the '3 Basics Graph' sheet (CEO MOAM Action Items): one row for Central and one per
+    sub-region (C-1 .. C-6), the same counts the workbook's own chart shows. Returns None if the sheet is not in the book."""
+    try:
+        rows = bk.rows(bk.resolve("3 Basics Graph"))
+    except SystemExit:
+        return None
+    except Exception:
+        return None
+    hi = next((i for i, r in enumerate(rows) if any(str(c).strip() == "2 Phase Missing" for c in r if c is not None)), None)
+    if hi is None:
+        return None
+    hdr = rows[hi]
+    c0 = next(j for j, c in enumerate(hdr) if c is not None and str(c).strip() == "2 Phase Missing")
+    labels = []
+    for c in hdr[c0:]:
+        if c is None or str(c).strip() == "":
+            break
+        labels.append(str(c).strip())
+    out = {}
+    for r in rows[hi + 1:]:
+        name = next((str(c).strip() for c in r[:c0] if c is not None and (str(c).strip() == "Central" or re.fullmatch(r"C-\d", str(c).strip()))), None)
+        if not name:
+            continue
+        vals = [r[c0 + k] if c0 + k < len(r) else None for k in range(len(labels))]
+        out["Central" if name == "Central" else "Central-" + name.split("-")[1]] = [int(float(v)) if v not in (None, "") else 0 for v in vals]
+    return {"labels": labels, "rows": out, "sheet": "3 Basics Graph"} if out else None
+
+
 def build(src, out):
     bk = Book(src)
     rows = bk.rows(bk.resolve("Grid Performance Dash", "Grid Performance"))
@@ -333,6 +362,9 @@ def build(src, out):
                 source=Path(str(src)).name, generated=dt.datetime.now().strftime("%Y-%m-%d %H:%M"),
                 months_n=n_months, rev_months=pos["t_rev"][1] - pos["t_rev"][0] + 1, targets=targets, summary_cols=summ_hdr)
     payload = dict(regions=region_rows, grids=grids, summary=summ, districts=districts, months=months, meta=meta)
+    oc = open_cases(bk)
+    if oc:
+        payload["open_cases"] = oc
     Path(out).parent.mkdir(parents=True, exist_ok=True)
     with open(out, "w", encoding="utf-8") as fh:
         json.dump(payload, fh, default=str, separators=(",", ":"))

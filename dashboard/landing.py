@@ -181,7 +181,7 @@ def portal():
     # dashboards and the Critical Analysis), so the separate 'Complaint analytics' module card was removed.
     modules = [
         {'k': 'rcto', 'n': '01', 'c': 'var(--m-complaints)', 'icon': 'bars', 'img': 'site/img/card-complaints.svg', 'url': 'dashboards',
-         't': 'Complaints & FiberCuts', 'p': 'Complaints(CRM,CRR, CRS and L-3 TAT) with fiber cuts, cell availability and load shedding for FOPs C1–C6.',
+         't': 'Complaints & FiberCuts', 'p': 'Complaints (CPM, CRR, CRS and L-3 TAT) with fiber cuts, cell availability and load shedding for FOPs C1–C6.',
          'li': ['4 dashboards', 'FOPs C1–C6 view', 'Executive scorecard'],
          'tag': rcto and f"{rcto['last']} 2026", 'm': rcto and rcto['m']},
         {'k': 'grid', 'n': '02', 'c': 'var(--m-avail)', 'icon': 'grid', 'img': 'site/img/card-grid.svg', 'url': 'grid_report:report',

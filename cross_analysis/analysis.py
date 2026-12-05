@@ -157,6 +157,12 @@ def rank_table(rows, keys):
     return t.drop(columns=["tot"]).to_dict("records")
 
 
+def _monthly_all(path, sheet):
+    """Every complaint in the tab by month (Jan..Oct), with or without a site ID."""
+    m = pd.read_excel(path, sheet_name=sheet, usecols=["Month#"])["Month#"]
+    return [int((m == i).sum()) for i in range(1, 11)]
+
+
 def build(complaints_xlsx, ofc_xlsx, availability_xlsx, sheet="CRR - NOMC"):
     av = pd.read_excel(availability_xlsx, usecols=lambda x: x in ("site_id", "sub_region", "grid") or (x.startswith("avail_") and x.endswith("_2026")))
     site_grid = dict(zip(av.site_id.map(_sid), av.grid))
@@ -176,7 +182,9 @@ def build(complaints_xlsx, ofc_xlsx, availability_xlsx, sheet="CRR - NOMC"):
         "meta": {"generated": datetime.now().strftime("%Y-%m-%d %H:%M"), "labels": LABELS,
                  "complaint_sheet": sheet, "complaints": int(len(c)), "ofc_cuts": int(len(o)),
                  "ofc_unmapped_grid": int(o.grid.isna().sum()), "complaints_unmapped_grid": int(c.grid.isna().sum())},
-        "complaints": {"monthly": monthly(c), "site": repeat_block(c, "sid", cm), "customer": repeat_block(c, "cust", cust_meta)},
+        # monthly = complaints with a site ID (needed for grid / site / map views); monthly_all = every complaint in the tab (Central totals)
+        "complaints": {"monthly": monthly(c), "monthly_all": _monthly_all(complaints_xlsx, sheet),
+                       "site": repeat_block(c, "sid", cm), "customer": repeat_block(c, "cust", cust_meta)},
         "ofc": {"monthly": monthly(o), "section": repeat_block(o, "sec", ofc_meta)},
         "ranking": {"grid": {}, "fop": {}},
     }

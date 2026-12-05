@@ -19,19 +19,26 @@
 
   const card = (cls, title, body, badge) => `<article class="card ${cls}"><div class="head"><div><h2>${title}</h2></div>${badge ? `<span class="badge">${badge}</span>` : ''}</div>${body}</article>`;
 
+  /* impact: average grid score, Q3 avg (Jul–Sep) vs Oct-26, and the change in % */
+  const impact = L => {
+    if (!L.length) return '';
+    const q = d3.mean(L, r => (r.jul + r.aug + r.sep) / 3), o = d3.mean(L, r => r.oct), d = (o - q) / q * 100;
+    return `Q3 ${f1(q)}% → Oct ${f1(o)}% <b style="color:${d >= 0 ? '#16A34A' : '#DC2626'}">${d >= 0 ? '▲ +' : '▼ '}${f1(d)}%</b>`;
+  };
+
   function ok(D) { return rowsOf(D).length > 0; }
 
   function html(D) {
     const L = rowsOf(D), c = cnt(L, 'oct'), top = c.Platinum + c.Gold;
     return `<section class="grid gl-first">
-        ${card('c5', 'Leadership scorecard · grids per tier', '<div class="chart" id="lg-donut"></div><div class="legend static" id="lg-donut-lg"></div>', `${top} of ${L.length} at ${TARGET}%+`)}
-        ${card('c7', 'Leadership Score Cards', '<div class="chart" id="lg-mig"></div>')}
+        ${card('c5', 'Leadership scorecard · grids per tier · Oct-26', '<div class="chart" id="lg-donut"></div><div class="legend static" id="lg-donut-lg"></div>', `${top} of ${L.length} at ${TARGET}%+`)}
+        ${card('c7', 'Leadership Score Cards · Jul–Oct 2026', '<div class="chart" id="lg-mig"></div>', impact(L))}
       </section>
       <section class="grid">
         ${card('c12', 'Leadership ranking · all grids, Oct-26 score', '<div id="lg-rank-wrap" class="lg-scroll"><div class="chart" id="lg-rank"></div></div>', `Target ${TARGET}%`)}
       </section>
       <section class="grid">
-        ${card('c12', 'Leadership scorecard by sub-region · grids per tier', '<div class="chart" id="lg-sub"></div>', 'bold % = average score')}
+        ${card('c12', 'Leadership scorecard by sub-region · grids per tier · Oct-26', '<div class="chart" id="lg-sub"></div>', 'bold % = average score')}
       </section>`;
   }
 
@@ -114,8 +121,9 @@
           .on('mousemove', ev => C.tip.show(`<b>${esc(r.grid)}</b> · ${esc(r.sub)}`
             + C.row(t.c, `Oct score: <b>${f1(r.oct)}%</b> · ${t.k} (${t.n})`)
             + C.row(TGT, `vs target ${TARGET}%: <b>${r.oct - TARGET >= 0 ? '+' : ''}${f1(r.oct - TARGET)} pts</b>`)
+            + (r.q3 != null ? C.row('#64748B', `Q3 avg ${f1(r.q3)}% → Oct ${f1(r.oct)}%: <b>${r.oct - r.q3 >= 0 ? '+' : ''}${f1(r.oct - r.q3)} pts</b>`) : '')
             + C.row('#64748B', `Jul ${f1(r.jul)} · Aug ${f1(r.aug)} · Sep ${f1(r.sep)}`)
-            + (r.move ? C.row('#64748B', esc(r.move)) : ''), ev))
+            + (r.move ? C.row('#64748B', esc(String(r.move).replace(/Last/g, 'Q3').replace(/Now/g, 'Oct'))) : ''), ev))
           .on('mouseleave', C.tip.hide);
       });
     });

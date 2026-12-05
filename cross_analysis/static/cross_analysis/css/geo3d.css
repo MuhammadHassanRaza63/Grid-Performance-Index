@@ -249,3 +249,88 @@ html[data-theme="light"] .g3-shell .g3-cam { border-color: rgba(30,58,138,.14); 
 html[data-theme="light"] .g3-shell .g3-cam button:hover { background: rgba(37,99,235,.07); color: #2563EB; }
 
 @media (max-width: 1300px) { .g3-lgav { width: 240px; } .g3-top .g3-lg2 { gap: 6px 14px; } }
+
+/* Height · size picker: 7 metrics on a 3-column grid */
+.g3-seg.g3-seg3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.g3-seg.g3-seg3 button { overflow: hidden; text-overflow: ellipsis; }
+/* tooltip metric rows */
+.g3-tip .g3-kv { display: flex; justify-content: space-between; gap: 18px; }
+.g3-tip .g3-kv span { opacity: .75; }
+.g3-tip .g3-kv b { font-variant-numeric: tabular-nums; }
+
+/* map totals: top-right of the map, follows the month / area / type filter */
+.g3-tot { position: absolute; top: 14px; right: 14px; z-index: 3; width: 268px; padding: 12px 14px 10px; border-radius: 14px;
+  color: #E6EDF6; background: rgba(9,16,28,.82); border: 1px solid rgba(148,163,184,.22);
+  backdrop-filter: blur(12px) saturate(140%); -webkit-backdrop-filter: blur(12px) saturate(140%); box-shadow: 0 18px 40px -20px rgba(0,0,0,.8); }
+.g3-tot:empty { display: none; }
+.g3-th { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; padding-bottom: 8px; margin-bottom: 4px; border-bottom: 1px solid rgba(148,163,184,.22); }
+.g3-th b { font: 800 16px var(--font); }
+.g3-th span { font: 700 12.5px var(--font); color: #5EEAD4; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.g3-tr2 { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 3.5px 0; font: 600 13.5px var(--font); }
+.g3-tr2 span { display: inline-flex; align-items: center; gap: 7px; color: rgba(203,213,225,.85); }
+.g3-tr2 span i { width: 8px; height: 8px; border-radius: 2px; background: var(--c); }
+.g3-tr2 b { font: 800 14.5px var(--font); font-variant-numeric: tabular-nums; }
+.g3-tmiss { margin-top: 6px; padding-top: 6px; border-top: 1px solid rgba(148,163,184,.18); font: 600 11.5px var(--font); color: rgba(148,163,184,.95); }
+html[data-theme="light"] .g3-tot { color: #0F1B3D; background: rgba(255,255,255,.93); border-color: rgba(30,58,138,.14); box-shadow: 0 16px 34px -18px rgba(30,58,110,.45); }
+html[data-theme="light"] .g3-th { border-bottom-color: rgba(30,58,138,.12); }
+html[data-theme="light"] .g3-th span { color: #2563EB; }
+html[data-theme="light"] .g3-tr2 span { color: #5B6B86; }
+html[data-theme="light"] .g3-tmiss { color: #5B6B86; border-top-color: rgba(30,58,138,.1); }
+@media (max-width: 1100px) { .g3-tot { width: 230px; } .g3-tr2 { font-size: 12.5px; } }
+/* top sites list: value with its unit */
+.g3-side .g3-hot em { font-size: 13.5px; text-align: right; white-space: nowrap; }
+/* "All" (complaints + fiber cuts) on its own full row */
+.g3-seg.g3-seg3 button[data-v="all"] { grid-column: 1 / -1; }
+/* top sites: 3-line card · site + value, then complaints / fiber cuts, then down hours / availability / MTR */
+.g3-side .g3-hot li { grid-template-columns: 18px minmax(0, 1fr) auto; grid-template-rows: auto auto auto; row-gap: 1px; }
+.g3-side .g3-hot li::before { grid-row: 1 / span 3; align-self: start; padding-top: 2px; }
+.g3-side .g3-hot li b { grid-column: 2; grid-row: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.g3-side .g3-hot li b small { font-size: 12.5px; font-weight: 600; color: var(--muted); margin-left: 4px; }
+.g3-side .g3-hot li em { grid-column: 3; grid-row: 1; }
+.g3-side .g3-hot li span { grid-column: 2 / 4; grid-row: auto; font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* map totals as a legend: header opens / closes, chips show / hide layers */
+.g3-tot .g3-th { width: 100%; border: 0; background: transparent; color: inherit; cursor: pointer; text-align: left; padding: 0 0 8px; font: inherit; }
+.g3-tot .g3-th b { flex: 1 1 auto; }
+.g3-tot .g3-chev { flex: none; opacity: .7; transition: transform .2s; }
+.g3-tot.g3-closed { width: auto; padding: 8px 12px; }
+.g3-tot.g3-closed .g3-th { padding: 0; margin: 0; border-bottom: 0; gap: 10px; }
+.g3-tot.g3-closed .g3-chev { transform: rotate(-90deg); }
+.g3-lts { display: flex; flex-wrap: wrap; gap: 5px; margin: 4px 0 8px; padding-bottom: 8px; border-bottom: 1px solid rgba(148,163,184,.22); }
+.g3-lt { display: inline-flex; align-items: center; gap: 6px; padding: 3px 9px; border-radius: 999px; border: 1px solid rgba(148,163,184,.3); background: transparent;
+  color: rgba(203,213,225,.6); font: 700 11.5px var(--font); cursor: pointer; text-decoration: line-through; }
+.g3-lt.on { color: #E6EDF6; text-decoration: none; background: rgba(148,163,184,.14); border-color: rgba(148,163,184,.45); }
+.g3-lt i { flex: none; opacity: .45; } .g3-lt.on i { opacity: 1; }
+.g3-lb { width: 10px; height: 10px; border-radius: 50%; background: var(--c); box-shadow: 0 0 0 2px rgba(255,255,255,.55) inset; }
+.g3-la { width: 14px; height: 7px; border: 2px solid var(--c); border-bottom: 0; border-radius: 14px 14px 0 0; }
+.g3-lh { width: 12px; height: 12px; border-radius: 50%; background: radial-gradient(circle, var(--c), transparent 72%); }
+.g3-ld { width: 5px; height: 5px; border-radius: 50%; background: var(--c); }
+.g3-ll { width: 12px; height: 8px; border-radius: 2px; border: 1.5px solid var(--c); }
+html[data-theme="light"] .g3-lts { border-bottom-color: rgba(30,58,138,.12); }
+html[data-theme="light"] .g3-lt { color: #94A3B8; border-color: rgba(30,58,138,.18); }
+html[data-theme="light"] .g3-lt.on { color: #0F1B3D; background: rgba(37,99,235,.08); border-color: rgba(37,99,235,.35); }
+
+/* colour key above the map: complaints (filled sky-blue dot) vs fiber cuts (orange ring) */
+.g3-lgav[hidden] { display: none; }
+.g3-keys { display: flex; flex-wrap: wrap; gap: 6px 18px; font: 700 14px var(--font); color: var(--ink); }
+.g3-keys span { display: inline-flex; align-items: center; gap: 8px; }
+.g3-kdot { width: 14px; height: 14px; border-radius: 50%; background: var(--c); box-shadow: 0 0 0 1.5px rgba(255,255,255,.8); }
+.g3-kring { width: 14px; height: 14px; border-radius: 50%; border: 3px solid var(--c); box-sizing: border-box; }
+/* black complaints swatch stays visible on dark panels */
+.g3-tr2 span i, .g3-lt i.g3-lb, .g3-sw button i { outline: 1px solid rgba(255,255,255,.55); outline-offset: 0; }
+.g3-kdot { box-shadow: 0 0 0 1.5px #fff, 0 0 0 2.5px rgba(15,23,42,.25); }
+
+/* summary rows with a colour swatch are legend toggles: click to hide / show on the map */
+.g3-tot button.g3-tr2 { width: 100%; border: 0; background: transparent; color: inherit; font: inherit; cursor: pointer; text-align: left; border-radius: 6px; margin: 0 -4px; padding: 3.5px 4px; width: calc(100% + 8px); }
+.g3-tot button.g3-tr2:hover { background: rgba(148,163,184,.14); }
+.g3-tot .g3-tg span i { width: 10px; height: 10px; border-radius: 3px; border: 2px solid var(--c); background: var(--c); box-sizing: border-box; outline: 0; }
+.g3-tot .g3-tg:not(.on) span i { background: transparent; }
+.g3-tot .g3-tg:not(.on) span, .g3-tot .g3-tg:not(.on) b { opacity: .45; text-decoration: line-through; }
+.g3-lts:empty { display: none; }
+/* colour key shapes */
+.g3-kline { width: 18px; height: 0; border-top: 3px solid var(--c); border-radius: 2px; }
+.g3-ksm { width: 8px; height: 8px; border-radius: 50%; background: var(--c); }
+.g3-kheat { width: 16px; height: 12px; border-radius: 50%; background: radial-gradient(circle, var(--c), transparent 72%); }
+/* FTTS / Metro / LH under Fiber cuts: indented, click to show / hide that type */
+.g3-tot .g3-ty span { padding-left: 14px; font-size: 12.5px; }
+.g3-tot .g3-ty b { font-size: 13px; font-weight: 700; }

@@ -11,7 +11,7 @@ VIEWS.scorecard = {
   </article>
 </section>
 <section class="grid">
-  <article class="card c6">
+  <article class="card c12">
     <div class="head"><div><h2 id="sc-mv-h">Biggest movers</h2><p class="cap">Cities with the largest change in complaints</p></div></div>
     <div class="split2">
       <div><h3 class="sub bad">Rising</h3><div class="tscroll"><table class="tbl compact" id="sc-up"></table></div></div>
@@ -19,7 +19,7 @@ VIEWS.scorecard = {
     </div>
     <p class="note" id="sc-mv-note"></p>
   </article>
-  <article class="card c6">
+  <article class="card c12">
     <div class="head"><div><h2>Fiber restoration time</h2><p class="cap" id="sc-fib-cap"></p></div><span class="badge neutral" id="sc-fib-badge"></span></div>
     <div class="tscroll"><table class="tbl compact" id="sc-vendors"></table></div>
     <h3 class="sub">By link type</h3>
@@ -50,10 +50,13 @@ pages.scorecard = function (C) {
 
   /* hero + takeaways */
   const MM = DATA.complaints.monthly;
+  /* under each Oct number: its Q3 (Jul–Sep) average, the same baseline as the card badge */
+  const q3m = a => { const v = [6, 7, 8].map(i => (a || [])[i]).filter(x => x != null && isFinite(x)); return v.length ? v.reduce((t, x) => t + x, 0) / v.length : null; };
+  /* line under each Oct number: Jan–Oct 2026 monthly average */
+  const q3s = (a, f) => { const v = (a || []).slice(0, 10).filter(x => x != null && isFinite(x)); return v.length ? `Jan–Oct ${f(v.reduce((t, x) => t + x, 0) / v.length)}` : undefined; };
   C.kpis([
-    { l: `Complaints · ${L}`, v: fmt(H.complaints), d: KPI.delta(H.complaints, H.complaints_prev, { pct: true, good: 'down', vs: Pv }), spark: MM.complaints },
-    { l: `OFC cuts · ${L}`, v: fmt(H.cuts), d: KPI.delta(H.cuts, H.cuts_py, { pct: true, good: 'down', vs: `${L} 2025 (${fmt(H.cuts_py)})` }), spark: MM.cuts },
-    { l: `Cell availability · ${L}`, v: f2(H.avail), unit: '%', d: KPI.delta(H.avail, H.avail_py, { unit: '%', dp: 2, vs: `${L} 2025` }), spark: DATA.drivers.net.avail26, c: 'var(--m-avail)' },
+    ...KPI.octCards(DATA),
+    { l: `Cell availability · ${L}`, v: f2(H.avail), unit: '%', d: KPI.delta(H.avail, H.avail_py, { unit: '%', dp: 2, vs: `${L} 2025` }), spark: DATA.drivers.net.avail26, s: q3s(DATA.drivers.net.avail26, v => f2(v) + '%'), c: 'var(--m-avail)' },
   ]);
   const top = D.rows.slice().sort((a, b) => b.per100 - a.per100)[0];
   const HAS_T = H.cuts_target != null;   // CUTS_TARGET = None in settings.py hides the target
@@ -100,14 +103,16 @@ pages.scorecard = function (C) {
   document.getElementById('sc-mv-note').textContent = D.movers.unavailable ? `City is missing in this sheet for ${D.movers.prev} or ${D.movers.now}, so city movers cannot be shown.` : al ? `Note: ${al} (same city, spelled two ways in the complaints file).` : '';
 
   /* fiber restoration */
-  const F = D.fiber, maxH = Math.max(...F.vendors.map(v => v.median_h), ...F.links.map(v => v.median_h));
-  document.getElementById('sc-fib-cap').textContent =
-    `Median hours from fiber break to restoration · OFC cuts January–${L} 2026 against the same months of 2025 · vendors with ${F.min_cuts}+ cuts in 2026`;
-  document.getElementById('sc-fib-badge').textContent = `Overall ${f1(F.overall.median_h)} h · 2025: ${f1(F.overall.median_h_py)} h`;
-  const bar = h => `<span class="ib"><i style="width:${(100 * h / maxH).toFixed(1)}%"></i></span>`;
-  const frow = (name, v) => `<tr><td>${name}</td><td class="num">${fmt(v.cuts)}</td><td class="num"><b>${f1(v.median_h)} h</b></td><td class="num mut">${v.median_h_py == null ? '–' : f1(v.median_h_py) + ' h'}</td><td class="num">${v.median_h_py ? pill(+(v.median_h - v.median_h_py).toFixed(1), false, ' h', 1) : '–'}</td><td class="barcell">${bar(v.median_h)}</td></tr>`;
-  document.getElementById('sc-vendors').innerHTML = hdr([['Vendor'], ['OFC cuts', 'num'], ['Median 2026', 'num'], ['Median 2025', 'num'], ['Change', 'num'], ['']]) + '<tbody>' + F.vendors.map(v => frow(v.vendor, v)).join('') + '</tbody>';
-  document.getElementById('sc-links').innerHTML = hdr([['Link type'], ['OFC cuts', 'num'], ['Median 2026', 'num'], ['Median 2025', 'num'], ['Change', 'num'], ['']]) + '<tbody>' + F.links.map(v => frow(v.link, v)).join('') + '</tbody>';
+  /* MTTR (total restoration hours / OFC cuts with a Duration): Q3-2026 (Jul–Sep) against Q3-2025 */
+  const F = D.fiber, FQ = F.q3 || { overall: {}, vendors: [], links: [] };
+  document.getElementById('sc-fib-cap').textContent = `MTTR · OFC cuts Q3 (Jul–Sep) 2026 vs 2025 · vendors with ${F.min_cuts}+ cuts in 2026`;
+  document.getElementById('sc-fib-badge').textContent = `MTTR Q3-26 ${f1(FQ.overall.mttr_h)} h · Q3-25 ${f1(FQ.overall.mttr_h_py)} h`;
+  const hh = v => (v == null ? '–' : f1(v) + ' h');
+  const frow = (name, v) => `<tr><td>${name}</td><td class="num">${fmt(v.cuts)}</td><td class="num mut">${fmt(v.cuts_py)}</td><td class="num"><b>${hh(v.mttr_h)}</b></td><td class="num mut">${hh(v.mttr_h_py)}</td>`
+    + `<td class="num">${v.mttr_h != null && v.mttr_h_py != null ? pill(+(v.mttr_h - v.mttr_h_py).toFixed(1), false, ' h', 1) : '–'}</td></tr>`;
+  const fh = first => hdr([[first], ['OFC cuts Q3-26', 'num'], ['OFC cuts Q3-25', 'num'], ['MTTR Q3-26', 'num'], ['MTTR Q3-25', 'num'], ['Change', 'num']]);
+  document.getElementById('sc-vendors').innerHTML = fh('Vendor') + '<tbody>' + FQ.vendors.map(v => frow(v.vendor, v)).join('') + '</tbody>';
+  document.getElementById('sc-links').innerHTML = fh('Link type') + '<tbody>' + FQ.links.map(v => frow(v.link, v)).join('') + '</tbody>';
 
   /* sites */
   document.getElementById('sc-site-cap').textContent =

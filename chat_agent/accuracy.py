@@ -27,20 +27,33 @@ TABLE_NOTES = {
     Never return one row per site unless the user asks about sites.
   - If the user gives no month, use the latest month Oct-26 and put the month in the column alias (e.g. "avg_revenue_oct_26").
   - Growth / change % between two periods = (AVG(new) - AVG(old)) / AVG(old) * 100 for the group, and show both averages.
+  - A multi-month average (Q3 = Jul, Aug, Sep; Jan-Oct) = the average of the monthly averages, e.g. Q3 revenue =
+    (AVG(NULLIF(TRIM("rev_normalized_30_jul_26"),'')::numeric) + AVG(NULLIF(TRIM("rev_normalized_30_aug_26"),'')::numeric)
+     + AVG(NULLIF(TRIM("rev_normalized_30_sep_26"),'')::numeric)) / 3.  Never add the three columns per site and divide by 3 (a site with one empty month drops out).
   - "sub_region" values: 'Central-1' .. 'Central-6'.  "grid" values like 'C3007'. When ranking grids use HAVING COUNT(*) >= 5.
   - "classification" values: 'P+' (= Platinum Plus / Platinum +), 'Platinum', 'Gold', 'Silver', 'Bronze', 'Strategic', 'LRS'.
     "Platinum" alone means only 'Platinum'. "city" values are proper names, compare with LOWER(TRIM("city")) = 'lahore'.""",
 
-    "chat_agent_ofcbreak": """TABLE "chat_agent_ofcbreak" = OFC break log 2025-2026, one row per break.
-  - OFC (fiber) cuts = rows with UPPER(TRIM("ofc___non_ofc")) = 'OFC'. Do NOT add any "rca" filter for OFC counts.
-  - Non-OFC = UPPER(REPLACE(TRIM("ofc___non_ofc"),'-',' ')) = 'NON OFC'. Value 'RCA Not Mentioned' is neither.
-  - "year" is an integer (2025, 2026). "month" holds full month names ('January' .. 'December'). "sub_region" = 'Central-1'..'Central-6'.
-  - "duration" = outage minutes per break ("outage_minutes" is mostly empty).""",
+    "chat_agent_ofcbreak": """TABLE "chat_agent_ofcbreak" = fiber break log 2025-2026, ONE ROW PER BREAK (all fault types). Same source as the RCTO fiber dashboards.
+  - "FC" / "fiber cuts" / "OFC" / "OFC cuts" ALWAYS mean only OFC rows: WHERE UPPER(TRIM("ofc_non_ofc")) = 'OFC'.
+    Never count all rows for a fiber-cut question (the table also has 'Non OFC' and 'RCA Not Mentioned' rows).
+    Only when the user asks for "all breaks / all faults / all types" leave this filter out.
+  - Non-OFC = UPPER(REPLACE(TRIM("ofc_non_ofc"),'-',' ')) = 'NON OFC'. 'RCA Not Mentioned' is neither. For a split by type GROUP BY that same
+    normalised expression.
+  - "year" is an integer (2025, 2026). EVERY query on this table MUST filter "year": the user's year, else "year" = 2026
+    (2025 and 2026 together only when the user asks for both / YoY). The "year" filter is for THIS table only. "Jan to Oct" = "year" = 2026 AND "month" IN ('January'..'October'). "month" holds full month names ('January' .. 'December');
+    "date" is the break date (timestamp). Oct-26 = "year" = 2026 AND "month" = 'October'. Q3 = 'July','August','September'.
+  - "sub_region" = 'Central-1'..'Central-6'. "network_type_lh_metro_ftts" = 'FTTS','Metro','LH'. "ring_spur_ftts" = 'Ring','Spur','FTTS'.
+    "ofc_vendor" = vendor, "ofc_sections" = cut section text, "rca" = root cause text, "delay_reason" = why restore was late.
+  - "duration" = minutes from break to restoration (use it for restore / outage time; "outage_minutes" is empty).
+    "Outage" / "outage minutes" of fiber cuts = SUM("duration") over the OFC rows (outage hours = SUM("duration")/60).
+    MTTR (hours) = AVG("duration")/60. Repeated cuts on a section = COUNT(*) GROUP BY "ofc_sections" HAVING COUNT(*) >= 2.""",
 
     "chat_agent_rctocomplaint": """TABLE "chat_agent_rctocomplaint" = CPM customer complaints (tab 'CPM - NOMC-E2E-REGIONS'), one row per complaint, Jan-Oct 2026.
   - CPM complaints = COUNT(*). "Sub Region" values are ROMAN: 'Central I','Central II','Central III','Central IV','Central V','Central VI'
     (Central-1 = 'Central I', Central-2 = 'Central II', ... Central-6 = 'Central VI'). Filter with TRIM("Sub Region") = 'Central II' (never LIKE).
-  - Month filter: "Source Month" holds full month names ('January' .. 'October').""",
+  - Month filter: "Source Month" holds full month names ('January' .. 'October').
+  - This table has NO "year" column: every row is 2026. Never filter or select "year" on it.""",
 
     "rcto_crr_e2e_regions": """TABLE "rcto_crr_e2e_regions" = CRR (E2E & Regions). "Sub Region" is ROMAN ('Central I'..'Central VI', Central-2 = 'Central II').
   - CRR % = 100.0 * SUM(CASE WHEN "CRR Indicator (-/1/0)"='1' THEN 1 ELSE 0 END) / NULLIF(SUM(CASE WHEN "CRR Indicator (-/1/0)" IN ('0','1') THEN 1 ELSE 0 END),0)
@@ -65,17 +78,46 @@ TABLE_NOTES = {
   - Count of not-operational DGs = COUNT(*) (every row is one). Do NOT filter on "operational_status" (some values are cut short, e.g. 'Not Opera').
   - "subregion" = 'Central-1'..'Central-6'.""",
 
+    "grid_scoring_pre_vs_post": """TABLE "grid_scoring_pre_vs_post" = Grid score (GPI), ONE ROW PER GRID (47 grids). Same numbers as the Grid dashboard.
+  - Columns: "region" = sub-region ('Central-1' .. 'Central-6'), "grid" = grid name ('C1002'), "july_score","aug_score","sep_score" = monthly score %,
+    "q3_avg_score" = Q3 (Jul-Sep) average score, "oct_score" = Oct-26 score, "now_score" = score band text ('95-108%','90-95%','80-90%','<80%').
+    There is NO "sub_region", "q3_score" or "impact" column.
+  - A score is a percentage: NEVER SUM scores. "Total score", "overall score", "score of a sub-region" all mean the AVERAGE.
+    Sub-region score = AVG("oct_score") GROUP BY "region" (same for Q3: AVG("q3_avg_score")). Central / overall score = AVG over ALL rows (no WHERE).
+    With a sub-region table also give COUNT(*) AS "grids" and the grids at 90%+ : COUNT(*) FILTER (WHERE "oct_score" >= 90) AS "grids_90_plus".
+    "Which sub-region is weak / best" -> AVG per "region", ORDER BY it, LIMIT 1. Never answer a sub-region question with one grid's score.
+  - "Impact" = Oct score minus Q3 score: ROUND((AVG("oct_score") - AVG("q3_avg_score"))::numeric, 2) AS "impact_points"
+    (also give "change_pct" = impact / AVG("q3_avg_score") * 100). Grids at target = "oct_score" >= 90.
+  - Questions about "score" (grid score, sub-region score, Central score, Q3 vs Oct score) use THIS table, never "tracker" revenue.""",
+
     "chat_agent_networkavailability": """TABLE "chat_agent_networkavailability" = separate availability report (7,335 sites). Use it ONLY when the user names this report;
   for availability / load shedding questions use "tracker" (the dashboards' source).""",
 }
 
 COMMON_RULES = """ACCURACY RULES (always):
+  - TWO OR MORE TABLES (e.g. OFC cuts + CC complaints + outage, month by month): aggregate EACH table on its own first, then join the
+    small results on the label. NEVER join raw rows of two tables (it multiplies the counts). Pattern:
+      WITH o AS (SELECT "month" AS m, COUNT(*) AS ofc_cuts, ROUND(SUM("duration")::numeric, 0) AS outage_minutes FROM "chat_agent_ofcbreak"
+                 WHERE UPPER(TRIM("ofc_non_ofc")) = 'OFC' AND "year" = 2026 GROUP BY "month"),
+           c AS (SELECT TRIM("Source Month") AS m, COUNT(*) AS cc FROM "chat_agent_rctocomplaint" GROUP BY TRIM("Source Month"))
+      SELECT o.m AS "month", o.ofc_cuts, o.outage_minutes, c.cc FROM o LEFT JOIN c ON c.m = o.m
+      ORDER BY TO_DATE(o.m, 'Month');
+    Month names in both tables are full names ('January'..'December'). Sort months in calendar order, not alphabetically.
+  - Totals over several tables (e.g. "how many OFC and CC") = one sub-query per table, combined with UNION ALL, each with its own filters.
+  - "MoM" / "month on month" / "month by month" with no two months named = a table with ONE ROW PER MONTH (Jan..Oct 2026).
+    Only "Sep vs Oct" style questions (two months named) give a two-column comparison.
+  - Percentages and ratios: use 100.0 and numeric division, e.g. ROUND((a - b) * 100.0 / NULLIF(b, 0), 2), never integer division.
+  - One SQL statement only, no comments, no text before or after it.
   - Use only columns listed in SCHEMA; copy names exactly, in double quotes.
   - Filter text values with exact equality on TRIM(...) using the values listed in SCHEMA / TABLE NOTES; never LIKE '%central-1%'.
   - Put NULLS LAST after every DESC in ORDER BY.
   - "Which X has the highest/lowest ..." -> ORDER BY the measure and LIMIT 1. "top N" -> LIMIT N.
   - Round shown values with ROUND(x::numeric, 2). Percentages are 0-100.
+  - Two periods (2025 vs 2026, Q3 vs Oct, Sep vs Oct): return ONE row with one column per period, e.g.
+    COUNT(*) FILTER (WHERE "year" = 2025) AS "cuts_2025", COUNT(*) FILTER (WHERE "year" = 2026) AS "cuts_2026", then delta and change_pct.
+    Never use LAG / window functions for a two-period comparison.
   - Comparisons (vs / compare / change / growth / difference / MoM / YoY): return both values AND "delta" AND "change_pct",
+    "delta" = LATER period minus EARLIER period (Oct - Q3, 2026 - 2025), so a rise is positive;
     each computed from the UNROUNDED aggregates (ROUND only the outer expression), e.g.
     ROUND((AVG(new) - AVG(old))::numeric, 2) AS "delta", ROUND(((AVG(new) - AVG(old)) / NULLIF(AVG(old),0) * 100)::numeric, 2) AS "change_pct"."""
 
@@ -185,7 +227,9 @@ def _is_num(v):
     return isinstance(v, (int, float, Decimal)) and not isinstance(v, bool)
 
 
-def _fmt(v):
+def _fmt(v, col=""):
+    if col and re.search(r'(^|_)(year|yr|week|site_id|site|id)$', str(col).lower()) and isinstance(v, (int, float, Decimal)) and float(v).is_integer():
+        return str(int(v))
     if v is None:
         return "–"
     if isinstance(v, Decimal):
@@ -218,7 +262,7 @@ def grounded_summary(user_query, cols, rows, capped=False):
         if all(v is None for v in r):
             return "Is filter ke liye value maujood nahi (sab cells khali hain)."
         for j, c in enumerate(cols):
-            out.append(f"- **{_label(c)}:** {_fmt(r[j])}")
+            out.append(f"- **{_label(c)}:** {_fmt(r[j], c)}")
         return "### 📊 Result\n" + "\n".join(out)
 
     lab = next((j for j in range(ncol) if j not in numeric), None)
@@ -230,8 +274,8 @@ def grounded_summary(user_query, cols, rows, capped=False):
                 continue
             hi = max(vals, key=lambda x: x[1])[0]
             lo = min(vals, key=lambda x: x[1])[0]
-            line = (f"- **{_label(cols[j])}:** highest {_fmt(rows[hi][lab])} ({_fmt(rows[hi][j])}), "
-                    f"lowest {_fmt(rows[lo][lab])} ({_fmt(rows[lo][j])})")
+            line = (f"- **{_label(cols[j])}:** highest {_fmt(rows[hi][lab], cols[lab])} ({_fmt(rows[hi][j])}), "
+                    f"lowest {_fmt(rows[lo][lab], cols[lab])} ({_fmt(rows[lo][j])})")
             if _COUNTISH.search(str(cols[j])) and not _NOT_SUM.search(str(cols[j])) and all(v.is_integer() for _, v in vals) and not capped:
                 line += f", total {sum(int(v) for _, v in vals):,}"
             out.append(line)

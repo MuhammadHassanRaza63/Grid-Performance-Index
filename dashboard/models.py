@@ -26,6 +26,7 @@ class OfcBreak(models.Model):
     sections = models.CharField(max_length=200, blank=True)          # 'OFC Sections' / 'Fiber Sections'
     duration_min = models.FloatField(null=True, blank=True)          # 'Duration': fiber break time to restoration, minutes
     ofc_flag = models.CharField(max_length=40, blank=True)           # OFC / Non OFC ... (as in the file)
+    report_month = models.PositiveSmallIntegerField(null=True, blank=True)   # 'Month' column of the file (1..12): the month the cut is reported in
 
 
 class SiteAvailability(models.Model):

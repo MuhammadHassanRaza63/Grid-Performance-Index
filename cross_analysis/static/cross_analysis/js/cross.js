@@ -27,7 +27,7 @@
 
   /* ---------- KPI card helpers: month-by-month sparkline + hover breakdowns ---------- */
   const _yoy = (D.executive && D.executive.ofc_yoy) || [];
-  const SER = { compl: D.complaints.monthly, cuts: D.ofc.monthly, cuts25: (_yoy.find(y => y.year === 2025) || {}).monthly };
+  const SER = { compl: D.complaints.monthly_all || D.complaints.monthly,   /* every complaint (Central total) */ cuts: D.ofc.monthly, cuts25: (_yoy.find(y => y.year === 2025) || {}).monthly };
   const GL = D.gridlink || null, RM = (GL && GL.repeat_monthly) || {};
   const spk = (arr, name, color, tone, o = {}) => (arr && arr.filter(v => v != null).length > 1)
     ? { spark: arr, sparkLabels: MON.slice(0, arr.length), sparkFmt: o.f || fmt, sparkName: name, sparkColor: color, sparkPrev: o.prev, sparkPrevName: o.pn, tone }
@@ -95,7 +95,7 @@
     const isC = kind === 'complaints', p = st.per;
     const blk = isC ? D.complaints[st.mode] : D.ofc.section, k = blk.kpi[p];
     const what = isC ? (st.mode === 'site' ? 'sites' : 'customers') : 'fiber sections', one = isC ? (st.mode === 'site' ? 'site' : 'customer') : 'section';
-    const monthly = isC ? D.complaints.monthly : D.ofc.monthly, col = isC ? CC : OC, noun = isC ? 'complaints' : 'fiber cuts';
+    const monthly = isC ? (D.complaints.monthly_all || D.complaints.monthly) : D.ofc.monthly, col = isC ? CC : OC, noun = isC ? 'complaints' : 'fiber cuts';
     const pct = k.total ? k.repeat_events / k.total * 100 : 0;
     const kpiList = [{ v: fmt(k.total), l: `${noun} · ${PS[p]}`, ...(isC ? spk(monthly, 'Complaints', '#E11D48', 't-rose') : spk(monthly, 'Fiber cuts 2026', '#EA580C', 't-coral', { prev: SER.cuts25, pn: 'Fiber cuts 2025 (register)' })) },
       { v: fmt(k.unique), l: `distinct ${what}`, ...barsOf([['H1', blk.kpi.h1.unique], ['Q3', blk.kpi.q3.unique], ['October', blk.kpi.oct.unique]], '#2563EB', 't-blue', { name: `Distinct ${what}` }) },
@@ -162,31 +162,51 @@
     const c = K.cen, dl = K.delta || {}, GM = (K.months && K.months.length) ? K.months : MON;
     const n = v => (v == null || isNaN(v) ? null : Number(v));
     const int = v => (v == null ? '–' : Math.round(v).toLocaleString('en-US'));
-    const sp = (arr, name, color, tone, f) => {
-      const a = (arr || []).map(n);
-      return a.filter(v => v != null).length > 1 ? { spark: a, sparkLabels: GM.slice(0, a.length), sparkFmt: f, sparkName: name, sparkColor: color, tone } : { sparkColor: color, tone };
+    const Y25 = K.y25 || {};
+    const sp = (arr, name, color, tone, f, key) => {
+      const a = (arr || []).map(n), p = key && Y25[key] ? Y25[key].slice(0, a.length).map(n) : null;
+      return a.filter(v => v != null).length > 1 ? { spark: a, sparkLabels: GM.slice(0, a.length), sparkFmt: f, sparkName: `${name} 2026`, sparkColor: color, tone,
+        ...(p && p.some(v => v != null) ? { sparkPrev: p, sparkPrevName: `${name} 2025` } : {}) } : { sparkColor: color, tone };
     };
-    const badge = (key, lowerBetter) => {
-      const o = dl[key]; if (!o) return '';
+    /* every card: big number = latest month (Oct), line under it = Q3 (Jul–Sep average), badge = Q3 → Oct and YoY (same as the Grid page) */
+    const lastOf = a => { a = a || []; for (let i = a.length - 1; i >= 0; i--) if (n(a[i]) != null) return n(a[i]); return null; };
+    const Q3I = ['Jul', 'Aug', 'Sep'].map(m => GM.indexOf(m)).filter(i => i >= 0);
+    const q3of = a => { const v = Q3I.map(i => n((a || [])[i])).filter(x => x != null); return v.length ? v.reduce((x, y) => x + y, 0) / v.length : null; };
+    const NOW = GM[GM.length - 1] || 'Oct';
+    /* line under the Oct number: Jan–Oct 2026 monthly average */
+    const ytdOf = a => { const v = (a || []).slice(0, GM.length).map(n).filter(x => x != null); return v.length ? v.reduce((x, y) => x + y, 0) / v.length : null; };
+    const badge = (key, ser, lowerBetter, yoy) => {
+      const o = yoy || dl[key] || {};
       const one = (lab, a, b) => {
         if (a == null || b == null || !a) return `<span><i>${lab}</i>–</span>`;
         const p = (b - a) / Math.abs(a) * 100, up = p >= 0, good = lowerBetter ? !up : up;
         return `<span class="${Math.abs(p) < 0.005 ? '' : good ? 'g' : 'b'}"><i>${lab}</i>${up ? '▲' : '▼'} ${Math.abs(p).toFixed(key === 'avl' ? 2 : 1)}%</span>`;
       };
-      return `<div class="k-dl" title="MoM: Sep-26 vs Oct-26 · YoY: Oct-25 vs Oct-26">${one('MoM', o.sep26, o.oct26)}${one('YoY', o.oct25, o.oct26)}</div>`;
+      return `<div class="k-dl" title="Q3: Jul–Sep 26 average vs ${NOW}-26 · YoY: ${NOW}-25 vs ${NOW}-26">${one('Q3', q3of(ser), lastOf(ser))}${o.oct26 != null ? one('YoY', o.oct25, o.oct26) : ''}</div>`;
     };
     const sc = K.scores || [], n90 = sc.filter(s => s >= 90).length, onT = sc.length ? n90 / sc.length * 100 : 0;
-    const revM = GM[(K.rev_months || GM.length) - 1] || '';
-    const fe = K.fe || {}, TG = K.targets || {};
+    const fe = K.fe || {};
+    const YR = ((/(\d{4})\s*$/.exec((D.meta && D.meta.labels && D.meta.labels.all) || '') || [])[1] || '2026').slice(2);
+    const row = (key, ser, label, unit, f, color, tone, lowerBetter, sparkF, yoy) => ({
+      v: f(lastOf(ser)), unit, l: `${label} ${NOW}-${YR}`, sub: `Jan–Oct ${f(ytdOf(ser))}${ytdOf(ser) == null ? "" : (unit || "")}`, delta: badge(key, ser, lowerBetter, yoy), ...sp(ser, label, color, tone, sparkF || f, key) });
+    const cpS = (D.complaints && (D.complaints.monthly_all || D.complaints.monthly)) || [],   /* every complaint, with or without a site ID */
+    cuS = (D.ofc && D.ofc.monthly) || [];
+    /* fiber-cut YoY on the same basis as the card (OFC cuts only); no YoY when the build has no OFC-only 2025 series */
+    const c25 = ((((D.executive || {}).ofc_yoy) || []).find(y => y.year === 2025) || {}).ofc_monthly || [];
+    if (c25.length) Y25.cuts = c25;   /* OFC cuts per month, 2025: the 2025 line on the Fiber Cuts card */
+    const cutYoY = c25.length ? { oct25: n(c25[cuS.length - 1]), oct26: lastOf(cuS) } : null;
+    const k1 = v => (v == null ? '–' : f1(v / 1000));
     return [
       { v: `${n90}`, unit: `/ ${sc.length}`, l: 'Grids ≥ 90%', sub: `${Math.round(onT)}% on target`, progress: onT, marker: 90, tone: 't-green', sparkColor: '#16A34A' },
-      { v: f2(c.avl), unit: '%', l: 'Cell availability', sub: `YTD ${f2(c.avl_ytd)}`, delta: badge('avl'), ...sp(c.t_avl, 'Cell availability', '#2563EB', 't-blue', v => f2(v) + '%') },
-      { v: f2(c.ls), l: 'Load shedding', sub: `YTD ${f2(c.ls_ytd)}`, delta: badge('ls', 1), ...sp(c.t_ls, 'Load shedding', '#CA8A04', 't-gold', f2) },
-      { v: int(c.fuel), l: 'Fuel / site · MTD', sub: `YTD ${int(c.fuel_ytd)} · target ${int(TG.fuel || 182)}`, delta: badge('fuel', 1), ...sp(fe.fuel, 'Fuel / site', '#16A34A', 't-green', int) },
-      { v: int(c.units), l: 'Electricity (Units) / site', sub: `YTD ${int(c.units_ytd)} · target ${int(TG.units || 3425)}`, delta: badge('units', 1), ...sp(fe.units, 'Electricity (Units) / site', '#2563EB', 't-blue', int) },
-      { v: f1(c.rev / 1000), unit: 'K', l: `Revenue / site / month · ${revM}`, sub: `YTD ${f1(c.rev_ytd / 1000)}K`, delta: badge('rev'), ...sp(c.t_rev, 'Revenue / site', '#059669', 't-mint', v => Math.round(v / 1000) + 'K') },
-      { v: int(c.data), l: 'Data GB / site / day', sub: `YTD ${int(c.data_ytd)}`, delta: badge('data'), ...sp(c.t_data, 'Data GB / site / day', '#E11D48', 't-rose', v => Math.round(v)) },
-      { v: int(c.voice), l: 'Voice Erl / site / day', sub: `YTD ${int(c.voice_ytd)}`, delta: badge('voice'), ...sp(c.t_voice, 'Voice Erl / site / day', '#EA580C', 't-coral', v => Math.round(v)) },
+      row('avl', c.t_avl, 'Cell Availability%', '%', f2, '#2563EB', 't-blue', 0, v => f2(v) + '%'),
+      row('ls', c.t_ls, 'Load Shedding (h)', ' hrs/day', f2, '#CA8A04', 't-gold', 1, v => f2(v) + ' hrs/day'),
+      row('fuel', fe.fuel, 'Fuel Ltrs /site', ' Liter', int, '#16A34A', 't-green', 1, v => int(v) + ' Liter'),
+      row('units', fe.units, 'CP Units /site', ' units', int, '#2563EB', 't-blue', 1, v => int(v) + ' units'),
+      row('rev', c.t_rev, 'Revenue /site', ' K', k1, '#059669', 't-mint', 0, v => Math.round(v / 1000) + ' K'),
+      row('data', c.t_data, 'Data GB /site/d', ' GB', int, '#E11D48', 't-rose', 0, v => Math.round(v) + ' GB'),
+      row('voice', c.t_voice, 'Voice Erl /site/d', ' ERL', int, '#EA580C', 't-coral', 0, v => Math.round(v) + ' ERL'),
+      row('cp', cpS, 'Customer Complaints', '', int, '#0EA5E9', 't-sky', 1),
+      row('cuts', cuS, 'Fiber Cuts', '', int, '#991B1B', 't-red', 1, null, cutYoY),
     ];
   }
 
@@ -202,13 +222,9 @@
     const one = sel === 'all' ? null : rows.find(g => g.grid === sel);
     const sumM = k => MON.map((_, i) => d3.sum(rows, g => g[k][i]));
     const cM = one ? one.c : sumM('c'), oM = one ? one.o : sumM('o');
-    const topC = rows[0], topO = [...rows].sort((a, b) => b.o_total - a.o_total)[0];
     const both = rows.filter(g => g.c_total >= d3.median(rows, x => x.c_total) && g.o_total >= d3.median(rows, x => x.o_total));
-    C.kpis([
-      ...gridKpis(),
-      { v: esc(topC.grid), l: 'MOST COMPLAINTS · GRID', sub: `${fmt(topC.c_total)} complaints · ${esc(topC.sub)}`, ...spk(topC.c, `Complaints · ${topC.grid}`, '#EA580C', 't-coral') },
-      { v: esc(topO.grid), l: 'MOST FIBER CUTS · GRID', sub: `${fmt(topO.o_total)} cuts · ${esc(topO.sub)}`, ...spk(topO.o, `Fiber cuts · ${topO.grid}`, '#CA8A04', 't-gold') },
-    ]);
+    /* 9 headline cards, all Oct-26 with a Jan–Oct line: 7 Grid KPIs + Customer Complaints + Fiber Cuts */
+    C.kpis(gridKpis());
     C.story([
       { c: CC, t: `<b>${both.length}</b> grids sit above the median on <b>both</b> complaints and fiber cuts` },
     ]);

@@ -38,7 +38,7 @@ def _context(request):
 TELECOM_ACRONYMS = {
     "ofc": ("OFC", "Optical Fiber Cut / Optical Fiber Cable", "Physical fiber break or backhaul link cut tracked in `chat_agent_ofcbreak`."),
     "cpm": ("CPM", "Customer Perception Management", "Main customer complaint log (`CPM - NOMC-E2E-REGIONS`, 6,953 records)."),
-    "crm": ("CRM", "Customer Resolution Maintenance", "Main customer complaint & resolution maintenance tracking across Central FOPs C1–C6 (`chat_agent_rctocomplaint`)."),
+    "crm": ("CPM", "Customer Perception Management", "Main customer complaint log (`CPM - NOMC-E2E-REGIONS`, 6,953 records)."),
     "crr": ("CRR", "Customer Resolution Rate", "Measures First-Time Resolution (`1`) vs Repeat Complaints (`0`) across `rcto_crr_e2e_regions` & `rcto_crr_nomc`."),
     "crs": ("CRS", "Customer Resolution Satisfaction", "Measures post-resolution IVR customer satisfaction (`Satisfied` vs `Not Satisfied`) across `rcto_crs_e2e_regions` & `rcto_crs_nomc`."),
     "tat": ("TAT", "Turn Around Time", "Measures Level-3 SLA resolution turnaround time compliance (`Within TAT`, `Pending Within TAT`, `TAT Over`) in `rcto_l3_tat`."),
@@ -117,7 +117,7 @@ _CUD_INTENT_RE = re.compile(
 )
 
 _FORBIDDEN_SQL = re.compile(
-    r'\b(insert|update|delete|drop|alter|create|attach|detach|pragma|truncate|grant|revoke|vacuum|replace|merge|call|exec)\b',
+    r'\b(insert|update|delete|drop|alter|create|attach|detach|pragma|truncate|grant|revoke|vacuum|merge|call|exec)\b|\breplace\s+into\b',
     re.IGNORECASE
 )
 
@@ -205,8 +205,8 @@ def telecom_domain_rules(dialect: str) -> str:
     return f"""
 1. OFFICIAL TELECOM ACRONYMS & TERMINOLOGY:
   - "OFC" -> Optical Fiber Cut (`chat_agent_ofcbreak`)
+  - "FC" -> Fiber Cuts = OFC rows only (`chat_agent_ofcbreak`, UPPER(TRIM("ofc_non_ofc")) = 'OFC'). "CC" -> Customer Complaints (CPM, `chat_agent_rctocomplaint`).
   - "NON-OFC" -> Non-Fiber / Power / Hardware Faults logged in `chat_agent_ofcbreak`
-  - "CRM" -> Customer Resolution Maintenance (`chat_agent_rctocomplaint`)
   - "CPM" -> Customer Perception Management (`chat_agent_rctocomplaint`)
   - "CRR" -> Customer Resolution Rate (`rcto_crr_e2e_regions` & `rcto_crr_nomc`)
   - "CRS" -> Customer Resolution Satisfaction (`rcto_crs_e2e_regions` & `rcto_crs_nomc`)
@@ -216,7 +216,7 @@ def telecom_domain_rules(dialect: str) -> str:
 
 2. CASE-NORMALIZATION & AGGREGATION RULES (CRITICAL):
   - When grouping by text status/category columns like `"ofc_non_ofc"` in `chat_agent_ofcbreak`, ALWAYS normalize case (`UPPER(TRIM("ofc_non_ofc"))`) so `'OFC'` and `'ofc'` or `'NON-OFC'`, `'Non OFC'`, and `'NoN OFC'` do NOT split into duplicate rows!
-  - OFC / fiber cut counts use ONLY `UPPER(TRIM("ofc___non_ofc")) = 'OFC'`. Only when the user explicitly asks about power cuts, look for them in "rca" text (`rca {like} '%power%' OR rca {like} '%wapda%' OR rca {like} '%electric%'`).
+  - OFC / FC / fiber cut counts use ONLY `UPPER(TRIM("ofc_non_ofc")) = 'OFC'` (never the whole table). Only when the user explicitly asks about power cuts, look for them in "rca" text (`rca {like} '%power%' OR rca {like} '%wapda%' OR rca {like} '%electric%'`).
   - NEVER dump 100+ raw rows for a summary question; aggregate with GROUP BY.
   - MULTI-TABLE RCTO COMPARISON RULE:
     When comparing counts across CPM, CRR, CRS, TAT, use `UNION ALL`:
@@ -286,7 +286,12 @@ def select_relevant_tables(query: str, last_tables=None) -> list:
         selected.append('fluctuated_sites')
     if any(k in q_compact for k in ['fuelsummary', 'fueltrend', 'fuel', 'mdg', 'stationdg', 'onlymdvs']):
         selected.append('fuel_trend')
-    if any(k in q_compact for k in ['gridscoring', 'prevspost', 'scorebins', 'julyscore', 'octscore', 'scoring']):
+    is_score = any(k in q_compact for k in ['gridscoring', 'prevspost', 'scorebins', 'julyscore', 'octscore', 'scoring', 'score', 'gpi'])
+    kpi_words = ['voice', 'erl', 'revenue', 'rev', 'data', 'gb', 'fuel', 'units', 'kwh', 'avail', 'traffic', 'ls', 'loadshed', 'complaint', 'cut', 'ofc']
+    # "grids at 90+", "weakest grid", "grid ranking" with no KPI named = the grid score
+    if not is_score and re.search(r'\bgrids?\b', q) and re.search(r'\b(90|95|80)\b|target|band|rank|weak|best|worst|top|bottom|lowest|highest|improv|declin', q)             and not any(k in q_compact for k in kpi_words):
+        is_score = True
+    if is_score:
         selected.append('grid_scoring_pre_vs_post')
     if any(k in q_compact for k in ['revenuecategory', 'grandtotal']):
         selected.append('revenue_category')
@@ -326,12 +331,14 @@ def select_relevant_tables(query: str, last_tables=None) -> list:
         else:
             selected.extend(['rcto_crr_e2e_regions', 'rcto_crr_nomc'])
 
+    if re.search(r'\bc\.?c\b', q):       # "CC" = customer complaints
+        q_compact += 'complaint'
     if any(k in q_compact for k in ['complaint', 'rcto', 'msisdn', 'customer', 'ticket', 'resolution', 'cpm', 'crm', 'hvc', 'coverage', 'speed', 'servicetitle', 'handlenotes', 'smr', 'fops', 'maintagging', 'tagging', 'subtagging', 'routingteam', 'closurestate', 'retailer']):
         if not any(t.startswith('rcto_') for t in selected) or 'cpm' in q_compact or 'chat_agent_rctocomplaint' in q:
             if 'chat_agent_rctocomplaint' not in selected:
                 selected.append('chat_agent_rctocomplaint')
 
-    if any(k in q for k in ['ofc', 'opc', 'optical', 'break', 'fiber', 'power cut', 'outage', 'rca', 'route cause', 'root cause', 'rms', 'vendor', 'ring', 'spur', 'cmpak']):
+    if any(k in q for k in ['ofc', 'opc', 'optical', 'break', 'fiber', 'fibre', 'power cut', 'outage', 'rca', 'route cause', 'root cause', 'rms', 'vendor', 'ring', 'spur', 'cmpak', 'mttr', 'restor', 'section'])             or re.search(r'\bf\.?c\b|\bcuts?\b', q):
         if 'chat_agent_ofcbreak' not in selected:
             selected.append('chat_agent_ofcbreak')
 
@@ -342,13 +349,15 @@ def select_relevant_tables(query: str, last_tables=None) -> list:
         'ptn', 'sharing', 'btsa', 'traffic'
     ])
 
+    if is_score and not any(k in q_compact for k in ['voice', 'erl', 'revenue', 'rev', 'data', 'gb', 'fuel', 'units', 'kwh', 'avail', 'traffic']):
+        has_tracker_kpis = False      # a grid / sub-region / Central "score" question: the scoring table alone
     if has_tracker_kpis and not any(t.startswith('rcto_') or t == 'chat_agent_rctocomplaint' for t in selected):
         if 'tracker' not in selected:
             selected.append('tracker')
     elif any(k in q for k in ['avail', 'vaial', 'avial', 'ls', 'load', 'shedding', '2025', '2026', 'mom', 'month']) and not selected:
         if is_followup_query(query) and last_tables:
             selected.extend(last_tables)
-        elif 'network availability report' in q or 'networkavailability' in q_compact:
+        elif 'availability report' in q or 'networkavailabilityreport' in q_compact:
             selected.append('chat_agent_networkavailability')
         else:
             selected.append('tracker')          # availability / load shedding: the same Tracker sheet the dashboards use
@@ -371,7 +380,40 @@ def select_relevant_tables(query: str, last_tables=None) -> list:
     return unique_selected[:6]
 
 
-def get_table_metadata_with_categories(table_names: list) -> str:
+_TRACKER_FAMILIES = {   # monthly KPI column family -> words that ask for it
+    'cella': ['avail', 'avl', 'cella', 'uptime'],
+    'ls': ['loadshed', 'load shed', ' ls', 'ls ', 'shedding'],
+    'voice': ['voice', 'erl', 'traffic'],
+    'data': ['data', ' gb', 'gb ', 'traffic'],
+    'rev': ['revenue', 'rev ', ' rev', 'pkr'],
+    'fuel': ['fuel', 'litre', 'liter', 'diesel'],
+    'units': ['unit', 'kwh', 'electric', 'power consumption', 'billing'],
+}
+
+
+def _tracker_family(col):
+    if col.startswith('ytd_'):
+        return 'ytd'
+    if col.startswith('cella_'):
+        return 'cella'
+    if re.search(r'_ls$', col):
+        return 'ls'
+    for k, pat in (('voice', 'voice'), ('data', 'data_gb'), ('fuel', 'fuel'), ('units', 'units'), ('units', 'kwh')):
+        if pat in col:
+            return k
+    if col.startswith('rev_'):
+        return 'rev'
+    return None
+
+
+def tracker_families(query: str):
+    """KPI families a question names (None = not sure, send every column)."""
+    q = ' ' + (query or '').lower() + ' '
+    fams = {f for f, words in _TRACKER_FAMILIES.items() if any(w in q for w in words)}
+    return fams or None
+
+
+def get_table_metadata_with_categories(table_names: list, query: str = None) -> str:
     from sqlalchemy import inspect, text
     from . import db
     engine = db.get_engine()
@@ -385,7 +427,7 @@ def get_table_metadata_with_categories(table_names: list) -> str:
         'sharing_status', 'bb_type', 'hub_single', 'main_tagging', 'main tagging',
         'month', 'unnamed: 0', 'satisfaction', 'ivr status', 'tat status',
         'routing team', 'team', 'crr indicator', 'desk for crr', 'ofc', 'power_source',
-        'alarm_title', 'severity', 'now_score_bins', 'revenue_category', 'grid', 'ofc___non_ofc', 'year',
+        'alarm_title', 'severity', 'now_score_bins', 'revenue_category', 'grid', 'ofc_non_ofc', 'network_type', 'ring_spur', 'year',
         'source month', 'operational_status', 'city'
     ]
 
@@ -393,11 +435,15 @@ def get_table_metadata_with_categories(table_names: list) -> str:
         for table in table_names:
             if table not in existing_tables:
                 continue
-            if table in SCHEMA_AND_VALUES_CACHE:
-                output_blocks.append(SCHEMA_AND_VALUES_CACHE[table])
+            fams = tracker_families(query) if table == 'tracker' and query else None
+            ckey = table + ('|' + ','.join(sorted(fams)) if fams else '')
+            if ckey in SCHEMA_AND_VALUES_CACHE:
+                output_blocks.append(SCHEMA_AND_VALUES_CACHE[ckey])
                 continue
 
             cols = [col['name'] for col in inspector.get_columns(table)]
+            if fams:   # keep the site columns, the YTD columns and only the monthly families the question asks about
+                cols = [c for c in cols if _tracker_family(c) in (None, 'ytd') or _tracker_family(c) in fams]
             cat_samples = []
 
             for col in cols:
@@ -416,7 +462,7 @@ def get_table_metadata_with_categories(table_names: list) -> str:
             if cat_samples:
                 block += "\nSample Values:\n" + "\n".join(cat_samples)
 
-            SCHEMA_AND_VALUES_CACHE[table] = block
+            SCHEMA_AND_VALUES_CACHE[ckey] = block
             output_blocks.append(block)
 
     return "\n\n".join(output_blocks)
@@ -434,7 +480,9 @@ def fix_postgres_sql(sql: str) -> str:
         return match.group(0)
 
     fixed = _ROUND_RE.sub(repl, sql)
-    return _ROUND_RE.sub(repl, fixed)
+    fixed = _ROUND_RE.sub(repl, fixed)
+    # TRIM("col") on a numeric column fails ("btrim(double precision) does not exist"): trim its text form instead
+    return re.sub(r'\bTRIM\s*\(\s*("[^"]+"|[A-Za-z_]\w*)\s*\)', lambda m: f'TRIM({m.group(1)}::text)', fixed, flags=re.I)
 
 
 def adjust_sql_limit(sql: str, user_query: str) -> str:
@@ -505,10 +553,13 @@ def build_markdown_table(col_names: list, rows: list) -> str:
     header = "| " + " | ".join(clean_headers) + " |"
     sep = "| " + " | ".join(["---"] * len(col_names)) + " |"
     body_lines = []
+    is_label = [bool(re.search(r'(^|_)(year|yr|month_no|month_num|week|site_id|site|id)$', str(c).lower())) for c in col_names]
     for r in rows:
         formatted_cells = []
-        for val in r:
-            if isinstance(val, float):
+        for j, val in enumerate(r):
+            if is_label[j] and isinstance(val, (int, float)) and float(val).is_integer():
+                formatted_cells.append(str(int(val)))
+            elif isinstance(val, float):
                 if val.is_integer():
                     formatted_cells.append(f"{int(val):,}")
                 else:
@@ -658,7 +709,7 @@ def chat_with_data(request):
             sql_query = ctx["last_sql_query"]
         else:
             relevant_tables = select_relevant_tables(user_query, ctx["last_tables"])
-            schema_with_categories = get_table_metadata_with_categories(relevant_tables)
+            schema_with_categories = get_table_metadata_with_categories(relevant_tables, user_query)
             if not schema_with_categories:
                 return JsonResponse({
                     "answer": "⚠️ **Chat data is not loaded yet.** Please check PostgreSQL `ZeeDashboard` connection or run `python manage.py load_chat_data`."
@@ -712,8 +763,13 @@ SQL:"""
                 return JsonResponse({
                     "answer": "I specialize in **Telecom Data Analytics**. Please ask a question about Network Availability, Load Shedding, Revenue, Voice/Data Traffic, OFC Breaks, RCTO Complaints (CPM, CRR, CRS, L-3 TAT), or Grid KPIs."
                 })
+            if not is_safe_select(sql_query) and not _FORBIDDEN_SQL.search(sql_query):
+                # usually two statements or extra text: ask the model once more for a single clean query
+                sql_query = extract_sql(invoke_llm_with_retry(llm, sql_prompt + " (Return exactly ONE SQL statement, nothing else.)"), user_query)
             if not is_safe_select(sql_query):
-                return JsonResponse({"answer": "🔒 **Security Policy Restriction:** Only read-only `SELECT` queries are supported. CUD operations are blocked."})
+                if _FORBIDDEN_SQL.search(sql_query):
+                    return JsonResponse({"answer": "🔒 **Security Policy Restriction:** Only read-only `SELECT` queries are supported. CUD operations are blocked."})
+                return JsonResponse({"answer": "I could not build a correct query for this question. Please ask it in smaller parts (for example one KPI and one month)."})
 
             print(f"\n[Selected Tables]: {relevant_tables}")
             print(f"[Generated SQL]:\n{sql_query}\n")
@@ -722,6 +778,10 @@ SQL:"""
                 col_names, rows = _run_query(sql_query)
             except Exception as db_err:
                 print(f"[SQL Error - Triggering Self-Healing Retry]: {db_err}")
+                used = [x for x in re.findall(r'(?:FROM|JOIN)\s+"?([A-Za-z_][\w]*)"?', sql_query, flags=re.I) if x not in relevant_tables]
+                if used:
+                    relevant_tables = relevant_tables + used
+                    schema_with_categories = get_table_metadata_with_categories(relevant_tables)
                 fix_prompt = f"""Your {dialect_label} query failed with this error:
 {str(db_err)}
 
@@ -732,12 +792,15 @@ Fix the read-only SELECT query using ONLY the exact column names from the schema
 
 {accuracy.table_notes(relevant_tables)}
 
+Return ONLY one SQL statement (no explanation, no comments).
 User Question: {user_query}
 Corrected SQL:"""
                 retry_response = invoke_llm_with_retry(llm, fix_prompt)
                 sql_query = extract_sql(retry_response, user_query)
                 if not is_safe_select(sql_query):
-                    return JsonResponse({"answer": "🔒 **Security Policy Restriction:** Only read-only queries are supported."})
+                    if _FORBIDDEN_SQL.search(sql_query):
+                        return JsonResponse({"answer": "🔒 **Security Policy Restriction:** Only read-only queries are supported."})
+                    return JsonResponse({"answer": "I could not build a correct query for this question. Please rephrase it, for example name the sub-region and the month."})
                 col_names, rows = _run_query(sql_query)
 
             capped = len(rows) >= 200
@@ -767,6 +830,11 @@ Corrected SQL:"""
     except Exception as e:
         err_msg = str(e).splitlines()[0] if str(e) else "Unknown error"
         print(f"[Unhandled Error]: {e}")
+        if '429' in err_msg or 'rate limit' in err_msg.lower() or 'rate_limit' in err_msg.lower():
+            wait = re.search(r'try again in ([0-9]+m)?([0-9.]+s)?', err_msg)
+            when = (' Please try again in about ' + (wait.group(1) or '').replace('m', ' min') + '.') if wait and wait.group(1) else ' Please try again later.'
+            return JsonResponse({"answer": "⏳ **The AI model's usage limit has been reached for now.**" + when})
+        err_msg = re.sub(r'org_[A-Za-z0-9]+', 'org', err_msg)[:200]
         return JsonResponse({
             "answer": (
                 f"⚠️ **Query Could Not Be Completed:** `{err_msg}`\n\n"

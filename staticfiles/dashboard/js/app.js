@@ -1,5 +1,5 @@
 /* RCTO Central dashboards - chart primitives and the first three dashboards (D3 v7). */
-const VIEWS = {"complaints": {"h1": "Complaints &amp; Fiber Cuts", "sub": "RCTO Central · January to October 2026", "body": "\u003csection class=\"grid\">\n  \u003carticle class=\"card c8\">\n    \u003cdiv class=\"head\">\u003cdiv>\u003ch2>Month by month\u003c/h2>\u003cp class=\"cap\" id=\"cap-combo\">\u003c/p>\u003c/div>\u003c/div>\n    \u003cdiv class=\"chart\" id=\"combo\">\u003c/div>\n  \u003c/article>\n  \u003carticle class=\"card c4\">\n    \u003cdiv class=\"head\">\u003cdiv>\u003ch2>Do they move together?\u003c/h2>\u003cp class=\"cap\">Each dot is one month of 2026\u003c/p>\u003c/div>\u003c/div>\n    \u003cdiv class=\"chart\" id=\"scatter\">\u003c/div>\n  \u003c/article>\n\u003c/section>\n\n\u003csection class=\"grid\">\n  \u003carticle class=\"card c12\">\n    \u003cdiv class=\"head\">\u003cdiv>\u003ch2>Sub-region by sub-region\u003c/h2>\u003cp class=\"cap\">Bars: complaints · Line: OFC cuts\u003c/p>\u003c/div>\u003c/div>\n    \u003cdiv class=\"minis\" id=\"minis\">\u003c/div>\n  \u003c/article>\n\u003c/section>\n\n\u003csection class=\"grid\">\n  \u003carticle class=\"card c4\">\n    \u003cdiv class=\"head\">\u003cdiv>\u003ch2>Which fiber type tracks complaints?\u003c/h2>\u003cp class=\"cap\">Correlation by link type\u003c/p>\u003c/div>\u003c/div>\n    \u003cdiv class=\"chart\" id=\"linkr\">\u003c/div>\n  \u003c/article>\n  \u003carticle class=\"card c8\">\n    \u003cdiv class=\"head\">\u003cdiv>\u003ch2>Fiber cuts, 2025 vs 2026\u003c/h2>\u003cp class=\"cap\" id=\"cap-yoy\">OFC cuts per month\u003c/p>\u003c/div>\u003c/div>\n    \u003cdiv class=\"chart\" id=\"yoy\">\u003c/div>\n  \u003c/article>\n\u003c/section>\n\n\u003csection class=\"grid\">\n  \u003carticle class=\"card c8\">\n    \u003cdiv class=\"head\">\u003cdiv>\u003ch2>What customers complain about\u003c/h2>\u003cp class=\"cap\">Complaints per month by type\u003c/p>\u003c/div>\u003c/div>\n    \u003cdiv class=\"chart\" id=\"mix\">\u003c/div>\n  \u003c/article>\n  \u003carticle class=\"card c4\">\n    \u003cdiv class=\"head\">\u003cdiv>\u003ch2>Sites on a cut section\u003c/h2>\u003cp class=\"cap\">Complaints per 100 site-months\u003c/p>\u003c/div>\u003c/div>\n    \u003cdiv class=\"chart\" id=\"sitelink\">\u003c/div>\n  \u003c/article>\n\u003c/section>"}, "fops": {"h1": "FOPs C1 to C6", "sub": "RCTO Central · routing team view · January to October 2026", "body": "\u003csection class=\"grid\">\n  \u003carticle class=\"card c4\">\n    \u003cdiv class=\"head\">\u003cdiv>\u003ch2>Share by FOPs team\u003c/h2>\u003cp class=\"cap\">All complaints routed to FOPs\u003c/p>\u003c/div>\u003c/div>\n    \u003cdiv class=\"chart donut-wrap\" id=\"donut\">\u003c/div>\n  \u003c/article>\n  \u003carticle class=\"card c8\">\n    \u003cdiv class=\"head\">\u003cdiv>\u003ch2>Team × month\u003c/h2>\u003cp class=\"cap\">Complaints routed to each team\u003c/p>\u003c/div>\u003c/div>\n    \u003cdiv class=\"chart\" id=\"heat\">\u003c/div>\n  \u003c/article>\n\u003c/section>\n\n\u003csection class=\"grid\">\n  \u003carticle class=\"card c8\">\n    \u003cdiv class=\"head\">\u003cdiv>\u003ch2>Trend by team\u003c/h2>\u003cp class=\"cap\">Complaints per month\u003c/p>\u003c/div>\u003c/div>\n    \u003cdiv class=\"chart\" id=\"lines\">\u003c/div>\n  \u003c/article>\n  \u003carticle class=\"card c4\">\n    \u003cdiv class=\"head\">\u003cdiv>\u003ch2>Complaint type\u003c/h2>\u003cp class=\"cap\">Mix inside each team\u003c/p>\u003c/div>\u003c/div>\n    \u003cdiv class=\"chart\" id=\"mixbar\">\u003c/div>\n  \u003c/article>\n\u003c/section>\n\n\u003csection class=\"grid\">\n  \u003carticle class=\"card c5\">\n    \u003cdiv class=\"head\">\u003cdiv>\u003ch2>Top cities\u003c/h2>\u003cp class=\"cap\">Colour = team handling most of them\u003c/p>\u003c/div>\u003c/div>\n    \u003cdiv class=\"chart\" id=\"cities\">\u003c/div>\n  \u003c/article>\n  \u003carticle class=\"card c7\">\n    \u003cdiv class=\"head\">\u003cdiv>\u003ch2>When complaints arrive\u003c/h2>\u003cp class=\"cap\">Share of complaints by time of day\u003c/p>\u003c/div>\u003cspan class=\"badge neutral\" id=\"peak-badge\">\u003c/span>\u003c/div>\n    \u003cdiv class=\"parts\" id=\"parts\">\u003c/div>\n    \u003cdiv class=\"chart\" id=\"hourarea\">\u003c/div>\n    \u003cp class=\"cap\" style=\"margin-top:6px\">By day of week\u003c/p>\n    \u003cdiv class=\"chart\" id=\"weekbars\">\u003c/div>\n  \u003c/article>\n\u003c/section>"}, "drivers": {"h1": "Availability, Load Shedding &amp; Fiber", "sub": "What moves FOPs complaints, month on month · January to October 2026", "body": "\u003cdiv class=\"toolbar\">\n  \u003cdiv class=\"seg\" id=\"basis\" role=\"group\" aria-label=\"Group complaints by\">\n    \u003cbutton type=\"button\" data-b=\"fops\" class=\"on\">FOPs team\u003c/button>\n    \u003cbutton type=\"button\" data-b=\"geo\">Site region\u003c/button>\n  \u003c/div>\n  \u003cspan class=\"hint\">Hover any month to compare all measures\u003c/span>\n\u003c/div>\n\n\u003csection class=\"grid\">\n  \u003carticle class=\"card c12\">\n    \u003cdiv class=\"head\">\u003cdiv>\u003ch2>Four measures, same months\u003c/h2>\u003cp class=\"cap\">One column per FOPs team · same scale across teams\u003c/p>\u003c/div>\u003c/div>\n    \u003cdiv class=\"matrix-scroll\">\u003cdiv class=\"matrix\" id=\"matrix\">\u003c/div>\u003c/div>\n  \u003c/article>\n\u003c/section>\n\n\u003csection class=\"grid\">\n  \u003carticle class=\"card c12\">\n    \u003cdiv class=\"head\">\u003cdiv>\u003ch2>Month by month, team by team\u003c/h2>\u003cp class=\"cap\">Pick a measure · click a team to hide it\u003c/p>\u003c/div>\n      \u003cdiv class=\"seg\" id=\"mseg\">\u003cbutton type=\"button\" data-m=\"avail\" class=\"on\">Availability\u003c/button>\u003cbutton type=\"button\" data-m=\"ls\">Load shedding\u003c/button>\u003cbutton type=\"button\" data-m=\"cuts\">OFC cuts\u003c/button>\u003cbutton type=\"button\" data-m=\"complaints\">Complaints\u003c/button>\u003c/div>\u003c/div>\n    \u003cdiv class=\"chart\" id=\"mline\">\u003c/div>\n  \u003c/article>\n\u003c/section>\n\n\u003csection class=\"grid\">\n  \u003carticle class=\"card c7\">\n    \u003cdiv class=\"head\">\u003cdiv>\u003ch2>Correlation with complaints\u003c/h2>\u003cp class=\"cap\">Month on month, by team\u003c/p>\u003c/div>\u003c/div>\n    \u003cdiv class=\"chart\" id=\"rtable\">\u003c/div>\n  \u003c/article>\n  \u003carticle class=\"card c5\">\n    \u003cdiv class=\"head\">\u003cdiv>\u003ch2>Availability vs load shedding\u003c/h2>\u003cp class=\"cap\">Each bubble is a team-month · size = complaints per 100 sites\u003c/p>\u003c/div>\u003c/div>\n    \u003cdiv class=\"chart\" id=\"bubble\">\u003c/div>\n  \u003c/article>\n\u003c/section>\n\n\u003csection class=\"grid\">\n  \u003carticle class=\"card c4\">\n    \u003cdiv class=\"head\">\u003cdiv>\u003ch2>By site availability\u003c/h2>\u003cp class=\"cap\">Complaints per 100 site-months\u003c/p>\u003c/div>\u003cspan class=\"badge\" id=\"av-badge\">\u003c/span>\u003c/div>\n    \u003cdiv class=\"chart\" id=\"avbars\">\u003c/div>\n  \u003c/article>\n  \u003carticle class=\"card c4\">\n    \u003cdiv class=\"head\">\u003cdiv>\u003ch2>By load shedding\u003c/h2>\u003cp class=\"cap\">Complaints per 100 site-months\u003c/p>\u003c/div>\u003cspan class=\"badge violet\" id=\"ls-badge\">\u003c/span>\u003c/div>\n    \u003cdiv class=\"chart\" id=\"lsbars\">\u003c/div>\n  \u003c/article>\n  \u003carticle class=\"card c4\">\n    \u003cdiv class=\"head\">\u003cdiv>\u003ch2>Both together\u003c/h2>\u003cp class=\"cap\">Availability × load shedding\u003c/p>\u003c/div>\u003c/div>\n    \u003cdiv class=\"chart\" id=\"grid2d\">\u003c/div>\n  \u003c/article>\n\u003c/section>\n\n\u003csection class=\"grid\">\n  \u003carticle class=\"card c6\">\n    \u003cdiv class=\"head\">\u003cdiv>\u003ch2>Cell availability, month by month\u003c/h2>\u003cp class=\"cap\">Central average per site\u003c/p>\u003c/div>\u003c/div>\n    \u003cdiv class=\"chart\" id=\"availyoy\">\u003c/div>\n  \u003c/article>\n  \u003carticle class=\"card c6\">\n    \u003cdiv class=\"head\">\u003cdiv>\u003ch2>Load shedding, month by month\u003c/h2>\u003cp class=\"cap\">Central average, hours per day per site\u003c/p>\u003c/div>\u003c/div>\n    \u003cdiv class=\"chart\" id=\"lsyoy\">\u003c/div>\n  \u003c/article>\n\u003c/section>\n\n\u003csection class=\"grid\">\n  \u003carticle class=\"card c12\">\n    \u003cdiv class=\"head\">\u003cdiv>\u003ch2>Outage minutes, month by month\u003c/h2>\u003cp class=\"cap\">Sum of the outage minutes of all OFC cuts · 2025 vs 2026\u003c/p>\u003c/div>\u003c/div>\n    \u003cdiv class=\"chart\" id=\"outyoy\">\u003c/div>\n  \u003c/article>\n\u003c/section>\n\n\u003csection class=\"grid\">\n  \u003carticle class=\"card c8\">\n    \u003cdiv class=\"head\">\u003cdiv>\u003ch2>Do fiber cuts pull the network down?\u003c/h2>\u003cp class=\"cap\">Each dot is one month · OFC cuts vs network stat\u003c/p>\u003c/div>\n      \u003cdiv class=\"seg\" id=\"nseg\">\u003cbutton type=\"button\" data-m=\"avail\" class=\"on\">Availability\u003c/button>\u003cbutton type=\"button\" data-m=\"ls\">Load shedding\u003c/button>\u003c/div>\u003c/div>\n    \u003cdiv class=\"chart\" id=\"cutscatter\">\u003c/div>\n    \u003cdiv class=\"head\" style=\"margin:6px 0 0\">\u003cspan class=\"badge neutral\" id=\"nbadge\">\u003c/span>\u003c/div>\n  \u003c/article>\n  \u003carticle class=\"card c4\">\n    \u003cdiv class=\"head\">\u003cdiv>\u003ch2>Cuts vs network, by team\u003c/h2>\u003cp class=\"cap\">Correlation with monthly OFC cuts\u003c/p>\u003c/div>\u003c/div>\n    \u003cdiv class=\"chart\" id=\"ntable\">\u003c/div>\n  \u003c/article>\n\u003c/section>\n\n\u003csection class=\"grid\">\n  \u003carticle class=\"card c4\">\u003cdiv class=\"head\">\u003cdiv>\u003ch2>By site group\u003c/h2>\u003cp class=\"cap\">Complaints per 100 site-months\u003c/p>\u003c/div>\u003c/div>\u003cdiv class=\"chart\" id=\"grpbars\">\u003c/div>\u003c/article>\n  \u003carticle class=\"card c4\">\u003cdiv class=\"head\">\u003cdiv>\u003ch2>By power backup\u003c/h2>\u003cp class=\"cap\">Complaints per 100 site-months\u003c/p>\u003c/div>\u003c/div>\u003cdiv class=\"chart\" id=\"bbbars\">\u003c/div>\u003c/article>\n  \u003carticle class=\"card c4\">\u003cdiv class=\"head\">\u003cdiv>\u003ch2>Chronic below-target sites\u003c/h2>\u003cp class=\"cap\">Complaints per 100 site-months\u003c/p>\u003c/div>\u003c/div>\u003cdiv class=\"chart\" id=\"chrbars\">\u003c/div>\u003c/article>\n\u003c/section>\n\n\u003csection class=\"grid\">\n  \u003carticle class=\"card c4\">\u003cdiv class=\"head\">\u003cdiv>\u003ch2>By DG status\u003c/h2>\u003cp class=\"cap\">Complaints per 100 site-months\u003c/p>\u003c/div>\u003c/div>\u003cdiv class=\"chart\" id=\"dgbars\">\u003c/div>\u003c/article>\n  \u003carticle class=\"card c8\">\u003cdiv class=\"head\">\u003cdiv>\u003ch2>Top grids by complaints\u003c/h2>\u003cp class=\"cap\">Complaints per 100 site-months\u003c/p>\u003c/div>\u003c/div>\u003cdiv class=\"chart\" id=\"gridrank\">\u003c/div>\u003c/article>\n\u003c/section>"}};
+const VIEWS = {"complaints": {"h1": "Complaints &amp; Fiber Cuts", "sub": "RCTO Central · January to October 2026", "body": "\u003csection class=\"grid\">\n  \u003carticle class=\"card c8\">\n    \u003cdiv class=\"head\">\u003cdiv>\u003ch2>Month by month\u003c/h2>\u003cp class=\"cap\" id=\"cap-combo\">\u003c/p>\u003c/div>\u003c/div>\n    \u003cdiv class=\"chart\" id=\"combo\">\u003c/div>\n  \u003c/article>\n  \u003carticle class=\"card c4\">\n    \u003cdiv class=\"head\">\u003cdiv>\u003ch2>Do they move together?\u003c/h2>\u003cp class=\"cap\">Each dot is one month of 2026\u003c/p>\u003c/div>\u003c/div>\n    \u003cdiv class=\"chart\" id=\"scatter\">\u003c/div>\n  \u003c/article>\n\u003c/section>\n\n\u003csection class=\"grid\">\n  \u003carticle class=\"card c12\">\n    \u003cdiv class=\"head\">\u003cdiv>\u003ch2>Sub-region by sub-region\u003c/h2>\u003cp class=\"cap\">Bars: complaints · Line: OFC cuts\u003c/p>\u003c/div>\u003c/div>\n    \u003cdiv class=\"minis\" id=\"minis\">\u003c/div>\n  \u003c/article>\n\u003c/section>\n\n\u003csection class=\"grid\">\n  \u003carticle class=\"card c4\">\n    \u003cdiv class=\"head\">\u003cdiv>\u003ch2>Which fiber type tracks complaints?\u003c/h2>\u003cp class=\"cap\">Correlation by link type\u003c/p>\u003c/div>\u003c/div>\n    \u003cdiv class=\"chart\" id=\"linkr\">\u003c/div>\n  \u003c/article>\n  \u003carticle class=\"card c8\">\n    \u003cdiv class=\"head\">\u003cdiv>\u003ch2>Fiber cuts, 2025 vs 2026\u003c/h2>\u003cp class=\"cap\" id=\"cap-yoy\">OFC cuts per month\u003c/p>\u003c/div>\u003c/div>\n    \u003cdiv class=\"chart\" id=\"yoy\">\u003c/div>\n  \u003c/article>\n\u003c/section>\n\n\u003csection class=\"grid\">\n  \u003carticle class=\"card c8\">\n    \u003cdiv class=\"head\">\u003cdiv>\u003ch2>What customers complain about\u003c/h2>\u003cp class=\"cap\">Complaints per month by type\u003c/p>\u003c/div>\u003c/div>\n    \u003cdiv class=\"chart\" id=\"mix\">\u003c/div>\n  \u003c/article>\n  \u003carticle class=\"card c4\">\n    \u003cdiv class=\"head\">\u003cdiv>\u003ch2>Sites on a cut section\u003c/h2>\u003cp class=\"cap\">Complaints per 100 site-months\u003c/p>\u003c/div>\u003c/div>\n    \u003cdiv class=\"chart\" id=\"sitelink\">\u003c/div>\n  \u003c/article>\n\u003c/section>"}, "fops": {"h1": "FOPs C1 to C6", "sub": "RCTO Central · routing team view · January to October 2026", "body": "\u003csection class=\"grid\">\n  \u003carticle class=\"card c4\">\n    \u003cdiv class=\"head\">\u003cdiv>\u003ch2>Share by FOPs team\u003c/h2>\u003cp class=\"cap\">All complaints routed to FOPs\u003c/p>\u003c/div>\u003c/div>\n    \u003cdiv class=\"chart donut-wrap\" id=\"donut\">\u003c/div>\n  \u003c/article>\n  \u003carticle class=\"card c8\">\n    \u003cdiv class=\"head\">\u003cdiv>\u003ch2>Team × month\u003c/h2>\u003cp class=\"cap\">Complaints routed to each team\u003c/p>\u003c/div>\u003c/div>\n    \u003cdiv class=\"chart\" id=\"heat\">\u003c/div>\n  \u003c/article>\n\u003c/section>\n\n\u003csection class=\"grid\">\n  \u003carticle class=\"card c8\">\n    \u003cdiv class=\"head\">\u003cdiv>\u003ch2>Trend by team\u003c/h2>\u003cp class=\"cap\">Complaints per month\u003c/p>\u003c/div>\u003c/div>\n    \u003cdiv class=\"chart\" id=\"lines\">\u003c/div>\n  \u003c/article>\n  \u003carticle class=\"card c4\">\n    \u003cdiv class=\"head\">\u003cdiv>\u003ch2>Complaint type\u003c/h2>\u003cp class=\"cap\">Mix inside each team\u003c/p>\u003c/div>\u003c/div>\n    \u003cdiv class=\"chart\" id=\"mixbar\">\u003c/div>\n  \u003c/article>\n\u003c/section>\n\n\u003csection class=\"grid\">\n  \u003carticle class=\"card c5\">\n    \u003cdiv class=\"head\">\u003cdiv>\u003ch2>Top cities\u003c/h2>\u003cp class=\"cap\">Colour = team handling most of them\u003c/p>\u003c/div>\u003c/div>\n    \u003cdiv class=\"chart\" id=\"cities\">\u003c/div>\n  \u003c/article>\n  \u003carticle class=\"card c7\">\n    \u003cdiv class=\"head\">\u003cdiv>\u003ch2>When complaints arrive\u003c/h2>\u003cp class=\"cap\">Share of complaints by time of day\u003c/p>\u003c/div>\u003cspan class=\"badge neutral\" id=\"peak-badge\">\u003c/span>\u003c/div>\n    \u003cdiv class=\"parts\" id=\"parts\">\u003c/div>\n    \u003cdiv class=\"chart\" id=\"hourarea\">\u003c/div>\n    \u003cp class=\"cap\" style=\"margin-top:6px\">By day of week\u003c/p>\n    \u003cdiv class=\"chart\" id=\"weekbars\">\u003c/div>\n  \u003c/article>\n\u003c/section>"}, "drivers": {"h1": "Availability, Load Shedding &amp; Fiber", "sub": "What moves FOPs complaints, month on month · January to October 2026", "body": "\u003cdiv class=\"toolbar\">\n  \u003cdiv class=\"seg\" id=\"basis\" role=\"group\" aria-label=\"Group complaints by\">\n    \u003cbutton type=\"button\" data-b=\"fops\" class=\"on\">FOPs team\u003c/button>\n    \u003cbutton type=\"button\" data-b=\"geo\">Site region\u003c/button>\n  \u003c/div>\n  \u003cspan class=\"hint\">Hover any month to compare all measures\u003c/span>\n\u003c/div>\n\n\u003csection class=\"grid\">\n  \u003carticle class=\"card c12\">\n    \u003cdiv class=\"head\">\u003cdiv>\u003ch2>Four measures, same months\u003c/h2>\u003cp class=\"cap\">One column per FOPs team · same scale across teams\u003c/p>\u003c/div>\u003c/div>\n    \u003cdiv class=\"matrix-scroll\">\u003cdiv class=\"matrix\" id=\"matrix\">\u003c/div>\u003c/div>\n  \u003c/article>\n\u003c/section>\n\n\u003csection class=\"grid\">\n  \u003carticle class=\"card c12\">\n    \u003cdiv class=\"head\">\u003cdiv>\u003ch2>Month by month, team by team\u003c/h2>\u003cp class=\"cap\">Pick a measure · click a team to hide it\u003c/p>\u003c/div>\n      \u003cdiv class=\"seg\" id=\"mseg\">\u003cbutton type=\"button\" data-m=\"avail\" class=\"on\">Availability\u003c/button>\u003cbutton type=\"button\" data-m=\"ls\">Load shedding\u003c/button>\u003cbutton type=\"button\" data-m=\"cuts\">OFC cuts\u003c/button>\u003cbutton type=\"button\" data-m=\"complaints\">Complaints\u003c/button>\u003c/div>\u003c/div>\n    \u003cdiv class=\"chart\" id=\"mline\">\u003c/div>\n  \u003c/article>\n\u003c/section>\n\n\u003csection class=\"grid\">\n  \u003carticle class=\"card c7\">\n    \u003cdiv class=\"head\">\u003cdiv>\u003ch2>Correlation with complaints\u003c/h2>\u003cp class=\"cap\">Month on month, by team\u003c/p>\u003c/div>\u003c/div>\n    \u003cdiv class=\"chart\" id=\"rtable\">\u003c/div>\n  \u003c/article>\n  \u003carticle class=\"card c5\">\n    \u003cdiv class=\"head\">\u003cdiv>\u003ch2>Availability vs load shedding\u003c/h2>\u003cp class=\"cap\">Each bubble is a team-month · size = complaints per 100 sites\u003c/p>\u003c/div>\u003c/div>\n    \u003cdiv class=\"chart\" id=\"bubble\">\u003c/div>\n  \u003c/article>\n\u003c/section>\n\n\u003csection class=\"grid\">\n  \u003carticle class=\"card c4\">\n    \u003cdiv class=\"head\">\u003cdiv>\u003ch2>By site availability\u003c/h2>\u003cp class=\"cap\">Complaints per 100 site-months\u003c/p>\u003c/div>\u003cspan class=\"badge\" id=\"av-badge\">\u003c/span>\u003c/div>\n    \u003cdiv class=\"chart\" id=\"avbars\">\u003c/div>\n  \u003c/article>\n  \u003carticle class=\"card c4\">\n    \u003cdiv class=\"head\">\u003cdiv>\u003ch2>By load shedding\u003c/h2>\u003cp class=\"cap\">Complaints per 100 site-months\u003c/p>\u003c/div>\u003cspan class=\"badge violet\" id=\"ls-badge\">\u003c/span>\u003c/div>\n    \u003cdiv class=\"chart\" id=\"lsbars\">\u003c/div>\n  \u003c/article>\n  \u003carticle class=\"card c4\">\n    \u003cdiv class=\"head\">\u003cdiv>\u003ch2>Both together\u003c/h2>\u003cp class=\"cap\">Availability by load shedding\u003c/p>\u003c/div>\u003c/div>\n    \u003cdiv class=\"chart\" id=\"grid2d\">\u003c/div>\n  \u003c/article>\n\u003c/section>\n\n\u003csection class=\"grid\">\n  \u003carticle class=\"card c6\">\n    \u003cdiv class=\"head\">\u003cdiv>\u003ch2>Cell availability, month by month\u003c/h2>\u003cp class=\"cap\">Central average per site\u003c/p>\u003c/div>\u003c/div>\n    \u003cdiv class=\"chart\" id=\"availyoy\">\u003c/div>\n  \u003c/article>\n  \u003carticle class=\"card c6\">\n    \u003cdiv class=\"head\">\u003cdiv>\u003ch2>Load shedding, month by month\u003c/h2>\u003cp class=\"cap\">Central average, hours per day per site\u003c/p>\u003c/div>\u003c/div>\n    \u003cdiv class=\"chart\" id=\"lsyoy\">\u003c/div>\n  \u003c/article>\n\u003c/section>\n\n\u003csection class=\"grid\">\n  \u003carticle class=\"card c12\">\n    \u003cdiv class=\"head\">\u003cdiv>\u003ch2>Outage minutes, month by month\u003c/h2>\u003cp class=\"cap\">Sum of the outage minutes of all OFC cuts · 2025 vs 2026\u003c/p>\u003c/div>\u003c/div>\n    \u003cdiv class=\"chart\" id=\"outyoy\">\u003c/div>\n  \u003c/article>\n\u003c/section>\n\n\u003csection class=\"grid\">\n  \u003carticle class=\"card c8\">\n    \u003cdiv class=\"head\">\u003cdiv>\u003ch2>Do fiber cuts pull the network down?\u003c/h2>\u003cp class=\"cap\">Each dot is one month · OFC cuts vs network stat\u003c/p>\u003c/div>\n      \u003cdiv class=\"seg\" id=\"nseg\">\u003cbutton type=\"button\" data-m=\"avail\" class=\"on\">Availability\u003c/button>\u003cbutton type=\"button\" data-m=\"ls\">Load shedding\u003c/button>\u003c/div>\u003c/div>\n    \u003cdiv class=\"chart\" id=\"cutscatter\">\u003c/div>\n    \u003cdiv class=\"head\" style=\"margin:6px 0 0\">\u003cspan class=\"badge neutral\" id=\"nbadge\">\u003c/span>\u003c/div>\n  \u003c/article>\n  \u003carticle class=\"card c4\">\n    \u003cdiv class=\"head\">\u003cdiv>\u003ch2>Cuts vs network, by team\u003c/h2>\u003cp class=\"cap\">Correlation with monthly OFC cuts\u003c/p>\u003c/div>\u003c/div>\n    \u003cdiv class=\"chart\" id=\"ntable\">\u003c/div>\n  \u003c/article>\n\u003c/section>\n\n\u003csection class=\"grid\">\n  \u003carticle class=\"card c4\">\u003cdiv class=\"head\">\u003cdiv>\u003ch2>By site group\u003c/h2>\u003cp class=\"cap\">Complaints per 100 site-months\u003c/p>\u003c/div>\u003c/div>\u003cdiv class=\"chart\" id=\"grpbars\">\u003c/div>\u003c/article>\n  \u003carticle class=\"card c4\">\u003cdiv class=\"head\">\u003cdiv>\u003ch2>By power backup\u003c/h2>\u003cp class=\"cap\">Complaints per 100 site-months\u003c/p>\u003c/div>\u003c/div>\u003cdiv class=\"chart\" id=\"bbbars\">\u003c/div>\u003c/article>\n  \u003carticle class=\"card c4\">\u003cdiv class=\"head\">\u003cdiv>\u003ch2>Chronic below-target sites\u003c/h2>\u003cp class=\"cap\">Complaints per 100 site-months\u003c/p>\u003c/div>\u003c/div>\u003cdiv class=\"chart\" id=\"chrbars\">\u003c/div>\u003c/article>\n\u003c/section>\n\n\u003csection class=\"grid\">\n  \u003carticle class=\"card c4\">\u003cdiv class=\"head\">\u003cdiv>\u003ch2>By DG status\u003c/h2>\u003cp class=\"cap\">Complaints per 100 site-months\u003c/p>\u003c/div>\u003c/div>\u003cdiv class=\"chart\" id=\"dgbars\">\u003c/div>\u003c/article>\n  \u003carticle class=\"card c8\">\u003cdiv class=\"head\">\u003cdiv>\u003ch2>Top grids by complaints\u003c/h2>\u003cp class=\"cap\">Complaints per 100 site-months\u003c/p>\u003c/div>\u003c/div>\u003cdiv class=\"chart\" id=\"gridrank\">\u003c/div>\u003c/article>\n\u003c/section>"}};
 /* Shared chart primitives (D3 v7). Pages call C.combo(), C.bars(), ... */
 function initCharts(P) {
   'use strict';
@@ -68,6 +68,21 @@ function initCharts(P) {
     if (o.color) ax.selectAll('text').style('fill', o.color);
     return ax;
   }
+  /* Q3 (Jul–Sep) grey band and an Oct line on any month chart. cx(i) = centre of month i, st = width of one month.
+     Drawn first, so bars and lines sit on top. small: no text (tiny charts). */
+  function q3oct(g, labels, cx, st, h, small, ly) {   /* ly: y of the Q3 / Oct text (default 10) */
+    const lab = (labels || []).map(l => String(l).slice(0, 3)), j = lab.indexOf('Jul'), s = lab.indexOf('Sep'), k = lab.indexOf('Oct');
+    if (j < 0 || s < j || k < 0) return;
+    const b = g.append('g').attr('class', 'q3oct').attr('pointer-events', 'none');
+    b.append('rect').attr('x', cx(j) - st / 2).attr('width', cx(s) - cx(j) + st).attr('y', small ? 0 : -2).attr('height', h + (small ? 0 : 2)).attr('rx', small ? 3 : 6)
+      .attr('fill', '#8795AF').attr('opacity', 0.14);
+    b.append('line').attr('x1', cx(k)).attr('x2', cx(k)).attr('y1', 0).attr('y2', h).attr('stroke', '#12A15F').attr('stroke-width', small ? 1.4 : 2).attr('opacity', 0.75);
+    if (small) return;
+    b.append('text').attr('class', 'lbl').attr('x', (cx(j) + cx(s)) / 2).attr('y', ly == null ? 10 : ly).attr('text-anchor', 'middle').style('fill', '#5B6B86').style('font-weight', 800).text('Q3');
+    b.append('text').attr('class', 'lbl').attr('x', cx(k)).attr('y', ly == null ? 10 : ly).attr('text-anchor', 'middle').style('fill', '#12A15F').style('font-weight', 800)
+      .style('paint-order', 'stroke').style('stroke', 'var(--card)').style('stroke-width', 3).text('Oct');
+  }
+
   function xAxisBand(g, x, h, labels, o = {}) {
     const ax = g.append('g').attr('class', 'axis').attr('transform', `translate(0,${h})`)
       .call(d3.axisBottom(x).tickFormat(i => labels[i]).tickSize(0).tickPadding(10));
@@ -99,6 +114,7 @@ function initCharts(P) {
       yAxis(g, y1, w, { fmt, color: o.barColor }).selectAll('text').style('display', o.hideBars ? 'none' : null);
       if (!o.hideLine) yAxisRight(g, y2, w, { fmt, color: o.lineColor });
       xAxisBand(g, x, h, o.labels);
+      q3oct(g, o.labels, i => x(i) + x.bandwidth() / 2, x.step(), h);
 
       const bars = g.append('g');
       const pk = d3.maxIndex(o.bars);
@@ -160,6 +176,7 @@ function initCharts(P) {
       yAxis(g, y, w, { fmt: o.yfmt || fmt, ticks: 4 });
       const mc = Math.max(8, Math.floor(x.step() / 6.5));
       xAxisBand(g, x, h, o.labels.map(l => (String(l).length > mc ? String(l).slice(0, mc - 1) + '…' : l)), { every: o.every });
+      q3oct(g, o.labels, i => x(i) + x.bandwidth() / 2, x.step(), h);
       const col = i => (Array.isArray(o.colors) ? o.colors[i] : o.colors);
       g.selectAll('rect').data(o.values.map((v, i) => ({ v, i }))).join('rect')
         .attr('x', d => x(d.i)).attr('width', x.bandwidth()).attr('rx', 8).attr('fill', d => col(d.i))
@@ -168,14 +185,17 @@ function initCharts(P) {
           .attr('y', d => y(d.v)).attr('height', d => h - y(d.v)); })
         .on('mousemove', (ev, d) => tip.show(o.tip ? o.tip(d.i) : `<b>${o.labels[d.i]}</b> · ${(o.vfmt || f1)(d.v)}`, ev))
         .on('mouseleave', tip.hide);
+      const fits = d => o.inside && h - y(d) >= 26;   /* o.inside: value written inside the bar when it fits */
+      const light = c => { const m = /^#([0-9a-f]{6})$/i.exec(String(c || '')); if (!m) return false; const n = parseInt(m[1], 16); return (0.299 * (n >> 16) + 0.587 * (n >> 8 & 255) + 0.114 * (n & 255)) > 170; };
       g.selectAll('text.v').data(vals() ? o.values : []).join('text').attr('class', 'lbl v').style('font-size', o.small ? '9.5px' : null).attr('text-anchor', 'middle')
-        .attr('x', (d, i) => x(i) + x.bandwidth() / 2).attr('y', d => y(d) - 8).text(d => (o.vfmt || f1)(d));
+        .style('fill', (d, i) => (fits(d) ? (light(col(i)) ? T.ink : '#fff') : null)).style('font-weight', d => (fits(d) ? 800 : null)).attr('pointer-events', 'none')
+        .attr('x', (d, i) => x(i) + x.bandwidth() / 2).attr('y', d => (fits(d) ? y(d) + 19 : y(d) - 8)).text(d => (o.vfmt || f1)(d));
     });
   }
 
   /* ------------------------------------------------------------ multi-line */
   function lines(el, o) {
-    chart(el, { h: o.h || 300, m: { t: 14, r: o.endLabels ? 44 : 14, b: 30, l: 44 } }, (g, w, h, svg, anim) => {
+    chart(el, { h: o.h || 300, m: { t: 14, r: o.endLabels ? 44 : 14, b: 30, l: o.left || 44 } }, (g, w, h, svg, anim) => {
       if (!o.series.length) return;
       const n = o.labels.length;
       const x = d3.scalePoint().domain(d3.range(n)).range([0, w]).padding(0.4);
@@ -185,6 +205,8 @@ function initCharts(P) {
       yAxis(g, y, w, { fmt: o.yfmt || fmt, ticks: 5 });
       xAxisBand(g, x, h, o.labels);
       const line = d3.line().defined(d => d != null).x((d, i) => x(i)).y(d => y(d)).curve(d3.curveMonotoneX);
+      /* Q3 band + Oct line on every month chart (o.q3oct === false turns it off) */
+      if (o.q3oct !== false) q3oct(g, o.labels, i => x(i), x.step(), h);
       const layer = g.append('g');
       o.series.forEach(s => {
         const cut = s.partialFrom != null ? s.partialFrom : null;   // dashed from this index on
@@ -204,9 +226,14 @@ function initCharts(P) {
         layer.selectAll(null).data(s.values).join('circle')
           .attr('cx', (d, i) => x(i)).attr('cy', d => (d == null ? 0 : y(d))).attr('r', d => (d == null ? 0 : (s.dot || 3.6)))
           .attr('fill', (d, i) => (cut != null && i >= cut ? '#fff' : s.color)).attr('stroke', s.color).attr('stroke-width', 2);
-        if (o.series.length <= 2 && vals() && !o.noLabels) g.append('g').selectAll('text').data(s.values).join('text').attr('class', 'lbl').style('fill', s.color)
-          .style('paint-order', 'stroke').style('stroke', 'var(--card)').style('stroke-width', 3).attr('text-anchor', 'middle')
-          .attr('x', (d, i) => x(i)).attr('y', d => (d == null ? 0 : y(d) - 10)).text(d => (d == null ? '' : (o.yfmt || fmt)(d)));
+        /* value on every point, in the line's own colour. o.pair: with two lines the higher value is written above its point,
+           the lower one under it, so the two never sit on each other */
+        const other = o.pair && o.series.length === 2 ? o.series.find(q => q !== s) : null;
+        const below = (d, i) => other && other.values[i] != null && d < other.values[i];
+        if (o.series.length <= 2 && vals() && (!o.noLabels || o.pair)) g.append('g').selectAll('text').data(s.values).join('text').attr('class', 'lbl').style('fill', s.color)
+          .style('paint-order', 'stroke').style('stroke', 'var(--card)').style('stroke-width', 3).attr('text-anchor', 'middle').style('font-weight', o.pair ? 800 : null)
+          .style('font-size', o.pair ? '11.5px' : null).attr('pointer-events', 'none')
+          .attr('x', (d, i) => x(i)).attr('y', (d, i) => (d == null ? 0 : below(d, i) ? y(d) + 19 : y(d) - 10)).text(d => (d == null ? '' : (o.lfmt || o.yfmt || fmt)(d)));
         if (o.endLabels) {
           const last = s.values.length - 1;
           g.append('text').attr('class', 'lbl').style('fill', s.color).attr('x', x(last) + 10).attr('y', y(s.values[last]) + 4).text(s.name);
@@ -237,6 +264,7 @@ function initCharts(P) {
       const y = d3.scaleLinear().domain([0, d3.max(totals) * 1.08]).nice().range([h, 0]);
       yAxis(g, y, w, { fmt, ticks: 5 });
       xAxisBand(g, x, h, o.labels);
+      q3oct(g, o.labels, i => x(i) + x.bandwidth() / 2, x.step(), h);
       o.keys.forEach((k, ki) => {
         g.selectAll(null).data(o.labels).join('rect').attr('class', 'seg')
           .attr('x', (d, i) => x(i)).attr('width', x.bandwidth())
@@ -309,8 +337,11 @@ function initCharts(P) {
         .attr('fill', d => d.color).attr('width', anim ? 0 : (d => x(d.v)))
         .call(s => { if (anim) s.transition().delay((d, i) => 150 + i * 50).duration(700).ease(d3.easeCubicOut).attr('width', d => x(d.v)); })
         .on('mousemove', (ev, d) => tip.show(d.tip || `<b>${d.label}</b> · ${fmt(d.v)}`, ev)).on('mouseleave', tip.hide);
-      g.append('g').selectAll('text').data(o.items).join('text').attr('class', 'lbl')
-        .attr('x', d => x(d.v) + 8).attr('y', (d, i) => y(i) + y.bandwidth() / 2 + 4).text(d => (o.vfmt || fmt)(d.v));
+      /* o.inside: value written inside the bar (white) when it fits, else just past its end */
+      const fit = d => o.inside && x(d.v) >= 44;
+      g.append('g').selectAll('text').data(o.items).join('text').attr('class', 'lbl').attr('pointer-events', 'none')
+        .attr('text-anchor', d => (fit(d) ? 'end' : 'start')).style('fill', d => (fit(d) ? '#fff' : null)).style('font-weight', d => (fit(d) ? 800 : null))
+        .attr('x', d => (fit(d) ? x(d.v) - 8 : x(d.v) + 8)).attr('y', (d, i) => y(i) + y.bandwidth() / 2 + 4).text(d => (o.vfmt || fmt)(d.v));
     });
   }
 
@@ -381,6 +412,7 @@ function initCharts(P) {
       const x = d3.scaleBand().domain(d3.range(n)).range([0, w]).padding(0.22);
       const y1 = d3.scaleLinear().domain([0, d3.max(o.bars) * 1.05]).range([h, 0]);
       const y2 = d3.scaleLinear().domain([0, d3.max(o.line) * 1.05 || 1]).range([h, 0]);
+      q3oct(g, o.labels, i => x(i) + x.bandwidth() / 2, x.step(), h, true);
       g.selectAll('rect').data(o.hideBars ? [] : o.bars).join('rect').attr('x', (d, i) => x(i)).attr('width', x.bandwidth()).attr('rx', 3)
         .attr('y', d => y1(d)).attr('height', d => h - y1(d)).attr('fill', T.complaints).attr('opacity', 0.78);
       g.append('path').attr('d', o.hideLine ? null : d3.line().x((d, i) => x(i) + x.bandwidth() / 2).y(d => y2(d)).curve(d3.curveMonotoneX)(o.line))
@@ -548,7 +580,7 @@ function initCharts(P) {
     });
   }
 
-  const Cobj = { year, withLegend, barsLegend, gradient, vals, P, T, D, fmt, f1, f2, tip, row, chart, strands, kpis, story, combo, bars, lines, stack, heat, hbars, donut, scatter, mini, rColor, rTxt, teamName, redraws, rlollipop, rlines, rdumbbell, rWord };
+  const Cobj = { q3oct, year, withLegend, barsLegend, gradient, vals, P, T, D, fmt, f1, f2, tip, row, chart, strands, kpis, story, combo, bars, lines, stack, heat, hbars, donut, scatter, mini, rColor, rTxt, teamName, redraws, rlollipop, rlines, rdumbbell, rWord };
   strands();
   return Cobj;
 }
@@ -565,12 +597,9 @@ pages.complaints = function (C) {
   // outage minutes per month (sum of the durations of all OFC cuts) -> average per month + the month-by-month line
   const outMins = ((D.scatter && D.scatter.points) || []).map(p => p.minutes);
   const outAvg = outMins.length && outMins.every(v => v != null) ? outMins.reduce((a, b) => a + b, 0) / outMins.length : null;
-  C.kpis([
-    { l: 'Complaints', v: fmt(K.complaints), s: span, d: KPI.delta(MC.complaints[last], MC.complaints[last - 1], { pct: true, good: 'down', vs: D.labels[last - 1] }), spark: MC.complaints },
-    { l: 'OFC cuts', v: fmt(K.cuts), s: span, d: cutsVs, spark: MC.cuts },
-    { l: 'Outage / month avg', v: outAvg == null ? '–' : fmt(Math.round(outAvg)), unit: outAvg == null ? '' : 'min', c: '#7B61FF',
-      s: outAvg == null ? 'Run the data load again to refresh' : span, spark: outMins, lab: D.labels, u: ' min' },
-  ]);
+  /* Oct-26 cards (same three on every Complaints & Fiber page): Oct value, Q3 average, Q3 -> Oct and YoY badge */
+  C.kpis(KPI.octCards(DATA));
+
 
   const bestLink = D.link_r.slice().sort((a, b) => (b.r ?? -2) - (a.r ?? -2))[0];
   const strongSubs = D.subs.filter(s => s.r != null && s.r >= 0.5).map(s => 'C' + s.team);
@@ -630,13 +659,14 @@ pages.complaints = function (C) {
     const c = rColor(s.r);
     return `<div class="mini"><div class="t"><b>C${s.team}</b></div>
       <div class="chart" id="mini-${s.team}"></div>
-      <div class="nums"><span>${fmt(s.total)} complaints</span><span>${fmt(s.cuts_total)} cuts</span></div></div>`;
+      <div class="nums"><span>${fmt(s.total)} complaints</span><span>${fmt(s.cuts_rm_total ?? s.cuts_total)} cuts</span></div></div>`;
   }).join('');
   C.withLegend('#minis', [{ key: 'b', label: 'Complaints', color: T.complaints }, { key: 'l', label: 'OFC cuts', color: T.cuts, type: 'ln' }], hd =>
-    D.subs.forEach(s => C.mini('#mini-' + s.team, { labels: D.labels, bars: s.complaints, line: s.cuts, hideBars: hd.has('b'), hideLine: hd.has('l') })));
+    D.subs.forEach(s => C.mini('#mini-' + s.team, { labels: D.labels, bars: s.complaints, line: s.cuts_rm || s.cuts, hideBars: hd.has('b'), hideLine: hd.has('l') })));
 
   // ---- correlation by link type (lollipop)
-  C.rlollipop('#linkr', { color: T.complaints, items: D.link_r.map(d => ({ label: d.link, sub: `${fmt(d.cuts)} cuts`, r: d.r })) });
+  /* fiber-type correlation chart removed: drop its card, the 2025 vs 2026 cuts chart takes the full row */
+  { const el = document.getElementById('linkr'), cd = el && el.closest('.card'); if (cd) cd.remove(); const y = document.getElementById('yoy'), yc = y && y.closest('.card'); if (yc) { yc.classList.remove('c8'); yc.classList.add('c12'); } }
 
   // ---- year on year
   // a half-finished month would look like a collapse, so it is left out of the line
@@ -657,7 +687,7 @@ pages.complaints = function (C) {
   });
 
   // ---- sites on a cut section
-  C.barsLegend('#sitelink', { h: 260, labels: ['No cut', 'On a cut section'], values: sl.map(d => d.per100),
+  C.barsLegend('#sitelink', { h: 260, inside: true, labels: ['No cut', 'On a cut section'], values: sl.map(d => d.per100),
     colors: ['#CBD5EA', T.cuts], yfmt: d3.format('.0f'), vfmt: d3.format('.1f'),
     tip: i => `<b>${sl[i].label}</b><br>${f2(sl[i].per100)} per 100 site-months<br>${fmt(sl[i].n)} site-months` });
   [['#combo', '2025 · 2026'], ['#scatter', '2026'], ['#minis', '2026'], ['#linkr', '2026'], ['#yoy', '2025 · 2026'], ['#mix', '2026'], ['#sitelink', '2026']].forEach(([s, t]) => C.year(s, t));
@@ -681,10 +711,9 @@ pages.fops = function (C) {
   const q3i = ['Jul', 'Aug', 'Sep'].map(m => D.labels.indexOf(m)), oi = D.labels.indexOf('Oct');
   const q3ok = q3i.every(i => i >= 0) && oi >= 0;
   const q3avg = q3ok ? q3i.reduce((a, i) => a + mt[i], 0) / 3 : null;
-  const vsQ3 = (x, what) => { if (!q3ok || !q3avg) return null; const d = 100 * (x - q3avg) / q3avg; return { t: `<span style="color:${d < 0 ? GOOD : BAD}">${d < 0 ? '▼ -' : '▲'}</span> ${Math.abs(d).toFixed(1)}%`, tone: 'ink', title: `${what} vs Q3 (Jul–Sep) monthly average of ${fmt(q3avg)}` }; };
+  const vsQ3 = (x, what) => { if (!q3ok || !q3avg) return null; const d = 100 * (x - q3avg) / q3avg; return { t: `<i class="trq">Q3</i> <span style="color:${d < 0 ? GOOD : BAD}">${d < 0 ? '▼ -' : '▲'}</span> ${Math.abs(d).toFixed(1)}%`, tone: 'ink', title: `${what} vs Q3 (Jul–Sep) monthly average of ${fmt(q3avg)}` }; };
   C.kpis([
-    { l: 'Total Complaints routed to FOPs', v: fmt(K.total), s: `${D.labels[0]}–${D.labels[D.monthly_total.length - 1]}`, spark: D.monthly_total, tr: vsQ3(mt[oi], 'October 2026') },
-    { l: 'Average per month', v: fmt(K.avg_month), s: `peak ${K.top_month} · ${fmt(K.top_month_n)}` , tr: vsQ3(K.avg_month, 'Jan–Oct average'), spark: mt.map((_, i) => mt.slice(0, i + 1).reduce((a, b) => a + b, 0) / (i + 1)), c: 'var(--m-cuts)' },   // running average, so its MoM is the change of the average itself
+    ...KPI.octCards(DATA),
     { l: 'Majority Complaints', v: 'C' + K.top_team, s: `<b>${f1(K.top_team_share)}%</b> of all FOPs complaints`, bar: K.top_team_share, c: teamCol[K.top_team - 1] },
   ]);
   const topCity = D.cities[0];
@@ -741,12 +770,13 @@ pages.fops = function (C) {
   C.withLegend('#mixbar', cats.map((k, i) => ({ key: k, label: k, color: cc[i] })), drawMix);
 
   // ---- top cities
-  const cityItems = D.cities.map(c => ({ label: c.city, v: c.n, team: c.team, color: teamCol[c.team - 1], tip: `<b>${c.city}</b> · ${fmt(c.n)}<br>mostly C${c.team}` }));
+  /* top cities: the latest month only (Oct) */
+  const cityItems = (D.cities_last || D.cities).map(c => ({ label: c.city, v: c.n, team: c.team, color: teamCol[c.team - 1], tip: `<b>${c.city}</b> · ${fmt(c.n)}<br>mostly C${c.team}` }));
   C.withLegend('#cities', names.map((n, i) => ({ key: String(i + 1), label: n, color: teamCol[i] })), hd =>
-    C.hbars('#cities', { left: 118, rowH: 32, items: cityItems.filter(c => !hd.has(String(c.team))) }));
+    C.hbars('#cities', { left: 118, rowH: 32, inside: true, items: cityItems.filter(c => !hd.has(String(c.team))) }));
 
-  // ---- when complaints arrive: day parts, hour curve, weekday bars
-  const wh = D.weekday_hour;
+  // ---- when complaints arrive: day parts, hour curve, weekday bars -- the latest month only (Oct), all of its complaints
+  const wh = D.weekday_hour_last || D.weekday_hour;
   const byHour = d3.range(24).map(h => d3.sum(wh, r => r[h]));
   const byDay = wh.map(r => d3.sum(r));
   const allN = d3.sum(byHour);
@@ -785,7 +815,7 @@ pages.fops = function (C) {
   });
 
   const topD = d3.maxIndex(byDay);
-  C.bars('#weekbars', { h: 190, labels: D.weekdays, values: byDay, colors: byDay.map((v, i) => (i === topD ? T.complaints : '#F4A6CF')),
+  C.bars('#weekbars', { h: 190, inside: true, labels: D.weekdays, values: byDay, colors: byDay.map((v, i) => (i === topD ? T.complaints : '#F4A6CF')),
     vfmt: fmt, yfmt: fmt, tip: i => `<b>${D.weekdays[i]}</b><br>${fmt(byDay[i])} complaints · ${f1(byDay[i] / allN * 100)}%` });
   [['#donut', '2026'], ['#heat', '2026'], ['#lines', '2026'], ['#mixbar', '2026'], ['#cities', '2026'], ['#hourarea', '2026'], ['#weekbars', '2026']].forEach(([s, t]) => C.year(s, t));
 })();
@@ -801,22 +831,25 @@ pages.drivers = function (C) {
   const K = D.kpis;
 
   /* ------------------------------------------------ hero + story */
+  ['rtable', 'ntable', 'cutscatter'].forEach(id => { const el = document.getElementById(id), cd = el && el.closest('.card'); if (cd) cd.remove(); });
+  ['bubble'].forEach(id => { const el = document.getElementById(id), cd = el && el.closest('.card'); if (cd) { cd.classList.remove('c4', 'c5', 'c7', 'c8'); cd.classList.add('c12'); } });
+  { const nb = document.getElementById('nbadge'); if (nb) nb.remove(); }
   const NET = D.net;
   // Customer Complaints card: total + month-by-month line; MoM = latest month vs the month before (a fall = green, a rise = red)
   const CC = D.fops.central.complaints, ccL = CC.length - 1;
+  const ytdm = a => { const v = (a || []).slice(0, D.labels.indexOf('Oct') + 1).filter(x => x != null); return v.length ? v.reduce((t, x) => t + x, 0) / v.length : null; };
+  const oi = D.labels.indexOf('Oct'), q3m = a => { const v = [6, 7, 8].map(i => (a || [])[i]).filter(x => x != null); return v.length ? v.reduce((t, x) => t + x, 0) / v.length : null; };
   C.kpis([
-    { l: 'Cell availability', v: f2(K.avail_avg), unit: '%', s: '2026 average', d: KPI.delta(K.avail_avg, K.avail_avg_py, { unit: '%', dp: 2, vs: '2025' }), spark: NET.avail26, c: 'var(--m-avail)' },
-    { l: 'Load shedding', v: f1(K.ls_avg), unit: 'h', s: '2026 average', d: KPI.delta(K.ls_avg, K.ls_avg_py, { unit: ' h', good: 'down', vs: '2025' }), spark: NET.ls26, c: 'var(--m-ls)' },
-    { l: 'Customer Complaints', v: fmt(CC.reduce((a, b) => a + (b || 0), 0)), spark: CC, lab: D.labels, c: 'var(--m-complaints)' },
+    ...KPI.octCards(DATA),
+    { l: 'Cell availability · Oct-26', v: f2(NET.avail26[oi]), unit: '%', s: `Jan–Oct ${f2(ytdm(NET.avail26))}%`, spark: NET.avail26, lab: D.labels, c: 'var(--m-avail)' },
+    { l: 'Load shedding · Oct-26', v: f2(NET.ls26[oi]), unit: ' hrs/day', s: `Jan–Oct ${f2(ytdm(NET.ls26))} hrs/day`, spark: NET.ls26, lab: D.labels, c: 'var(--m-ls)', good: 'down' },
   ]);
   function renderStory() {
     const c = cur().central;
+    const ab = D.avail_buckets, lb = D.ls_buckets;
     C.story([
-      { c: T.avail, t: `Availability vs complaints: <b>${rTxt(c.r_avail)}</b>` },
-      { c: T.ls, t: `Load shedding vs complaints: <b>${rTxt(c.r_ls)}</b>` },
-      { c: T.cuts, t: `Fiber cuts vs complaints: <b>${rTxt(c.r_cuts)}</b>` },
-      { c: T.complaints, t: `Sites under 95%: <b>${f1(K.multiple)}×</b> the complaints` },
-      { c: T.cuts, t: `Cuts vs availability: <b>${rTxt(D.net.r.avail.y2025)}</b> (2025) · <b>${rTxt(D.net.r.avail.y2026)}</b> (2026)` },
+      { c: T.avail, t: `Availability under 95%: <b>${f1(ab[0].per100)}</b> complaints per 100 site-months · at 99%+: <b>${f1(ab[ab.length - 1].per100)}</b> · Jan–Oct 2026` },
+      { c: T.ls, t: `Load shedding ${lb[lb.length - 1].label}: <b>${f1(lb[lb.length - 1].per100)}</b> per 100 site-months · ${lb[0].label}: <b>${f1(lb[0].per100)}</b> · Jan–Oct 2026` },
     ]);
   }
 
@@ -918,34 +951,49 @@ pages.drivers = function (C) {
       C.rlines('#rtable', { cats, h: 400, sepLast: true, series: ser.map(x => ({ ...x, hidden: hd.has(x.key) })) }));
   }
 
-  /* ------------------------------------------------ bubble: LS x availability */
-  let hiddenTeams = new Set();
-  const bubble = C.chart('#bubble', { h: 340, m: { t: 14, r: 18, b: 44, l: 62 } }, (g, w, h, svg, anim) => {
-    const pts = cur().teams.filter(t => !hiddenTeams.has(String(t.team))).flatMap(t => D.labels.map((m, i) => ({ t: t.team, m, ls: t.ls[i], av: t.avail[i], c: t.complaints[i], p: t.per100[i] })))
-      .filter(p => p.ls != null && p.av != null);
-    if (!pts.length) return;
-    const x = d3.scaleLinear().domain(d3.extent(pts, p => p.ls)).nice().range([0, w]);
-    const y = d3.scaleLinear().domain(d3.extent(pts, p => p.av)).nice().range([h, 0]);
-    const rr = d3.scaleSqrt().domain([0, d3.max(pts, p => p.p)]).range([4, 20]);
-    g.append('g').attr('class', 'axis gridline').call(d3.axisLeft(y).ticks(5).tickSize(-w).tickFormat(d => d + '%').tickPadding(8)).select('.domain').remove();
-    g.append('g').attr('class', 'axis').attr('transform', `translate(0,${h})`).call(d3.axisBottom(x).ticks(6).tickSize(0).tickPadding(10)).select('.domain').remove();
-    g.append('text').attr('class', 'axis').style('fill', '#66739A').style('font-size', '11.5px').attr('x', w / 2).attr('y', h + 38).attr('text-anchor', 'middle').text('Load shedding (hours)');
-    g.append('text').attr('class', 'axis').style('fill', '#66739A').style('font-size', '11.5px').attr('transform', `translate(-50,${h / 2}) rotate(-90)`).attr('text-anchor', 'middle').text('Cell availability');
-    g.selectAll('circle').data(pts).join('circle')
-      .attr('cx', p => x(p.ls)).attr('cy', p => y(p.av)).attr('fill', p => teamCol[p.t - 1]).attr('fill-opacity', 0.62)
-      .attr('stroke', '#fff').attr('stroke-width', 1.4).attr('r', anim ? 0 : (p => rr(p.p)))
-      .call(s => { if (anim) s.transition().delay((d, i) => 150 + i * 8).duration(500).attr('r', p => rr(p.p)); })
-      .on('mousemove', (ev, p) => tip.show(`<b>C${p.t} · ${p.m}</b>` + row(T.complaints, `Complaints: <b>${fmt(p.c)}</b> (${f1(p.p)} per 100 sites)`) +
-        row(T.avail, `Availability: <b>${f2(p.av)}%</b>`) + row(T.ls, `Load shedding: <b>${f1(p.ls)} h</b>`), ev))
+  /* ------------------------------------------------ story: more load shedding -> lower availability -> more complaints
+     one bar per load-shedding band (site-months, Jan–Oct 2026): bars = complaints per 100 site-months, line = average availability */
+  const LSS = (D.ls_story || []).filter(b => b.site_months);
+  const bubble = C.chart('#bubble', { h: 350, m: { t: 34, r: 64, b: 58, l: 58 } }, (g, w, h, svg, anim) => {
+    if (!LSS.length) return;
+    const x = d3.scaleBand().domain(LSS.map(b => b.label)).range([0, w]).padding(0.36);
+    const yc = d3.scaleLinear().domain([0, d3.max(LSS, b => b.per100) * 1.28]).nice().range([h, 0]);
+    const av = LSS.map(b => b.avail), ya = d3.scaleLinear().domain([Math.floor(d3.min(av) - 0.8), Math.ceil(d3.max(av) + 0.4)]).range([h, 0]);
+    g.append('g').attr('class', 'axis gridline').call(d3.axisLeft(yc).ticks(5).tickSize(-w).tickPadding(8)).select('.domain').remove();
+    g.append('g').attr('class', 'axis').attr('transform', `translate(${w},0)`).call(d3.axisRight(ya).ticks(5).tickSize(0).tickPadding(8).tickFormat(d => d + '%')).select('.domain').remove();
+    g.append('g').attr('class', 'axis').attr('transform', `translate(0,${h})`).call(d3.axisBottom(x).tickSize(0).tickPadding(10)).select('.domain').remove();
+    g.append('text').attr('class', 'axis').style('fill', '#66739A').style('font-size', '11.5px').attr('x', w / 2).attr('y', h + 44).attr('text-anchor', 'middle').text('Load shedding per site, hours a day');
+    g.append('text').attr('class', 'axis').style('fill', T.complaints).style('font-size', '11.5px').attr('transform', `translate(-44,${h / 2}) rotate(-90)`).attr('text-anchor', 'middle').text('Complaints per 100 site-months');
+    g.append('text').attr('class', 'axis').style('fill', T.avail).style('font-size', '11.5px').attr('transform', `translate(${w + 52},${h / 2}) rotate(90)`).attr('text-anchor', 'middle').text('Average cell availability');
+    const shadeB = d3.interpolateRgb('#F9A8D4', T.complaints);
+    g.selectAll('rect.lsb').data(LSS).join('rect').attr('class', 'lsb').attr('x', b => x(b.label)).attr('width', x.bandwidth()).attr('rx', 6)
+      .attr('fill', (b, i) => shadeB(LSS.length > 1 ? i / (LSS.length - 1) : 1))
+      .attr('y', anim ? h : b => yc(b.per100)).attr('height', anim ? 0 : b => h - yc(b.per100))
+      .call(s => { if (anim) s.transition().delay((b, i) => 100 + i * 80).duration(600).attr('y', b => yc(b.per100)).attr('height', b => h - yc(b.per100)); })
+      .on('mousemove', (ev, b) => tip.show(`<b>Load shedding ${b.label}</b> · avg ${f1(b.ls)} h/day` + row(T.avail, `Availability: <b>${f2(b.avail)}%</b> · ${f1(b.low_avail_pct)}% of site-months below 95%`)
+        + row(T.complaints, `Complaints: <b>${f1(b.per100)}</b> per 100 site-months (${fmt(b.complaints)} in ${fmt(b.site_months)} site-months)`), ev))
       .on('mouseleave', tip.hide);
+    g.selectAll('text.lsv').data(LSS).join('text').attr('class', 'lsv').attr('x', b => x(b.label) + x.bandwidth() / 2).attr('y', b => yc(b.per100) - 7)
+      .attr('text-anchor', 'middle').style('fill', 'var(--ink)').style('font', '800 12.5px var(--font)').text(b => f1(b.per100));
+    const cx = b => x(b.label) + x.bandwidth() / 2;
+    g.append('path').datum(LSS).attr('fill', 'none').attr('stroke', T.avail).attr('stroke-width', 3)
+      .attr('d', d3.line().x(cx).y(b => ya(b.avail)).curve(d3.curveMonotoneX));
+    g.selectAll('circle.lsa').data(LSS).join('circle').attr('class', 'lsa').attr('cx', cx).attr('cy', b => ya(b.avail)).attr('r', 5)
+      .attr('fill', T.avail).attr('stroke', '#fff').attr('stroke-width', 1.6);
+    g.selectAll('text.lsat').data(LSS).join('text').attr('class', 'lsat').attr('x', cx).attr('y', b => ya(b.avail) - 11).attr('text-anchor', 'middle')
+      .style('fill', T.avail).style('font', '800 11.5px var(--font)').style('paint-order', 'stroke').style('stroke', 'var(--card)').style('stroke-width', 3).text(b => f2(b.avail) + '%');
   });
-  C.withLegend('#bubble', [1, 2, 3, 4, 5, 6].map(t => ({ key: String(t), label: 'C' + t, color: teamCol[t - 1], type: 'dot' })), hd => { hiddenTeams = hd; bubble(); });
+  /* one line under the chart that reads the story from the first band to the last */
+  if (LSS.length > 1) {
+    const a = LSS[0], z = LSS[LSS.length - 1], host = document.getElementById('bubble');
+    if (host && !document.getElementById('ls-story-line')) host.insertAdjacentHTML('afterend', `<p class="ls-story" id="ls-story-line">Load shedding <b>${z.label}</b> (avg ${f1(z.ls)} h/day): availability <b>${f2(z.avail)}%</b>, <b>${f1(z.low_avail_pct)}%</b> of site-months below 95%, <b>${f1(z.per100)}</b> complaints per 100 site-months · <b>${a.label}</b>: ${f2(a.avail)}%, ${f1(a.low_avail_pct)}%, <b>${f1(a.per100)}</b>.</p>`);
+  }
 
   /* ------------------------------------------------ site-level evidence */
   const ab = D.avail_buckets, lb = D.ls_buckets;
   const shade = (rgb, k, nn) => d3.interpolateRgb('#F9A8D4', rgb)(1 - k / Math.max(1, nn - 1));
-  document.getElementById('av-badge').textContent = `${f1(ab[0].per100 / ab[ab.length - 1].per100)}× more`;
-  document.getElementById('ls-badge').textContent = `${f1(lb[lb.length - 1].per100 / lb[0].per100)}× more`;
+  /* the 'x vs y per 100' badges under these two charts were removed */
+  ['av-badge', 'ls-badge'].forEach(id => { const el = document.getElementById(id); if (el) el.remove(); });
   C.barsLegend('#avbars', { h: 270, labels: ab.map(b => b.label + '%'), values: ab.map(b => b.per100),
     colors: ab.map((b, i) => shade(T.complaints, i, ab.length)),
     tip: i => `<b>${ab[i].label}% availability</b><br>${f1(ab[i].per100)} per 100 site-months<br>${fmt(ab[i].complaints)} complaints · ${fmt(ab[i].sites)} site-months` });
@@ -979,7 +1027,7 @@ pages.drivers = function (C) {
 
   /* ------------------------------------------------ toggle */
   function renderAll() {
-    renderStory(); renderR(); drawMatrix(); bubble(); drawExplorer();
+    renderStory(); drawMatrix(); bubble(); drawExplorer();
     const cap = document.querySelector('#matrix').closest('.card').querySelector('.cap');
     cap.textContent = state.basis === 'fops' ? 'One column per FOPs team · same scale across teams' : 'One column per site region · same scale across regions';
   }
@@ -991,14 +1039,15 @@ pages.drivers = function (C) {
   renderAll();
   /* ------------------------------------------------ network stats: 2025 vs 2026 */
   const N = D.net, Y25 = '#8896B8';
-  const yoy = (sel, k25, k26, color, yf) => {
+  const yoy = (sel, k25, k26, color, yf, lf) => {
     const sr = [{ name: '2025', color: Y25, values: N[k25], w: 2.8 },
       { name: '2026', color, values: N[k26].concat(Array(12 - N[k26].length).fill(null)), w: 3.4 }];
     C.withLegend(sel, sr.map(x => ({ key: x.name, label: x.name, color: x.color, type: 'ln' })), hd =>
-      C.lines(sel, { labels: N.labels, h: 300, yfmt: yf, noLabels: true, series: sr.filter(x => !hd.has(x.name)) }));
+      C.lines(sel, { labels: N.labels, h: 330, yfmt: yf, lfmt: lf, pair: true, noLabels: true, series: sr.filter(x => !hd.has(x.name)) }));
   };
-  yoy('#availyoy', 'avail25', 'avail26', T.avail, v => f2(v) + '%');
-  yoy('#lsyoy', 'ls25', 'ls26', T.ls, v => f1(v) + ' h');
+  /* value labels: same rounding as the tooltip, without the unit (the axis shows it) */
+  yoy('#availyoy', 'avail25', 'avail26', T.avail, v => f2(v) + '%', v => f2(v));
+  yoy('#lsyoy', 'ls25', 'ls26', T.ls, v => f2(v) + ' h', v => f2(v));
   /* outage minutes (sum of the durations of all OFC cuts), month by month: 2025 vs 2026 */
   (() => {
     const host = document.getElementById('outyoy');
@@ -1007,7 +1056,7 @@ pages.drivers = function (C) {
     const sr = [{ name: '2025', color: Y25, values: N.outage25, w: 2.8 },
       { name: '2026', color: T.cuts, values: N.outage26.concat(Array(12 - N.outage26.length).fill(null)), w: 3.4 }];
     C.withLegend('#outyoy', sr.map(x => ({ key: x.name, label: x.name, color: x.color, type: 'ln' })), hd =>
-      C.lines('#outyoy', { labels: N.labels, h: 300, zero: true, yfmt: v => fmt(v) + ' min', noLabels: true, series: sr.filter(x => !hd.has(x.name)) }));
+      C.lines('#outyoy', { labels: N.labels, h: 330, zero: true, yfmt: v => fmt(v) + ' min', lfmt: v => fmt(v), pair: true, left: 84, noLabels: true, series: sr.filter(x => !hd.has(x.name)) }));
   })();
 
   /* ------------------------------------------------ cuts vs network stat, both years */
@@ -1017,7 +1066,6 @@ pages.drivers = function (C) {
     const p25 = mk(N[nm + '25'], N.cuts25, '2025', Y25), p26 = mk(N[nm + '26'], N.cuts26, '2026', T.cuts);
     const fit = ps => { const mx = d3.mean(ps, p => p.x), my = d3.mean(ps, p => p.y); const m = d3.sum(ps, p => (p.x - mx) * (p.y - my)) / d3.sum(ps, p => (p.x - mx) ** 2); return { m, b: my - m * mx }; };
     const all = p25.concat(p26), lo = d3.min(all, p => p.y), hi = d3.max(all, p => p.y), pad = (hi - lo) * 0.15;
-    document.getElementById('nbadge').textContent = `2025: ${rTxt(N.r[nm].y2025)}  ·  2026: ${rTxt(N.r[nm].y2026)}`;
     const unit = nm === 'avail' ? v => f2(v) + '%' : v => f1(v) + ' h';
     C.withLegend('#cutscatter', [{ key: '2025', label: '2025 months', color: Y25, type: 'dot' }, { key: '2026', label: '2026 months', color: T.cuts, type: 'dot' }], hd => {
       C.scatter('#cutscatter', { h: 340, r: 9, allPoints: all, points: all.filter(p => !hd.has(p.yr)), color: T.cuts,
@@ -1031,6 +1079,7 @@ pages.drivers = function (C) {
     nm = b.dataset.m; document.querySelectorAll('#nseg button').forEach(x => x.classList.toggle('on', x === b)); drawCutScatter(); drawNT();
   }));
   function drawNT() {
+    if (!document.getElementById('ntable')) return;   /* correlation chart removed from this page */
     const av = nm === 'avail', k25 = av ? 'r_av25' : 'r_ls25', k26 = av ? 'r_av26' : 'r_ls26', c26 = av ? T.avail : T.ls;
     C.rdumbbell('#ntable', { aName: '2025', bName: '2026', aColor: Y25, bColor: c26,
       rows: N.teams.map(t => ({ label: 'C' + t.team, color: teamCol[t.team - 1], a: t[k25], b: t[k26] }))
@@ -1048,10 +1097,10 @@ pages.drivers = function (C) {
     C.hbars('#gridrank', { left: 70, rowH: 32, vfmt: v => f1(v), items: AT.grids.filter(g => !hd.has(String(g.team))).map(g => ({
       label: g.grid, v: g.per100, color: teamCol[g.team - 1],
       tip: `<b>${g.grid}</b> · C${g.team}<br>${f1(g.per100)} per 100 site-months<br>${fmt(g.complaints)} complaints · ${fmt(g.sites)} sites<br>availability ${f2(g.avail)}% · LS ${f1(g.ls)} h` })) }));
-  [['#availyoy', '2025 · 2026'], ['#lsyoy', '2025 · 2026'], ['#cutscatter', '2025 · 2026'], ['#ntable', '2025 · 2026'],
-    ['#grpbars', '2026'], ['#bbbars', '2026'], ['#chrbars', '2026'], ['#dgbars', '2026'], ['#gridrank', '2026']].forEach(([s, t]) => C.year(s, t));
+  [['#availyoy', 'Jan 2025 – Oct 2026'], ['#lsyoy', 'Jan 2025 – Oct 2026'], ['#outyoy', 'Jan 2025 – Oct 2026'], ['#cutscatter', '2025 and Jan–Oct 2026, by month'],
+    ['#grpbars', 'Jan–Oct 2026 · site-months'], ['#bbbars', 'Jan–Oct 2026 · site-months'], ['#chrbars', 'Jan–Oct 2026 · site-months'], ['#dgbars', 'Jan–Oct 2026 · site-months'], ['#gridrank', 'Jan–Oct 2026']].forEach(([s, t]) => C.year(s, t));
 
-  [['#matrix', '2026'], ['#rtable', '2026'], ['#bubble', '2026'], ['#mline', '2026'], ['#avbars', '2026'], ['#lsbars', '2026'], ['#grid2d', '2026']].forEach(([s, t]) => C.year(s, t));
+  [['#matrix', 'Jan–Oct 2026'], ['#bubble', 'Jan–Oct 2026 · site-months'], ['#mline', 'Jan–Oct 2026'], ['#avbars', 'Jan–Oct 2026 · site-months'], ['#lsbars', 'Jan–Oct 2026 · site-months'], ['#grid2d', 'Jan–Oct 2026 · site-months']].forEach(([s, t]) => C.year(s, t));
 })();
 
 };

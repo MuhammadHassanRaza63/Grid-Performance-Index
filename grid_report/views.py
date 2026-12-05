@@ -4,6 +4,7 @@ from pathlib import Path
 from django.http import JsonResponse
 from django.shortcuts import render
 from django.views.decorators.clickjacking import xframe_options_sameorigin
+from django.views.decorators.gzip import gzip_page
 
 DATA_FILE = Path(__file__).resolve().parent / "data" / "report.json"
 _cache = {"mtime": None, "data": None}
@@ -36,15 +37,46 @@ def _complaints_map():
     return _map_cache["data"]
 
 
+GMAP_FILE = Path(__file__).resolve().parent / "data" / "grid_map.json"
+_gmap_cache = {"mtime": None, "data": None}
+
+
+def _grid_map():
+    """Grid Score Map geometry (built by tools/build_grid_map.py); empty if the file is missing."""
+    try:
+        mtime = GMAP_FILE.stat().st_mtime
+    except OSError:
+        return {"grids": {}}
+    if _gmap_cache["mtime"] != mtime:
+        with GMAP_FILE.open(encoding="utf-8") as fh:
+            _gmap_cache["data"] = json.load(fh)
+        _gmap_cache["mtime"] = mtime
+    return _gmap_cache["data"]
+
+
+@gzip_page
+def grid_map_json(request):
+    return JsonResponse(_grid_map(), json_dumps_params={"separators": (",", ":")})
+
+
 @xframe_options_sameorigin
 def dashboard(request):
     """One-page dashboard: report + analysis combined."""
-    return render(request, "grid_report/dashboard.html", {"report_data": _load(), "fe_data": _fe_trend(), "cmap_data": _complaints_map()})
+    return render(request, "grid_report/dashboard.html", {"report_data": _load(), "fe_data": _fe_trend(), "cmap_data": _complaints_map(), "y25_data": _y25()})
 
 
 @xframe_options_sameorigin
 def report(request):
-    return render(request, "grid_report/report.html", {"report_data": _load(), "fe_data": _fe_trend(), "cmap_data": _complaints_map()})
+    from grid_report.tracker import q3_oct_loss, ls_backup_availability
+    try:
+        loss = q3_oct_loss()
+    except Exception:
+        loss = None
+    try:
+        lsbk = ls_backup_availability()
+    except Exception:
+        lsbk = None
+    return render(request, "grid_report/report.html", {"report_data": _load(), "fe_data": _fe_trend(), "cmap_data": _complaints_map(), "loss_data": loss, "y25_data": _y25(), "lsbk_data": lsbk})
 
 
 MY_FILE = Path(__file__).resolve().parent / "data" / "multiyear.json"
@@ -59,6 +91,21 @@ def _load_multiyear():
             _my_cache["data"] = json.load(fh)
         _my_cache["mtime"] = mtime
     return _my_cache["data"]
+
+
+def _y25():
+    """Jan-25 .. Oct-25 monthly values of every card KPI (avl, ls, voice, data, rev, fuel, units) for Central,
+    each sub-region and each grid, from multiyear.json (Grid Tracker). Drawn as the 2025 line on the card plots."""
+    try:
+        my = _load_multiyear()
+        labs = my["labels"]
+        ix = [labs.index(f"{m}-25") for m in ("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct")]
+        pick = lambda kpi: {k: [((kpi.get(k) or {}).get("series") or [None] * len(labs))[i] for i in ix]
+                            for k in ("avl", "ls", "voice", "data", "rev", "fuel", "units")}
+        return {"Central": pick(my["network"]), "regions": {r["name"]: pick(r["kpi"]) for r in my["regions"]},
+                "grids": {g["name"]: pick(g["kpi"]) for g in my["grids"]}}
+    except Exception:
+        return None
 
 
 def _fe_trend():
@@ -109,4 +156,4 @@ def _load_trrev():
 @xframe_options_sameorigin
 def analysis(request):
     """Cross-metric analysis dashboard (correlations, pair analysis, site classes, 3D)."""
-    return render(request, "grid_report/analysis.html", {"report_data": _load(), "multi_year": _load_multiyear(), "trrev": _load_trrev()})
+    return render(request, "grid_report/analysis.html", {"report_data": _load(), "multi_year": _load_multiyear(), "trrev": _load_trrev(), "fe_data": _fe_trend(), "y25_data": _y25()})

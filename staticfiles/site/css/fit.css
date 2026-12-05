@@ -1,0 +1,46 @@
+/* Readable on every screen (module pages). Goes with site/js/fit.js. */
+
+/* dashboard pages at 73% (two more 10% steps below 90%: .9 x .9 x .9): fit.js adds html.fitz on every module page except the Chatbot */
+html.fitz { zoom: .73; }
+/* tooltips that follow the mouse are placed in screen pixels: undo the 90% on them so they sit at the pointer (and read at full size) */
+html.fitz #tip, html.fitz .cmap-tip, html.fitz .nd-tip { zoom: calc(1 / .73); }
+
+/* maps fit in one screen: the drawing shrinks to the visible height instead of running past the bottom */
+.gmap-wrap svg, .cmap-wrap svg { max-height: calc(100vh - 190px); }
+html.fitz .gmap-wrap svg, html.fitz .cmap-wrap svg { max-height: calc((100vh - 140px) / .73); }
+
+/* Grid pages: the filter bar (region / score / status chips, search, "47 / 47 grids") stays on one line at 90% */
+html.fitz #filters { gap: 8px 9px; }
+html.fitz #filters .grp { gap: 5px; }
+html.fitz #filters .chip { padding: 4px 9px; }
+html.fitz #filters .field { width: 124px; }
+
+/* at 73% the 1500px page caps would leave empty sides: let the page use the full width of the screen */
+html.fitz .wrap, html.fitz .in { max-width: none !important; }
+html.fitz main.wrap, html.fitz .hero.page > .wrap, html.fitz .appbar .in { width: calc(100% - 32px) !important; }
+/* Cross KPI cards: the Q3 / YoY badge reads larger at 73%, keep the card title clear of it */
+html.fitz .kpi-ref .k-dl ~ .k-head { padding-right: 92px; }
+
+/* every hover box (ApexCharts, RCTO / Cross charts, donuts, maps): small and see-through with a light blur,
+   so the chart under it stays visible; text gets a soft white halo to stay readable */
+:root { --tipbg: color-mix(in srgb, #fff 45%, transparent); --tipink: #0F172A; --tiphalo: #fff; --tipline: rgba(15, 23, 42, .12); }
+:root[data-theme="dark"] { --tipbg: color-mix(in srgb, #0B1220 50%, transparent); --tipink: #E6ECF5; --tiphalo: #0B1220; --tipline: rgba(255, 255, 255, .16); }
+.apexcharts-tooltip, .tip, #tip, .nd-tip, .cmap-tip {
+  background: var(--tipbg) !important; -webkit-backdrop-filter: blur(2px); backdrop-filter: blur(2px);
+  border: 1px solid var(--tipline) !important; box-shadow: 0 3px 10px rgba(0, 0, 0, .08) !important;
+  color: var(--tipink) !important; font-size: 11px !important; line-height: 1.45 !important; }
+.tip, #tip, .nd-tip, .cmap-tip { padding: 5px 8px !important; border-radius: 8px !important; max-width: 240px; }
+.apexcharts-tooltip *, .tip *, #tip *, .nd-tip *, .cmap-tip * { text-shadow: 0 0 3px var(--tiphalo), 0 0 2px var(--tiphalo); }
+.apexcharts-tooltip.apexcharts-theme-light, .apexcharts-tooltip.apexcharts-theme-dark { color: var(--tipink) !important; }
+.apexcharts-tooltip-title { background: transparent !important; border-bottom: 1px solid var(--tipline) !important; padding: 3px 8px !important; margin-bottom: 2px !important; font-size: 11px !important; font-weight: 800; }
+.apexcharts-tooltip-series-group { padding: 0 8px !important; }
+.apexcharts-tooltip-y-group { padding: 1px 0 !important; }
+.apexcharts-tooltip-text, .apexcharts-tooltip-text-y-label, .apexcharts-tooltip-text-y-value { font-size: 11px !important; }
+.apexcharts-tooltip-text-y-value { font-weight: 800 !important; }
+.apexcharts-tooltip-marker { width: 8px !important; height: 8px !important; margin-right: 5px !important; }
+.apexcharts-xaxistooltip { display: none !important; }
+.tip b, #tip b, .nd-tip b, .cmap-tip b { color: var(--tipink) !important; }
+/* these boxes are drawn at 1/0.73 inside the 73% page, i.e. at screen size: 11px text, like the ApexCharts boxes */
+html.fitz .tip, html.fitz #tip, html.fitz .nd-tip, html.fitz .cmap-tip { font-size: 11px !important; padding: 5px 8px !important; border-radius: 8px !important; max-width: 240px; }
+html.fitz .tip *, html.fitz #tip *, html.fitz .nd-tip *, html.fitz .cmap-tip * { font-size: inherit !important; }
+html.fitz .tip i, html.fitz #tip i { width: 8px !important; height: 8px !important; }

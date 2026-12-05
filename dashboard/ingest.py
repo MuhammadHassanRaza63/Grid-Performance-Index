@@ -67,6 +67,9 @@ def load_ofc(path, year):
     if flag is None:
         raise ValueError("OFC workbook is missing an OFC / Non OFC classification column")
     ev = 'CMPak Event# / S#'
+    MON = {m: i + 1 for i, m in enumerate(['january', 'february', 'march', 'april', 'may', 'june', 'july',
+                                            'august', 'september', 'october', 'november', 'december'])}
+    mcol = h.get('Month')
     OfcBreak.objects.filter(year=year).delete()
     batch, n = [], 0
     for row in it:
@@ -80,7 +83,8 @@ def load_ofc(path, year):
         batch.append(OfcBreak(year=year, event_id=_s(row[h[ev]]), vendor=_s(row[h['OFC Vendor']]), date=d,
                               sub_region=_s(row[h['Sub-Region']]), network_type=_s(row[h['Network Type (LH/Metro/FTTS)']]),
                               sections=_s(row[h[sec]]), ofc_flag=_s(row[h[flag]]),
-                              duration_min=_num(row[h['Duration']])))
+                              duration_min=_num(row[h['Duration']]),
+                              report_month=MON.get(_s(row[mcol]).lower()) if mcol is not None else None))
         if len(batch) >= 2000:
             OfcBreak.objects.bulk_create(batch); n += len(batch); batch = []
     OfcBreak.objects.bulk_create(batch); n += len(batch)
@@ -98,6 +102,7 @@ def load_availability(path):
     SiteAvailability.objects.all().delete()
     batch = []
     current = 'site_id' in h and 'sub_region' in h and 'avail_jan_2025' in h
+    from grid_report.tracker import grid_ls
     if current:
         av_cols = [f'avail_{m}_{y}' for y in (2025, 2026) for m in
                    (['jan','feb','mar','apr','may','jun','jul','aug','sep','oct','nov','dec'] if y == 2025
@@ -124,9 +129,11 @@ def load_availability(path):
                 site_id=int(site), sub_region=_s(pick(row, 'sub_region')),
                 grid=_s(pick(row, 'grid')), group=_s(pick(row, 'site_group', pick(row, 'group'))),
                 bb_type=_s(pick(row, 'bb_type')), dg_operational=_s(pick(row, 'dg_operational')),
-                chronic=truthy(pick(row, 'chronic_below_target')),
+                # the source writes 'Chronic Below Target' (or blank), not 1/yes
+                chronic=truthy(pick(row, 'chronic_below_target')) or 'chronic' in str(pick(row, 'chronic_below_target') or '').lower(),
                 avail=[_num(pick(row, c)) for c in av_cols],
-                ls=[_num(pick(row, c)) for c in ls_cols]))
+                # Aug-26 load shedding from the Grid Excellence Tracker (grid_report/tracker.py), the same data as the Grid dashboard
+                ls=[grid_ls(sid, c, _num(pick(row, c))) for c in ls_cols]))
             if len(batch) >= 2000:
                 SiteAvailability.objects.bulk_create(batch); batch = []
     else:

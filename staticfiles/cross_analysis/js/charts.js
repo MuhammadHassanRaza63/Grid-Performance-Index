@@ -174,7 +174,7 @@ function initCharts(P) {
       return `
       <div class="kpi-ref ${tone}" style="--i:${i}">
         ${k.delta || ''}
-        <div class="k-head">${k.l}</div>
+        <div class="k-head">${String(k.l).replace(/([A-Za-z]{3}-\d{2})/g, '<span style="white-space:nowrap">$1</span>')}</div>
         <div class="k-val">${k.v}${k.unit ? `<small>${k.unit}</small>` : ''}</div>
         ${k.sub ? `<div class="k-sub">${k.sub}</div>` : ''}
         ${pct != null && !((Array.isArray(k.spark) && k.spark.length > 1) || (Array.isArray(k.bars) && k.bars.length)) ? `<div class="k-meter"><i style="width:${pct}%"></i>${markerPct != null ? `<b style="left:${markerPct}%"></b>` : ''}</div>` : ''}

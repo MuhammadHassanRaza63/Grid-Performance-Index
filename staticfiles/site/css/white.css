@@ -1,0 +1,48 @@
+/* Module pages (RCTO, Grid, Cross, Chatbot), light theme:
+     page background #F5F7FA, card and plot background #FFFFFF.
+   Loaded last on every module page (not on the landing page). Card and plot designs (colors inside KPI cards,
+   strips, sparklines, chart colors) are left as they are; only the page and the card / plot surfaces are set here. */
+:root[data-theme="light"] {
+  --canvas: #F5F7FA;
+  --canvas-art: none;
+  --bg: #F5F7FA;
+  --hero-art: none;
+  --hero-veil: none;
+  --orb-a: transparent;
+  --orb-b: transparent;
+  --paper: #FFFFFF;
+}
+html[data-theme="light"],
+html[data-theme="light"] body { background: #F5F7FA !important; background-image: none !important; }
+html[data-theme="light"]::before,
+html[data-theme="light"] body::before,
+html[data-theme="light"] body::after { background: #F5F7FA !important; background-image: none !important; box-shadow: none !important; }
+html[data-theme="light"] body::after { opacity: 0 !important; }
+html[data-theme="light"] .portal-art { display: none !important; }
+
+/* card and plot surfaces: white (chart cards, panels; RCTO KPI cards were see-through, so they get the white surface too) */
+html[data-theme="light"] .card,
+html[data-theme="light"] .panel,
+html[data-theme="light"] .glass,
+html[data-theme="light"] #hero-kpis .kpi { background-color: #FFFFFF !important; }
+html[data-theme="light"] .card:not(.kpi-ref),
+html[data-theme="light"] .panel,
+html[data-theme="light"] .glass,
+html[data-theme="light"] #hero-kpis .kpi { background-image: none !important; }
+
+/* outside the cards: a very thin light-gray border, no colored border, shadow or glow */
+html[data-theme="light"] .card,
+html[data-theme="light"] .kpi,
+html[data-theme="light"] .kpi-ref,
+html[data-theme="light"] .glass,
+html[data-theme="light"] .panel,
+html[data-theme="light"] .kc-node,
+html[data-theme="light"] .y3-t,
+html[data-theme="light"] .lp-tcard,
+html[data-theme="light"] .rx-wcard,
+html[data-theme="light"] .mini,
+html[data-theme="light"] .lp-node,
+html[data-theme="light"] .g3-panel {
+  border: 1px solid #F0F0F0 !important;
+  box-shadow: none !important;
+}

@@ -9,6 +9,8 @@ LABELS = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct"]
 def build_executive(rcto_xlsx, ofc_xlsx, availability_xlsx):
     av_cols = ["site_id","sub_region"] + [f"{p}_{m}_{y}" for p in ("avail","ls") for y in (2025,2026) for m in MONTHS]
     av = pd.read_excel(availability_xlsx, usecols=av_cols)
+    from grid_report.tracker import apply_grid_ls   # Aug-26 load shedding from the Grid Tracker
+    apply_grid_ls(av)
     ofc_cols = ["Year","Date","Duration","OFC / Non OFC","RCA","Delay Reason","Sub-Region","OFC Vendor"]
     ofc = pd.read_excel(ofc_xlsx, usecols=ofc_cols)
     crr_cols = ["ACCEPTTIME","Routing Team","Resolution Status","Site ID","MSISDN","Closure State","SN","ServiceTitle"]
@@ -43,7 +45,9 @@ def build_executive(rcto_xlsx, ofc_xlsx, availability_xlsx):
             "records_with_duration":int(q["duration_num"].notna().sum()),
             "missing_rca":int(q["RCA"].isna().sum()),
             "missing_delay_reason":int(q["Delay Reason"].isna().sum()),
-            "monthly":[int((q["month_num"]==i).sum()) for i in range(1,11)]})
+            "monthly":[int((q["month_num"]==i).sum()) for i in range(1,11)],
+            # OFC-classified cuts only, by month: the same basis as the "Fiber cuts" KPI (ofc.monthly), used for its YoY
+            "ofc_monthly":[int(((q["month_num"]==i)&cl.eq("OFC")).sum()) for i in range(1,11)]})
     site_counts = av.groupby("sub_region")["site_id"].nunique().to_dict()
     subs = []
     for sub,g in av.groupby("sub_region"):

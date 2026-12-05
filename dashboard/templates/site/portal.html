@@ -8,9 +8,10 @@
 <meta name="theme-color" content="#040C07">
 <link rel="icon" href="{% static 'site/img/favicon.svg' %}" type="image/svg+xml">
 {% include "site/_art.html" %}
-<script src="{% static 'site/js/theme.js' %}"></script>
+<script src="{% static 'site/js/theme.js' %}?v=3"></script>
 <link rel="stylesheet" href="{% static 'site/css/site.css' %}">
 <link rel="stylesheet" href="{% static 'site/css/portal.css' %}">
+<style>/* home page at 90% (same as Chrome zoom 90%) */ html{zoom: 0.9;}</style>
 {% if hero_bg %}<style>
 /* hero photo, recoloured per theme (static/site/photos/hero-bg.* = dark/green, hero-bg-light.* = light/green); the normal theme text colours apply */
 :root{--lp-art:url('{% static hero_bg %}');--lp-veil:linear-gradient(90deg,rgba(3,16,10,.66) 0%,rgba(3,16,10,.34) 40%,rgba(3,16,10,0) 68%)}
@@ -81,7 +82,6 @@
   <section class="lp-hero">
     <div class="wrap lp-hero-in">
       <div class="lp-copy">
-        {% for m in modules %}{% if m.k == 'rcto' and m.tag %}<span class="lp-live"><i aria-hidden="true"></i>Live data · {{ m.tag }}</span>{% endif %}{% endfor %}
         <div class="lp-head">
           <h1 class="lp-title">Network Performance<br>Excellence</h1>
           <p class="lp-sub">Central Best Practices Operations</p>
@@ -102,11 +102,6 @@
           <a class="lp-btn lp-btn-ghost" href="#modules">Browse all modules</a>
         </div>
       </div>
-      {% for m in modules %}{% if m.k == 'rcto' and m.m %}
-      <dl class="lp-stats" aria-label="Latest figures">
-        {% for x in m.m %}<div class="lp-sc k-{{ x.k }}"><dt>{{ x.l }}</dt><dd>{{ x.v }}</dd>{% if x.sj %}<span class="lp-mini" data-s="{{ x.sj }}" aria-hidden="true"></span>{% endif %}</div>{% endfor %}
-      </dl>
-      {% endif %}{% endfor %}
     </div>
   </section>
 
@@ -150,7 +145,7 @@
         <a class="lp-tile glass" data-nav style="--c:var(--m-avail)" href="{% url 'dashboard_page' 'drivers' %}"><span class="lp-timg"><img src="{% static 'site/img/lp-cell.svg' %}" alt="" width="800" height="500" loading="lazy"></span><div><h3>Cell availability</h3><p>How every site and grid holds up, month after month.</p></div></a>
         <a class="lp-tile glass" data-nav style="--c:var(--m-ls)" href="{% url 'dashboard_page' 'drivers' %}"><span class="lp-timg"><img src="{% static 'site/img/lp-power.svg' %}" alt="" width="800" height="500" loading="lazy"></span><div><h3>Power and load shedding</h3><p>Backup hours per site, and where power problems turn into complaints.</p></div></a>
         <a class="lp-tile glass" data-nav style="--c:var(--m-cuts)" href="{% url 'dashboard_page' 'complaints' %}"><span class="lp-timg"><img src="{% static 'site/img/lp-fiber.svg' %}" alt="" width="800" height="500" loading="lazy"></span><div><h3>Fiber cuts</h3><p>OFC breaks, restoration time and the sections that keep failing.</p></div></a>
-        <a class="lp-tile glass" data-nav style="--c:var(--m-complaints)" href="{% url 'central_page' 'cpm' %}"><span class="lp-timg"><img src="{% static 'site/img/lp-handset.svg' %}" alt="" width="800" height="500" loading="lazy"></span><div><h3>Customer complaints</h3><p>CPM, CRR, CRS and L-3 TAT tickets, routed to FOPs C1–C6.</p></div></a>
+        <a class="lp-tile glass" data-nav style="--c:var(--m-complaints)" href="{% url 'dashboard_page' 'complaints' %}"><span class="lp-timg"><img src="{% static 'site/img/lp-handset.svg' %}" alt="" width="800" height="500" loading="lazy"></span><div><h3>Customer complaints</h3><p>CPM, CRR, CRS and L-3 TAT tickets, routed to FOPs C1–C6.</p></div></a>
       </div>
     </div>
   </section>

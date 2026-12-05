@@ -116,3 +116,28 @@ html[data-theme="dark"] .neg { color: #FB7185; } html[data-theme="dark"] .pos, h
 .lte-card.lte-a .lte-b { display: flex; flex-direction: column; } .lte-card.lte-a #lte-c1.fill { flex: 1 1 auto; min-height: 380px; }
 
 .lte-body { display: flex; flex-direction: column; gap: 14px; }
+/* ---- same look as the rest of the project (white cards, lime active tab, dark titles, green accent) ---- */
+.lte { --navy: #0F2A1A; --navy2: #0F2A1A; --c-loss: #2A78D6; --c-u1: #7FB3F0; --c-u2: #1BAF7A; }
+.lte-head { border-radius: 20px; border-color: #F0F0F0; box-shadow: none; background: var(--card); }
+.lte-logo { background: linear-gradient(135deg, #B4F03C, #57C21D); color: #07200F; box-shadow: 0 6px 14px rgba(120, 200, 40, .35); }
+.lte-nav { background: color-mix(in srgb, var(--line) 35%, transparent); }
+.lte-nav button.on { background: #B4F03C; color: #07200F; box-shadow: 0 8px 20px -8px rgba(180, 240, 60, .7); }
+.lte-ib:hover { background: color-mix(in srgb, #B4F03C 22%, var(--card)); }
+.lte-filters select:focus, .lte-filters input:focus { border-color: #57C21D; box-shadow: 0 0 0 3px rgba(87, 194, 29, .18); }
+.lte-radius input:checked + i { border-color: #57C21D; box-shadow: inset 0 0 0 3.5px var(--card), inset 0 0 0 10px #57C21D; }
+/* chart cards: white header with a dark title, like every other card in the project */
+.lte-card { border-radius: 20px; border-color: #F0F0F0; box-shadow: none; }
+.lte-h { color: var(--ink); background: transparent; padding: 14px 18px 4px; }
+.lte-h h2 { color: var(--ink); font: 800 17px/1.3 var(--font); }
+.lte-h span { color: #3E9A12; }
+html[data-theme="dark"] .lte-card, html[data-theme="dark"] .lte-head { border-color: var(--line); }
+html[data-theme="dark"] .lte-h span { color: #B4F03C; }
+html[data-theme="dark"] .lte-nav button.on { color: #04110A; }
+/* summary strip: white card like the rest of the project */
+.lte-strip { border-radius: 20px; border-color: #F0F0F0; background: var(--card); }
+.lte-strip > div + div { border-left-color: #F0F0F0; }
+html[data-theme="dark"] .lte-strip, html[data-theme="dark"] .lte-strip > div + div { border-color: var(--line); }
+
+/* one-page dashboard: section headings like the other dashboards */
+.lte-sec { margin: 10px 0 0; padding-left: 10px; border-left: 4px solid #57C21D; font: 800 19px/1.2 var(--font); color: var(--ink); }
+.lte-body { display: flex; flex-direction: column; gap: 14px; }

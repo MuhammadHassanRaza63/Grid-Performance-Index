@@ -28,12 +28,15 @@
 
   /* ---------- palette ---------- */
   /* corporate palette: terracotta -> amber -> sand -> sage -> teal (availability, bad -> good); cool tones for fiber links */
-  const TYPE = { FTTS: '#E63946', Metro: '#FF7B7B', LH: '#B3123A' };
+  /* one colour per measure: complaints blue, fiber cuts red, repeated violet, outage light orange, MTTR green, LS yellow.
+     On the map: complaints, fiber cuts (red rings + links), load shedding. Repeated cuts, outage hrs, MTTR and availability are in the summary panel only. */
+  const COL = { cp: '#2563EB', fc: '#DC2626', rfc: '#8B5CF6', out: '#FDBA74', mtr: '#10B981', ls: '#EAB308' };
+  const TYPE = { FTTS: '#F97316', Metro: '#FDBA74', LH: '#C2410C' };
   const AV_STOPS = [[94, '#9D4EDD'], [96, '#7B6CF0'], [97.5, '#4F8EF7'], [98.8, '#38B6E8'], [100, '#5EEAD4']];
   const avScale = d3.scaleLinear().domain(AV_STOPS.map(a => a[0])).range(AV_STOPS.map(a => a[1])).interpolate(d3.interpolateLab).clamp(true);
   const rgb = h => { const c = d3.rgb(h); return [c.r, c.g, c.b]; };
   const avRGB = v => (v == null ? [100, 116, 139] : rgb(avScale(v)));
-  const HEX_RANGE = ['#9D4EDD', '#7B6CF0', '#5F7FF5', '#4F8EF7', '#38B6E8', '#5EEAD4'].map(rgb);
+  const HEX_RANGE = ['#DBEAFE', '#93C5FD', '#60A5FA', '#3B82F6', '#1D4ED8', '#1E3A8A'].map(rgb);
   const LS_RANGE = [[255, 249, 196], [255, 238, 140], [255, 222, 89], [252, 200, 45], [240, 174, 20], [214, 142, 8]];
   /* Pakistan only: camera bounds */
   const BOUNDS = { lon: [60.5, 78], lat: [23.4, 37.2], zoom: [5.3, 15] };
@@ -54,13 +57,33 @@
   };
 
   const VIEW0 = { longitude: 72.25, latitude: 30.05, zoom: 6.6, pitch: 50, bearing: -12, minZoom: 5.3, maxZoom: 15 };
+  const hrs = v => (v >= 100 ? fmt(Math.round(v)) : f1(v)) + ' h';
   const METRIC = {
+    all: { n: 'All', btn: 'All · complaints + fiber cuts', short: 'complaints + fiber cuts', agg: 'sum', f: v => fmt(Math.round(v)) },
     cp: { n: 'Complaints', btn: 'Complaints', short: 'complaints', agg: 'sum', f: v => fmt(Math.round(v)) },
+    fc: { n: 'Fiber cuts', btn: 'Fiber cuts', short: 'fiber cuts', agg: 'sum', f: v => fmt(Math.round(v)) },
     ls: { n: 'Load shedding', btn: 'LS', short: 'LS hours / day', agg: 'mean', f: v => f2(v) + ' h' },
-    gap: { n: 'Availability gap', btn: 'Avail gap', short: '% below 100', agg: 'mean', f: v => f2(v) + '%' },
   };
-  const st = { m: 'all', mode: 'bubbles', metric: 'cp', on: { cols: true, arcs: true, ls: false, dots: false, labels: true, prov: true },
-    min: 1, types: { FTTS: true, Metro: true, LH: true }, focus: null, play: null, flat: false };
+  /* the value in words, with its unit, for map labels and the top-sites list */
+  const SAY = {
+    all: v => `${fmt(Math.round(v))} issue${Math.round(v) === 1 ? '' : 's'}`,
+    cp: v => `${fmt(Math.round(v))} complaint${Math.round(v) === 1 ? '' : 's'}`,
+    fc: v => `${fmt(Math.round(v))} fiber cut${Math.round(v) === 1 ? '' : 's'}`,
+    rfc: v => `${fmt(Math.round(v))} repeated cut${Math.round(v) === 1 ? '' : 's'}`,
+    out: v => `Outage ${hrs(v)}`,
+    mtr: v => `MTTR ${hrs(v)}`,
+    ls: v => `LS ${f2(v)} h/day`,
+    gap: v => `Availability ${f2(100 - v)}%`,
+  };
+  const place = s => s.dist || s.grid || s.sub || '';
+  const plural = (n, w) => `${fmt(Math.round(n))} ${w}${Math.round(n) === 1 ? '' : 's'}`;
+  /* everything about one site, in plain words: used by map labels and the top-sites list */
+  const lineA = x => `${plural(x.cp, 'complaint')} · ${x.fc ? plural(x.fc, 'fiber cut') + ' on its links' + (x.rfc ? ` (${fmt(x.rfc)} repeated)` : '') : 'no fiber cut on its links'}`;
+  const lineB = x => [x.out != null ? `Outage ${hrs(x.out)}` : '', x.avl != null ? `${f2(x.avl)}% avail` : '', x.mtr != null ? `MTTR ${hrs(x.mtr)}` : ''].filter(Boolean).join(' · ');
+  const DAYS = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31];   /* Jan–Oct 2026 */
+  const outH = (a, i) => (a == null ? null : Math.max(0, 100 - a) / 100 * DAYS[i] * 24);
+  const st = { m: 'init', mode: 'bubbles', metric: 'all', on: { cols: true, cp: true, arcs: true, ls: true, dots: false, labels: false, prov: true },
+    tot: true, min: 1, types: { FTTS: true, Metro: true, LH: true }, focus: null, play: null, flat: false };
   let deckgl = null, GEO = null, CC = null, VIEW = null;
   const isLight = () => (document.documentElement.getAttribute('data-theme') || '') === 'light';
 
@@ -72,18 +95,66 @@
   function prep(G) {
     const S = G.sites.map(r => ({ id: r[0], lat: r[1], lon: r[2], grid: r[3], sub: r[4], dist: r[5], cp: r[6], avl: r[7], ls: r[8] }));
     const at = Object.fromEntries(S.map(s => [s.id, s]));
-    const A = G.arcs.filter(r => at[r[0]] && at[r[1]]).map(r => ({ a: at[r[0]], b: at[r[1]], type: r[2], n: r[3], h: r[4], sec: r[5] }));
+    /* b = null: only one end of the section is a known site, so it counts for that site but has no arc */
+    const A = G.arcs.filter(r => at[r[0]] && (!r[1] || at[r[1]])).map(r => ({ a: at[r[0]], b: r[1] ? at[r[1]] : null, type: r[2], n: r[3], h: r[4], sec: r[5], k: r[6] || r[3], bs: r[7] || null, ts: r[8] || null }));
+    S.forEach(s => { s.secs = []; });
+    A.forEach(x => { x.a.secs.push(x); if (x.b) x.b.secs.push(x); });
     const uniq = k => [...new Set(S.map(s => s[k]).filter(Boolean))].sort();
-    return { S, A, M: G.months, at, dists: uniq('dist'), grids: uniq('grid'), subs: uniq('sub') };
+    return { S, A, M: G.months, R: G.register, at, dists: uniq('dist'), grids: uniq('grid'), subs: uniq('sub') };
   }
   const inFocus = s => !st.focus || s[st.focus.k] === st.focus.v;
+  const secIn = x => !st.focus || inFocus(x.a) || (x.b && inFocus(x.b));
+  /* a section's cuts for the current area: whole section; for a sub-region only the cuts the register puts in that sub-region;
+     for a city / grid the section when one of its end sites is there */
+  /* a section's monthly cuts (n), restore hours (h) and cuts with a Duration (k), counting each cut by its own network type:
+     sub = one sub-region only (the register's Sub-Region), only = one type only (else the FTTS / Metro / LH filter) */
+  function pick(a, sub, only) {
+    if (!a.ts) {                                   /* older data without the type split: whole section by its main type */
+      if (only ? a.type !== only : !typeOn(a)) return null;
+      if (!sub) return a;
+      const y = a.bs && a.bs[sub]; return y ? { n: y[0], h: y[1], k: y[2] } : null;
+    }
+    const n = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0], h = n.slice(), k = n.slice(); let any = false;
+    for (const t in a.ts) {
+      if (only ? t !== only : st.types[t] === false) continue;
+      for (const sr in a.ts[t]) {
+        if (sub && sr !== sub) continue;
+        const y = a.ts[t][sr];
+        for (let i = 0; i < 10; i++) { n[i] += y[0][i] || 0; h[i] += y[1][i] || 0; k[i] += y[2][i] || 0; }
+        any = true;
+      }
+    }
+    return any ? { n, h, k } : null;
+  }
+  /* cached per type filter: used per site and for the whole map */
+  const typed = a => { const kk = tkey(); if (a._tk !== kk) { a._tk = kk; a._ty = pick(a, null, null); } return a._ty; };
+  /* a section's cuts for the current area: whole section; a sub-region counts only the cuts the register puts there;
+     a city / grid takes the section when one of its end sites is there */
+  function part(a, only) {
+    if (st.focus && st.focus.k === 'sub') return pick(a, st.focus.v, only);
+    if (st.focus && !secIn(a)) return null;
+    return only ? pick(a, null, only) : typed(a);
+  }
+  const typeOn = x => st.types[x.type] !== false;
+  const tkey = () => Object.keys(TYPE).filter(t => st.types[t] !== false).join();
 
   /* ---------- values for the period / metric ---------- */
   function siteVals() {
     return GEO.S.map(s => {
       const cp = per(s.cp, sum), avl = per(s.avl, mean), ls = per(s.ls, mean);
-      const val = st.metric === 'cp' ? cp : st.metric === 'ls' ? ls : (avl == null ? null : Math.max(0, 100 - avl));
-      return { s, cp, avl, ls, val, f: inFocus(s) };
+      const out = st.m === 'all' ? (s.avl.some(a => a != null) ? sum(s.avl.map(outH)) : null) : outH(s.avl[st.m], st.m);
+      /* fiber: every cut on a section that ends at this site; repeated = cuts on sections cut 2+ times in the period */
+      /* MTTR = restore hours / cuts that have a Duration (cuts with a blank Duration are not counted as 0 h) */
+      let fc = 0, rfc = 0, hr = 0, kd = 0;
+      for (const x of s.secs) {
+        const p = typed(x); if (!p) continue;
+        const n = per(p.n, sum); if (!n) continue;
+        fc += n; hr += per(p.h, sum); kd += per(p.k, sum); if (n >= 2) rfc += n;
+      }
+      const mtr = kd ? hr / kd : null;
+      const gap = avl == null ? null : Math.max(0, 100 - avl);
+      const val = { all: cp + fc, cp, fc, rfc, out, mtr, ls, gap }[st.metric];
+      return { s, cp, avl, ls, out, fc, rfc, hr, kd, mtr, val, f: inFocus(s) };
     });
   }
 
@@ -103,21 +174,21 @@
         <div class="g3-focus" id="g3-focus" hidden></div>
         ${blk('Sub-region', `<div class="g3-chips g3-fly" id="g3-fly"><button type="button" data-s="">Central</button>${GEO.subs.map(x => `<button type="button" data-s="${esc(x)}">${esc(x.replace('Central-', 'C-'))}</button>`).join('')}</div>`)}
         ${blk('View', seg('g3-mode', [['bubbles', 'Bubbles'], ['sites', '3D prisms'], ['hex', 'Hex density']], st.mode))}
-        ${blk('Height', seg('g3-metric', Object.entries(METRIC).map(([k, m]) => [k, m.btn]), st.metric))}
-        ${blk('Layers', `<div class="g3-sw" id="g3-layers">${sw('cols', 'KPI symbols', '#4F8EF7')}${sw('arcs', 'Fiber cut arcs', '#E63946')}${sw('ls', 'Load shedding heat', '#FACC15')}${sw('dots', 'All sites', '#64748B')}${sw('labels', 'Hotspot labels', '#8B5CF6')}${sw('prov', 'Province borders', '#14B8A6')}</div>`)}
+        ${blk('Height · size', seg('g3-metric', Object.entries(METRIC).map(([k, m]) => [k, m.btn]), st.metric).replace('class="g3-seg"', 'class="g3-seg g3-seg3"'))}
+        ${blk('Layers', `<div class="g3-sw" id="g3-layers">${sw('cols', 'Site symbols', COL.cp)}${sw('arcs', 'Fiber cut links', COL.fc)}${sw('ls', 'Load shedding heat', '#FACC15')}${sw('dots', 'All sites', '#64748B')}${sw('labels', 'Top 5 site labels', '#8B5CF6')}${sw('prov', 'Province borders', '#14B8A6')}</div>`)}
         ${blk('Fiber cuts per section', seg('g3-min', [['1', 'All'], ['2', '2+'], ['5', '5+']], String(st.min))
           + `<div class="g3-chips" id="g3-type">${Object.keys(TYPE).map(t => `<button type="button" data-t="${t}" style="--c:${TYPE[t]}"><i></i>${t}</button>`).join('')}</div>`)}
-        ${blk('Hotspot sites', '<ol class="g3-hot" id="g3-hot"></ol>', '<em id="g3-hotm"></em>')}
+        ${blk('Top sites by', '<ol class="g3-hot" id="g3-hot"></ol>', ' <em id="g3-hotm"></em>')}
       </aside>
 
       <div class="g3-wrap">
         <div class="g3-bar g3-top">
           <div class="g3-lgd">
-            <div class="g3-lgav"><div class="g3-sub">Colour · cell availability</div>
+            <div class="g3-lgav" id="g3-lgav"></div><div class="g3-lgav" id="g3-lgavsc" hidden><div class="g3-sub">Colour · cell availability</div>
               <div class="g3-grad"><i style="background:linear-gradient(90deg, ${AV_STOPS.map((x, i) => `${x[1]} ${i / (AV_STOPS.length - 1) * 100}%`).join(',')})"></i>
                 <div>${AV_STOPS.map(x => `<span>${x[0] === 100 ? '100%' : x[0] + '%'}</span>`).join('')}</div></div></div>
             <div class="g3-lg2"><span><b class="g3-prism"></b><em id="g3-hlab">Height · complaints</em></span>
-              ${Object.keys(TYPE).map(t => `<span><b class="g3-arc" style="--c:${TYPE[t]}"></b>${t} cuts</span>`).join('')}<span><b class="g3-heat"></b>Load shedding</span></div>
+              </div>
           </div>
           <div class="g3-cam">
             <button type="button" id="g3-3d" title="Switch to flat 2D view">${IC.flat}</button>
@@ -125,7 +196,7 @@
             <button type="button" id="g3-reset" title="Reset view">${IC.reset}</button>
           </div>
         </div>
-        <div class="g3-stage"><div class="g3-map" id="g3-map"></div></div>
+        <div class="g3-stage"><div class="g3-map" id="g3-map"></div><div class="g3-tot" id="g3-tot"></div></div>
         <div class="g3-bar g3-bot">
           <button type="button" class="g3-play" id="g3-play" title="Play Jan to Oct">${IC.play}</button>
           <div class="g3-tl2" id="g3-time"><button type="button" data-m="all">Jan–Oct</button>${GEO.M.map((m, i) => `<button type="button" data-m="${i}">${m}</button>`).join('')}</div>
@@ -147,18 +218,18 @@
     const light = isLight();
     const shift = r => r.map(([x, y]) => [x + 0.10, y - 0.16]);
     const L = light ? [
-      new deck.SolidPolygonLayer({ id: 'pak-mask', data: [{ polygon: PAK.mask }], getPolygon: d => d.polygon, getFillColor: [221, 231, 243, 246], pickable: false }),
-      new deck.SolidPolygonLayer({ id: 'pak-shadow2', data: PAK.outline.map(r => ({ polygon: [shift(shift(r)), r] })), getPolygon: d => d.polygon, getFillColor: [30, 58, 110, 16] }),
-      new deck.SolidPolygonLayer({ id: 'pak-shadow', data: PAK.outline.map(r => ({ polygon: [shift(r), r] })), getPolygon: d => d.polygon, getFillColor: [30, 58, 110, 34] }),
+      new deck.SolidPolygonLayer({ id: 'pak-mask', data: [{ polygon: PAK.mask }], getPolygon: d => d.polygon, getFillColor: [233, 242, 224, 246], pickable: false }),
+      new deck.SolidPolygonLayer({ id: 'pak-shadow2', data: PAK.outline.map(r => ({ polygon: [shift(shift(r)), r] })), getPolygon: d => d.polygon, getFillColor: [30, 80, 30, 16] }),
+      new deck.SolidPolygonLayer({ id: 'pak-shadow', data: PAK.outline.map(r => ({ polygon: [shift(r), r] })), getPolygon: d => d.polygon, getFillColor: [30, 80, 30, 34] }),
       new deck.SolidPolygonLayer({ id: 'pak-land', data: PAK.outline.map(r => ({ polygon: r })), getPolygon: d => d.polygon, getFillColor: [255, 255, 255, 185] }),
-      new deck.SolidPolygonLayer({ id: 'punjab', data: PAK.punjab.map(r => ({ polygon: r })), getPolygon: d => d.polygon, getFillColor: [79, 142, 247, 13] }),
+      new deck.SolidPolygonLayer({ id: 'punjab', data: PAK.punjab.map(r => ({ polygon: r })), getPolygon: d => d.polygon, getFillColor: [126, 211, 33, 16] }),
     ] : [
-      new deck.SolidPolygonLayer({ id: 'pak-mask', data: [{ polygon: PAK.mask }], getPolygon: d => d.polygon, getFillColor: [5, 10, 18, 251], pickable: false }),
-      new deck.SolidPolygonLayer({ id: 'punjab', data: PAK.punjab.map(r => ({ polygon: r })), getPolygon: d => d.polygon, getFillColor: [42, 157, 143, 16] }),
+      new deck.SolidPolygonLayer({ id: 'pak-mask', data: [{ polygon: PAK.mask }], getPolygon: d => d.polygon, getFillColor: [4, 14, 9, 251], pickable: false }),
+      new deck.SolidPolygonLayer({ id: 'punjab', data: PAK.punjab.map(r => ({ polygon: r })), getPolygon: d => d.polygon, getFillColor: [126, 211, 33, 14] }),
     ];
     if (st.on.prov) L.push(new deck.PathLayer({ id: 'prov', data: PAK.prov, getPath: d => d.path, getColor: light ? [71, 85, 105, 150] : [148, 163, 184, 90], getWidth: light ? 1.2 : 1, widthUnits: 'pixels' }));
-    L.push(new deck.PathLayer({ id: 'pak-glow', data: PAK.outline, getPath: d => d, getColor: light ? [79, 142, 247, 70] : [42, 157, 143, 60], getWidth: light ? 9 : 7, widthUnits: 'pixels' }));
-    L.push(new deck.PathLayer({ id: 'pak-line', data: PAK.outline, getPath: d => d, getColor: light ? [30, 58, 138, 235] : [94, 204, 189, 220], getWidth: light ? 2 : 1.6, widthUnits: 'pixels' }));
+    L.push(new deck.PathLayer({ id: 'pak-glow', data: PAK.outline, getPath: d => d, getColor: light ? [126, 211, 33, 80] : [126, 211, 33, 55], getWidth: light ? 9 : 7, widthUnits: 'pixels' }));
+    L.push(new deck.PathLayer({ id: 'pak-line', data: PAK.outline, getPath: d => d, getColor: light ? [22, 101, 52, 235] : [180, 240, 60, 200], getWidth: light ? 2 : 1.6, widthUnits: 'pixels' }));
     return L;
   }
   const clampView = vs => ({ ...vs, longitude: Math.min(BOUNDS.lon[1], Math.max(BOUNDS.lon[0], vs.longitude)), latitude: Math.min(BOUNDS.lat[1], Math.max(BOUNDS.lat[0], vs.latitude)),
@@ -169,74 +240,92 @@
     const v = siteVals(), out = [...pakLayers()];
     const shown = v.filter(x => x.f), dim = st.focus ? v.filter(x => !x.f) : [];
     const vmax = Math.max(1e-6, d3.quantile(shown.map(x => x.val || 0).filter(x => x > 0).sort(d3.ascending), 0.995) || 1);
+    const fillOf = x => (st.metric === 'gap' ? avRGB(x.avl) : rgb(COL[st.metric] || COL.cp));
 
     if (st.on.ls) out.push(new deck.HeatmapLayer({
       id: 'ls', data: shown.filter(x => x.ls > 0), getPosition: x => [x.s.lon, x.s.lat], getWeight: x => x.ls,
-      radiusPixels: 50, intensity: 1.1, threshold: 0.05, opacity: 0.6, updateTriggers: { getWeight: [st.m] },
+      radiusPixels: 50, intensity: 1.1, threshold: 0.05, opacity: 0.35, updateTriggers: { getWeight: [st.m] },
       colorRange: LS_RANGE }));
 
     if (st.on.dots || dim.length) out.push(new deck.ScatterplotLayer({
       id: 'dots', data: st.on.dots ? v : dim, getPosition: x => [x.s.lon, x.s.lat], getRadius: 450, radiusMinPixels: 1, radiusMaxPixels: 4,
-      getFillColor: x => (x.f ? [...avRGB(x.avl), 160] : [100, 116, 139, 60]), pickable: true, updateTriggers: { getFillColor: [st.m, st.focus && st.focus.v] } }));
+      getFillColor: x => (x.f ? [100, 116, 139, 150] : [100, 116, 139, 60]), pickable: true, updateTriggers: { getFillColor: [st.m, st.focus && st.focus.v] } }));
 
     if (st.on.arcs) {
-      const A = GEO.A.map(a => ({ a, n: per(a.n, sum), h: per(a.h, sum) }))
-        .filter(x => x.n > 0 && x.n >= st.min && st.types[x.a.type] !== false && (!st.focus || inFocus(x.a.a) || inFocus(x.a.b)));
+      const A = fiber(GEO.A.filter(a => a.b)).A.filter(x => x.n >= st.min);
       const hm = Math.max(1, d3.max(A, x => x.h) || 1);
       const base = { data: A, getSourcePosition: x => [x.a.a.lon, x.a.a.lat], getTargetPosition: x => [x.a.b.lon, x.a.b.lat],
-        getHeight: x => 0.35 + Math.min(1, x.h / hm) * 1.2, greatCircle: false, updateTriggers: { getWidth: [st.m, st.min], getHeight: [st.m] } };
-      const col = x => rgb(TYPE[x.a.type] || '#94A3B8');
+        getHeight: x => 0.35 + Math.min(1, x.h / hm) * 1.2, greatCircle: false, updateTriggers: { getWidth: [st.m, st.min], getHeight: [st.m], getSourceColor: [st.m], getTargetColor: [st.m] } };
+      const col = () => rgb(COL.fc);
       const ga = isLight() ? 42 : 55;
       out.push(new deck.ArcLayer({ ...base, id: 'arcs-glow', getSourceColor: x => [...col(x), ga], getTargetColor: x => [...col(x), ga], getWidth: x => 5 + Math.sqrt(x.n) * 3, widthMinPixels: 3 }));
       out.push(new deck.ArcLayer({ ...base, id: 'arcs', pickable: true, autoHighlight: true, highlightColor: [255, 255, 255, 220],
         getSourceColor: x => [...col(x), 215], getTargetColor: x => [...col(x).map(c => Math.min(255, c + 45)), 215], getWidth: x => 1 + Math.sqrt(x.n) * 1.1, widthMinPixels: 1 }));
     }
 
-    if (st.on.cols && st.mode === 'bubbles') {
-      /* proportional symbols: area ~ value, colour = availability, white keyline; largest drawn first */
+    /* site symbols: complaints = see-through blue circle, fiber cuts = red ring at the same site (repeated, outage, MTTR, availability: summary panel only) */
+    const R = (val, vm) => Math.sqrt(Math.min(1, val / vm)) * (st.focus ? 2600 : 7800) + (st.focus ? 160 : 420);
+    const q995 = arr => Math.max(1e-6, d3.quantile(arr.filter(x => x > 0).sort(d3.ascending), 0.995) || 1);
+    const trig = [st.m, st.metric, st.focus && st.focus.v, tkey()];
+    const keyline = isLight() ? [255, 255, 255, 255] : [244, 247, 250, 200];
+    const cpD = shown.filter(x => x.cp > 0).sort((a, b) => b.cp - a.cp);
+    if (st.on.cols && st.mode === 'bubbles' && st.metric === 'all') {
+      if (!st.on.cp) cpD.length = 0;
+      const mc = q995(shown.map(x => x.cp)), mf = q995(shown.map(x => x.fc));
+      const fcD = st.on.arcs ? shown.filter(x => x.fc > 0).sort((a, b) => b.fc - a.fc) : [];
+      out.push(new deck.ScatterplotLayer({ id: 'bub-cp', data: cpD, getPosition: x => [x.s.lon, x.s.lat], getRadius: x => R(x.cp, mc), radiusUnits: 'meters',
+        radiusMinPixels: 2.2, radiusMaxPixels: 36, filled: true, stroked: true, getFillColor: [...rgb(COL.cp), 140],
+        getLineColor: [255, 255, 255, 200], lineWidthUnits: 'pixels', getLineWidth: 1, pickable: true, autoHighlight: true, highlightColor: [255, 255, 255, 110],
+        transitions: { getRadius: { duration: 600, easing: t => 1 - Math.pow(1 - t, 3) } }, updateTriggers: { getRadius: trig } }));
+      out.push(new deck.ScatterplotLayer({ id: 'bub-fc', data: fcD, getPosition: x => [x.s.lon, x.s.lat], getRadius: x => R(x.fc, mf), radiusUnits: 'meters',
+        radiusMinPixels: 3.5, radiusMaxPixels: 40, filled: false, stroked: true, getLineColor: [...rgb(COL.fc), 240], lineWidthUnits: 'pixels', getLineWidth: 2.4,
+        lineWidthMinPixels: 1.6, pickable: true, autoHighlight: true, highlightColor: [255, 255, 255, 160],
+        transitions: { getRadius: { duration: 600, easing: t => 1 - Math.pow(1 - t, 3) } }, updateTriggers: { getRadius: trig } }));
+    } else if (st.on.cols && st.mode === 'bubbles') {
+      /* one measure: area ~ value, filled in that measure's colour */
       const data = shown.filter(x => x.val > 0).sort((a, b) => b.val - a.val);
-      const r = x => Math.sqrt(Math.min(1, x.val / vmax)) * (st.focus ? 2600 : 7800) + (st.focus ? 160 : 420);
-      out.push(new deck.ScatterplotLayer({ id: 'bub-halo', data: data.slice(0, 60), getPosition: x => [x.s.lon, x.s.lat], getRadius: x => r(x) * 1.55,
-        radiusMinPixels: 4, radiusMaxPixels: 60, getFillColor: x => [...avRGB(x.avl), isLight() ? 48 : 34], stroked: false, updateTriggers: { getRadius: [st.m, st.metric, st.focus && st.focus.v], getFillColor: [st.m] } }));
-      out.push(new deck.ScatterplotLayer({ id: 'bubbles', data, getPosition: x => [x.s.lon, x.s.lat], getRadius: r, radiusUnits: 'meters',
-        radiusMinPixels: 2.2, radiusMaxPixels: 42, filled: true, stroked: true, getFillColor: x => [...avRGB(x.avl), isLight() ? 228 : 205],
-        getLineColor: isLight() ? [255, 255, 255, 255] : [244, 247, 250, 210], lineWidthUnits: 'pixels', getLineWidth: 1, lineWidthMinPixels: 0.8,
+      out.push(new deck.ScatterplotLayer({ id: 'bubbles', data, getPosition: x => [x.s.lon, x.s.lat], getRadius: x => R(x.val, vmax), radiusUnits: 'meters',
+        radiusMinPixels: 2.2, radiusMaxPixels: 42, filled: true, stroked: true, getFillColor: x => [...fillOf(x), isLight() ? 220 : 205],
+        getLineColor: keyline, lineWidthUnits: 'pixels', getLineWidth: 1, lineWidthMinPixels: 0.8,
         pickable: true, autoHighlight: true, highlightColor: [255, 255, 255, 110],
         transitions: { getRadius: { duration: 600, easing: t => 1 - Math.pow(1 - t, 3) } },
-        updateTriggers: { getRadius: [st.m, st.metric, st.focus && st.focus.v], getFillColor: [st.m] } }));
+        updateTriggers: { getRadius: trig, getFillColor: [st.m, st.metric] } }));
     } else if (st.on.cols && st.mode === 'hex') {
       out.push(new deck.HexagonLayer({
         id: 'hex', data: shown.filter(x => x.val != null), getPosition: x => [x.s.lon, x.s.lat], radius: st.focus ? 1800 : 4200, coverage: 0.86,
         extruded: true, pickable: true, autoHighlight: true, highlightColor: [255, 255, 255, 90], elevationUpperPercentile: 96, upperPercentile: 100,
         getElevationWeight: x => x.val || 0, elevationAggregation: METRIC[st.metric].agg === 'sum' ? 'SUM' : 'MEAN', elevationRange: [0, 38000],
-        getColorWeight: x => (x.avl == null ? 99 : x.avl), colorAggregation: 'MEAN', colorDomain: [95, 100], colorRange: HEX_RANGE,
+        getColorWeight: x => x.val || 0, colorAggregation: METRIC[st.metric].agg === 'sum' ? 'SUM' : 'MEAN', colorRange: HEX_RANGE,
         material: { ambient: 0.6, diffuse: 0.55, shininess: 60, specularColor: [70, 80, 90] },
-        transitions: { elevationScale: 600 }, updateTriggers: { getElevationWeight: [st.m, st.metric], getColorWeight: [st.m] } }));
+        transitions: { elevationScale: 600 }, updateTriggers: { getElevationWeight: [st.m, st.metric, tkey()], getColorWeight: [st.m, st.metric, tkey()] } }));
     } else if (st.on.cols) {
-      const data = shown.filter(x => x.val > 0);
-      out.push(new deck.ColumnLayer({
-        id: 'cols', data, diskResolution: 6, angle: 30, radius: st.focus ? 800 : 1600, coverage: 1, extruded: true, pickable: true,
-        autoHighlight: true, highlightColor: [255, 255, 255, 120],
-        getPosition: x => [x.s.lon, x.s.lat], getElevation: x => Math.min(1, x.val / vmax) * 28000 + 300,
-        getFillColor: x => [...avRGB(x.avl), 240], getLineColor: [255, 255, 255, 40],
+      /* 3D prisms: height = the chosen measure; in All two per site: complaints (blue, west) and fiber cuts (red, east) */
+      const prism = (id, data, pos, elev, color) => new deck.ColumnLayer({
+        id, data, diskResolution: 6, angle: 30, radius: st.focus ? 700 : 1400, coverage: 1, extruded: true, pickable: true,
+        autoHighlight: true, highlightColor: [255, 255, 255, 120], getPosition: pos, getElevation: elev, getFillColor: color, getLineColor: [255, 255, 255, 40],
         material: { ambient: 0.5, diffuse: 0.65, shininess: 70, specularColor: [90, 100, 110] },
-        transitions: { getElevation: { duration: 700, easing: t => 1 - Math.pow(1 - t, 3) } },
-        updateTriggers: { getElevation: [st.m, st.metric, st.focus && st.focus.v], getFillColor: [st.m] } }));
-      /* soft footprint under each prism */
-      out.push(new deck.ScatterplotLayer({ id: 'base', data, getPosition: x => [x.s.lon, x.s.lat], getRadius: st.focus ? 1300 : 2200, radiusMinPixels: 2,
-        getFillColor: x => [...avRGB(x.avl), 38], stroked: false, updateTriggers: { getFillColor: [st.m] } }));
+        transitions: { getElevation: { duration: 700, easing: t => 1 - Math.pow(1 - t, 3) } }, updateTriggers: { getElevation: trig, getFillColor: [st.m, st.metric] } });
+      if (st.metric === 'all') {
+        const d = st.focus ? 0.008 : 0.016, mc = q995(shown.map(x => x.cp)), mf = q995(shown.map(x => x.fc));
+        if (st.on.arcs) out.push(prism('cols-fc', shown.filter(x => x.fc > 0), x => [x.s.lon + d, x.s.lat], x => Math.min(1, x.fc / mf) * 28000 + 300, [...rgb(COL.fc), 235]));
+        if (st.on.cp) out.push(prism('cols-cp', shown.filter(x => x.cp > 0), x => [x.s.lon - d, x.s.lat], x => Math.min(1, x.cp / mc) * 28000 + 300, [...rgb(COL.cp), 200]));
+      } else {
+        out.push(prism('cols', shown.filter(x => x.val > 0), x => [x.s.lon, x.s.lat], x => Math.min(1, x.val / vmax) * 28000 + 300, x => [...fillOf(x), 240]));
+      }
     }
 
     if (st.on.labels) {
       const top = shown.filter(x => x.val > 0).sort((a, b) => b.val - a.val).slice(0, st.focus ? 6 : 5);
       out.push(new deck.TextLayer({
         id: 'labels', data: top, getPosition: x => [x.s.lon, x.s.lat, st.mode === 'sites' ? Math.min(1, x.val / vmax) * 28000 + 2500 : st.mode === 'hex' ? 9000 : 0],
-        getText: x => `${x.s.id} · ${METRIC[st.metric].f(x.val)}`, getSize: 17, sizeUnits: 'pixels', getColor: isLight() ? [15, 23, 42, 255] : [241, 245, 249, 255],
-        fontFamily: 'Segoe UI, Inter, Arial, sans-serif', fontWeight: 700, background: true, getBackgroundColor: isLight() ? [255, 255, 255, 245] : [11, 18, 30, 225],
-        backgroundPadding: [8, 4, 8, 4], getBorderColor: isLight() ? [30, 58, 138, 110] : [148, 163, 184, 120], getBorderWidth: 1, billboard: true,
+        /* rank + place, then what the map shows: complaints and fiber cuts */
+        getText: (x, { index }) => [`#${index + 1}  ${place(x.s)} · Site ${x.s.id}`, plural(x.cp, 'complaint') + ` · ${plural(x.fc, 'fiber cut')}`].filter(Boolean).join('\n'),
+        characterSet: 'auto', lineHeight: 1.25, getSize: 11, sizeUnits: 'pixels', getColor: isLight() ? [15, 23, 42, 235] : [241, 245, 249, 235],
+        fontFamily: 'Segoe UI, Inter, Arial, sans-serif', fontWeight: 600, background: true, getBackgroundColor: isLight() ? [255, 255, 255, 120] : [11, 18, 30, 115],
+        backgroundPadding: [5, 3, 5, 3], getBorderColor: isLight() ? [30, 58, 138, 45] : [148, 163, 184, 50], getBorderWidth: 1, billboard: true,
         getTextAnchor: 'middle', getAlignmentBaseline: 'bottom',
         getPixelOffset: x => [0, st.mode === 'bubbles' ? -Math.min(48, 8 + Math.sqrt(Math.min(1, x.val / vmax)) * 30) : -12],
-        updateTriggers: { getPosition: [st.m, st.metric, st.mode], getText: [st.m, st.metric], getPixelOffset: [st.mode, st.m, st.metric] } }));
+        updateTriggers: { getPosition: [st.m, st.metric, st.mode, tkey()], getText: [st.m, st.metric, tkey()], getPixelOffset: [st.mode, st.m, st.metric, tkey()] } }));
     }
     return out;
   }
@@ -246,21 +335,81 @@
     const box = h => ({ html: h, className: 'g3-tip' });
     if (o.a && o.a.a) {
       const x = o.a;
-      return box(`<b>${esc(x.sec)}</b><span style="color:${TYPE[x.type] || '#94A3B8'}">${esc(x.type)} link</span><div>${perLabel()}: <b>${fmt(o.n)}</b> cut${o.n === 1 ? '' : 's'} · <b>${f1(o.h)}</b> h down</div><div class="g3-tm">Site ${esc(x.a.id)} ↔ ${esc(x.b.id)} · ${esc(x.a.dist)}</div>`);
+      return box(`<b>${esc(x.sec)}</b><span style="color:${TYPE[x.type] || '#94A3B8'}">${esc(x.type)} link${o.n >= 2 ? ' · repeated' : ''}</span><div>${perLabel()}: <b>${fmt(o.n)}</b> cut${o.n === 1 ? '' : 's'} · MTTR <b>${o.k ? hrs(o.h / o.k) : '–'}</b></div><div class="g3-tm">Site ${esc(x.a.id)} ↔ ${esc(x.b.id)} · ${esc(x.a.dist)}</div>`);
     }
-    if (o.s) return box(`<b>Site ${esc(o.s.id)}</b><span>${esc(o.s.dist)} · ${esc(o.s.grid)} · ${esc(o.s.sub)}</span><div>${perLabel()}: <b>${fmt(o.cp)}</b> complaints</div><div>Availability <b style="color:${avScale(o.avl == null ? 99 : o.avl)}">${o.avl == null ? '–' : f2(o.avl) + '%'}</b> · LS <b>${o.ls == null ? '–' : f2(o.ls)} h</b></div>`);
+    const kv = (l, v) => `<div class="g3-kv"><span>${l}</span><b>${v}</b></div>`;
+    const rows = o => kv('Complaints', fmt(o.cp)) + kv('Fiber cuts on its links', fmt(o.fc)) + kv('Repeated fiber cuts', fmt(o.rfc))
+      + kv('Outage hrs', o.out == null ? '–' : hrs(o.out)) + kv('MTTR', o.mtr == null ? '–' : hrs(o.mtr));
+    if (o.s) return box(`<b>Site ${esc(o.s.id)}</b><span>${esc(o.s.dist)} · ${esc(o.s.grid)} · ${esc(o.s.sub)} · ${perLabel()}</span>${rows(o)}<div>Availability <b style="color:${avScale(o.avl == null ? 99 : o.avl)}">${o.avl == null ? '–' : f2(o.avl) + '%'}</b> · LS <b>${o.ls == null ? '–' : f2(o.ls)} h</b></div>`);
     if (o.points || o.count != null) {
       const pts = (o.points || []).map(p => p.source || p);
-      const cp = sum(pts.map(p => p.cp)), av = mean(pts.map(p => p.avl));
-      return box(`<b>${fmt(o.count || pts.length)} sites</b><span>${esc([...new Set(pts.map(p => p.s && p.s.dist))].slice(0, 3).join(', '))}</span><div>${perLabel()}: <b>${fmt(cp)}</b> complaints</div><div>Avg availability <b>${av == null ? '–' : f2(av) + '%'}</b></div>`);
+      const t = k => sum(pts.map(p => p[k])), av = mean(pts.map(p => p.avl));
+      const F = fiber([...new Set(pts.flatMap(p => (p.s ? p.s.secs : [])))]);
+      const agg = { cp: t('cp'), fc: F.cuts, rfc: F.rep, out: pts.some(p => p.out != null) ? t('out') : null, mtr: F.mtr };
+      return box(`<b>${fmt(o.count || pts.length)} sites</b><span>${esc([...new Set(pts.map(p => p.s && p.s.dist))].slice(0, 3).join(', '))} · ${perLabel()}</span>${rows(agg)}<div>Avg availability <b>${av == null ? '–' : f2(av) + '%'}</b></div>`);
     }
     return null;
+  }
+
+  /* fiber totals over a list of sections, for the period and the type filter: each cut counted once */
+  function fiber(secs, only) {
+    const A = secs.map(a => { const p = part(a, only); return p && { a, n: per(p.n, sum), h: per(p.h, sum), k: per(p.k, sum) }; }).filter(x => x && x.n > 0);
+    const R = A.filter(x => x.n >= 2), hours = sum(A.map(x => x.h)), kd = sum(A.map(x => x.k));
+    return { A, R, cuts: sum(A.map(x => x.n)), rep: sum(R.map(x => x.n)), hours, kd, mtr: kd ? hours / kd : null };
+  }
+
+  /* map totals, top-right of the map: same period, area and type filter as everything drawn */
+  function totals(v, F, ov, outSum) {
+    const el = document.getElementById('g3-tot'); if (!el) return;
+    const av = mean(v.map(x => x.avl)), ls = mean(v.map(x => x.ls));
+    const row = (l, val, c, k) => (k
+      ? `<button type="button" class="g3-tr2 g3-tg${st.on[k] ? ' on' : ''}" data-l="${k}" title="${st.on[k] ? 'Hide' : 'Show'} on the map"><span><i style="--c:${c}"></i>${l}</span><b>${val}</b></button>`
+      : `<div class="g3-tr2"><span>${c ? `<i style="--c:${c}"></i>` : ''}${l}</span><b>${val}</b></div>`);
+    let miss = '';
+    if (!st.focus && Object.keys(TYPE).every(t => st.types[t] !== false) && GEO.R) {
+      const cutsAll = per(GEO.R.cuts, sum) - sum(GEO.A.map(a => per(a.n, sum)));
+      /* the same unplaced cuts, by type: register count minus the cuts drawn on the map */
+      const byT = GEO.R.cuts_type ? Object.keys(TYPE).map(t => [t, per(GEO.R.cuts_type[t] || [], sum) - fiber(GEO.A, t).cuts]).filter(x => x[1] > 0) : [];
+      const cpAll = per(GEO.R.complaints, sum) - sum(GEO.S.map(s => per(s.cp, sum)));
+      const bits = [cutsAll > 0 ? `${fmt(cutsAll)} cut${cutsAll === 1 ? '' : 's'}${byT.length ? ` (${byT.map(x => `${x[0]} ${fmt(x[1])}`).join(', ')})` : ''}` : '', cpAll > 0 ? `${fmt(cpAll)} complaint${cpAll === 1 ? '' : 's'}` : ''].filter(Boolean);
+      if (bits.length) miss = `<div class="g3-tmiss">No site location: ${bits.join(' · ')}</div>`;
+    }
+    /* header opens / closes the panel; the chips under it show or hide map layers (same switches as the sidebar) */
+    const head = `<button type="button" class="g3-th" data-tot aria-expanded="${st.tot}" title="${st.tot ? 'Hide' : 'Show'} map totals"><b>${st.m === 'all' ? 'Jan–Oct 2026' : GEO.M[st.m] + ' 2026'}</b><span>${esc(st.focus ? st.focus.v : 'Central')}</span>`
+      + `<svg class="g3-chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>`;
+    el.classList.toggle('g3-closed', !st.tot);
+    if (!st.tot) { el.innerHTML = head; return; }
+    const tg = (k, label, cls, c) => `<button type="button" class="g3-lt${st.on[k] ? ' on' : ''}" data-l="${k}" title="Show / hide on the map"><i class="${cls}" style="--c:${c}"></i>${label}</button>`;
+    el.innerHTML = head
+      + `<div class="g3-lts">${tg('dots', 'All sites', 'g3-ld', '#94A3B8')}${tg('labels', 'Top 5 labels', 'g3-ll', '#8B5CF6')}</div>`
+      + row('Sites', fmt(v.length))
+      + row('Complaints', fmt(sum(v.map(x => x.cp))), COL.cp, 'cp')
+      + row('Sites with complaints', fmt(v.filter(x => x.cp > 0).length))
+      + row('Fiber cuts', fmt(F.cuts), COL.fc, 'arcs')
+      + Object.keys(TYPE).map(t => `<button type="button" class="g3-tr2 g3-tg g3-ty${st.types[t] !== false ? ' on' : ''}" data-t="${t}" title="${st.types[t] !== false ? 'Hide' : 'Show'} ${t} cuts">`
+        + `<span><i style="--c:${TYPE[t]}"></i>${t}</span><b>${fmt(fiber(GEO.A, t).cuts)}</b></button>`).join('')
+      + row('Repeated fiber cuts', fmt(F.rep), COL.rfc)
+      + row('Sections cut', fmt(F.A.length))
+      + row('Sites with fiber cuts', fmt(v.filter(x => x.fc > 0).length))
+      + row('Outage hrs (all sites)', ov.length ? hrs(outSum) : '–', COL.out)
+      + row('MTTR', F.mtr == null ? '–' : hrs(F.mtr), COL.mtr)
+      + row('Avg availability', av == null ? '–' : f2(av) + '%')
+      + row('Avg load shedding', ls == null ? '–' : f2(ls) + ' h/day', COL.ls, 'ls')
+      + miss;
   }
 
   /* ---------------------------------------------------------------- side panels + KPIs */
   function side() {
     const P = perLabel(), M = METRIC[st.metric];
     document.getElementById('g3-per').textContent = (st.focus ? st.focus.v + ' · ' : '') + P;
+    /* colour key above the map: complaints vs fiber cuts in "All", the measure's colour for one measure, availability scale for gap / hex */
+    const avKey = false;   /* availability is in the summary panel, not on the map */
+    document.getElementById('g3-lgavsc').hidden = !avKey;
+    const kk = document.getElementById('g3-lgav'); kk.hidden = avKey;
+    const key = (cls, c, l) => `<span><b class="${cls}" style="--c:${c}"></b>${l}</span>`;
+    kk.innerHTML = `<div class="g3-sub">Colour</div><div class="g3-keys">` + (st.metric === 'all'
+      ? key('g3-kdot', COL.cp, 'Complaints') + key(st.mode === 'bubbles' ? 'g3-kring' : 'g3-kdot', COL.fc, 'Fiber cuts') + key('g3-kline', COL.fc, 'Fiber cut link') + key('g3-kheat', COL.ls, 'Load shedding')
+      : key('g3-kdot', COL[st.metric] || COL.cp, esc(M.n))) + '</div>';
     document.getElementById('g3-hlab').textContent = (st.mode === 'bubbles' ? 'Size · ' : 'Height · ') + M.short;
     const pr = document.querySelector('.g3-prism'); if (pr) pr.classList.toggle('g3-bub', st.mode === 'bubbles');
     const mark = (sel, attr, val) => document.querySelectorAll(sel).forEach(b => b.classList.toggle('on', b.dataset[attr] === String(val)));
@@ -277,23 +426,54 @@
 
     const v = siteVals().filter(x => x.f);
     const hot = v.filter(x => x.val > 0).sort((a, b) => b.val - a.val).slice(0, 8);
-    document.getElementById('g3-hotm').textContent = M.n;
-    document.getElementById('g3-hot').innerHTML = hot.map(x => `<li data-id="${esc(x.s.id)}"><b>${esc(x.s.id)}</b><span>${esc(x.s.dist)}</span><em>${M.f(x.val)}</em><i style="--c:${avScale(x.avl == null ? 99 : x.avl)}">${x.avl == null ? '–' : f1(x.avl) + '%'}</i></li>`).join('')
+    document.getElementById('g3-hotm').textContent = st.metric === 'all' ? 'complaints + fiber cuts' : st.metric === 'mtr' ? 'MTTR' : st.metric === 'out' ? 'outage hrs' : M.n.toLowerCase();
+    document.getElementById('g3-hot').innerHTML = hot.map(x => `<li data-id="${esc(x.s.id)}" title="Click to zoom to this site"><b>Site ${esc(x.s.id)} <small>${esc(place(x.s))}</small></b><em>${st.metric === 'gap' ? f2(x.val) + '% gap' : SAY[st.metric](x.val)}</em><span>${esc(lineA(x))}</span><span>${esc(lineB(x))}</span></li>`).join('')
       || '<li class="g3-none">No values in this period</li>';
 
-    const A = GEO.A.filter(a => !st.focus || inFocus(a.a) || inFocus(a.b));
-    const cuts = sum(A.map(a => per(a.n, sum))), cps = sum(v.map(x => x.cp));
-    const low = v.filter(x => x.avl != null && x.avl < 97.5).length;
+    /* fiber KPIs count each cut once (per section), not once per end site */
+    const F = fiber(GEO.A), A = F.A, cuts = F.cuts, hours = F.hours, rep = F.R, cps = sum(v.map(x => x.cp));
+    const hotArc = rep.slice().sort((a, b) => b.n - a.n)[0];
+    const ov = v.filter(x => x.out != null), outSum = sum(ov.map(x => x.out));
+    totals(v, F, ov, outSum);
     const by = st.focus ? 'grid' : 'sub';
     const grp = d3.rollups(v.filter(x => x.avl != null), r => d3.mean(r, x => x.avl), x => x.s[by]).sort((a, b) => a[1] - b[1]);
-    const hotArc = A.map(a => ({ a, n: per(a.n, sum) })).sort((a, b) => b.n - a.n)[0];
     const where = st.focus ? st.focus.v.toUpperCase() : 'CENTRAL';
+    const PM = st.m === 'all' ? 'JAN–OCT' : GEO.M[st.m].toUpperCase();
+    /* line plot in every card: the same measure, month by month (Jan..Oct), for the same area and type filter */
+    const S0 = GEO.S.filter(inFocus);
+    const monthly = fn => { const keep = st.m; const out = GEO.M.map((_, i) => { st.m = i; return fn(i); }); st.m = keep; return out; };
+    const fm = monthly(() => fiber(GEO.A));
+    const low = grp.length ? grp[0][0] : null;
+    const spark = (arr, name, color, f) => ({ spark: arr, sparkLabels: GEO.M, sparkName: name, sparkColor: color, sparkFmt: f });
+    /* same intent as the Insights cards: "<name> Oct-26", the month's value, Q3 (Jul–Sep) average under it, badge = Q3 -> month */
+    const one = st.m !== 'all', PL = one ? `${GEO.M[st.m]}-26` : 'Jan–Oct 26';
+    const q3 = a => mean((a || []).slice(6, 9));
+    const jo = a => mean((a || []).slice(0, 10));   /* line under each number: Jan–Oct 2026 monthly average */
+    const badge = (q, now, lo, dg) => {
+      if (!one || q == null || now == null || !q) return '';
+      const p = (now - q) / Math.abs(q) * 100, up = p >= 0, good = lo ? !up : up;
+      return `<div class="k-dl" title="Q3: Jul–Sep 26 average vs ${PL}"><span class="${Math.abs(p) < 0.005 ? '' : good ? 'g' : 'b'}"><i>Q3</i>${up ? '▲' : '▼'} ${Math.abs(p).toFixed(dg || 1)}%</span></div>`;
+    };
+    const sCp = monthly(i => sum(S0.map(s => s.cp[i]))), sFc = fm.map(x => x.cuts), sRf = fm.map(x => x.rep);
+    const sOut = monthly(i => sum(S0.map(s => outH(s.avl[i], i) || 0)));
+    /* MTTR: monthly series, and Q3 as total restore hours / cuts with a Duration over Jul–Sep (not an average of three averages) */
+    const sMt = fm.map(x => x.mtr), qK = sum(fm.slice(6, 9).map(x => x.kd)), qMt = qK ? sum(fm.slice(6, 9).map(x => x.hours)) / qK : null;
+    const yK = sum(fm.slice(0, 10).map(x => x.kd)), yMt = yK ? sum(fm.slice(0, 10).map(x => x.hours)) / yK : null;   /* Jan–Oct MTTR, same method */
+    const sLow = low ? monthly(i => mean(S0.filter(s => s[by] === low).map(s => s.avl[i]))) : null;
+    const lowNow = low ? grp[0][1] : null;
     CC.kpis([
-      { v: fmt(cps), l: `COMPLAINTS · ${where} · ${P.toUpperCase()}`, sub: `${fmt(v.filter(x => x.cp > 0).length)} of ${fmt(v.length)} sites`, tone: 't-rose' },
-      { v: fmt(cuts), l: 'FIBER CUTS ON MAP', sub: `${fmt(A.filter(a => per(a.n, sum) > 0).length)} sections cut`, tone: 't-coral' },
-      { v: fmt(low), l: 'SITES BELOW 97.5% AVAILABILITY', sub: v.length ? `${f1(low / v.length * 100)}% of sites` : '', tone: 't-gold' },
-      { v: grp.length ? esc(grp[0][0]) : '–', l: `LOWEST AVAILABILITY · ${by === 'sub' ? 'SUB-REGION' : 'GRID'}`, sub: grp.length ? `${f2(grp[0][1])}% site average` : '', tone: 't-blue' },
-      { v: hotArc && hotArc.n ? fmt(hotArc.n) : '–', l: 'MOST CUT FIBER SECTION', sub: hotArc && hotArc.n ? esc(hotArc.a.sec.slice(0, 44)) : '', tone: 't-coral' },
+      { v: fmt(cps), l: `Customer Complaints ${PL}`, sub: `Jan–Oct ${fmt(Math.round(jo(sCp)))}`, tone: 't-blue',
+        delta: badge(q3(sCp), cps, 1), ...spark(sCp, 'Customer complaints', COL.cp, v => fmt(Math.round(v))) },
+      { v: fmt(cuts), l: `Fiber Cuts ${PL}`, sub: `Jan–Oct ${fmt(Math.round(jo(sFc)))}`, tone: 't-red',
+        delta: badge(q3(sFc), cuts, 1), ...spark(sFc, 'Fiber cuts', COL.fc, v => fmt(Math.round(v))) },
+      { v: fmt(sum(rep.map(x => x.n))), l: `Repeated Fiber Cuts ${PL}`, sub: `Jan–Oct ${fmt(Math.round(jo(sRf)))}`, tone: 't-violet',
+        delta: badge(q3(sRf), sum(rep.map(x => x.n)), 1), ...spark(sRf, 'Repeated fiber cuts', COL.rfc, v => fmt(Math.round(v))) },
+      { v: fmt(Math.round(outSum)), unit: ' h', l: `Site Outage hrs ${PL}`, sub: `Jan–Oct ${fmt(Math.round(jo(sOut)))} h`, tone: 't-lorange',
+        delta: badge(q3(sOut), outSum, 1), ...spark(sOut, 'Outage hrs', '#F97316', v => fmt(Math.round(v)) + ' h') },
+      { v: F.mtr == null ? '–' : f1(F.mtr), unit: F.mtr == null ? '' : ' h', l: `MTTR (h) ${PL}`, sub: `Jan–Oct ${yMt == null ? '–' : f1(yMt) + ' h'}`, tone: 't-mint',
+        delta: badge(qMt, F.mtr, 1), ...spark(sMt, 'MTTR', COL.mtr, v => f1(v) + ' h') },
+      { v: low ? esc(low) : '–', l: `Lowest Availability · ${by === 'sub' ? 'Sub-region' : 'Grid'} ${PL}`, sub: low ? `Jan–Oct ${f2(jo(sLow))}%` : '', tone: 't-gold',
+        delta: low ? badge(q3(sLow), lowNow, 0, 2) : '', ...(low ? spark(sLow, `Availability · ${low}`, '#CA8A04', v => f2(v) + '%') : {}) },
     ]);
   }
 
@@ -337,6 +517,7 @@
     if (deckgl) { try { deckgl.finalize(); } catch (e) { /* gone */ } deckgl = null; }
     if (st.play) { clearInterval(st.play); st.play = null; }
     CC = C; GEO = GEO || prep(window.GEO3D);
+    if (st.m === 'init') st.m = GEO.M.length - 1;   /* opens on the latest month (Oct) */
     /* large KPI cards only on this tab */
     document.body.classList.add('g3-on');
     if (!window.__g3hash) { window.__g3hash = true; window.addEventListener('hashchange', () => { if (location.hash !== '#map3d') document.body.classList.remove('g3-on'); }); }
@@ -380,6 +561,11 @@
     seg('g3-mode', v => { st.mode = v; });
     seg('g3-metric', v => { st.metric = v; });
     seg('g3-min', v => { st.min = +v; });
+    $('g3-tot').onclick = e => {
+      if (e.target.closest('[data-tot]')) { st.tot = !st.tot; side(); return; }
+      const ty = e.target.closest('[data-t]'); if (ty) { st.types[ty.dataset.t] = st.types[ty.dataset.t] === false; redraw(); return; }
+      const b = e.target.closest('[data-l]'); if (b) { st.on[b.dataset.l] = !st.on[b.dataset.l]; redraw(); }
+    };
     $('g3-layers').onclick = e => { const b = e.target.closest('[data-l]'); if (!b) return; st.on[b.dataset.l] = !st.on[b.dataset.l]; redraw(); };
     $('g3-type').onclick = e => { const b = e.target.closest('[data-t]'); if (!b) return; st.types[b.dataset.t] = st.types[b.dataset.t] === false; redraw(); };
     $('g3-fly').onclick = e => { const b = e.target.closest('[data-s]'); if (!b) return; if (!b.dataset.s) return clearFocus(); setFocus(b.dataset.s); };

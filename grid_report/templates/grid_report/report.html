@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Grid Excellence Dashboard</title>
-{% include "site/_art.html" %}<script src="{% static 'site/js/theme.js' %}"></script>
+{% include "site/_art.html" %}<script src="{% static 'site/js/theme.js' %}?v=3"></script>
 <style>
 
 html{zoom:.90}
@@ -244,10 +244,39 @@ body{background-image:
 .hero .card{background:linear-gradient(180deg,color-mix(in srgb,var(--cc) 9%,var(--surface)) 0%,var(--surface) 44%)}
 /* top bar on cards removed */
 .card::before,.kpi::before{content:none;display:none}
+/* regional ranking vs scoring + score by component (Overview) */
+.rg-wrap{display:grid;grid-template-columns:minmax(0,1fr) 190px;gap:16px;align-items:center}
+.rg-rows{display:flex;flex-direction:column;gap:10px}
+.rg-row{display:grid;grid-template-columns:26px 82px minmax(0,1fr);align-items:center;gap:8px}
+.rg-rk{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;color:#fff;font:800 12px var(--font)}
+.rg-nm{font:700 13px var(--font);color:var(--fg)}
+.rg-bar{position:relative;height:26px;border-radius:6px;background:color-mix(in srgb,var(--line) 70%,transparent);overflow:hidden}
+.rg-bar i{position:absolute;inset:0 auto 0 0;border-radius:6px;background:linear-gradient(90deg,#3B6FD8,#5FB04B);display:flex;align-items:center;justify-content:flex-end}
+.rg-bar b{padding-right:10px;color:#fff;font:800 14px var(--font);text-shadow:0 1px 2px rgba(0,0,0,.25);white-space:nowrap}
+.rg-side{display:flex;flex-direction:column;align-items:center;gap:10px}
+.rg-side h3{margin:0;font:700 13px var(--font);color:var(--fg)}
+.rg-ring{position:relative;width:150px;height:150px}.rg-ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.rg-ring span{position:absolute;inset:0;display:grid;place-items:center;font:800 30px var(--font);color:#1F6FBF}
+.rg-dq{font:600 12.5px var(--font);color:var(--muted)}.rg-dq b{font-size:16px;color:#1F6FBF;margin-right:4px}
+.rg-tblwrap{overflow-x:auto}
+.rg-tbl{width:100%;border-collapse:separate;border-spacing:6px 6px}
+.rg-tbl th{font:700 12px var(--font);color:#fff;padding:8px 6px;border-radius:6px;text-align:center;white-space:nowrap}
+.rg-tbl th small{display:block;font-weight:600;opacity:.9}
+.rg-tbl th.sr{background:#5B6475;text-align:left}
+.rg-tbl td{padding:4px 6px}
+.rg-tbl td.sr{font:700 13px var(--font);color:var(--fg);background:color-mix(in srgb,var(--line) 70%,transparent);border-radius:6px;padding:8px 10px;white-space:nowrap}
+.rg-c{display:grid;grid-template-columns:36px minmax(40px,1fr);align-items:center;gap:8px}
+.rg-c b{font:800 13.5px var(--font);text-align:right}
+.rg-c i{display:block;height:10px;border-radius:999px;background:color-mix(in srgb,var(--line) 70%,transparent);position:relative;overflow:hidden}
+.rg-c i s{position:absolute;inset:0 auto 0 0;border-radius:999px}
+@media (max-width:900px){.rg-wrap{grid-template-columns:1fr}}
 </style>
 
 
 <link rel="stylesheet" href="{% static 'grid_report/css/grid-theme.css' %}?v=3">
+<link rel="stylesheet" href="{% static 'grid_report/css/grid_cards.css' %}?v=8">
+<link rel="stylesheet" href="{% static 'site/css/white.css' %}?v=6">
+<link rel="stylesheet" href="{% static 'site/css/fit.css' %}?v=12"><script src="{% static 'site/js/fit.js' %}?v=9"></script>
 </head>
 <body>
 <div class="bar"><div class="in">
@@ -261,6 +290,7 @@ body{background-image:
     </div>
     <div class="tools">
       <a class="iconbtn" data-nav href="{% url 'dashboards' %}" style="text-decoration:none" title="RCTO Central dashboards"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V11M12 21V4M19 21v-7"/></svg>RCTO</a>
+      <a class="iconbtn" data-nav href="{% url 'cross_analysis:index' %}" style="text-decoration:none" title="Cross Analysis"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="12" r="5.5"/><circle cx="15" cy="12" r="5.5"/></svg>Cross</a>
       <a class="iconbtn" data-nav href="{% url 'chat_agent:chat' %}" style="text-decoration:none" title="Zee Chatbot"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6.5A2.5 2.5 0 0 1 6.5 4h11A2.5 2.5 0 0 1 20 6.5v8a2.5 2.5 0 0 1-2.5 2.5H10l-4 3.5V17h0A2.5 2.5 0 0 1 4 14.5z"/></svg></a>
       <a class="iconbtn" data-nav href="{% url 'grid_report:analysis' %}" style="text-decoration:none" title="Cross-metric analysis dashboard"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/></svg>Analysis</a>
       <button class="iconbtn" id="fsBtn" type="button" aria-label="Fullscreen"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3M16 3h3a2 2 0 0 1 2 2v3M8 21H5a2 2 0 0 1-2-2v-3M16 21h3a2 2 0 0 0 2-2v-3"/></svg></button>
@@ -276,26 +306,30 @@ body{background-image:
   <section class="panel" id="p-overview">
     <div class="card" id="q3Card"><h2 class="q3h"><span class="q3t">Q3 AVG vs {{ report_data.meta.now|default:"Oct"|upper }} Score <small style="font-weight:600;color:var(--muted);font-size:12px;letter-spacing:.3px">· Quadrant view</small></span><span class="q3mid"><b id="q3Cnt">15</b> Grid having uplifted through strategic intervention</span><em id="q3Note"></em></h2>
       <div id="chQ3"></div></div>
+    <div class="grid12">
+      <div class="card c5"><h2>Regional ranking vs scoring <em>out of 108%</em></h2><div id="rgRank" class="rg-wrap"></div></div>
+      <div class="card c7"><h2>Score by component <em>points per sub-region</em></h2><div id="rgComp" class="rg-tblwrap"></div></div>
+    </div>
     <div class="hero">
     <div class="grid12">
-      <div class="card c3"><h2>Central score</h2><div id="chGauge"></div></div>
-      <div class="card c5"><h2>Sub-region score</h2><div id="chRegion"></div></div>
+      <div class="card c3"><h2>Central score <em>{{ report_data.meta.period|default:"Oct-26" }}</em></h2><div id="chGauge"></div></div>
+      <div class="card c5"><h2>Sub-region score <em>Q3 avg vs Oct</em></h2><div id="chRegion"></div></div>
       <div class="card c4"><div class="duo"><div><h3>Movement</h3><div id="chMove"></div></div><div><h3>Score band</h3><div id="chBand"></div></div></div></div>
     </div>
     <div class="grid12">
-      <div class="card c3 half"><h2>Top 5 <em>rank &amp; score</em></h2><div id="chTop5Rank"></div></div>
-      <div class="card c3 half"><h2>Needs attention <em>rank &amp; score</em></h2><div id="chLow5Rank"></div></div>
-      <div class="card c6"><h2>Cell availability trend</h2><div id="chAvl"></div></div>
+      <div class="card c3 half"><h2>Top 5 <em>rank &amp; score · {{ report_data.meta.period|default:"Oct-26" }}</em></h2><div id="chTop5Rank"></div></div>
+      <div class="card c3 half"><h2>Needs attention <em>rank &amp; score · {{ report_data.meta.period|default:"Oct-26" }}</em></h2><div id="chLow5Rank"></div></div>
+      <div class="card c6"><h2>Cell availability trend <em>Jan–Oct 2026</em></h2><div id="chAvl"></div></div>
     </div>
     </div>
     <div class="grid12">
-      <div class="card c6"><h2>Fuel: YTD baseline vs Oct <em>target {{ report_data.meta.targets.fuel|floatformat:"0g"|default:"182" }}</em> <em id="feNote"></em></h2><div id="chFuelYtd"></div></div>
-      <div class="card c6"><h2>Electricity (Units): YTD baseline vs Oct <em>target {{ report_data.meta.targets.units|floatformat:"0g"|default:"3,425" }}</em></h2><div id="chElecYtd"></div></div>
+      <div class="card c6"><h2>Fuel: Q3 baseline vs Oct <em>target {{ report_data.meta.targets.fuel|floatformat:"0g"|default:"182" }}</em> <em id="feNote"></em></h2><div id="chFuelYtd"></div></div>
+      <div class="card c6"><h2>Electricity (Units): Q3 baseline vs Oct <em>target {{ report_data.meta.targets.units|floatformat:"0g"|default:"3,425" }}</em></h2><div id="chElecYtd"></div></div>
     </div>
     <div class="card"><h2>Grid ranking <em id="rankN"></em></h2><div class="wall" id="chRankWall"></div></div>
     <div class="grid12">
-      <div class="card c6"><h2>Fuel trend, month on month <em>target {{ report_data.meta.targets.fuel|floatformat:"0g"|default:"182" }}</em></h2><div id="chFuelTrend"></div></div>
-      <div class="card c6"><h2>Electricity (Units) trend, month on month <em>target {{ report_data.meta.targets.units|floatformat:"0g"|default:"3,425" }}</em></h2><div id="chElecTrend"></div></div>
+      <div class="card c6"><h2>Fuel trend, month on month <em>Jan–Oct 2026</em> <em>target {{ report_data.meta.targets.fuel|floatformat:"0g"|default:"182" }}</em></h2><div id="chFuelTrend"></div></div>
+      <div class="card c6"><h2>Electricity (Units) trend, month on month <em>Jan–Oct 2026</em> <em>target {{ report_data.meta.targets.units|floatformat:"0g"|default:"3,425" }}</em></h2><div id="chElecTrend"></div></div>
     </div>
     <div class="grid12">
       <div class="card c6"><h2>Sites by data volume · 50 GB <em id="bN50"></em></h2><div id="chBand50"></div></div>
@@ -311,10 +345,17 @@ body{background-image:
         .cmap-kpi span{font-size:11px;color:var(--faint);text-transform:uppercase;letter-spacing:.06em;font-weight:700}
         .cmap-wrap{position:relative}
         .cmap-wrap svg{width:100%;height:auto;display:block}
-        .cmap-tip{position:absolute;pointer-events:none;z-index:5;display:none;min-width:170px;padding:8px 11px;border-radius:10px;font-size:12px;line-height:1.5;background:var(--surface,#fff);color:var(--fg);border:1px solid var(--line);box-shadow:0 6px 22px rgba(0,0,0,.18)}
+        /* hover card: see-through, so the map under it stays visible */
+        .cmap-tip{position:absolute;pointer-events:none;z-index:5;display:none;min-width:170px;padding:8px 11px;border-radius:10px;font-size:12px;line-height:1.5;background:color-mix(in srgb,var(--surface,#fff) 34%,transparent);-webkit-backdrop-filter:blur(1px);backdrop-filter:blur(1px);text-shadow:0 0 4px var(--surface,#fff),0 0 2px var(--surface,#fff),0 0 1px var(--surface,#fff);font-weight:600;color:var(--fg);border:1px solid var(--line);box-shadow:0 4px 14px rgba(0,0,0,.10)}
         .cmap-tip b{font-size:13px}
         .cmap-leg{display:flex;flex-wrap:wrap;gap:14px;font-size:11.5px;color:var(--muted);margin-top:6px;align-items:center}
         .cmap-leg i{display:inline-block;border-radius:50%;vertical-align:middle;margin-right:5px}
+        /* legend toggles: each item hides / shows one layer of the map */
+        .cmap-leg .cgl{display:inline-flex;align-items:center;border:1px solid var(--line);background:var(--surface);color:var(--fg);border-radius:999px;padding:3px 10px;font:inherit;font-size:11.5px;cursor:pointer;transition:opacity .15s}
+        .cmap-leg .cgl:hover{border-color:var(--accent)}
+        .cmap-leg .cgl.off{opacity:.45;text-decoration:line-through;background:transparent}
+        .cmap-leg .cmap-note{font-size:11px;color:var(--faint)}
+        .cmap-wrap.h-bub .cm-bub,.cmap-wrap.h-rep .cm-rep,.cmap-wrap.h-pts .cm-pts,.cmap-wrap.h-lab .cm-lab{display:none}
         .cmap-list{display:flex;flex-direction:column;gap:7px}
         .cmap-row{display:grid;grid-template-columns:118px minmax(0,1fr) 92px;gap:8px;align-items:center;font-size:12.5px;cursor:default}
         .cmap-row .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
@@ -333,7 +374,7 @@ body{background-image:
       <div class="cmap-kpis" id="cmapKpis"></div>
       <div class="cmap">
         <div><div class="cmap-wrap" id="cmapWrap"></div>
-          <div class="cmap-leg"><span><i style="width:12px;height:12px;background:var(--accent);opacity:.55"></i>Oct complaints (bubble size)</span><span><i style="width:9px;height:9px;background:var(--crit)"></i>Repeat sites &gt;5 complaints (red dot)</span><span><i style="width:5px;height:5px;background:var(--faint);opacity:.6"></i>All sites</span></div></div>
+          <div class="cmap-leg" id="cmapLeg"><button type="button" class="cgl" data-k="bub" title="Click to hide / show"><i style="width:12px;height:12px;background:var(--accent);opacity:.55"></i>Oct complaints (bubble size)</button><button type="button" class="cgl" data-k="rep" title="Click to hide / show"><i style="width:9px;height:9px;background:var(--crit)"></i>Repeat sites &gt;5 complaints (red dot)</button><button type="button" class="cgl" data-k="pts" title="Click to hide / show"><i style="width:5px;height:5px;background:var(--faint);opacity:.6"></i>All sites</button><button type="button" class="cgl" data-k="lab" title="Click to hide / show"><i style="width:12px;height:2px;border-radius:0;background:var(--fg)"></i>District names</button><span class="cmap-note">click an item to hide / show</span></div></div>
         <div><div class="cmap-h">Top districts by Oct complaints</div><div class="cmap-list" id="cmapList"></div>
           <div id="cmapFcBox" style="margin-top:18px"><div class="cmap-h">Top districts by Oct fiber cuts</div><div class="cmap-list" id="cmapFcList"></div></div></div>
       </div>
@@ -341,13 +382,88 @@ body{background-image:
   </section>
 
   <section class="panel" id="p-grids" hidden>
-    <div class="card"><h2>Grid wall <em id="wallN"></em></h2><div class="wall" id="wall"></div></div>
+    <div class="card"><h2>Grid wall <em>Q3 avg vs Oct</em> <em id="wallN"></em></h2><div class="wall" id="wall"></div></div>
     <div class="grid12">
-      <div class="card c7"><h2>Score vs availability</h2><div id="chBub"></div></div>
-      <div class="card c5"><h2>Biggest movers</h2><div id="chMovers"></div></div>
+      <div class="card c7"><h2>Score vs availability <em>{{ report_data.meta.period|default:"Oct-26" }}</em></h2><div id="chBub"></div></div>
+      <div class="card c5"><h2>Biggest movers · grid score <em>Q3 avg → {{ report_data.meta.period|default:"Oct-26" }}, points</em></h2><div id="chMovers"></div></div>
     </div>
-    <div class="card"><h2>KPI heatmap <span class="legend"><span><i class="sw" style="background:var(--good)"></i>5</span><span><i class="sw" style="background:color-mix(in srgb,var(--good) 40%,var(--surface))"></i>4+</span><span><i class="sw" style="background:var(--warn)"></i>2.5+</span><span><i class="sw" style="background:var(--crit)"></i>&lt;2.5</span></span></h2><div class="tablewrap scroll"><table class="heat" id="heat"></table></div></div>
-    <div class="card"><h2>Scorecard <em id="rowCount"></em></h2><div class="tablewrap scroll"><table id="tbl"><thead></thead><tbody></tbody></table></div></div>
+    <div class="card"><h2>KPI heatmap <em>{{ report_data.meta.period|default:"Oct-26" }}</em> <span class="legend"><span><i class="sw" style="background:var(--good)"></i>5</span><span><i class="sw" style="background:color-mix(in srgb,var(--good) 40%,var(--surface))"></i>4+</span><span><i class="sw" style="background:var(--warn)"></i>2.5+</span><span><i class="sw" style="background:var(--crit)"></i>&lt;2.5</span></span></h2><div class="tablewrap scroll"><table class="heat" id="heat"></table></div></div>
+    <div class="card"><h2>Scorecard <em>{{ report_data.meta.period|default:"Oct-26" }} · vs Q3 avg</em> <em id="rowCount"></em></h2><div class="tablewrap scroll"><table id="tbl"><thead></thead><tbody></tbody></table></div></div>
+    <div class="card" id="gmapCard"><h2>Grid score map <em>{{ report_data.meta.period|default:"Oct-26" }} · Q3 avg → Oct</em> <em id="gmapN"></em></h2>
+      <style>
+        .gmap{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:22px;align-items:start}
+        @media (max-width:1000px){.gmap{grid-template-columns:1fr}}
+        .gmap-bar{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;margin:0 0 10px}
+        .gmap-seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;padding:3px;gap:2px}
+        .gmap-seg button{border:0;background:none;padding:5px 12px;border-radius:999px;font:600 12px var(--sans,inherit);color:var(--muted);cursor:pointer}
+        .gmap-seg button[aria-pressed="true"]{background:var(--fg);color:var(--surface,#fff)}
+        .gmap-lay{display:flex;flex-wrap:wrap;gap:12px;font-size:12px;color:var(--muted)}
+        .gmap-lay label{display:inline-flex;align-items:center;gap:5px;cursor:pointer}
+        .gmap-glab{font-size:10.5px;text-transform:uppercase;letter-spacing:.08em;color:var(--faint);font-weight:700}
+        .gmap-wrap{position:relative;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--surface,#fff)}
+        .gmap-wrap svg{width:100%;height:auto;display:block;touch-action:none;cursor:grab}
+        .gmap-wrap svg.drag{cursor:grabbing}
+        .gmap-wrap .gm-g{cursor:pointer}
+        .gmap-wrap .gm-g path.ar{transition:fill-opacity .15s}
+        .gmap-wrap .gm-g:hover path.ar{fill-opacity:.85}
+        .gmap-wrap .gm-r{transition:stroke-width .15s,opacity .15s}
+        .gmap-wrap .gm-r.hi{stroke-width:5px}
+        .gmap-zoom{position:absolute;right:10px;top:10px;display:flex;flex-direction:column;gap:4px;z-index:4}
+        .gmap-zoom button{width:30px;height:30px;border-radius:8px;border:1px solid var(--line);background:var(--surface,#fff);color:var(--fg);font:700 15px/1 var(--sans,inherit);cursor:pointer}
+        .gmap-zoom button:hover{border-color:var(--accent);color:var(--accent)}
+        .gmap-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:16px}
+        .gmap-kpi{border:1px solid var(--line);border-radius:12px;padding:9px 12px;position:relative;overflow:hidden}
+        .gmap-kpi::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--c)}
+        .gmap-kpi b{display:block;font-size:22px;line-height:1.15;color:var(--fg)}
+        .gmap-kpi b small{font-size:11.5px;color:var(--muted);font-weight:600;margin-left:3px}
+        .gmap-kpi span{font-size:10.5px;color:var(--faint);text-transform:uppercase;letter-spacing:.06em;font-weight:700}
+        .gmap-h{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--faint);font-weight:700;margin:2px 0 8px}
+        .gmap-rt{width:100%;border-collapse:collapse;font-size:12.5px;margin-bottom:18px}
+        .gmap-rt th{font-size:10.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--faint);font-weight:700;text-align:right;padding:4px 6px;border-bottom:1px solid var(--line)}
+        .gmap-rt th:first-child{text-align:left}
+        .gmap-rt td{padding:7px 6px;border-bottom:1px solid var(--line);text-align:right;font-family:var(--mono);font-size:12px;white-space:nowrap}
+        .gmap-rt td:first-child{text-align:left;font-family:inherit;font-weight:700;font-size:12.5px}
+        .gmap-rt tr.rw{cursor:pointer}
+        .gmap-rt tr.rw:hover td,.gmap-rt tr.rw.on td{background:color-mix(in srgb,var(--rc) 9%,transparent)}
+        .gmap-rt .sw{display:inline-block;width:12px;height:12px;border-radius:3px;border:2px solid var(--rc);background:color-mix(in srgb,var(--rc) 22%,transparent);vertical-align:-2px;margin-right:7px}
+        .gmap-row{display:grid;grid-template-columns:58px 70px minmax(0,1fr) 108px;gap:8px;align-items:center;font-size:12.5px;padding:6px 0;border-bottom:1px solid var(--line);cursor:pointer}
+        .gmap-row:last-child{border-bottom:0}
+        .gmap-row:hover b{color:var(--accent)}
+        .gmap-row .rg{color:var(--muted);font-size:11.5px}
+        .gmap-row .bar{height:8px;border-radius:5px;background:var(--line);position:relative;overflow:hidden}
+        .gmap-row .bar i{position:absolute;left:0;top:0;bottom:0;border-radius:5px}
+        .gmap-row .v{text-align:right;font-family:var(--mono);font-size:11.5px;color:var(--muted);white-space:nowrap}
+        .gmap-row .v b{color:var(--fg)}
+        .gmap-leg{display:flex;flex-wrap:wrap;gap:8px 14px;font-size:11.5px;color:var(--muted);margin-top:8px;align-items:center}
+        .gmap-leg i{display:inline-block;width:11px;height:11px;border-radius:3px;vertical-align:middle;margin-right:5px}
+        .gmap-leg i.ln{height:0;width:16px;border-radius:0;border-top:3px solid;vertical-align:middle}
+        .gmap-leg .gl{display:inline-flex;align-items:center;gap:0;border:1px solid var(--line);background:var(--surface);color:var(--fg);border-radius:999px;padding:3px 10px;font:inherit;font-size:11.5px;cursor:pointer;transition:opacity .15s,background .15s}
+        .gmap-leg .gl b{margin-left:5px;font-family:var(--mono);font-weight:700;color:var(--muted)}
+        .gmap-leg .gl:hover{border-color:var(--accent)}
+        .gmap-leg .gl.off{opacity:.45;text-decoration:line-through;background:transparent}
+        .lsbk-sub{margin:-4px 0 2px;font-size:12px;color:var(--muted)}
+        /* LS x backup charts: small see-through hover box, so the lines under it stay visible */
+        #chLsBk .apexcharts-tooltip, #chLsBkDrop .apexcharts-tooltip{background:color-mix(in srgb,var(--surface,#fff) 45%,transparent)!important;-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px);border:1px solid color-mix(in srgb,var(--line) 70%,transparent)!important;box-shadow:0 3px 10px rgba(0,0,0,.08)!important;font-size:11px!important}
+        #chLsBk .apexcharts-tooltip-title, #chLsBkDrop .apexcharts-tooltip-title{background:transparent!important;border-bottom:1px solid color-mix(in srgb,var(--line) 60%,transparent)!important;padding:3px 8px!important;margin-bottom:2px!important;font-size:11px!important;font-weight:800}
+        #chLsBk .apexcharts-tooltip-series-group, #chLsBkDrop .apexcharts-tooltip-series-group{padding:0 8px!important}
+        #chLsBk .apexcharts-tooltip-y-group, #chLsBkDrop .apexcharts-tooltip-y-group{padding:1px 0!important}
+        #chLsBk .apexcharts-tooltip-text, #chLsBkDrop .apexcharts-tooltip-text{font-size:11px!important;font-weight:700;text-shadow:0 0 3px var(--surface,#fff),0 0 2px var(--surface,#fff)}
+        #chLsBk .apexcharts-tooltip-marker{width:8px;height:8px;margin-right:5px}
+        .gmap-leg .gl.all{border-color:var(--accent);color:var(--accent);font-weight:700}
+      </style>
+      <div class="gmap-bar">
+        <span class="gmap-glab">Colour</span>
+        <span class="gmap-seg" id="gmapMode"><button type="button" data-m="band" aria-pressed="true">Oct score</button><button type="button" data-m="chg" aria-pressed="false">Q3 → Oct change</button><button type="button" data-m="reg" aria-pressed="false">Sub-region</button></span>
+        <span class="gmap-glab">Show</span>
+        <span class="gmap-lay" id="gmapLay"><label><input type="checkbox" data-l="reg" checked>Sub-region borders</label><label><input type="checkbox" data-l="grid" checked>Grid borders</label><label><input type="checkbox" data-l="site" checked>Sites</label><label><input type="checkbox" data-l="lab" checked>Labels</label></span>
+      </div>
+      <div class="gmap">
+        <div><div class="gmap-wrap" id="gmapWrap"></div><div class="gmap-leg" id="gmapLeg"></div></div>
+        <div><div class="gmap-h">Grids by Oct score · {{ report_data.meta.period|default:"Oct-26" }}</div><div class="gmap-kpis" id="gmapKpis"></div>
+          <div class="gmap-h">Sub-regions · {{ report_data.meta.period|default:"Oct-26" }} vs Q3 avg</div><table class="gmap-rt" id="gmapReg"></table>
+          <div class="gmap-h">Lowest grid scores · {{ report_data.meta.period|default:"Oct-26" }}</div><div id="gmapList"></div></div>
+      </div>
+    </div>
   </section>
 
   <section class="panel" id="p-kpis" hidden>
@@ -364,15 +480,19 @@ body{background-image:
   </section>
 
   <section class="panel" id="p-perf" hidden>
-    <div class="card"><h2>Trend by sub-region <span class="grp" id="pmChips"></span></h2><div id="chPerf"></div></div>
+    <div class="card"><h2>Trend by sub-region <em>Jan–Oct 2026 · Q3 vs Oct 2026 highlighted</em> <span class="grp" id="pmChips"></span></h2><div id="chPerf"></div></div>
     <div class="grid12">
-      <div class="card c4"><h2>Revenue growth YoY</h2><div id="chYoy"></div></div>
-      <div class="card c4"><h2>Degradation loss sites</h2><div id="chLossSites"></div></div>
-      <div class="card c4"><h2>Units per site YTD <em>target {{ report_data.meta.targets.units|floatformat:0|default:3425 }}</em></h2><div id="chUnits"></div></div>
+      <div class="card c4"><h2>Revenue / site / month <em>Q3 vs Oct 2026</em></h2><div id="chYoy"></div></div>
+      <div class="card c4"><h2>Degradation loss sites <em>Q3 vs Oct 2026 · sites down &gt;100 from their Q3 avg</em></h2><div id="chLossSites"></div></div>
+      <div class="card c4"><h2>CP Units per site <em>Q3 vs Oct 2026</em> <em>target {{ report_data.meta.targets.units|floatformat:0|default:3425 }}</em></h2><div id="chUnits"></div></div>
     </div>
     <div class="grid12">
-      <div class="card c6"><h2>Fuel per site MTD <em>target {{ report_data.meta.targets.fuel|floatformat:0|default:182 }}</em></h2><div id="chFuel"></div></div>
-      <div class="card c6"><h2>Not-operational &amp; under-used DGs</h2><div id="chDG"></div></div>
+      <div class="card c6"><h2>Fuel per site <em>Q3 vs Oct 2026</em> <em>target {{ report_data.meta.targets.fuel|floatformat:0|default:182 }}</em></h2><div id="chFuel"></div></div>
+      <div class="card c6"><h2>Not-operational &amp; under-used DGs <em>Oct 2026</em></h2><div id="chDG"></div></div>
+    </div>
+    <div class="grid12">
+      <div class="card c8"><h2 id="lsbkH">As load shedding rises, AGM and new Li-ion sites lose the most availability</h2><div id="chLsBk"></div></div>
+      <div class="card c4"><h2>Availability drop, 0–2 h → 6–8 h LS <em>points</em></h2><p class="lsbk-sub" id="lsbkSub"></p><div id="chLsBkDrop"></div></div>
     </div>
   </section>
 
@@ -386,9 +506,15 @@ body{background-image:
 
 {{ report_data|json_script:"report-data" }}
 {{ fe_data|json_script:"fe-data" }}
+{{ y25_data|json_script:"y25-data" }}
+{{ loss_data|json_script:"loss-data" }}
+{{ lsbk_data|json_script:"lsbk-data" }}
 {{ cmap_data|json_script:"cmap-data" }}
 {% include "grid_report/_legend.html" %}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/apexcharts/3.45.1/apexcharts.min.js"></script>
+<script src="{% static 'dashboard/js/d3.min.js' %}"></script>
+<script src="{% static 'site/js/donut.js' %}?v=2"></script>
+<script src="{% static 'grid_report/js/grid_cards.js' %}?v=8"></script>
 <script>window.ApexCharts||document.write('<script src="https://cdn.jsdelivr.net/npm/apexcharts@3.45.1/dist/apexcharts.min.js"><\/script>');</script>
 <script>window.ApexCharts||document.write('<script src="{% static "grid_report/js/apexcharts.min.js" %}"><\/script>');</script>
 <script>
@@ -403,7 +529,14 @@ body{background-image:
 
   const $ = id => document.getElementById(id);
   $('periodLbl').textContent = META.period + ' · ' + META.title.replace(/.*\(/,'').replace(')','');
-  document.querySelectorAll('.lastLbl').forEach(e=>e.textContent=META.last); document.querySelectorAll('.nowLbl').forEach(e=>e.textContent=META.now);
+  /* every comparison on this page is Q3 (Jul–Sep average) vs the latest month (Oct) */
+  const BASE = 'Q3';
+  const Q3I = ['Jul','Aug','Sep'].map(m => M.indexOf(m)).filter(i => i >= 0);
+  const q3of = a => { if (!a) return null; const v = Q3I.map(i => a[i]).filter(x => x != null && !isNaN(x)); return v.length ? v.reduce((x, y) => x + Number(y), 0) / v.length : null; };
+  /* YTD = Jan–Oct 2026 average of the monthly values (card sub-line) */
+  const ytdOf = a => { if (!a) return null; const v = a.filter(x => x != null && !isNaN(x)); return v.length ? v.reduce((x, y) => x + Number(y), 0) / v.length : null; };
+  const lastOf = a => { if (!a) return null; for (let i = a.length - 1; i >= 0; i--) if (a[i] != null && !isNaN(a[i])) return Number(a[i]); return null; };
+  document.querySelectorAll('.lastLbl').forEach(e=>e.textContent=BASE); document.querySelectorAll('.nowLbl').forEach(e=>e.textContent=META.now);
   const nz = v => v==null ? null : Number(v);
   const _FB = {'--accent':'#3987e5','--accent-2':'#7C6CFF','--good':'#0ca30c','--warn':'#fab219','--serious':'#ec835a','--crit':'#d03b3b','--muted':'#93A3C2','--faint':'#62749B','--fg':'#E8EDF8','--surface':'#111A2E','--surface2':'#16213A','--line':'#243352','--band-95':'#0ca30c','--band-90':'#3987e5','--band-80':'#fab219','--band-0':'#d03b3b','--s1':'#3987e5','--s2':'#d95926','--s3':'#199e70','--s4':'#c98500','--s5':'#d55181','--s6':'#008300'};
   const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim() || _FB[n] || '#3987e5';
@@ -439,7 +572,7 @@ body{background-image:
   const bandOf = s => s>=95?'95':s>=90?'90':s>=80?'80':'0';
   const BAND = {'95':{n:'95%+', c:'--band-95'}, '90':{n:'90–95', c:'--band-90'}, '80':{n:'80–90', c:'--band-80'}, '0':{n:'<80', c:'--band-0'}};
   const BANDKEYS = ['95','90','80','0'];
-  const delta = g => g.score - g.last;
+  const delta = g => g.score - (g.q3 != null ? g.q3 : g.last);   /* change vs Q3 average */
   const openIssues = g => sum(KPIS, x=>g[x.k]||0);
   const pill = m => { const o = MOVE[m]||{n:m,i:'•',c:'--muted'}; return '<span class="pill" style="--c:var('+o.c+')"><b>'+o.i+'</b>'+o.n+'</span>'; };
   const isOpen = i => i.status.toLowerCase()!=='resolved';
@@ -509,6 +642,8 @@ body{background-image:
     if (r && r.then) r.then(finish); else finish();
   }
   const noData = id => { const lb = document.getElementById('lg-'+id); if (lb) lb.remove(); if (charts[id]){ try{charts[id].destroy();}catch(e){} delete charts[id]; } const el=$(id); if (el) el.innerHTML = '<div class="empty">No data for this filter</div>'; };
+  /* donuts: same look as the RCTO FOPs donut (site/js/donut.js) */
+  function nd(id, o){ if (charts[id]) { try{ charts[id].destroy(); }catch(e){} delete charts[id]; } const lb = document.getElementById('lg-'+id); if (lb) lb.remove(); const el = $(id); if (!el) return; if (!window.NiceDonut) { el.innerHTML = '<div class="empty">Charts could not load.</div>'; return; } NiceDonut(el, o); }
   const mono = {fontSize:'11px',fontFamily:'Calibri, Carlito, Segoe UI, sans-serif'};
   const line90 = (txt) => ({y:90,borderColor:css('--warn'),strokeDashArray:4,label:{text:txt||'90',position:'left',textAnchor:'start',offsetY:-4,style:{color:'#1a1200',background:css('--warn'),fontSize:'10px',fontWeight:600}}});
   const regColors = () => ['--s1','--s2','--s3','--s4','--s5','--s6'].map(css);
@@ -516,72 +651,59 @@ body{background-image:
   function feSer(k){ try { const FE = JSON.parse(document.getElementById('fe-data').textContent); const o = state.region === 'All' ? FE.Central : FE.regions[state.region]; return o ? o[k] : null; } catch(e){ return null; } }
   function drawKpis(){
     const row = regionRow(), s = sRow(), grids = regionGrids();
-    const n90 = grids.filter(g=>g.score>=90).length, d = s.now - s.last;
+    const n90 = grids.filter(g=>g.score>=90).length, d = s.now - (s.q != null ? s.q : s.last);
     const open = sum(grids, openIssues);
     const topK = KPIS.map(x=>({n:x.a, v:sum(grids,g=>g[x.k]||0)})).sort((a,b)=>b.v-a.v)[0];
-    const tiles = [
-      {c:'--good', l:'Grids ≥ 90%', v:n90+'<small> / '+grids.length+'</small>', s:Math.round(100*n90/grids.length)+'% on target', mini:[100*n90/grids.length, 90]},
-      {c:'--s1', dk:'avl', l:'Cell availability', v:f2(row.avl)+'<small>%</small>', s:'YTD '+f2(row.avl_ytd), sp:'t_avl', fmt:v=>v.toFixed(2)+'%'},
-      {c:'--s4', dk:'ls',lo:1, l:'Load shedding', v:f2(row.ls), s:'YTD '+f2(row.ls_ytd)+' · lower is better', sp:'t_ls', fmt:v=>v.toFixed(2)},
-      {c:'--s6', dk:'fuel',lo:1, l:'Fuel / site · MTD', v:int(row.fuel), s:'YTD '+int(row.fuel_ytd)+' · target '+int(TGT_FUEL)+' · lower is better', sp:'t_fuel', series:feSer('fuel'), fmt:v=>Math.round(v).toLocaleString()},
-      {c:'--accent', dk:'units',lo:1, l:'Electricity (Units) / site', v:int(row.units), s:'YTD '+int(row.units_ytd)+' · target '+int(TGT_UNITS)+' · lower is better', sp:'t_units', series:feSer('units'), fmt:v=>Math.round(v).toLocaleString()},
-      {c:'--s3', dk:'rev', l:'Revenue / site / month · '+M[META.rev_months-1], v:f1(row.rev/1000)+'<small>K</small>', s:'YTD '+f1(row.rev_ytd/1000)+'K', sp:'t_rev', fmt:v=>(v/1000).toFixed(0)+'K'},
-      {c:'--s5', dk:'data', l:'Data GB / site / day', v:int(row.data), s:'YTD '+int(row.data_ytd), sp:'t_data', fmt:v=>v.toFixed(0)},
-      {c:'--s2', dk:'voice', l:'Voice Erl / site / day', v:int(row.voice), s:'YTD '+int(row.voice_ytd), sp:'t_voice', fmt:v=>v.toFixed(0)}
-    ];
-    const KD = (D.kpi_delta || {})[state.region === 'All' ? 'Central' : state.region] || {};
-    const dlt = t => {
-      const o = t.dk && KD[t.dk]; if (!o) return '';
-      const one = (lab, a, b) => {
-        if (a == null || b == null || !a) return '<span><i>' + lab + '</i>–</span>';
-        const p = (b - a) / Math.abs(a) * 100, up = p >= 0, good = t.lo ? !up : up, dg = t.dk === 'avl' ? 2 : 1;
-        return '<span class="' + (Math.abs(p) < 0.005 ? '' : good ? 'g' : 'b') + '"><i>' + lab + '</i>' + (up ? '▲' : '▼') + ' ' + Math.abs(p).toFixed(dg) + '%</span>';
-      };
-      return '<div class="dl" title="MoM: Sep-26 vs Oct-26 · YoY: Oct-25 vs Oct-26">' + one('MoM', o.sep26, o.oct26) + one('YoY', o.oct25, o.oct26) + '</div>';
-    };
-    $('kpis').innerHTML = tiles.map((t,i)=>{
-      let extra = '';
-      if (t.sp && (t.series || row[t.sp])) extra = '<div class="sp" id="sp'+i+'"></div>';
-      else if (t.mini){ extra = '<div class="track mini"><i style="width:'+Math.min(100,t.mini[0])+'%;background:var('+t.c+')"></i>'+(t.mini[1]?'<u style="left:'+t.mini[1]+'%"></u>':'')+'</div>'; }
-      return '<div class="kpi" style="--c:var('+t.c+')">'+dlt(t)+'<div class="lab">'+t.l+'</div><div class="val">'+t.v+'</div><div class="sub">'+t.s+'</div>'+extra+'</div>';
-    }).join('');
-    tiles.forEach((t,i)=>{
-      if (!t.sp || !(t.series || row[t.sp])) return;
-      const col = css(t.c), vals = (t.series || row[t.sp] || []).map(nz); const lastI = vals.reduce((a,v,i)=>v==null?a:i,0);
-      draw('sp'+i,{chart:{type:'area',height:46,sparkline:{enabled:true}},series:[{name:'Month',data:vals}],colors:[col],stroke:{width:2,curve:'smooth'},
-        fill:{type:'solid',opacity:0},xaxis:{categories:M},
-        tooltip:{fixed:{enabled:false},x:{show:true},y:{formatter:t.fmt},marker:{show:false}},
-        markers:{size:0,hover:{size:4}},
-        annotations:{points:[{x:M[lastI],y:vals[lastI],marker:{size:4,fillColor:col,strokeColor:css('--surface'),strokeWidth:2}}]}});
-    });
+    /* the 8 cards are built by grid_cards.js (same builder as the Analysis page) */
+    GridCards.render({ el: $('kpis'), row, grids, KD: (D.kpi_delta || {})[state.region === 'All' ? 'Central' : state.region] || {},
+      sF: feSer('fuel'), sU: feSer('units'), M, META, TGT_FUEL, TGT_UNITS, draw, css,
+      y25: (() => { try { const Y = JSON.parse(document.getElementById('y25-data').textContent); return Y && (state.region === 'All' ? Y.Central : Y.regions[state.region]); } catch (e) { return null; } })() });
   }
 
   /* ---------- overview ---------- */
+  /* Regional ranking vs scoring (out of 108%) and score by component: the workbook's 'Grid Performance Dash' region rows
+     (score and component points) and 'Executive Summ' (Q3 average). Max points: Cell AVL 43, Fuel 5, Under-used DGs 5, Units 5, 3 Basics + TXN 50 */
+  function cRegionalScore(){
+    const hostR = $('rgRank'), hostC = $('rgComp'); if (!hostR || !hostC) return;
+    const subs = REG.slice().sort((a,b) => (a.rank||99) - (b.rank||99) || b.score - a.score);
+    const RK = ['#E8A317','#8A8F99','#C25A1E','#1E3A8A','#1F8FA6','#C0262D'], MAX = 108;
+    const cen = CEN, sc = (S.filter(x => x.region === 'Central')[0] || {}), dq = sc.q ? (cen.score - sc.q) / sc.q * 100 : null;
+    const rows = subs.map((r, i) => `<div class="rg-row"><span class="rg-rk" style="background:${RK[i % RK.length]}">${r.rank || i + 1}</span><span class="rg-nm">${esc(r.name)}</span>`
+      + `<span class="rg-bar" title="${esc(r.name)}: ${f1(r.score)}% of ${MAX}%"><i style="width:${Math.min(100, r.score / MAX * 100).toFixed(1)}%"><b>${f1(r.score)}%</b></i></span></div>`).join('');
+    const C = 2 * Math.PI * 62, fill = Math.min(1, cen.score / MAX);
+    hostR.innerHTML = `<div class="rg-rows">${rows}</div><div class="rg-side"><h3>Central scoring</h3>`
+      + `<div class="rg-ring"><svg viewBox="0 0 150 150"><defs><linearGradient id="rgG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5FB04B"/><stop offset="1" stop-color="#3B8FD8"/></linearGradient></defs>`
+      + `<circle cx="75" cy="75" r="62" fill="none" stroke="var(--line)" stroke-width="16"/><circle cx="75" cy="75" r="62" fill="none" stroke="url(#rgG)" stroke-width="16" stroke-linecap="round" stroke-dasharray="${(C * fill).toFixed(1)} ${C.toFixed(1)}"/></svg>`
+      + `<span>${Math.round(cen.score)}%</span></div>`
+      + (dq == null ? '' : `<div class="rg-dq" title="Central ${f2(cen.score)}% vs Q3 average ${f2(sc.q)}%"><b>${dq >= 0 ? '' : '−'}${Math.round(Math.abs(dq))}%</b>vs Q3 avg</div>`) + `</div>`;
+    const COLS = [['s_avl','Cell AVL',43,'#2F6FE0','#1E3A8A'],['s_fuel','Fuel Efficiency',5,'#22B14C','#15803D'],['s_underu','UnderU DGs',5,'#F28C28','#C2410C'],
+                  ['s_units','Unit Efficiency',5,'#E5304A','#B91C1C'],['s_basics','3 Basics + TXN',50,'#7C4DDB','#4C1D95']];
+    hostC.innerHTML = '<table class="rg-tbl"><thead><tr><th class="sr">Sub Region</th>' + COLS.map(c => `<th style="background:${c[3]}">${c[1]}<small>(${c[2]}%)</small></th>`).join('') + '</tr></thead><tbody>'
+      + subs.map(r => '<tr><td class="sr">' + esc(r.name) + '</td>' + COLS.map(c => { const v = +r[c[0]] || 0;
+          return `<td><div class="rg-c" title="${esc(r.name)} · ${c[1]}: ${f2(v)} of ${c[2]}"><b style="color:${c[4]}">${f1(v)}</b><i><s style="width:${Math.min(100, v / c[2] * 100).toFixed(1)}%;background:${c[3]}"></s></i></div></td>`; }).join('') + '</tr>').join('')
+      + '</tbody></table>';
+  }
   function cGauge(){
     const s = sRow(), v = s.now;
     draw('chGauge',{chart:{type:'radialBar',height:270},series:[Math.min(100,+v.toFixed(1))],colors:[css(BAND[bandOf(v)].c)],
       plotOptions:{radialBar:{startAngle:-120,endAngle:120,hollow:{size:'62%'},track:{background:css('--surface2'),strokeWidth:'100%'},
-        dataLabels:{name:{show:true,offsetY:22,color:css('--muted'),fontSize:'12px',formatter:()=> (state.region==='All'?'Central':state.region)+' · '+META.last+' '+f1(s.last)},
+        dataLabels:{name:{show:true,offsetY:22,color:css('--muted'),fontSize:'12px',formatter:()=> (state.region==='All'?'Central':state.region)+' · '+BASE+' '+f1(s.q)},
           value:{show:true,offsetY:-14,color:css('--fg'),fontSize:'34px',fontWeight:600,fontFamily:'Calibri, Carlito, Segoe UI, sans-serif',formatter:()=>f1(v)+'%'}}}},
       stroke:{lineCap:'round'},labels:['Score'],legend:{show:false}});
   }
   function cRegion(){
     draw('chRegion',{chart:{type:'bar',height:270,events:{dataPointSelection:(e,c,cfg)=>toggle('region',REG[cfg.dataPointIndex].name)}},
-      series:[{name:META.last,data:REG.map(r=>+S.filter(s=>s.region===r.name)[0].last.toFixed(1))},{name:META.now,data:REG.map(r=>+r.score.toFixed(1))}],
+      series:[{name:BASE,data:REG.map(r=>+S.filter(s=>s.region===r.name)[0].q.toFixed(1))},{name:META.now,data:REG.map(r=>+r.score.toFixed(1))}],
       colors:[css('--faint'),css('--accent')],
-      plotOptions:{bar:{columnWidth:'64%',borderRadius:4,dataLabels:{position:'top'}}},stroke:{show:true,width:2,colors:['transparent']},
-      dataLabels:{enabled:true,offsetY:-18,style:{fontSize:'10px',colors:[css('--muted')],fontFamily:'Calibri, Carlito, Segoe UI, sans-serif'},formatter:v=>v==null?'':v.toFixed(1)},
+      /* value written vertically inside each bar */
+      plotOptions:{bar:{columnWidth:'64%',borderRadius:4,dataLabels:{position:'center',orientation:'vertical'}}},stroke:{show:true,width:2,colors:['transparent']},
+      dataLabels:{enabled:true,offsetY:0,style:{fontSize:'11px',fontWeight:700,fontFamily:'Calibri, Carlito, Segoe UI, sans-serif',colors:['#fff']},dropShadow:{enabled:false},formatter:v=>v==null?'':v.toFixed(1)},
       xaxis:{categories:REG.map(r=>r.name.replace('Central-','C-')),axisBorder:{show:false},axisTicks:{show:false}},
-      yaxis:{min:0,max:115,tickAmount:5,labels:{formatter:v=>v==null?'':v.toFixed(0)}},annotations:{yaxis:[line90()]},legend:{show:false}}, 'auto');
+      yaxis:{min:0,max:120,tickAmount:6,labels:{formatter:v=>v==null?'':v.toFixed(0)}},annotations:{yaxis:[line90()]},legend:{show:false}}, 'auto');
   }
   function donut(id, labels, vals, cols, key, keys){
-    draw(id,{chart:{type:'donut',height:230,events:{dataPointSelection:(e,c,cfg)=>toggle(key, keys[ix(id, cfg.dataPointIndex)])}},
-      series:vals,labels:labels,colors:cols,
-      stroke:{width:2,colors:[css('--surface')]},legend:{show:false},
-      dataLabels:{enabled:true,style:{fontSize:'12px',fontFamily:'Calibri, Carlito, Segoe UI, sans-serif',colors:['#fff']},dropShadow:{enabled:false},formatter:(v,o)=>o.w.config.series[o.seriesIndex]||''},
-      plotOptions:{pie:{donut:{size:'62%',labels:{show:true,name:{show:true,fontSize:'11px',color:css('--muted'),offsetY:18},value:{show:true,fontSize:'26px',fontWeight:600,color:css('--fg'),fontFamily:'Calibri, Carlito, Segoe UI, sans-serif',offsetY:-8},
-        total:{show:true,showAlways:true,label:'grids',fontSize:'11px',color:css('--muted'),formatter:w=>w.globals.seriesTotals.reduce((a,b)=>a+b,0)}}}}},
-      tooltip:{y:{formatter:v=>v+' grids'}}}, ptLegend(labels, cols));
+    nd(id, {labels, values:vals, colors:cols, h:200, inside:'pct', minShare:.05, centerLabel:'grids', legend:'bottom', legendLayout:'list',
+      tip:i=>'<b>'+labels[i]+'</b> · '+vals[i]+' grids ('+(vals.reduce((a,b)=>a+b,0)?(100*vals[i]/vals.reduce((a,b)=>a+b,0)).toFixed(1):0)+'%)', onClick:i=>toggle(key, keys[i])});
   }
   function cDonuts(){
     const g = regionGrids();
@@ -619,8 +741,11 @@ body{background-image:
   }
 
   /* Ranked Top 5 & Needs attention charts with explicit Rank + Score */
-  function rankBar(id, list, col, tag){
+  function rankBar(id, list, col, tag, rng){
     if (!list.length) return noData(id);
+    /* x axis range: rng = [min, max, step]; default = 5-point steps around the scores, up to 100 */
+    const lo0 = Math.min(...list.map(g => +g.score)), hi0 = Math.max(...list.map(g => +g.score));
+    const R = rng && lo0 >= rng[0] && hi0 <= rng[1] ? rng : [Math.max(0, Math.floor(lo0 / 5) * 5 - 5), Math.max(100, Math.ceil(hi0 / 5) * 5), 5];   /* a score outside rng: fall back so no bar is lost */
     const cats = list.map(g => '#' + Math.round(g.rank) + ' ' + g.name + ' (' + g.region.replace('Central-', 'C-') + ')');
     const vals = list.map(g => +Number(g.score).toFixed(2));
     draw(id, {
@@ -634,11 +759,11 @@ body{background-image:
         style: { fontSize: '11px', fontFamily: 'Calibri, Carlito, Segoe UI, sans-serif', colors: [css('--fg')] },
         formatter: v => v == null ? '' : Number(v).toFixed(1) + '%'
       },
-      xaxis: { categories: cats, min: 65, max: 108, tickAmount: 43, labels: { rotate: -90, rotateAlways: true, hideOverlappingLabels: false, style: { fontSize: '9px' }, formatter: v => (v == null || Math.round(v) % 2 !== 0) ? '' : String(Math.round(v)) } },
+      xaxis: { categories: cats, min: R[0], max: R[1], tickAmount: Math.round((R[1] - R[0]) / R[2]), labels: { rotate: 0, hideOverlappingLabels: true, formatter: v => v == null ? '' : String(Math.round(v)) } },
       yaxis: { labels: { style: { fontSize: '11px', fontFamily: 'Calibri, Carlito, Segoe UI, sans-serif', colors: css('--fg') } } },
-      annotations: { xaxis: [{ x: 90, borderColor: css('--warn'), strokeDashArray: 4 }] },
+      annotations: R[0] <= 90 && 90 <= R[1] ? { xaxis: [{ x: 90, borderColor: css('--warn'), strokeDashArray: 4 }] } : {},
       legend: { show: false },
-      tooltip: { y: { formatter: (v, o) => { const g = list[ix(id, o.dataPointIndex)]; return Number(v).toFixed(2) + '% · Rank #' + Math.round(g.rank) + ' · ' + META.last + ' ' + f1(g.last); } } }
+      tooltip: { y: { formatter: (v, o) => { const g = list[ix(id, o.dataPointIndex)]; return Number(v).toFixed(2) + '% · Rank #' + Math.round(g.rank) + ' · ' + BASE + ' ' + f1(g.q3); } } }
     }, { items: [{ key: tag, label: tag + ' (Rank + Score)', color: col, series: ['Oct Score %'] }], n: list.length, group: () => tag });
   }
 
@@ -682,23 +807,26 @@ body{background-image:
   }
 
 
-  /* Fuel & Electricity (Units): YTD-26 = baseline vs Oct. Lower is better. */
+  /* Fuel & Electricity (Units): Q3-26 average (Jul–Sep) = baseline vs Oct-26, both from the monthly series */
   function cFuelElecYtdOct(){
     const byReg = state.region === 'All';
     const rows = byReg ? R.map(r => ({n: r.name === 'Central' ? 'Central' : r.name.replace('Central-', 'C-'), r: r}))
                        : G.filter(g => g.region === state.region).map(g => ({n: g.name, r: g}));
     const el = document.getElementById('feNote');
     if (el) el.textContent = byReg ? 'sub-regions' : state.region + ' grids';
-    const one = (id, kb, ko, unit, dec, tgt) => {
-      const ok = rows.filter(x => x.r[kb] != null && x.r[ko] != null);
+    const FE = JSON.parse(document.getElementById('fe-data').textContent);
+    const serOf = (x, k) => { const o = byReg ? (x.r.name === 'Central' ? FE.Central : FE.regions[x.r.name]) : FE.grids[x.r.name]; return o ? o[k] : null; };
+    const one = (id, k, unit, dec, tgt) => {
+      const ok = rows.map(x => ({ n: x.n, q: q3of(serOf(x, k)), v: lastOf(serOf(x, k)) })).filter(x => x.q != null && x.v != null);
       if (!ok.length) return noData(id);
-      const b = ok.map(x => +Number(x.r[kb]).toFixed(dec)), o = ok.map(x => +Number(x.r[ko]).toFixed(dec));
+      const b = ok.map(x => +x.q.toFixed(dec)), o = ok.map(x => +x.v.toFixed(dec));
       draw(id, {
         chart: { type: 'bar', height: 290 },
-        series: [{ name: 'YTD-26 (baseline)', data: b }, { name: 'Oct-26', data: o }],
+        series: [{ name: 'Q3-26 avg (baseline)', data: b }, { name: (META.now || 'Oct') + '-26', data: o }],
         colors: [css('--faint'), css('--accent')],
-        plotOptions: { bar: { columnWidth: '62%', borderRadius: 4, dataLabels: { position: 'top' } } },
-        dataLabels: { enabled: true, offsetY: -18, style: { fontSize: '10px', fontFamily: 'Calibri, Carlito, Segoe UI, sans-serif', colors: [css('--fg')] }, formatter: v => v == null ? '' : Math.round(v).toLocaleString() },
+        /* value written vertically inside each bar */
+        plotOptions: { bar: { columnWidth: '62%', borderRadius: 4, dataLabels: { position: 'center', orientation: 'vertical' } } },
+        dataLabels: { enabled: true, offsetY: 0, style: { fontSize: '11px', fontWeight: 700, fontFamily: 'Calibri, Carlito, Segoe UI, sans-serif', colors: ['#fff'] }, dropShadow: { enabled: false }, formatter: v => v == null ? '' : Math.round(v).toLocaleString() },
         xaxis: { categories: ok.map(x => x.n), axisBorder: { show: false }, axisTicks: { show: false } },
         yaxis: { min: 0, max: Math.ceil(Math.max.apply(null, b.concat(o, [tgt])) * 1.12), title: { text: unit, style: { fontSize: '11px', fontWeight: 500 } }, labels: { formatter: v => v == null ? '' : Math.round(v).toLocaleString() } },
         annotations: { yaxis: [{ y: tgt, borderColor: '#FFC400', borderWidth: 2, strokeDashArray: 0, label: { text: 'Target ' + tgt.toLocaleString(), position: 'right', textAnchor: 'start', offsetX: 6, offsetY: 0, borderColor: 'transparent', style: { color: css('--fg'), background: 'transparent', fontSize: '12px', fontWeight: 800, fontFamily: 'Calibri, Carlito, Segoe UI, sans-serif', padding: { left: 0, right: 0, top: 0, bottom: 0 } } } }] },
@@ -706,13 +834,13 @@ body{background-image:
         legend: { show: true, position: 'top' },
         tooltip: { shared: true, intersect: false, y: { formatter: (v, ctx) => {
           if (v == null) return '–';
-          if (ctx.seriesIndex === 1) { const d = o[ctx.dataPointIndex] - b[ctx.dataPointIndex]; return Math.round(v).toLocaleString() + '  (' + (d >= 0 ? '+' : '') + Math.round(d).toLocaleString() + ' vs YTD)'; }
+          if (ctx.seriesIndex === 1) { const d = o[ctx.dataPointIndex] - b[ctx.dataPointIndex]; return Math.round(v).toLocaleString() + '  (' + (d >= 0 ? '+' : '') + Math.round(d).toLocaleString() + ' vs Q3)'; }
           return Math.round(v).toLocaleString();
         } } }
       }, 'auto');
     };
-    one('chFuelYtd', 'fuel_ytd', 'fuel', 'Fuel / site', 0, TGT_FUEL);
-    one('chElecYtd', 'units_ytd', 'units', 'Units / site', 0, TGT_UNITS);
+    one('chFuelYtd', 'fuel', 'Fuel / site', 0, TGT_FUEL);
+    one('chElecYtd', 'units', 'Units / site', 0, TGT_UNITS);
   }
 
   /* Fuel & Electricity month-on-month trend (Jan..Oct) with yellow target line */
@@ -780,12 +908,19 @@ body{background-image:
     const mx = Math.max.apply(null, D.map(a => a.oct).concat([1])), R = v => 3 + 30 * Math.sqrt(v / mx);
     const mr = Math.max.apply(null, D.map(a => a.rep).concat([1])), RR = v => v ? 2.5 + 7 * Math.sqrt(v / mr) : 0;
     const bub = D.slice().sort((a, b) => b.oct - a.oct).map((a, i) =>
-      '<g class="cm-d" data-i="' + D.indexOf(a) + '"><circle cx="' + X(a.lon).toFixed(1) + '" cy="' + Y(a.lat).toFixed(1) + '" r="' + R(a.oct).toFixed(1) + '" style="fill:var(--accent);fill-opacity:.42;stroke:var(--accent);stroke-width:1.2"/>' +
-      (a.rep ? '<circle cx="' + X(a.lon).toFixed(1) + '" cy="' + Y(a.lat).toFixed(1) + '" r="' + RR(a.rep).toFixed(1) + '" style="fill:var(--crit);stroke:#fff;stroke-width:1"/>' : '') + '</g>').join('');
+      '<g class="cm-d" data-i="' + D.indexOf(a) + '"><circle cx="' + X(a.lon).toFixed(1) + '" cy="' + Y(a.lat).toFixed(1) + '" r="' + R(a.oct).toFixed(1) + '" class="cm-bub" style="fill:var(--accent);fill-opacity:.42;stroke:var(--accent);stroke-width:1.2"/>' +
+      (a.rep ? '<circle cx="' + X(a.lon).toFixed(1) + '" cy="' + Y(a.lat).toFixed(1) + '" r="' + RR(a.rep).toFixed(1) + '" class="cm-rep" style="fill:var(--crit);stroke:#fff;stroke-width:1"/>' : '') + '</g>').join('');
     const lab = D.slice(0, 8).map(a => '<text x="' + (X(a.lon) + R(a.oct) + 3).toFixed(1) + '" y="' + (Y(a.lat) + 4).toFixed(1) + '" style="font-size:11px;font-weight:700;fill:var(--fg);paint-order:stroke;stroke:var(--surface,#fff);stroke-width:3px">' + a.d + ' ' + fmt(a.oct) + '</text>').join('');
     wrap.innerHTML = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Complaints map by district">' +
       '<g style="stroke:var(--line);stroke-width:.6;stroke-dasharray:3 4;opacity:.7">' + grid.replace(/<text/g, '<text style="stroke:none;fill:var(--faint);font-size:10px"') + '</g>' +
-      '<path d="' + dots + '" style="stroke:var(--faint);stroke-opacity:.38;stroke-width:3;stroke-linecap:round;fill:none"/>' + bub + lab + '</svg><div class="cmap-tip" id="cmapTip"></div>';
+      '<path class="cm-pts" d="' + dots + '" style="stroke:var(--faint);stroke-opacity:.38;stroke-width:3;stroke-linecap:round;fill:none"/>' + bub + '<g class="cm-lab">' + lab + '</g></svg><div class="cmap-tip" id="cmapTip"></div>';
+    /* legend toggles: hidden layers are kept while filters change the map */
+    const CMH = window.__cmapHide || (window.__cmapHide = {});
+    const applyHide = () => { ['bub','rep','pts','lab'].forEach(k => wrap.classList.toggle('h-' + k, !!CMH[k]));
+      document.querySelectorAll('#cmapLeg .cgl').forEach(b => b.classList.toggle('off', !!CMH[b.dataset.k])); };
+    applyHide();
+    const lg = document.getElementById('cmapLeg');
+    if (lg) lg.onclick = e => { const b = e.target.closest('.cgl'); if (!b) return; CMH[b.dataset.k] = !CMH[b.dataset.k]; applyHide(); };
 
     const tip = document.getElementById('cmapTip');
     const show = (a, ev) => {
@@ -814,7 +949,7 @@ body{background-image:
 
   function drawLists(){
     const l = vis().slice().sort((a,b)=>b.score-a.score);
-    rankBar('chTop5Rank', l.slice(0, 5), css('--good'), 'Top 5');
+    rankBar('chTop5Rank', l.slice(0, 5), css('--good'), 'Top 5', [100, 108, 1]);
     rankBar('chLow5Rank', l.slice(-5).reverse(), css('--crit'), 'Needs attention');
     cPrePostQ3Oct();
     cFuelElecYtdOct();
@@ -864,6 +999,196 @@ body{background-image:
     }, 'auto');
   }
 
+  /* Grid score map: grid and sub-region areas from Tracker latitude / longitude (tools/build_grid_map.py).
+     Scores = report.json (Oct score, Q3 avg), the same numbers as the Grid wall. */
+  const GMS = {mode: 'band', lay: {reg: true, grid: true, site: true, lab: true}, hide: {band: [], chg: [], reg: []}, hideFar: false, vb: null, key: null, hi: null, url: '{% url "grid_report:grid_map" %}'};
+  function cGridMap(){
+    const wrap = $('gmapWrap'); if (!wrap) return;
+    if (GMS.data === undefined){                      // map file is loaded once, when the Grids tab is first opened
+      GMS.data = null; wrap.innerHTML = '<div class="empty">Loading map…</div>';
+      fetch(GMS.url).then(r => r.ok ? r.json() : null).catch(() => null).then(d => { GMS.data = d || {}; if (state.tab === 'grids') cGridMap(); });
+      return;
+    }
+    if (GMS.data === null) return;
+    const GM = GMS.data;
+    const geo = (GM && GM.grids) || {}, rgeo = (GM && GM.regions) || {};
+    const L = vis().filter(g => geo[g.name]), shown = {}; L.forEach(g => shown[g.name] = 1);
+    $('gmapN').textContent = L.length + ' grids';
+    if (!Object.keys(geo).length){ wrap.innerHTML = '<div class="empty">No map data</div>'; return; }
+    const cols = regColors(), rcol = r => { const i = REG.findIndex(x => x.name === r); return i >= 0 ? cols[i] : css('--faint'); };
+    const hex = c => { c = String(c).trim(); const m = c.match(/rgba?\(([^)]+)\)/); if (m) return m[1].split(',').slice(0, 3).map(Number); if (c[0] !== '#') return [148, 163, 184]; if (c.length === 4) c = '#' + c[1] + c[1] + c[2] + c[2] + c[3] + c[3]; return [1, 3, 5].map(i => parseInt(c.substr(i, 2), 16)); };
+    const dark = (c, t) => 'rgb(' + hex(c).map(v => Math.round(v * (1 - t))).join(',') + ')';
+    const mix = (c, t) => { const a = hex(c); return 'rgb(' + a.map(v => Math.round(v + (255 - v) * t)).join(',') + ')'; };
+    const chg = g => g.q3 != null ? g.score - g.q3 : null;
+    const CHG = [
+      {n: '▲ 5+ pts', t: d => d >= 5, c: () => css('--good')},
+      {n: '▲ 0–5', t: d => d >= 0, c: () => mix(css('--good'), .55)},
+      {n: '▼ 0–5', t: d => d > -5, c: () => mix(css('--crit'), .55)},
+      {n: '▼ 5+ pts', t: () => true, c: () => css('--crit')}];
+    const fill = g => {
+      if (!g || !shown[g.name]) return css('--line');
+      if (GMS.mode === 'reg') return rcol(g.region);
+      if (GMS.mode === 'chg'){ const d = chg(g); return d == null ? css('--line') : CHG.find(b => b.t(d)).c(); }
+      return css(BAND[bandOf(g.score)].c);
+    };
+    const byName = {}; G.forEach(g => byName[g.name] = g);
+    /* legend toggles: the legend item a grid belongs to in the current colour mode; hidden items are drawn faint */
+    const catOf = g => { if (!g) return null; if (GMS.mode === 'reg') return g.region; if (GMS.mode === 'chg'){ const d = chg(g); return d == null ? null : 'c' + CHG.findIndex(b => b.t(d)); } return bandOf(g.score); };
+    const hidden = g => !!g && GMS.hide[GMS.mode].indexOf(catOf(g)) >= 0;
+
+    // full frame = every site; a sub-region filter starts zoomed on that sub-region
+    const W = 720, H = 640;
+    const box = list => { let a = [90, -90, 180, -180]; list.forEach(p => { a[0] = Math.min(a[0], p[0]); a[1] = Math.max(a[1], p[0]); a[2] = Math.min(a[2], p[1]); a[3] = Math.max(a[3], p[1]); }); return a; };
+    const all = []; Object.values(geo).forEach(o => o.pts.forEach(p => all.push(p)));
+    const [la0, la1, lo0, lo1] = box(all), pad = 18;
+    const k = Math.cos(((la0 + la1) / 2) * Math.PI / 180), gw = (lo1 - lo0) * k, gh = la1 - la0;
+    const sc = Math.min((W - 2 * pad) / gw, (H - 2 * pad) / gh), ox = (W - gw * sc) / 2, oy = (H - gh * sc) / 2;
+    const X = lo => ox + (lo - lo0) * k * sc, Y = la => oy + (la1 - la) * sc;
+    const key = state.region + '|' + W;
+    if (GMS.key !== key){
+      GMS.key = key; GMS.vb = [0, 0, W, H];
+      if (state.region !== 'All' && rgeo[state.region]) GMS.vb = fit(state.region);
+    }
+    function fit(r){
+      const b = box([].concat.apply([], rgeo[r].area)), x0 = X(b[2]), x1 = X(b[3]), y0 = Y(b[1]), y1 = Y(b[0]);
+      const w = Math.max(x1 - x0, 40) * 1.12, h = Math.max(y1 - y0, 40) * 1.12, s = Math.max(w / W, h / H);
+      return [(x0 + x1) / 2 - W * s / 2, (y0 + y1) / 2 - H * s / 2, W * s, H * s];
+    }
+    const zf = () => GMS.vb[2] / W;                      // 1 = full map; smaller = zoomed in (strokes and text keep their size)
+    const pth = loops => loops.map(r => 'M' + r.map(p => X(p[1]).toFixed(1) + ' ' + Y(p[0]).toFixed(1)).join('L') + 'Z').join('');
+    const dim = r => state.region !== 'All' && r !== state.region;
+
+    function paint(){
+      const z = zf(), halo = 'paint-order:stroke;stroke:var(--surface,#fff);stroke-linejoin:round;pointer-events:none';
+      let lines = '';
+      for (let la = Math.ceil(la0); la <= la1; la++) lines += '<line x1="-2000" x2="3000" y1="' + Y(la).toFixed(1) + '" y2="' + Y(la).toFixed(1) + '"/><text x="' + (GMS.vb[0] + 4 * z).toFixed(1) + '" y="' + (Y(la) - 3 * z).toFixed(1) + '" style="font-size:' + (10 * z) + 'px">' + la + '°N</text>';
+      for (let lo = Math.ceil(lo0); lo <= lo1; lo++) lines += '<line y1="-2000" y2="3000" x1="' + X(lo).toFixed(1) + '" x2="' + X(lo).toFixed(1) + '"/><text y="' + (GMS.vb[1] + GMS.vb[3] - 4 * z).toFixed(1) + '" x="' + (X(lo) + 3 * z).toFixed(1) + '" style="font-size:' + (10 * z) + 'px">' + lo + '°E</text>';
+      const R = Object.keys(rgeo).sort();
+      const rFill = R.map(r => '<path d="' + pth(rgeo[r].area) + '" style="fill:' + rcol(r) + ';fill-opacity:' + (dim(r) ? .03 : .07) + ';fill-rule:evenodd;stroke:none"/>').join('');
+      const order = Object.keys(geo).sort((a, b) => geo[b].n - geo[a].n);
+      const gArea = order.map(n => { const g = byName[n], o = geo[n], hid = hidden(g), off = !g || !shown[n] || hid;
+        return '<g class="gm-g" data-g="' + esc(n) + '">' + (o.area.length ? '<path class="ar" d="' + pth(o.area) + '" style="fill:' + fill(g) + ';fill-opacity:' + (hid ? .12 : off ? .35 : .58) + ';fill-rule:evenodd;stroke:' + (GMS.lay.grid ? 'var(--surface,#fff)' : 'none') + ';stroke-width:' + (1.1 * z) + ';stroke-linejoin:round"/>' : '') +
+          (GMS.lay.site ? '<path d="' + o.pts.map(p => 'M' + X(p[1]).toFixed(1) + ' ' + Y(p[0]).toFixed(1) + 'h0').join('') + '" style="stroke:' + (off ? css('--faint') : dark(fill(g), .3)) + ';stroke-opacity:' + (hid ? .15 : off ? .35 : .9) + ';stroke-width:' + (2.3 * z) + ';stroke-linecap:round;fill:none"/>' : '') + '</g>'; }).join('');
+      const farR = GMS.lay.site && !GMS.hideFar ? order.map(n => (geo[n].far || []).map((f, i) => '<circle class="gm-far" data-g="' + esc(n) + '" data-i="' + i + '" cx="' + X(f[3]).toFixed(1) + '" cy="' + Y(f[2]).toFixed(1) + '" r="' + (6 * z) + '" style="fill:none;stroke:var(--crit);stroke-width:' + (2 * z) + ';cursor:help"/>').join('')).join('') : '';
+      /* sub-region border: a white line under the coloured one, so it stays clear over any grid colour */
+      const rHalo = GMS.lay.reg ? R.map(r => '<path d="' + pth(rgeo[r].area) + '" style="fill:none;fill-rule:evenodd;stroke:var(--surface,#fff);stroke-width:' + ((GMS.hi === r ? 8 : 5.6) * z) + 'px;stroke-linejoin:round;opacity:' + (dim(r) ? .35 : .95) + ';pointer-events:none"/>').join('') : '';
+      const rLine = GMS.lay.reg ? R.map(r => '<path class="gm-r' + (GMS.hi === r ? ' hi' : '') + '" data-r="' + esc(r) + '" d="' + pth(rgeo[r].area) + '" style="fill:none;fill-rule:evenodd;stroke:' + rcol(r) + ';stroke-width:' + (2.6 * z) + 'px;stroke-linejoin:round;opacity:' + (dim(r) ? .35 : 1) + ';pointer-events:none' + (GMS.hi === r ? ';stroke-width:' + (5 * z) + 'px' : '') + '"/>').join('') : '';
+      let labs = '';
+      if (GMS.lay.lab){
+        /* full map: only the sub-region names; grid names appear once the user zooms in (or picks a sub-region) */
+        const fz = 11.5 * z, zoomed = z < .6 || state.region !== 'All';
+        labs += L.filter(g => zoomed && !dim(g.region) && !hidden(g)).map(g => { const o = geo[g.name];
+          return '<circle cx="' + X(o.c[1]).toFixed(1) + '" cy="' + Y(o.c[0]).toFixed(1) + '" r="' + (3.2 * z) + '" style="fill:var(--fg);stroke:var(--surface,#fff);stroke-width:' + (1.2 * z) + ';pointer-events:none"/>' +
+            '<text x="' + (X(o.c[1]) + 6 * z).toFixed(1) + '" y="' + (Y(o.c[0]) + 4 * z).toFixed(1) + '" style="font-size:' + fz + 'px;font-weight:700;fill:var(--fg);stroke-width:' + (3.5 * z) + 'px;' + halo + '">' + esc(g.name) + ' <tspan style="fill:' + (GMS.mode === 'band' ? css(BAND[bandOf(g.score)].c) : 'var(--muted)') + '">' + f1(g.score) + '</tspan></text>'; }).join('');
+        const placed = [];
+        L.filter(g => zoomed && !dim(g.region) && !hidden(g)).forEach(g => { const o = geo[g.name]; placed.push([X(o.c[1]), Y(o.c[0]) - 8 * z, X(o.c[1]) + (g.name.length + 5) * 7.4 * z, Y(o.c[0]) + 6 * z]); });
+        const free = b => !placed.some(q => b[0] < q[2] && b[2] > q[0] && b[1] < q[3] && b[3] > q[1]);
+        const spot = (r, x, y) => { const hw = (r.length * 9.2 + 8) / 2 * z, h = 32 * z;
+          for (const dy of [0, 1, -1, 2, -2, 3, -3]){ const yy = y + dy * 20 * z, b = [x - hw, yy - 14 * z, x + hw, yy - 14 * z + h]; if (free(b)){ placed.push(b); return yy; } }
+          return y; };
+        labs += R.filter(r => !dim(r)).sort((a, b) => rgeo[a].n - rgeo[b].n).map(r => { const p = rgeo[r].lab, s = S.filter(x => x.region === r)[0], yy = spot(r, X(p[1]), Y(p[0]));
+          return '<text x="' + X(p[1]).toFixed(1) + '" y="' + yy.toFixed(1) + '" text-anchor="middle" style="font-size:' + (13 * z) + 'px;font-weight:800;letter-spacing:.08em;fill:' + rcol(r) + ';stroke-width:' + (4 * z) + 'px;' + halo + '">' + esc(r.toUpperCase()) +
+            (s ? '<tspan x="' + X(p[1]).toFixed(1) + '" dy="' + (15 * z) + '" style="font-size:' + (11.5 * z) + 'px;letter-spacing:0;fill:var(--fg)">' + f1(s.now) + '%</tspan>' : '') + '</text>'; }).join('');
+      }
+      svg.setAttribute('viewBox', GMS.vb.map(v => v.toFixed(1)).join(' '));
+      svg.innerHTML = '<g style="stroke:var(--line);stroke-width:' + (.6 * z) + ';stroke-dasharray:' + (3 * z) + ' ' + (4 * z) + ';opacity:.8">' + lines.replace(/<text/g, '<text fill="var(--faint)" stroke="none"') + '</g>' + rFill + gArea + rHalo + rLine + farR + labs;
+    }
+
+    wrap.innerHTML = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Grid score map"></svg>' +
+      '<div class="gmap-zoom"><button type="button" data-z="in" title="Zoom in">+</button><button type="button" data-z="out" title="Zoom out">−</button><button type="button" data-z="reset" title="Full map">⟲</button><button type="button" data-z="lhr" title="Zoom to Lahore (Central-1)" style="font-size:10.5px;letter-spacing:.02em">LHR</button></div><div class="cmap-tip" id="gmapTip"></div>';
+    const svg = wrap.querySelector('svg'), tip = $('gmapTip');
+    paint();
+
+    // zoom (wheel / buttons) and pan (drag)
+    const toSvg = (cx, cy) => { const b = svg.getBoundingClientRect(); return [GMS.vb[0] + (cx - b.left) / b.width * GMS.vb[2], GMS.vb[1] + (cy - b.top) / b.height * GMS.vb[3]]; };
+    const zoom = (f, px, py) => { const w = Math.min(Math.max(GMS.vb[2] * f, W * .06), W * 1.3), s = w / GMS.vb[2];
+      GMS.vb = [px - (px - GMS.vb[0]) * s, py - (py - GMS.vb[1]) * s, w, GMS.vb[3] * s]; paint(); };
+    svg.addEventListener('wheel', e => { e.preventDefault(); const p = toSvg(e.clientX, e.clientY); zoom(e.deltaY > 0 ? 1.2 : 1 / 1.2, p[0], p[1]); }, {passive: false});
+    let drag = null, moved = false;
+    svg.addEventListener('pointerdown', e => { drag = {x: e.clientX, y: e.clientY, vb: GMS.vb.slice()}; moved = false; try { svg.setPointerCapture(e.pointerId); } catch(_){} });
+    svg.addEventListener('pointermove', e => { if (!drag) return; const b = svg.getBoundingClientRect(), dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+      if (Math.abs(dx) + Math.abs(dy) > 4){ moved = true; svg.classList.add('drag'); tip.style.display = 'none'; }
+      if (moved){ GMS.vb = [drag.vb[0] - dx / b.width * drag.vb[2], drag.vb[1] - dy / b.height * drag.vb[3], drag.vb[2], drag.vb[3]]; svg.setAttribute('viewBox', GMS.vb.join(' ')); } });
+    svg.addEventListener('pointerup', () => { if (drag && moved) paint(); drag = null; svg.classList.remove('drag'); });
+    wrap.querySelector('.gmap-zoom').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return;
+      const c = [GMS.vb[0] + GMS.vb[2] / 2, GMS.vb[1] + GMS.vb[3] / 2];
+      if (b.dataset.z === 'reset'){ GMS.vb = [0, 0, W, H]; paint(); }
+      else if (b.dataset.z === 'lhr'){ if (rgeo['Central-1']){ GMS.vb = fit('Central-1'); paint(); } } else zoom(b.dataset.z === 'in' ? 1 / 1.5 : 1.5, c[0], c[1]); });
+
+    // hover = grid details, click = grid drawer
+    svg.addEventListener('mousemove', e => {
+      const fr = e.target.closest('.gm-far');
+      const el = fr || e.target.closest('.gm-g'); if (!el || drag){ tip.style.display = 'none'; return; }
+      if (fr){ const f = geo[fr.dataset.g].far[+fr.dataset.i];
+        tip.innerHTML = '<b>Site ' + f[0] + '</b> · ' + esc(fr.dataset.g) + (f[4] ? ' · ' + esc(f[4]) : '') + '<br><b style="color:var(--crit)">' + f[1] + ' km</b> from the nearest site of ' + esc(fr.dataset.g) +
+          '<br>Lat ' + f[2] + ' · Lon ' + f[3] + '<br>Check grid / coordinates in the Tracker';
+        const b = wrap.getBoundingClientRect(); let x = e.clientX - b.left + 14, y = e.clientY - b.top + 14;
+        tip.style.display = 'block'; if (x + tip.offsetWidth > b.width) x -= tip.offsetWidth + 28; tip.style.left = Math.max(0, x) + 'px'; tip.style.top = Math.max(0, y) + 'px'; return; }
+      const n = el.dataset.g, g = byName[n], o = geo[n];
+      if (!g){ tip.innerHTML = '<b>' + esc(n) + '</b> · ' + esc(o.r) + '<br>' + o.n + ' site' + (o.n > 1 ? 's' : '') + ' · no grid score in the workbook (shown as dots only)'; }
+      else { const d = chg(g);
+        tip.innerHTML = '<b>' + esc(g.name) + '</b> · <span style="color:' + rcol(g.region) + ';font-weight:700">' + esc(g.region) + '</span>' +
+          '<br>Score Oct: <b style="color:' + css(BAND[bandOf(g.score)].c) + '">' + f1(g.score) + '%</b>' +
+          '<br>Q3 avg: ' + f1(g.q3) + '%' + (d != null ? ' · <b style="color:' + (d >= 0 ? 'var(--good)' : 'var(--crit)') + '">' + (d >= 0 ? '▲ ' : '▼ ') + Math.abs(d).toFixed(1) + ' pts</b>' : '') +
+          '<br>Cell availability Oct: ' + f2(g.avl) + '%' + '<br>Rank ' + (g.rank != null ? g.rank : '–') + ' of ' + G.length + ' · ' + Number(g.sites).toLocaleString() + ' sites'; }
+      const b = wrap.getBoundingClientRect(); let x = e.clientX - b.left + 14, y = e.clientY - b.top + 14;
+      tip.style.display = 'block'; if (x + tip.offsetWidth > b.width) x -= tip.offsetWidth + 28; if (y + tip.offsetHeight > b.height) y -= tip.offsetHeight + 28;
+      tip.style.left = Math.max(0, x) + 'px'; tip.style.top = Math.max(0, y) + 'px';
+    });
+    svg.addEventListener('mouseleave', () => { tip.style.display = 'none'; });
+    svg.addEventListener('click', e => { if (moved) return; const el = e.target.closest('.gm-g'); if (el && byName[el.dataset.g]) openGrid(el.dataset.g); });
+
+    // controls: colour mode and layers
+    const md = $('gmapMode'), ly = $('gmapLay');
+    md.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.m === GMS.mode)));
+    ly.querySelectorAll('input').forEach(i => i.checked = !!GMS.lay[i.dataset.l]);
+    md.onclick = e => { const b = e.target.closest('button'); if (!b) return; GMS.mode = b.dataset.m; cGridMap(); };
+    ly.onchange = e => { const i = e.target.closest('input'); if (!i) return; GMS.lay[i.dataset.l] = i.checked; paint(); if (typeof drawLeg === 'function') drawLeg(); };
+
+    // legend: every item is a toggle (hide / show those grids on the map); counts = grids in view
+    function drawLeg(){
+      const keys = GMS.mode === 'reg' ? REG.map(r => r.name) : GMS.mode === 'chg' ? CHG.map((b, i) => 'c' + i) : BANDKEYS;
+      const items = GMS.mode === 'reg' ? REG.map(r => [rcol(r.name), r.name]) : GMS.mode === 'chg' ? CHG.map(b => [b.c(), b.n]) : BANDKEYS.map(b => [css(BAND[b].c), BAND[b].n]);
+      const H = GMS.hide[GMS.mode], nOf = k => L.filter(g => catOf(g) === k).length;
+      const any = H.length || GMS.hideFar || !GMS.lay.reg;
+      $('gmapLeg').innerHTML = '<span class="gmap-glab">' + (GMS.mode === 'reg' ? 'Grids by sub-region' : GMS.mode === 'chg' ? 'Q3 avg → Oct, points' : 'Oct score') + '</span>' +
+        items.map((a, i) => '<button type="button" class="gl' + (H.indexOf(keys[i]) >= 0 ? ' off' : '') + '" data-k="' + esc(keys[i]) + '" title="Click to hide / show"><i style="background:' + a[0] + ';opacity:.75"></i>' + a[1] + ' <b>' + nOf(keys[i]) + '</b></button>').join('') +
+        '<button type="button" class="gl' + (GMS.lay.reg ? '' : ' off') + '" data-k="__reg" title="Click to hide / show"><i class="ln" style="border-color:var(--fg)"></i>sub-region borders</button>' +
+        ((GM.far || []).length ? '<button type="button" class="gl' + (GMS.hideFar ? ' off' : '') + '" data-k="__far" title="Click to hide / show"><i style="width:10px;height:10px;border-radius:50%;border:2px solid var(--crit);background:none"></i>site far from the rest of its grid (' + GM.far.length + ')</button>' : '') +
+        (any ? '<button type="button" class="gl all" data-k="__all">Show all</button>' : '') +
+        '<span>click an item to hide / show · scroll to zoom · drag to move</span>';
+    }
+    drawLeg();
+    $('gmapLeg').onclick = e => {
+      const b = e.target.closest('button.gl'); if (!b) return;
+      const k = b.dataset.k, H = GMS.hide[GMS.mode];
+      if (k === '__all'){ GMS.hide[GMS.mode] = []; GMS.hideFar = false; GMS.lay.reg = true; }
+      else if (k === '__far') GMS.hideFar = !GMS.hideFar;
+      else if (k === '__reg') GMS.lay.reg = !GMS.lay.reg;
+      else { const i = H.indexOf(k); if (i >= 0) H.splice(i, 1); else H.push(k); }
+      ly.querySelectorAll('input').forEach(x => x.checked = !!GMS.lay[x.dataset.l]);
+      drawLeg(); paint();
+    };
+
+    // side panel: band counts, sub-region table, lowest grids
+    const cnt = b => L.filter(g => bandOf(g.score) === b).length;
+    $('gmapKpis').innerHTML = BANDKEYS.map(b => '<div class="gmap-kpi" style="--c:var(' + BAND[b].c + ')"><b>' + cnt(b) + '<small>/ ' + L.length + '</small></b><span>' + BAND[b].n + '</span></div>').join('');
+    const arrow = d => d == null ? '–' : '<span style="color:' + (d >= 0 ? 'var(--good)' : 'var(--crit)') + '">' + (d >= 0 ? '▲ ' : '▼ ') + Math.abs(d).toFixed(1) + '</span>';
+    $('gmapReg').innerHTML = '<thead><tr><th>Sub-region</th><th>Q3 avg</th><th>Oct</th><th>Change</th><th>≥90%</th></tr></thead><tbody>' +
+      REG.map(r => { const s = S.filter(x => x.region === r.name)[0] || {}, gs = G.filter(g => g.region === r.name), ok = gs.filter(g => g.score >= 90).length;
+        return '<tr class="rw' + (state.region === r.name ? ' on' : '') + '" data-r="' + esc(r.name) + '" style="--rc:' + rcol(r.name) + '"><td><span class="sw"></span>' + esc(r.name) + '</td><td>' + f1(s.q) + '</td><td><b>' + f1(s.now != null ? s.now : r.score) + '</b></td><td>' + arrow(s.now != null && s.q != null ? s.now - s.q : null) + '</td><td>' + ok + ' / ' + gs.length + '</td></tr>'; }).join('') + '</tbody>';
+    $('gmapReg').querySelectorAll('tr.rw').forEach(tr => {
+      tr.addEventListener('mouseenter', () => { GMS.hi = tr.dataset.r; paint(); });
+      tr.addEventListener('mouseleave', () => { GMS.hi = null; paint(); });
+      tr.addEventListener('click', () => { state.region = state.region === tr.dataset.r ? 'All' : tr.dataset.r; renderAll(); });
+    });
+    $('gmapList').innerHTML = L.slice().sort((a, b) => a.score - b.score).slice(0, 8).map(g => { const d = chg(g);
+      return '<div class="gmap-row" data-g="' + esc(g.name) + '"><b>' + esc(g.name) + '</b><span class="rg" style="color:' + rcol(g.region) + ';font-weight:700">' + esc(g.region) + '</span>' +
+        '<span class="bar"><i style="width:' + Math.min(100, Math.max(0, g.score / 108 * 100)).toFixed(1) + '%;background:' + css(BAND[bandOf(g.score)].c) + '"></i></span>' +
+        '<span class="v">' + f1(g.q3) + ' → <b>' + f1(g.score) + '</b>' + (d != null ? ' <span style="color:' + (d >= 0 ? 'var(--good)' : 'var(--crit)') + '">' + (d >= 0 ? '▲' : '▼') + '</span>' : '') + '</span></div>'; }).join('');
+    $('gmapList').querySelectorAll('.gmap-row').forEach(el => el.addEventListener('click', () => openGrid(el.dataset.g)));
+  }
+
   /* ---------- grids tab ---------- */
   function drawWall(){
     const l = vis();
@@ -872,11 +1197,11 @@ body{background-image:
     $('wall').innerHTML = regs.length ? regs.map(r=>{
       const rows = l.filter(g=>g.region===r.name).sort((a,b)=>a.name.localeCompare(b.name));
       const ok = rows.filter(g=>g.score>=90).length;
-      const body = rows.map(g=>'<button type="button" class="gr" data-g="'+esc(g.name)+'" style="--c:var('+BAND[bandOf(g.score)].c+')"><b>'+esc(g.name)+'</b><span class="pv">'+f1(g.last)+'</span>'
+      const body = rows.map(g=>'<button type="button" class="gr" data-g="'+esc(g.name)+'" style="--c:var('+BAND[bandOf(g.score)].c+')"><b>'+esc(g.name)+'</b><span class="pv" title="Q3 average">'+f1(g.q3)+'</span>'
         +'<span class="gbar"><i style="width:'+Math.min(100,Math.max(0,g.score/110*100)).toFixed(1)+'%"></i><u></u></span><span class="nv '+(g.score>=90?'ok':'bad')+'">'+f1(g.score)+'</span></button>').join('');
       return '<article class="reg" style="--rc:'+cols[REG.indexOf(r)]+'"><header class="rh"><span class="rk">'+(r.rank?ord(r.rank):'')+'</span><b>'+esc(r.name)+'</b></header>'
         +'<div class="rs"><div><span>'+META.now+' score</span><b>'+f1(r.score)+'<small>%</small></b></div><div><span>≥90% grids</span><b>'+ok+'</b></div></div>'
-        +'<div class="rc"><span>Grid</span><span>'+META.last+'</span><span>'+META.now+'</span></div>'+body+'</article>';    }).join('') : '<div class="empty" style="grid-column:1/-1">No grids match</div>';
+        +'<div class="rc"><span>Grid</span><span>'+BASE+'</span><span>'+META.now+'</span></div>'+body+'</article>';    }).join('') : '<div class="empty" style="grid-column:1/-1">No grids match</div>';
   }
 
   /* Draw grid names cleanly ABOVE each bubble ("oper oper") on Score vs availability */
@@ -953,7 +1278,7 @@ body{background-image:
       txt.setAttribute('y', (ly - 2.5).toFixed(1));
       txt.setAttribute('text-anchor', 'middle');
       txt.setAttribute('fill', fg);
-      txt.setAttribute('font-size', '10');
+      txt.setAttribute('font-size', '11.5');
       txt.setAttribute('font-weight', '700');
       txt.setAttribute('font-family', 'Calibri, Carlito, Segoe UI, sans-serif');
       txt.textContent = it.label;
@@ -1102,7 +1427,7 @@ body{background-image:
         placed.push(best);
         const t = document.createElementNS('http://www.w3.org/2000/svg','text');
         t.setAttribute('x', best.x.toFixed(1)); t.setAttribute('y', (best.y+H-3).toFixed(1));
-        t.setAttribute('fill', css('--fg')); t.setAttribute('font-size','10'); t.setAttribute('font-weight','700');
+        t.setAttribute('fill', css('--fg')); t.setAttribute('font-size','11.5'); t.setAttribute('font-weight','700');
         t.setAttribute('font-family','Calibri, Carlito, Segoe UI, sans-serif');
         t.setAttribute('stroke', css('--surface')); t.setAttribute('stroke-width','3'); t.setAttribute('stroke-linejoin','round'); t.style.paintOrder = 'stroke';
         t.textContent = d.n; layer.appendChild(t);
@@ -1123,7 +1448,7 @@ body{background-image:
     const up = l.filter(g=>g.score>g.q3).length;
     const cnt = $('q3Cnt'); if (cnt) cnt.textContent = grp('imp').length;
     if (note) note.textContent = up+' of '+l.length+' grids scored higher in '+META.now+' than their Q3 average';
-    const nameOf = k => MOVEBY[k].n+' · '+ruleOf(k)+' ('+grp(k).length+')';
+    const nameOf = k => MOVEBY[k].n+' · '+ruleOf(k).replace(/Last/g, BASE).replace(/Now/g, META.now)+' ('+grp(k).length+')';
     const DIAG = 'No change (Oct = Q3 avg)';
     const items = keys.map(k=>({key:k, label:nameOf(k), color:css(MOVEBY[k].c), shape:'dot'})).concat([{key:'diag', label:DIAG, color:css('--faint'), shape:'dash'}]);
     const xLine = {x:90, borderColor:css('--warn'), strokeDashArray:4};
@@ -1134,7 +1459,7 @@ body{background-image:
       if (showDiag) series.push({name:DIAG, type:'line', data:[{x:lo,y:lo},{x:hi,y:hi}]});
       return {series:series, colors:vk.map(k=>css(MOVEBY[k].c)).concat(showDiag?[css('--faint')]:[]),
         stroke:{width:vk.map(()=>0).concat(showDiag?[1.5]:[]), dashArray:vk.map(()=>0).concat(showDiag?[5]:[]), curve:'straight'},
-        markers:{size:vk.map(k=>k==='imp'?16:8).concat(showDiag?[0]:[]), strokeWidth:1.5, strokeColors:css('--surface'), fillOpacity:.92, hover:{sizeOffset:3}},
+        markers:{size:vk.map(k=>k==='imp'?11:8).concat(showDiag?[0]:[]), strokeWidth:1.5, strokeColors:css('--surface'), fillOpacity:.92, hover:{sizeOffset:3}},
         annotations:{yaxis:[{y:90, borderColor:css('--warn'), strokeDashArray:4}], xaxis:[xLine], points:[]},
         tooltip:{shared:false, intersect:true, enabledOnSeries:vk.map((k,i)=>i),
           custom:({seriesIndex,dataPointIndex,w})=>{ const p = w.config.series[seriesIndex].data[dataPointIndex]; if (!p || !p.g) return '';
@@ -1154,16 +1479,18 @@ body{background-image:
     const seen = {}; pick = pick.filter(g=>seen[g.name]?false:(seen[g.name]=1));
     if (!pick.length) return noData('chMovers');
     draw('chMovers',{chart:{type:'bar',height:Math.max(300,pick.length*25+40),events:{dataPointSelection:(e,c,cfg)=>openGrid(pick[ix('chMovers', cfg.dataPointIndex)].name)}},
-      series:[{name:'Change',data:pick.map(g=>+delta(g).toFixed(1))}],colors:pick.map(g=>delta(g)>=0?css('--good'):css('--crit')),
-      plotOptions:{bar:{horizontal:true,barHeight:'68%',borderRadius:3}},
+      /* grid score (0–108): Oct-26 score minus the grid's own Q3 (Jul–Sep) average; green = improved, red = declined */
+      series:[{name:'Score change vs Q3 avg',data:pick.map(g=>+delta(g).toFixed(1))}],colors:pick.map(g=>delta(g)>=0?css('--good'):css('--crit')),
+      plotOptions:{bar:{horizontal:true,distributed:true,barHeight:'68%',borderRadius:3}},
       dataLabels:{enabled:true,style:{fontSize:'11px',fontFamily:'Calibri, Carlito, Segoe UI, sans-serif',colors:[css('--fg')]},formatter:v=>v==null?'':(v>0?'+':'')+v.toFixed(1),offsetX:6},
-      xaxis:{categories:pick.map(g=>g.name),labels:{formatter:v=>Math.round(v)}},yaxis:{labels:{style:mono}},legend:{show:false},
-      tooltip:{y:{formatter:v=>(v>0?'+':'')+v.toFixed(1)+' pts'}}},
+      xaxis:{categories:pick.map(g=>g.name),labels:{formatter:v=>Math.round(v)},title:{text:'Grid score change, Q3 avg → '+META.now+' (points)',style:{fontSize:'12px',fontWeight:600}}},yaxis:{labels:{style:mono}},legend:{show:false},
+      tooltip:{custom:({dataPointIndex:i})=>{ const g=pick[ix('chMovers', i)]; if(!g) return ''; const d=delta(g);
+        return '<div style="padding:8px 11px;font-size:12px;line-height:1.55"><b>'+esc(g.name)+'</b> · '+esc(g.region)+'<br>Grid score: Q3 avg <b>'+f1(g.q3)+'</b> → '+META.now+' <b>'+f1(g.score)+'</b><br><b style="color:'+(d>=0?css('--good'):css('--crit'))+'">'+(d>=0?'+':'')+d.toFixed(1)+' pts · '+(d>=0?'improved':'declined')+'</b></div>'; }}},
       {items:[{key:'up', label:'Improved', color:css('--good')},{key:'dn', label:'Declined', color:css('--crit')}], n:pick.length, group:i=>delta(pick[i])>=0?'up':'dn'});
   }
   const COLS = [
     {k:'rank',n:'Rank',num:1,v:g=>g.rank,asc:1},{k:'name',n:'Grid',v:g=>g.name,asc:1},{k:'region',n:'Region',v:g=>g.region,asc:1},
-    {k:'score',n:'Score %',v:g=>g.score},{k:'delta',n:'vs '+META.last,num:1,v:delta},
+    {k:'score',n:'Score %',v:g=>g.score},{k:'delta',n:'vs '+BASE,num:1,v:delta},
     {k:'move',n:'Status',v:g=>MOVEKEYS.indexOf((MOVE[g.move]||{}).k),asc:1},
     {k:'avl',n:'AVL %',num:1,v:g=>g.avl},{k:'sites',n:'Sites',num:1,v:g=>g.sites},{k:'open',n:'Open',num:1,v:openIssues}
   ];
@@ -1224,31 +1551,46 @@ body{background-image:
       legend:{show:false}, tooltip:{y:{formatter:v=>int(v)+' open'}}}, 'auto');
   }
   const allItems = () => { const out = []; vis().forEach(g=>(g.items||[]).forEach(i=>out.push(i))); return out; };
+  /* open issues exactly as the workbook counts them ('Grid Performance Dash': rows with status 'Pending' in each issue sheet;
+     DG = 'Not Operational DGs'); the same numbers as 'Open issues by KPI' and 'Grids with most open issues' */
+  const OPEN_KPI = [
+    {n:'Not operational DG', v:g=>g.notop}, {n:'Critical alarm', v:g=>g.k_crit}, {n:'Complaints 6x', v:g=>g.k_compl, noList:true},
+    {n:'2-phase missing', v:g=>g.k_phase}, {n:'High fluctuation', v:g=>g.k_fluct}, {n:'RSL deviation', v:g=>g.k_rsl},
+    {n:'VSWR', v:g=>g.k_vswr}, {n:'Hi-cap link <99%', v:g=>g.k_link}, {n:'T-Prime', v:g=>g.k_tprime},
+    {n:'Zero traffic', v:g=>g.k_zero}, {n:'Down cell', v:g=>g.k_down}, {n:'High temperature', v:g=>g.k_temp}];
+  const openOf = (l, k) => sum(l, g => +(k.v(g) || 0));
+  /* Open (Pending) cases per KPI = the workbook's '3 Basics Graph' sheet (Central row, or the selected sub-region's row) */
+  const openCases = () => { const O = D.open_cases; if (!O || !O.rows) return null;
+    const v = O.rows[state.region === 'All' ? 'Central' : state.region]; return v ? O.labels.map((n, i) => ({n, v: +v[i] || 0})) : null; };
   function cIssue(){
-    const it = allItems(); if (!it.length) return noData('chIssue');
-    const o = it.filter(isOpen).length;
-    draw('chIssue',{chart:{type:'donut',height:330},series:[o],labels:['Open'],colors:[css('--serious')],
-      stroke:{width:2,colors:[css('--surface')]},legend:{show:false},
-      dataLabels:{enabled:true,style:{fontSize:'12px',fontFamily:'Calibri, Carlito, Segoe UI, sans-serif',colors:['#fff']},dropShadow:{enabled:false},formatter:(v,x)=>x.w.config.series[x.seriesIndex]},
-      plotOptions:{pie:{donut:{size:'64%',labels:{show:true,name:{show:true,color:css('--muted'),fontSize:'12px'},value:{show:true,color:css('--fg'),fontSize:'28px',fontWeight:600,fontFamily:'Calibri, Carlito, Segoe UI, sans-serif'},
-        total:{show:true,showAlways:true,label:'Open',color:css('--muted'),formatter:w=>w.globals.seriesTotals.reduce((a,b)=>a+b,0)}}}}}},
-      ptLegend(['Open'], [css('--serious')]));
+    /* open (Pending) tracker cases only, split by issue type: workbook counts for the grids in view */
+    const l = vis(); if (!l.length) return noData('chIssue');
+    const OC = openCases();
+    const rows = (OC || OPEN_KPI.filter(k => !k.noList).map(k => ({n:k.n, v:openOf(l, k)}))).filter(r => r.v > 0).sort((a,b) => b.v - a.v);
+    if (!rows.length) return noData('chIssue');
+    const open = sum(rows, r => r.v);
+    const PAL = ['#DC2626','#F97316','#F59E0B','#2563EB','#7C3AED','#0D9488','#DB2777','#65A30D','#0891B2','#92400E','#64748B'];
+    const labs = rows.map(r => r.n), cols = rows.map((r, i) => PAL[i % PAL.length]);
+    nd('chIssue', {labels:labs, values:rows.map(r=>r.v), colors:cols, h:300, inside:'pct', minShare:.04, total:open, centerLabel:'Open (Pending)', legend:'bottom', legendVal:'value',
+      tip:i=>'<b>'+labs[i]+'</b> · '+int(rows[i].v)+' open · '+(100*rows[i].v/open).toFixed(1)+'%'});
   }
   function cLoss(){
     const rows = state.region==='All' ? R : R.filter(r=>r.name===state.region || r.name==='Central');
     draw('chLoss',{chart:{type:'bar',height:320,stacked:true},series:COMP.map(c=>({name:c.n,data:rows.map(r=>+Math.max(0,MAXC[c.k]-r[c.k]).toFixed(2))})),colors:COMP.map(c=>css(c.c)),
       plotOptions:{bar:{horizontal:true,barHeight:'62%',borderRadius:3}},stroke:{show:true,width:2,colors:[css('--surface')]},
-      dataLabels:{enabled:true,style:{fontSize:'10px',fontFamily:'Calibri, Carlito, Segoe UI, sans-serif',colors:['#fff']},formatter:v=>v>=1.5?v.toFixed(1):''},
+      dataLabels:{enabled:true,style:{fontSize:'10px',fontWeight:700,fontFamily:'Calibri, Carlito, Segoe UI, sans-serif',colors:['#fff']},dropShadow:{enabled:false},formatter:v=>v>0?v.toFixed(1):''},   /* every colored part shows its points */
       xaxis:{categories:rows.map(r=>r.name),labels:{formatter:v=>Math.round(v)}},legend:{show:false},tooltip:{y:{formatter:v=>v==null?'':v.toFixed(2)+' pts'}}}, 'auto');
   }
   function cType(){
-    const it = allItems().filter(isOpen); if (!it.length) return noData('chType');
-    const m = {}; it.forEach(i=>{ m[i.kind] = (m[i.kind]||0)+1; });
-    const ks = Object.keys(m).sort((a,b)=>m[b]-m[a]);
-    draw('chType',{chart:{type:'bar',height:320},series:[{name:'Open',data:ks.map(k=>m[k])}],colors:[css('--serious')],
+    /* open issues per type, workbook counts (status 'Pending'; DG = Not Operational) for the grids in view */
+    const l = vis(); if (!l.length) return noData('chType');
+    const OC = openCases();
+    const rows = (OC || OPEN_KPI.map(k => ({n:k.n, v:openOf(l, k)}))).filter(r => r.v > 0).sort((a,b) => b.v - a.v);
+    if (!rows.length) return noData('chType');
+    draw('chType',{chart:{type:'bar',height:Math.max(320, rows.length*28+40)},series:[{name:'Open (Pending)',data:rows.map(r=>r.v)}],colors:[css('--serious')],
       plotOptions:{bar:{horizontal:true,barHeight:'66%',borderRadius:3}},
       dataLabels:{enabled:true,offsetX:6,style:{fontSize:'11px',fontFamily:'Calibri, Carlito, Segoe UI, sans-serif',colors:[css('--fg')]}},
-      xaxis:{categories:ks,labels:{formatter:v=>Math.round(v)}},legend:{show:false}}, 'auto');
+      xaxis:{categories:rows.map(r=>r.n),labels:{formatter:v=>Math.round(v)}},legend:{show:false},tooltip:{y:{formatter:v=>int(v)+' open'}}}, 'auto');
   }
   function cTopOpen(){
     const l = vis().slice().sort((a,b)=>openIssues(b)-openIssues(a)).slice(0,12); if (!l.length) return noData('chTopOpen');
@@ -1265,43 +1607,119 @@ body{background-image:
     const cols = regColors();
     draw('chPerf',{chart:{type:'line',height:340},series:REG.map(r=>({name:r.name,data:r[state.pm].map(nz)})).concat([{name:'Central',data:CEN[state.pm].map(nz)}]),colors:cols.concat([css('--fg')]),
       stroke:{width:REG.map(r=>state.region===r.name?4.5:2.5).concat([2]),dashArray:REG.map(()=>0).concat([5]),curve:'smooth'},markers:{size:0,hover:{size:5}},
-      xaxis:{categories:M,axisBorder:{show:false},axisTicks:{show:false}},yaxis:{labels:{formatter:PM[state.pm][1]}},legend:{position:'top',horizontalAlign:'left'},
+      xaxis:{categories:M,axisBorder:{show:false},axisTicks:{show:false},labels:{style:{colors:M.map(x=>x==='Oct'?css('--good'):['Jul','Aug','Sep'].includes(x)?css('--muted'):css('--faint'))}}},yaxis:{labels:{formatter:PM[state.pm][1]}},legend:{position:'top',horizontalAlign:'left'},
+      /* Q3 (Jul–Sep) band and the Oct line, as on the other Q3-vs-Oct charts */
+      annotations:{xaxis:[{x:'Jul',x2:'Sep',fillColor:'#8795AF',opacity:0.14,borderColor:'transparent',label:{text:'Q3',position:'top',orientation:'horizontal',offsetY:-2,borderWidth:0,style:{background:'transparent',color:css('--muted'),fontSize:'11px',fontWeight:800}}},
+        {x:'Oct',borderColor:css('--good'),strokeDashArray:0,borderWidth:2,label:{text:'Oct',position:'top',orientation:'horizontal',offsetY:-2,borderWidth:0,style:{background:'transparent',color:css('--good'),fontSize:'11px',fontWeight:800}}}]},
       tooltip:{shared:true,intersect:false,y:{formatter:v=>PM[state.pm][1](v)}}}, 'auto');
   }
   $('pmChips').addEventListener('click', e=>{ const b = e.target.closest('.chip'); if (b){ state.pm = b.dataset.m; cPerf(); } });
+  /* Performance tab: every bar chart is Q3 (Jul–Sep average) vs Oct per sub-region, from the monthly series */
+  const FE_ = () => JSON.parse(document.getElementById('fe-data').textContent);
+  const q3v = a => { const v = ['Jul','Aug','Sep'].map(m => (a || [])[M.indexOf(m)]).filter(x => x != null && !isNaN(x)); return v.length ? v.reduce((t, x) => t + Number(x), 0) / v.length : null; };
+  const octv = a => { const v = (a || [])[M.indexOf(META.now || 'Oct')]; return v == null || isNaN(v) ? null : Number(v); };
+  /* two bars per sub-region (Q3 avg, Oct) and the change in the tooltip; colour of the Oct bar = better / worse than Q3 */
+  function q3Bars(id, ser, o){
+    const cats = REG.map(r => r.name.replace('Central-','C-'));
+    const q = REG.map(r => { const v = q3v(ser(r)); return v == null ? null : +(o.scale ? v / o.scale : v).toFixed(o.dec || 0); });
+    const n = REG.map(r => { const v = octv(ser(r)); return v == null ? null : +(o.scale ? v / o.scale : v).toFixed(o.dec || 0); });
+    if (!q.some(v => v != null)) return noData(id);
+    const better = i => n[i] == null || q[i] == null ? null : (o.lower ? n[i] <= q[i] : n[i] >= q[i]);
+    const ymax = Math.max(...q.concat(n, o.tgt ? [o.tgt] : []).filter(v => v != null)) * 1.18;
+    draw(id, {chart:{type:'bar',height:300},
+      /* per-bar colour on the data point: Oct green when better than Q3, red when worse (Q3 bars stay neutral) */
+      series:[{name:'Q3 avg',data:q.map((v,i)=>({x:cats[i],y:v,fillColor:css('--faint')}))},
+              {name:META.now||'Oct',data:n.map((v,i)=>({x:cats[i],y:v,fillColor:better(i)===false?css('--crit'):css('--good')}))}],
+      colors:[css('--faint'), css('--good')],
+      /* o.inside: value written vertically inside each bar (Revenue, CP Units); otherwise above the bar */
+      plotOptions:{bar:{columnWidth:'66%',borderRadius:4,dataLabels:o.inside ? {position:'center',orientation:'vertical'} : {position:'top'}}},stroke:{show:true,width:2,colors:['transparent']},
+      dataLabels:o.inside ? {enabled:true,offsetY:0,style:{fontSize:'11px',fontWeight:700,fontFamily:'Calibri, Carlito, Segoe UI, sans-serif',colors:['#fff']},dropShadow:{enabled:false},formatter:v=>v==null?'':o.fmt(v)}
+        : {enabled:true,offsetY:-16,style:{fontSize:'10px',fontFamily:'Calibri, Carlito, Segoe UI, sans-serif',colors:[css('--fg')]},formatter:v=>v==null?'':o.fmt(v)},
+      xaxis:{categories:cats},yaxis:{min:0,max:ymax,tickAmount:4,labels:{formatter:v=>v==null?'':o.fmt(v)}},
+      legend:{show:true,position:'top',horizontalAlign:'left'},
+      annotations: o.tgt ? {yaxis:[{y:o.tgt,borderColor:css('--warn'),strokeDashArray:4,label:{text:'Target '+o.fmt(o.tgt),position:'left',textAnchor:'start',style:{color:'#1a1200',background:css('--warn'),fontSize:'10px'}}}]} : {},
+      tooltip:{shared:true,intersect:false,y:{formatter:(v,c)=>{ if(v==null) return '–'; if(c.seriesIndex!==1) return o.fmt(v)+(o.unit||'');
+        const a=q[c.dataPointIndex]; const d=a?((v-a)/Math.abs(a)*100):null; return o.fmt(v)+(o.unit||'')+(d==null?'':'  ('+(d>=0?'+':'')+d.toFixed(1)+'% vs Q3)'); }}}
+    }, 'auto');
+  }
   function cYoy(){
-    draw('chYoy',{chart:{type:'bar',height:290},series:[{name:'YoY',data:REG.map(r=>+(r.yoy*100).toFixed(1))}],colors:REG.map(r=>r.yoy>=0?css('--good'):css('--crit')),
-      plotOptions:{bar:{columnWidth:'58%',borderRadius:4,dataLabels:{position:'top'}}},
-      dataLabels:{enabled:true,offsetY:-18,style:{fontSize:'11px',fontFamily:'Calibri, Carlito, Segoe UI, sans-serif',colors:[css('--fg')]},formatter:v=>v==null?'':v.toFixed(1)+'%'},
-      xaxis:{categories:REG.map(r=>r.name.replace('Central-','C-'))},yaxis:{labels:{formatter:v=>v==null?'':v.toFixed(0)+'%'}},legend:{show:false}},
-      {items:[{key:'up', label:'Growth', color:css('--good')},{key:'dn', label:'Decline', color:css('--crit')}], n:REG.length, group:i=>REG[i].yoy>=0?'up':'dn'});
+    q3Bars('chYoy', r => r.t_rev, { scale: 1000, dec: 0, fmt: v => int(v) + 'K', unit: '', inside: true });
   }
   function cLossSites(){
-    const defs = [['Voice >100 Erl','voice_loss','--s1'],['Data >100 GB','data_loss','--s2'],['Revenue >100K','rev_loss','--s3']];
-    draw('chLossSites',{chart:{type:'bar',height:290},series:defs.map(d=>({name:d[0],data:REG.map(r=>r[d[1]]||0)})),colors:defs.map(d=>css(d[2])),
-      plotOptions:{bar:{columnWidth:'72%',borderRadius:3}},stroke:{show:true,width:2,colors:['transparent']},
-      xaxis:{categories:REG.map(r=>r.name.replace('Central-','C-'))},legend:{show:false}}, 'auto');
+    /* sites whose Oct value fell more than 100 (Erl/day, GB/day, K revenue) below their own Q3 average, from the Grid Tracker */
+    let L = null; try { L = JSON.parse(document.getElementById('loss-data').textContent); } catch (e) { L = null; }
+    if (!L) return noData('chLossSites');
+    const defs = [['Voice >100 Erl/day','voice','--s1'],['Data >100 GB/day','data','--s2'],['Revenue >100K','rev','--s3']];
+    draw('chLossSites',{chart:{type:'bar',height:300},series:defs.map(d=>({name:d[0],data:REG.map(r=>(L[r.name]||{})[d[1]]||0)})),colors:defs.map(d=>css(d[2])),
+      /* value written vertically inside each bar; short bars keep the number (it runs past the bar) */
+      plotOptions:{bar:{columnWidth:'72%',borderRadius:3,dataLabels:{position:'center',orientation:'vertical',hideOverflowingLabels:false}}},stroke:{show:true,width:2,colors:['transparent']},
+      dataLabels:{enabled:true,offsetY:0,style:{fontSize:'11px',fontWeight:700,fontFamily:'Calibri, Carlito, Segoe UI, sans-serif',colors:[css('--fg')]},dropShadow:{enabled:false}},
+      xaxis:{categories:REG.map(r=>r.name.replace('Central-','C-'))},legend:{show:true,position:'top',horizontalAlign:'left'},
+      tooltip:{y:{formatter:v=>int(v)+' sites dropped vs Q3 avg'}}}, 'auto');
   }
   function cUnits(){
-    draw('chUnits',{chart:{type:'bar',height:290},series:[{name:'Units YTD',data:REG.map(r=>Math.round(r.units_ytd))}],colors:REG.map(r=>Math.round(r.units_ytd)>TGT_UNITS?css('--crit'):css('--good')),
-      plotOptions:{bar:{columnWidth:'58%',borderRadius:4,dataLabels:{position:'top'}}},
-      dataLabels:{enabled:true,offsetY:-18,style:{fontSize:'10px',fontFamily:'Calibri, Carlito, Segoe UI, sans-serif',colors:[css('--fg')]},formatter:v=>int(v)},
-      xaxis:{categories:REG.map(r=>r.name.replace('Central-','C-'))},yaxis:{min:0,max:4600,tickAmount:4,labels:{formatter:v=>int(v)}},legend:{show:false},
-      annotations:{yaxis:[{y:TGT_UNITS,borderColor:css('--warn'),strokeDashArray:4}]}},
-      {items:[{key:'ok', label:'Within target', color:css('--good')},{key:'hi', label:'Above target', color:css('--crit')}], n:REG.length, group:i=>Math.round(REG[i].units_ytd)>TGT_UNITS?'hi':'ok'});
+    const FE = FE_();
+    q3Bars('chUnits', r => (FE.regions[r.name] || {}).units, { dec: 0, fmt: v => int(v), lower: true, tgt: TGT_UNITS, unit: ' units', inside: true });
   }
   function cFuel(){
-    draw('chFuel',{chart:{type:'bar',height:290},series:[{name:'Fuel MTD',data:REG.map(r=>+r.fuel.toFixed(0))}],colors:REG.map(r=>+r.fuel.toFixed(0)>TGT_FUEL?css('--crit'):css('--good')),
-      plotOptions:{bar:{columnWidth:'58%',borderRadius:4,dataLabels:{position:'top'}}},
-      dataLabels:{enabled:true,offsetY:-18,style:{fontSize:'11px',fontFamily:'Calibri, Carlito, Segoe UI, sans-serif',colors:[css('--fg')]}},
-      xaxis:{categories:REG.map(r=>r.name.replace('Central-','C-'))},yaxis:{min:0,max:280,tickAmount:4},legend:{show:false},
-      annotations:{yaxis:[{y:TGT_FUEL,borderColor:css('--warn'),strokeDashArray:4}]}},
-      {items:[{key:'ok', label:'Within target', color:css('--good')},{key:'hi', label:'Above target', color:css('--crit')}], n:REG.length, group:i=>+REG[i].fuel.toFixed(0)>TGT_FUEL?'hi':'ok'});
+    const FE = FE_();
+    q3Bars('chFuel', r => (FE.regions[r.name] || {}).fuel, { dec: 0, fmt: v => int(v), lower: true, tgt: TGT_FUEL, unit: ' Liter', inside: true });
+  }
+
+  /* Availability vs load shedding, one line per backup type (Tracker, Oct-26): average site availability in each LS group */
+  function cLsBackup(){
+    let B = null; try { B = JSON.parse(document.getElementById('lsbk-data').textContent); } catch (e) { B = null; }
+    if (!B || !B.backups) { noData('chLsBk'); noData('chLsBkDrop'); return; }
+    /* three backups in colour, the rest grey (told apart by dash style) */
+    const COLS = {'AGM':'#d03b3b', 'Li-ion new':'#2a78d6', 'DG running':'#1baf7a'}, GREY = '#A3AEC2';
+    const DASH = {'Li-ion old':0, 'DG faulty':6, 'DC Shared':2};
+    const col = k => COLS[k] || GREY;
+    const ks = B.backups, last = B.groups.length - 1;
+    const nOf = k => (B.sites_per_backup || {})[k] || B.n[k].reduce((s, v) => s + v, 0);
+    const drop = k => { const a = B.avl[k][0], b = B.avl[k][last]; return a == null || b == null ? null : b - a; };   /* points */
+    const rank = ks.filter(k => drop(k) != null).sort((x, y) => drop(x) - drop(y));
+    /* the title states the answer, from the data */
+    const h = $('lsbkH'); if (h && rank.length > 1) h.innerHTML = 'As load shedding rises, ' + esc(rank[0]) + ' and ' + esc(rank[1]) + ' sites lose the most availability <em>' + B.month + ' · ' + B.sites.toLocaleString('en-US') + ' sites</em>';
+    const all = [].concat(...ks.map(k => B.avl[k])).filter(v => v != null);
+    const label = k => k + ' (' + nOf(k).toLocaleString('en-US') + ' sites)';
+    draw('chLsBk', {
+      chart:{type:'line', height:340},
+      series: ks.map(k => ({name:label(k), data:B.avl[k]})),
+      colors: ks.map(col),
+      stroke:{width: ks.map(k => COLS[k] ? 3.6 : 2.2), curve:'straight', dashArray: ks.map(k => DASH[k] || 0)},
+      markers:{size: ks.map(k => COLS[k] ? 6 : 4), strokeWidth:2, strokeColors:css('--surface'), hover:{sizeOffset:3},
+        /* hollow point = fewer than 30 site-months in that group */
+        discrete: [].concat(...ks.map((k, si) => B.n[k].map((n, i) => n < 30 ? {seriesIndex:si, dataPointIndex:i, size:COLS[k] ? 6 : 4, fillColor:css('--surface'), strokeColor:col(k)} : null))).filter(Boolean)},
+      /* at the end of each line: its 6–8 h value and the name with n, small */
+      dataLabels:{enabled:true, formatter:(v, o) => { if (v == null || o.dataPointIndex !== last) return ''; const k = ks[o.seriesIndex]; return v.toFixed(2) + ' · ' + B.n[k][last].toLocaleString('en-US') + ' site-months'; },
+        offsetX:14, offsetY:0, textAnchor:'start', style:{fontSize:'10.5px', fontWeight:700, fontFamily:'Calibri, Carlito, Segoe UI, sans-serif'}, background:{enabled:false}, dropShadow:{enabled:false}},
+      xaxis:{categories:B.groups, title:{text:'Load shedding, hours a day (' + B.month + ')'}, axisBorder:{show:false}},
+      yaxis:{min:Math.floor(Math.min(...all) - .5), max:100, tickAmount:5, title:{text:'Availability %'}, labels:{formatter:v => (+v).toFixed(1)}},
+      grid:{padding:{right:140}},
+      legend:{show:true, position:'top', horizontalAlign:'left'},
+      tooltip:{shared:true, intersect:false, y:{title:{formatter:s => String(s).replace(/ \([\d,]+ sites\)/, '') + ':'}, formatter:(v, o) => v == null ? '–' : v.toFixed(2) + '% · ' + B.n[ks[o.seriesIndex]][o.dataPointIndex].toLocaleString('en-US') + ' site-months'}}
+    }, 'auto');
+    const pts = v => (v > 0 ? '+' : '−') + Math.abs(v).toFixed(2) + ' pts';
+    const nl = ks.map(k => B.n[k][last]), sub = $('lsbkSub');
+    if (sub) sub.textContent = B.month + ' · ' + B.groups[last] + ' group: ' + Math.min(...nl).toLocaleString('en-US') + '–' + Math.max(...nl).toLocaleString('en-US') + ' site-months per backup type';
+    draw('chLsBkDrop', {
+      chart:{type:'bar', height:340},
+      series:[{name:'Change', data: rank.map(k => +drop(k).toFixed(2))}],
+      colors: rank.map(col),
+      plotOptions:{bar:{horizontal:true, distributed:true, barHeight:'62%', borderRadius:4, dataLabels:{position:'center', hideOverflowingLabels:false}}},
+      /* a bar too short for its value: the value is written dark */
+      dataLabels:{enabled:true, formatter:v => pts(v), style:{fontSize:'12px', fontWeight:800, colors:[({dataPointIndex:i}) => Math.abs(drop(rank[i])) < 1 ? '#334155' : '#fff']}, dropShadow:{enabled:false}},
+      xaxis:{categories:rank.map(label), labels:{formatter:v => (+v).toFixed(1)}},
+      yaxis:{labels:{style:{fontSize:'12px', fontWeight:700}, maxWidth:170}},
+      legend:{show:false},
+      tooltip:{y:{formatter:(v, o) => { const k = rank[o.dataPointIndex]; return B.avl[k][0].toFixed(2) + '% → ' + B.avl[k][last].toFixed(2) + '%  (' + pts(v) + ')'; }}}
+    });
   }
   function cDG(){
     draw('chDG',{chart:{type:'bar',height:290},series:[{name:'Not operational',data:REG.map(r=>r.notop||0)},{name:'Under-used (<10 L)',data:REG.map(r=>r.underu||0)}],colors:[css('--s2'),css('--s1')],
-      plotOptions:{bar:{columnWidth:'66%',borderRadius:3}},stroke:{show:true,width:2,colors:['transparent']},
-      dataLabels:{enabled:true,offsetY:-18,style:{fontSize:'10px',fontFamily:'Calibri, Carlito, Segoe UI, sans-serif',colors:[css('--muted')]}},
+      /* value written vertically inside each bar; short bars keep the number (it runs past the bar) */
+      plotOptions:{bar:{columnWidth:'66%',borderRadius:3,dataLabels:{position:'center',orientation:'vertical',hideOverflowingLabels:false}}},stroke:{show:true,width:2,colors:['transparent']},
+      dataLabels:{enabled:true,offsetY:0,style:{fontSize:'11px',fontWeight:700,fontFamily:'Calibri, Carlito, Segoe UI, sans-serif',colors:[css('--fg')]},dropShadow:{enabled:false}},
       xaxis:{categories:REG.map(r=>r.name.replace('Central-','C-'))},legend:{position:'top',horizontalAlign:'left'}}, 'auto');
   }
 
@@ -1335,7 +1753,7 @@ body{background-image:
     const items = all.filter(i=>state.showRes||isOpen(i));
     const rows = items.map(i=>{ const o = isOpen(i); return '<tr><td>'+esc(i.kind)+'</td><td class="mono">'+esc(i.site||'–')+'</td><td><span class="pill" style="--c:var('+(o?'--serious':'--good')+')"><b>'+(o?'●':'✓')+'</b>'+esc(i.status)+'</span></td></tr>'; }).join('');
     $('dbody').innerHTML =
-      '<div class="stats"><div class="stat"><div class="v">'+f1(g.score)+'<small style="font-size:14px;color:var(--muted)">%</small></div><div class="l">'+META.period+'</div></div><div class="stat"><div class="v" style="color:var(--muted)">'+f1(g.last)+'</div><div class="l">'+META.last+'</div></div><div class="stat"><div class="v '+(d>=0?'up':'dn')+'">'+(d>=0?'▲':'▼')+' '+Math.abs(d).toFixed(1)+'</div><div class="l">Change</div></div></div>'+
+      '<div class="stats"><div class="stat"><div class="v">'+f1(g.score)+'<small style="font-size:14px;color:var(--muted)">%</small></div><div class="l">'+META.period+'</div></div><div class="stat"><div class="v" style="color:var(--muted)">'+f1(g.q3)+'</div><div class="l">'+BASE+' avg</div></div><div class="stat"><div class="v '+(d>=0?'up':'dn')+'">'+(d>=0?'▲':'▼')+' '+Math.abs(d).toFixed(1)+'</div><div class="l">Change vs '+BASE+'</div></div></div>'+
       '<section class="card"><h2>Score build-up <em>max 108</em></h2>'+comps+'</section>'+
       '<section class="card"><h2>10 network KPIs</h2><div class="k10">'+k10+'</div></section>'+
       '<section class="card"><h2>Trend '+M[0]+'–'+M[M.length-1]+' <span class="grp" id="mtabs">'+tabs+'</span></h2><div id="chTrend"></div></section>'+
@@ -1362,10 +1780,10 @@ body{background-image:
   /* ---------- render ---------- */
   function drawTab(){
     const t = state.tab;
-    if (t==='overview'){ cGauge(); cRegion(); cDonuts(); cRank(); drawLists(); cAvl(); cQ3(); cBands('chBand50',50); cBands('chBand100',100); }
-    else if (t==='grids'){ drawWall(); cBub(); cMovers(); drawHeat(); drawTable(); }
+    if (t==='overview'){ cRegionalScore(); cGauge(); cRegion(); cDonuts(); cRank(); drawLists(); cAvl(); cQ3(); cBands('chBand50',50); cBands('chBand100',100); }
+    else if (t==='grids'){ drawWall(); cBub(); cMovers(); drawHeat(); drawTable(); cGridMap(); }
     else if (t==='kpis'){ cRadar(); cKpiOpen(); cIssue(); cLoss(); cType(); cTopOpen(); }
-    else { cPerf(); cYoy(); cLossSites(); cUnits(); cFuel(); cDG(); }
+    else { cPerf(); cYoy(); cLossSites(); cUnits(); cFuel(); cDG(); cLsBackup(); }
   }
   function renderAll(){ drawFilters(); drawKpis(); drawTab(); }
   themeIcon(); setTab(state.tab); drawFilters(); drawKpis();

@@ -7,9 +7,9 @@ const RETITLE = {
   combo: 'Complaints and fiber cuts, month by month', scatter: 'Do more fiber cuts mean more outage minutes?', minis: 'Complaints vs fiber cuts in each sub-region',
   linkr: 'Which fiber type moves with complaints?', yoy: 'Fiber cuts per month: 2025 vs 2026', mix: 'Complaints per month by type', sitelink: 'Do sites on a cut fiber section complain more?',
   donut: 'Share of complaints handled by each FOPs team', heat: 'Complaints per FOPs team in each month', lines: 'Each FOPs team’s complaints, month by month',
-  mixbar: 'What each FOPs team’s complaints are about', cities: 'Cities with the most complaints 2025-26', hourarea: 'At what time of day complaints arrive',
+  mixbar: 'What each FOPs team’s complaints are about', cities: 'Cities with the most complaints', hourarea: 'At what time of day complaints arrive',
   matrix: 'Complaints, availability, load shedding and fiber cuts, team by team', mline: 'One measure, all teams, month by month',
-  rtable: 'Does each measure move with complaints? (by team)', bubble: 'Low availability and high load shedding: more complaints?',
+  rtable: 'Does each measure move with complaints? (by team)', bubble: 'More load shedding → lower availability → more complaints',
   avbars: 'Complaints at sites with low vs high availability', lsbars: 'Complaints at sites with little vs much load shedding', grid2d: 'Availability and load shedding together: which mix hurts most',
   availyoy: 'Network availability, month by month', lsyoy: 'Load shedding, month by month', outyoy: 'Outage minutes, month by month: 2025 vs 2026', cutscatter: 'Do fiber cuts pull network availability down?',
   ntable: 'Fiber cuts vs network, by team', grpbars: 'Complaints by site group', bbbars: 'Complaints by power-backup type', chrbars: 'Chronic below-target sites vs others',
@@ -19,7 +19,7 @@ const QKEYS = ['crr', 'crs', 'tat'];
 
 /* Complaints & Fiber can run on four data sets: CPM complaints (default) or the CRR / CRS / L-3 TAT tickets.
    Same charts, same maths; only the tickets change. */
-const SET_NAMES = { cpm: 'CRM', crr: 'CRR', crs: 'CRS', tat: 'TAT' };
+const SET_NAMES = { cpm: 'CPM', crr: 'CRR', crs: 'CRS', tat: 'TAT' };
 const SET_HINT = { cpm: '', crr: 'Complaints that went through the resolution (CRR) sheet', crs: 'Complaints in the customer-satisfaction survey (CRS) sheet', tat: 'Tickets in the L-3 turn-around-time (TAT) sheet' };
 window.__set = window.__set || 'cpm';
 const hasSets = () => typeof DSETS !== 'undefined' && DSETS;
@@ -40,10 +40,20 @@ function setBar(key) {
   bar.querySelectorAll('button').forEach(b => { b.onclick = () => { if (b.disabled) return; window.__set = b.dataset.set; show(); }; });
 }
 
+/* charts whose heading has no period of its own get the data range of the current set (e.g. "Jan–Oct 2026") */
+const NEED_RANGE = ['minis', 'linkr', 'donut', 'mixbar', 'heat', 'weekbars',
+  /* Availability & LS page: complaints / site-month charts use the range of the current set */
+  'matrix', 'mline', 'bubble', 'avbars', 'lsbars', 'grid2d', 'grpbars', 'bbbars', 'chrbars', 'dgbars', 'gridrank'];
+/* charts that compare 2025 with 2026: fixed period */
+const FIXED_RANGE = { availyoy: 'Jan 2025 – Oct 2026', lsyoy: 'Jan 2025 – Oct 2026', outyoy: 'Jan 2025 – Oct 2026', cutscatter: '2025 and Jan–Oct 2026, by month' };
+const SITE_MONTHS = ['bubble', 'avbars', 'lsbars', 'grid2d', 'grpbars', 'bbbars', 'chrbars', 'dgbars'];
 function retitle() {
   Object.keys(RETITLE).forEach(id => {
     const el = document.getElementById(id), h = el && el.closest('.card') && el.closest('.card').querySelector('h2');
-    if (h) h.textContent = RETITLE[id];
+    if (!h) return;
+    const LAST = (window.__rng || '').split('–')[1];   /* e.g. 'Oct 2026' */
+    const per = ((id === 'hourarea' || id === 'cities') && LAST ? LAST.trim() : '') || FIXED_RANGE[id] || (NEED_RANGE.includes(id) && window.__rng ? window.__rng + (SITE_MONTHS.includes(id) ? ' · site-months' : '') : '');
+    h.textContent = RETITLE[id] + (per ? ' · ' + per : '');
   });
 }
 
@@ -73,6 +83,7 @@ function show() {
     const lab = S[key].labels;
     setBar(key);
     const span = `${MONTHS_FULL[lab[0]]} to ${MONTHS_FULL[lab[lab.length - 1]]} 2026`;
+    window.__rng = `${lab[0]}–${lab[lab.length - 1]} 2026`;
     document.getElementById('h1').innerHTML = v.h1 + (S !== DATA ? ' · ' + SET_NAMES[window.__set] : '');
     document.getElementById('periodLbl').textContent = lab[0] + '–' + lab[lab.length - 1] + ' 2026';
     document.getElementById('sub').innerHTML = v.sub.replace('January to October 2026', span);

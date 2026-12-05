@@ -110,16 +110,6 @@ ITEMS = [
 ]
 KEYS = {i['key'] for i in ITEMS}
 
-# Complaint hub (CPM / CRR / CRS / L-3 TAT / Compare): /complaints/<key>/
-CENTRAL = [
-    {'key': 'cpm', 'title': 'CPM · All complaints', 'p': 'Every customer complaint: volume, type, region, team and resolution.'},
-    {'key': 'crr', 'title': 'CRR · Resolution hub', 'p': 'Complaint resolution rate by month, team and complaint type.'},
-    {'key': 'crs', 'title': 'CRS · Satisfaction hub', 'p': 'Customer satisfaction after the survey call, by month and team.'},
-    {'key': 'tat', 'title': 'L-3 TAT · Turn-around hub', 'p': 'L-3 tickets inside or over their TAT, handovers and re-opens.'},
-    {'key': 'compare', 'title': 'Compare · CPM, CRR, CRS, TAT', 'p': 'The four data sets side by side, month by month and team by team.'},
-]
-CENTRAL_KEYS = {i['key'] for i in CENTRAL}
-
 
 def dashboards(request):
     """/dashboards/ no longer shows a chooser page: it opens the first dashboard directly (like the Grid module).
@@ -136,7 +126,7 @@ def dashboard_page(request, key):
     if data is None:
         return render(request, 'site/empty.html', {'cmd': 'python manage.py load_integrated'}, status=503)
     return render(request, 'site/dashboards.html', {
-        'data_json': data, 'quality_json': _json(quality.KEY) or 'null', 'sets_json': _sets(),
+        'data_json': data, 'quality_json': _json(quality.KEY) or 'null', 'sets_json': _sets(), 'bigmap_json': _bigmap_json(),
         'view_key': key, 'page_key': key, 'items': ITEMS, 'bar': 'dash'})
 
 
@@ -149,17 +139,26 @@ def integrated(request):
     return render(request, 'site/integrated.html', {'data_json': d, 'page_key': 'integrated', 'bar': 'dash'})
 
 
-def central(request):
-    """/complaints/ opens the first page of the complaint hub."""
-    return redirect('central_page', key='cpm')
+def _bigmap_json():
+    """Big Region of each sub-region, read from the complaint rows (CPM tab): {"Central A": [1, 4, 5, 6], "Central B": [2, 3]}.
+    Sub-region 'Central I'..'Central VI' = number 1..6 (the same numbering as the Complaints & Fiber sub-region data)."""
+    from collections import Counter
+    from .models import CentralCase
+    roman = {'I': 1, 'II': 2, 'III': 3, 'IV': 4, 'V': 5, 'VI': 6}
+    votes = Counter(CentralCase.objects.filter(dataset='CPM').exclude(big_region='').exclude(sub_region='')
+                    .values_list('sub_region', 'big_region'))
+    best = {}
+    for (sub, big), n in votes.items():   # a sub-region belongs to the Big Region most of its rows carry
+        if n > best.get(sub, ('', 0))[1]:
+            best[sub] = (big, n)
+    out = {}
+    for sub, (big, _) in best.items():
+        k = roman.get(sub.replace('Central', '').strip())
+        if k:
+            out.setdefault(big.title(), []).append(k)
+    return json.dumps({b: sorted(v) for b, v in sorted(out.items())}) if out else 'null'
 
 
-@xframe_options_sameorigin
-def central_page(request, key):
-    """One page of the complaint hub (cpm, crr, crs, tat, compare), each on its own URL."""
-    if key not in CENTRAL_KEYS:
-        raise Http404('Unknown complaint page')
-    d = _json(central_snapshot.KEY)
-    if d is None:
-        return render(request, 'site/empty.html', {'cmd': 'python manage.py load_integrated'}, status=503)
-    return render(request, 'site/central.html', {'data_json': d, 'page_key': key, 'bar': 'central'})
+def hub_gone(request, key=None):
+    """The complaint hub (CPM / CRR / CRS / L-3 TAT / Compare) was removed: old links open Complaints & Fiber."""
+    return redirect('dashboard_page', key='complaints')

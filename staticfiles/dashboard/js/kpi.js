@@ -128,11 +128,12 @@
     if (oi < 0 || !ok(v[oi]) || !q.length) return '';
     const avg = q.reduce((t, i) => t + v[i], 0) / q.length, pp = k.unit === '%' || k.u === '%';
     const good = k.good || (/complaint|\bcuts?\b|load shedding|outage/i.test(String(k.l)) ? 'down' : 'up');   // which direction is good for this card
-    const d = pp ? v[oi] - avg : (avg ? 100 * (v[oi] - avg) / Math.abs(avg) : null);
+    const d = avg ? 100 * (v[oi] - avg) / Math.abs(avg) : null;   /* % change for counts and rates alike */
     if (d == null) return '';
     const dp = pp ? 2 : 1, up = d >= 0, num = Math.abs(d).toFixed(dp), flat = Number(num) === 0;
     const ok2 = flat ? null : (up ? 'up' : 'down') === good, col = flat ? 'inherit' : ok2 ? '#12A15F' : '#E0245E';
-    const t = `<span style="color:${col}">${flat ? '' : up ? '▲' : '▼'}${d < 0 && !flat ? ' -' : ''}</span> ${num}%`;
+    /* visible "Q3" so the badge says what it compares: Oct vs the Jul–Sep average */
+    const t = `<i class="trq">Q3</i> <span style="color:${col}">${flat ? '' : up ? '▲' : '▼'}${d < 0 && !flat ? ' -' : ''}</span> ${num}%`;
     return `<span class="tr ink" title="Oct vs Q3 (Jul–Sep) average: ${v[oi].toFixed ? +v[oi].toFixed(2) : v[oi]} vs ${+avg.toFixed(2)}">${t}</span>`;
   }
 
@@ -162,5 +163,28 @@
     const host = document.getElementById('hero-kpis');
     if (host) host.innerHTML = html(list);
   }
-  window.KPI = { render, html, delta, PALETTE };
+  /* The three Oct-based cards shown on every Complaints & Fiber page, in the Grid-report style:
+     big number = latest month (Oct), line under it = Q3 (Jul–Sep average), top-right badge = Q3 → Oct and YoY (Oct-25 → Oct-26). */
+  function octCards(DATA) {
+    const C = (DATA && DATA.complaints) || {}, M = C.monthly || {}, L = C.labels || [], N = (DATA.drivers || {}).net || {};
+    const io = L.indexOf('Oct') >= 0 ? L.indexOf('Oct') : L.length - 1, now = L[io] || 'Oct';
+    const q3i = ['Jul', 'Aug', 'Sep'].map(m => L.indexOf(m)).filter(i => i >= 0);
+    const q3 = a => { const v = q3i.map(i => (a || [])[i]).filter(x => x != null && isFinite(x)); return v.length ? v.reduce((t, x) => t + x, 0) / v.length : null; };
+    const fmt = v => (v == null ? '–' : Math.round(v).toLocaleString('en-US'));
+    /* line under the Oct number: Jan–Oct 2026 monthly average */
+    const ytd = a => { const v = (a || []).slice(0, io + 1).filter(x => x != null && isFinite(x)); return v.length ? v.reduce((t, x) => t + x, 0) / v.length : null; };
+    const pc = (a, b) => (a == null || b == null || !a ? null : 100 * (b - a) / Math.abs(a));
+    /* lower is better for all three: a fall is green */
+    const chip = (lab, p) => p == null ? '' : `<i class="trq">${lab}</i> <span style="color:${Math.abs(p) < 0.05 ? 'inherit' : p < 0 ? '#12A15F' : '#E0245E'}">${p < 0 ? '▼' : '▲'}</span> ${Math.abs(p).toFixed(1)}%`;
+    const badge = (ser, py) => { const a = chip('Q3', pc(q3(ser), ser[io])), b = py == null ? '' : chip('YoY', pc(py, ser[io]));
+      return { t: a + (b ? '<br>' + b : ''), tone: 'ink', title: `Q3: Jul–Sep 2026 average vs ${now}-26` + (b ? ` · YoY: ${now}-25 vs ${now}-26` : '') }; };
+    const cp = M.complaints || [], cu = M.cuts || [], out = N.outage26 || ((C.scatter && C.scatter.points) || []).map(p => p.minutes);
+    return [
+      { l: `Complaints · ${now}-26`, v: fmt(cp[io]), s: `Jan–Oct ${fmt(ytd(cp))}`, tr: badge(cp, null), spark: cp, lab: L, c: 'var(--m-complaints)' },
+      { l: `OFC cuts · ${now}-26`, v: fmt(cu[io]), s: `Jan–Oct ${fmt(ytd(cu))}`, tr: badge(cu, (M.cuts25 || [])[io]), spark: cu, lab: L, c: 'var(--m-cuts)' },
+      { l: `Outage · ${now}-26`, v: fmt(out[io]), unit: ' min', s: `Jan–Oct ${fmt(ytd(out))} min`, tr: badge(out, (N.outage25 || [])[io]), spark: out.slice(0, L.length), lab: L, u: ' min', c: '#7B61FF' },
+    ];
+  }
+
+  window.KPI = { render, html, delta, PALETTE, octCards };
 })();

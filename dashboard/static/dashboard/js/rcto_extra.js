@@ -51,8 +51,10 @@
             .attr('fill', col).attr('opacity', j ? 0.55 : 0.95)
             .on('mousemove', ev => tip.show(`<b>${esc(r.name)} · ${s.name}</b>` + row(col, `${s.from}: <b>${C.fmt(Math.round(r[s.k + 'a']))}</b> → ${s.to}: <b>${C.fmt(Math.round(r[s.k + 'b']))}</b>`) + row(col, `Change: <b>${v > 0 ? '+' : ''}${v.toFixed(1)}%</b>`), ev))
             .on('mouseleave', tip.hide);
-          g.append('text').attr('class', 'lbl').attr('x', v >= 0 ? x(v) + 6 : x(v) - 6).attr('y', yy + sb.bandwidth() / 2 + 4).attr('text-anchor', v >= 0 ? 'start' : 'end')
-            .style('fill', col).style('font', `800 ${series.length > 1 ? 11.5 : 12.5}px var(--font)`).text((v > 0 ? '+' : '') + v.toFixed(1) + '%');
+          const bw = Math.abs(x(v) - x(0)), inn = bw >= 52;   /* value inside the bar when it fits, else just past its end */
+          g.append('text').attr('class', 'lbl').attr('pointer-events', 'none').attr('y', yy + sb.bandwidth() / 2 + 4)
+            .attr('x', inn ? (x(v) + x(0)) / 2 : v >= 0 ? x(v) + 6 : x(v) - 6).attr('text-anchor', inn ? 'middle' : v >= 0 ? 'start' : 'end')
+            .style('fill', inn ? '#fff' : col).style('font', `800 ${series.length > 1 ? 11.5 : 12.5}px var(--font)`).text((v > 0 ? '+' : '') + v.toFixed(1) + '%');
         });
       });
     });
@@ -88,17 +90,70 @@
     section(card('c12', `Sub-region wall · ${M} 2026`, 'Ranked by complaints this month', `<div class="rx-wall">${wall}</div>`, `${R.length} sub-regions`));
 
     // ---- biggest movers + KPI heatmap
-    const s = section(card('c6', `Biggest movers · ${P} → ${M}`, 'Change in complaints and OFC cuts', '<div class="chart" id="rx-mov"></div><div class="legend static"><span><i style="background:' + GOOD + '"></i>Down</span><span><i style="background:' + BAD + '"></i>Up</span><span>Solid = complaints · light = cuts</span></div>')
-      + card('c6', 'Sub-region heatmap', `${M} 2026 vs ${P} and vs Q3 average`, '<div class="chart" id="rx-heat"></div>'));
+    const s = section(card('c6', `Biggest movers · complaints &amp; OFC cuts by sub-region · ${P} → ${M}`, `% change per sub-region, ${P} 2026 to ${M} 2026`, '<div class="chart" id="rx-mov"></div><div class="legend static"><span><i style="background:' + GOOD + '"></i>Down</span><span><i style="background:' + BAD + '"></i>Up</span><span>Solid = complaints · light = cuts</span></div>')
+      + card('c6', `Central A vs Central B · complaints &amp; OFC cuts · Jan–${M} 2026`, `Big region · Q3 average vs ${M}`, '<div class="chart" id="rx-big"></div><div id="rx-bigt"></div>'));
     if (!s) return;
     movers(C, '#rx-mov', [...R].sort((a, b) => (a.cm ?? 0) - (b.cm ?? 0)),
       [{ k: 'cm', name: 'Complaints', short: 'C', from: P, to: M }, { k: 'om', name: 'OFC cuts', short: 'F', from: P, to: M }]);
-    R.forEach(r => { r.cma = r.cS; r.cmb = r.cO; r.oma = r.oS; r.omb = r.oO; });
-    heatmap(C, '#rx-heat', R, [
-      { k: 'cO', h: `Complaints<br>${M}`, lvl: true, f: v => C.fmt(v) }, { k: 'cm', h: 'Complaints<br>MoM', chg: true }, { k: 'cq', h: `Complaints<br>Q3→${M}`, chg: true },
-      { k: 'oO', h: `OFC cuts<br>${M}`, lvl: true, f: v => C.fmt(v) }, { k: 'om', h: 'Cuts<br>MoM', chg: true }, { k: 'oq', h: `Cuts<br>Q3→${M}`, chg: true },
-      { k: 'per', h: 'Complaints<br>per cut', lvl: true, f: v => v.toFixed(2) },
-    ]);
+    bigRegion(C, R, L, io, q3);
+  }
+
+
+  /* Central A vs Central B: the sub-regions grouped by the Big Region column of the complaint file (BIGMAP from the server).
+     Bars = complaints per month for each big region; table = latest month vs the Q3 average, share, OFC cuts, complaints per cut. */
+  function bigRegion(C, R, L, io, q3) {
+    const host = document.getElementById('rx-big'); if (!host) return;
+    const BM = window.BIGMAP;
+    if (!BM || !Object.keys(BM).length) { host.innerHTML = '<p class="cap">Big region not loaded: run python manage.py load_integrated</p>'; return; }
+    const COL = ['#2F6BFF', '#F0558A', '#00B8A9', '#FFB020'], M = L[io];
+    const G = Object.keys(BM).map((name, gi) => {
+      const rs = R.filter(r => BM[name].includes(+r.name.slice(1)));
+      const add = k => L.map((_, i) => rs.reduce((t, r) => t + (num(r[k][i]) || 0), 0));
+      const c = add('c'), o = add('o');
+      return { name, color: COL[gi % COL.length], subs: rs.map(r => r.name), c, o,
+        cO: c[io], oO: o[io], cQ: mean(q3.map(i => c[i])), oQ: mean(q3.map(i => o[i])), cT: c.slice(0, io + 1).reduce((a, b) => a + b, 0) };
+    }).filter(g => g.subs.length);
+    if (!G.length) return;
+    const octAll = G.reduce((t, g) => t + g.cO, 0), totAll = G.reduce((t, g) => t + g.cT, 0);
+    const { tip, row } = C;
+    C.chart('#rx-big', { h: 300, m: { t: 26, r: 10, b: 28, l: 44 } }, (g, w, h) => {
+      const x = d3.scaleBand().domain(L.slice(0, io + 1)).range([0, w]).padding(0.22);
+      const xi = d3.scaleBand().domain(d3.range(G.length)).range([0, x.bandwidth()]).padding(0.08);
+      const y = d3.scaleLinear().domain([0, d3.max(G, gg => d3.max(gg.c.slice(0, io + 1))) * 1.16]).nice().range([h, 0]);
+      if (q3.length) {   /* Q3 band and the latest month, as on the other Q3-vs-Oct charts */
+        const x0 = x(L[q3[0]]), x1 = x(L[q3[q3.length - 1]]) + x.bandwidth();
+        g.append('rect').attr('x', x0 - 4).attr('width', x1 - x0 + 8).attr('y', -18).attr('height', h + 18).attr('rx', 8).style('fill', 'rgba(148,163,184,.12)');
+        g.append('text').attr('x', (x0 + x1) / 2).attr('y', -6).attr('text-anchor', 'middle').style('fill', 'var(--muted)').style('font', '800 11px var(--font)').text('Q3');
+      }
+      g.append('rect').attr('x', x(M) - 4).attr('width', x.bandwidth() + 8).attr('y', -18).attr('height', h + 18).attr('rx', 8).style('fill', 'rgba(180,240,60,.12)');
+      g.append('text').attr('x', x(M) + x.bandwidth() / 2).attr('y', -6).attr('text-anchor', 'middle').style('fill', 'var(--ink)').style('font', '800 11px var(--font)').text(M);
+      y.ticks(5).forEach(tk => {
+        g.append('line').attr('x1', 0).attr('x2', w).attr('y1', y(tk)).attr('y2', y(tk)).style('stroke', 'var(--line)').attr('stroke-dasharray', '2 5');
+        g.append('text').attr('x', -8).attr('y', y(tk) + 4).attr('text-anchor', 'end').style('fill', 'var(--muted)').style('font', '600 11px var(--font)').text(C.fmt(tk));
+      });
+      L.slice(0, io + 1).forEach((m, i) => {
+        g.append('text').attr('x', x(m) + x.bandwidth() / 2).attr('y', h + 18).attr('text-anchor', 'middle').style('fill', i === io ? 'var(--ink)' : 'var(--muted)').style('font', `${i === io ? 800 : 600} 11.5px var(--font)`).text(m);
+        G.forEach((gg, j) => {
+          const v = gg.c[i];
+          g.append('rect').attr('x', x(m) + xi(j)).attr('width', xi.bandwidth()).attr('y', y(v)).attr('height', h - y(v)).attr('rx', 3)
+            .attr('fill', gg.color).attr('opacity', i === io ? 1 : 0.72)
+            .on('mousemove', ev => tip.show(`<b>${m} 2026</b>` + G.map(q => row(q.color, `${q.name}: <b>${C.fmt(q.c[i])}</b> complaints · ${C.fmt(q.o[i])} OFC cuts`)).join('')
+              + row('var(--muted)', `${gg.name} share: <b>${(100 * v / G.reduce((t, q) => t + q.c[i], 0)).toFixed(1)}%</b>`), ev))
+            .on('mouseleave', tip.hide);
+          const inn = h - y(v) >= 22 && xi.bandwidth() >= 24;   /* value inside the bar, every month */
+          g.append('text').attr('x', x(m) + xi(j) + xi.bandwidth() / 2).attr('y', inn ? y(v) + 15 : y(v) - 5).attr('text-anchor', 'middle').attr('pointer-events', 'none')
+            .style('fill', inn ? '#fff' : gg.color).style('font', '800 11px var(--font)').text(C.fmt(v));
+        });
+      });
+    });
+    const ch = p => chip('', p).replace('<i></i>', '');
+    document.getElementById('rx-bigt').innerHTML = `<div class="legend static">${G.map(g => `<span><i style="background:${g.color}"></i>${g.name} · ${g.subs.join(', ')}</span>`).join('')}</div>`
+      + `<div class="tscroll"><table class="tbl rx-bigtbl"><thead><tr><th>Big region</th><th class="num">Complaints ${M}</th><th class="num">Q3 avg</th><th class="num">Q3 → ${M}</th>`
+      + `<th class="num">Share ${M}</th><th class="num">OFC cuts ${M}</th><th class="num">Q3 → ${M}</th><th class="num">Complaints per cut</th><th class="num">Complaints Jan–${M}</th></tr></thead><tbody>`
+      + G.map(g => `<tr><td><b style="color:${g.color}">${g.name}</b></td><td class="num"><b>${C.fmt(g.cO)}</b></td><td class="num">${C.fmt(Math.round(g.cQ))}</td><td class="num">${ch(pct(g.cQ, g.cO))}</td>`
+        + `<td class="num">${(100 * g.cO / octAll).toFixed(1)}%</td><td class="num"><b>${C.fmt(g.oO)}</b></td><td class="num">${ch(pct(g.oQ, g.oO))}</td>`
+        + `<td class="num">${g.oO ? (g.cO / g.oO).toFixed(2) : '–'}</td><td class="num">${C.fmt(g.cT)} <span class="cap">(${(100 * g.cT / totAll).toFixed(1)}%)</span></td></tr>`).join('')
+      + '</tbody></table></div>';
   }
 
   /* KPI heatmap (Grid report style): change cells green / red by size, level cells shaded by rank */
@@ -143,12 +198,13 @@
 
     // ---- rank month by month (Grid ranking trend) + movers vs Q3
     const s = section(card('c7', 'Team rank, month by month', '1 = most complaints', '<div class="chart" id="rx-bump"></div>')
-      + card('c5', `Biggest movers · Q3 avg → ${M}`, 'Change in complaints per team', '<div class="chart" id="rx-mov2"></div>'));
+      + card('c5', `Biggest movers · complaints per FOPs team · Q3 avg → ${M}-26 (% change)`, '', '<div class="chart" id="rx-mov2"></div>'));
     if (!s) return;
     const rank = L.map((_, i) => { const o = R.map((r, k) => ({ k, v: r.s[i] || 0 })).sort((a, b) => b.v - a.v); const rk = []; o.forEach((x, j) => { rk[x.k] = j + 1; }); return rk; });
     C.chart('#rx-bump', { h: 330, m: { t: 18, r: 54, b: 30, l: 44 } }, (g, w, h) => {
       const x = d3.scalePoint().domain(d3.range(L.length)).range([0, w]).padding(0.3);
       const y = d3.scaleLinear().domain([1, R.length]).range([0, h]);
+      if (C.q3oct) C.q3oct(g, L, i => x(i), x.step(), h, false, -6);   /* Q3 band and the Oct line */
       d3.range(1, R.length + 1).forEach(k => {
         g.append('line').attr('x1', 0).attr('x2', w).attr('y1', y(k)).attr('y2', y(k)).style('stroke', 'var(--line)').attr('stroke-dasharray', '2 5');
         g.append('text').attr('class', 'axis').attr('x', -14).attr('y', y(k) + 4).attr('text-anchor', 'end').style('fill', 'var(--muted)').style('font', '700 12px var(--font)').text('#' + k);
@@ -216,8 +272,10 @@
             .on('mousemove', ev => C.tip.show(`<b>${r.k}</b>` + C.row('#94A3B8', `Q3 avg / month: <b>${C.fmt(Math.round(r.q))}</b>`) + C.row(r.c, `${L[io]}: <b>${C.fmt(r.o)}</b>`)
               + (r.p == null ? '' : C.row(col, `Change: <b>${r.p > 0 ? '+' : ''}${r.p.toFixed(1)}%</b>`)), ev))
             .on('mouseleave', C.tip.hide);
-          g.append('text').attr('x', x0 + xi(j) + xi.bandwidth() / 2).attr('y', y(v) - 6).attr('text-anchor', 'middle').style('fill', 'var(--ink)').attr('opacity', j ? 1 : 0.7)
-            .style('font', `${j ? 800 : 600} 12px var(--font)`).text(C.fmt(Math.round(v)));
+          const inn = h - y(v) >= 24;   /* value inside the bar when it fits */
+          g.append('text').attr('x', x0 + xi(j) + xi.bandwidth() / 2).attr('y', inn ? y(v) + 17 : y(v) - 6).attr('text-anchor', 'middle').attr('pointer-events', 'none')
+            .style('fill', inn ? '#fff' : 'var(--ink)').attr('opacity', inn || j ? 1 : 0.7)
+            .style('font', `800 12px var(--font)`).text(C.fmt(Math.round(v)));
         });
         if (r.p != null) {
           const t = `${Math.abs(r.p) < 0.05 ? '◆' : r.p < 0 ? '▼' : '▲'} ${Math.abs(r.p).toFixed(1)}%`, cx = x0 + x.bandwidth() / 2, top = y(Math.max(r.q, r.o)) - 30;

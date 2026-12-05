@@ -13,4 +13,5 @@ urlpatterns = [
     path("production/", views.production_dashboard, name="production"),  # /grid/production/
     path("data.json", views.report_json, name="data"),
     path("multiyear.json", views.multiyear_json, name="multiyear_data"),
+    path("grid_map.json", views.grid_map_json, name="grid_map"),           # Grid score map (Grids tab), loaded when the tab opens
 ]

@@ -2,10 +2,10 @@
    Data comes from lte_data.js (generated from LTE_Traffic_Migration_Analysis.xlsx by tools/build_lte_data.py). */
 (function () {
   'use strict';
-  const COL = { loss: '#1F5FD8', u1: '#63B6FF', u2: '#2FB36D', warn: '#F59E0B', violet: '#8B5CF6', red: '#EF4444' };
+  const COL = { loss: '#2A78D6', u1: '#7FB3F0', u2: '#1BAF7A', warn: '#F59E0B', violet: '#8B5CF6', red: '#EF4444' };
   const ASSESS = [['No Observed Uplift', '#2563EB'], ['Low Observed Uplift', '#F59E0B'], ['High Observed Uplift', '#22A870'], ['Moderate Observed Uplift', '#8B5CF6']];
   const TERR = ['Urban', 'Rural', 'Highway', 'Sub urban'];
-  const VIEWS = [['overview', 'Overview'], ['terrain', 'Terrain Analysis'], ['subregion', 'Sub-Region Analysis'], ['neighbors', 'Neighbor Detail'], ['method', 'Methodology']];
+  const VIEWS = [['overview', 'Overview'], ['terrain', 'Terrain Analysis'], ['subregion', 'Sub-Region Analysis']];   /* Neighbor Detail and Methodology removed */
   const f0 = d3.format(',.0f'), f1 = v => d3.format(',.1f')(Math.round((v + 1e-7) * 10) / 10), f2 = v => d3.format(',.2f')(Math.round((v + 1e-9) * 100) / 100);
   const pc = v => (v === 0 ? '0%' : (v * 100).toFixed(1) + '%');
   const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -79,7 +79,8 @@
       <label>Assessment:<select data-f="assess">${opts(ASSESS.map(a => a[0]), st.assess)}</select></label>
       <span class="lte-radius">Radius:
         <label class="rd"><input type="radio" name="lte-rad" value="initial"${st.radius === 'initial' ? ' checked' : ''}><i></i>Initial</label>
-        <label class="rd"><input type="radio" name="lte-rad" value="extended"${st.radius === 'extended' ? ' checked' : ''}><i></i>Extended</label></span></div>`;
+        <label class="rd"><input type="radio" name="lte-rad" value="extended"${st.radius === 'extended' ? ' checked' : ''}><i></i>Extended</label></span>
+      <button type="button" class="lte-ib" data-act="reset" title="Reset filters">${IC.refresh}</button></div>`;
   }
   const card = (cls, icon, title, body, extra) => `<section class="lte-card ${cls || ''}"><div class="lte-h"><span>${IC[icon] || ''}</span><h2>${title}</h2>${extra || ''}</div><div class="lte-b">${body}</div></section>`;
   const legend = items => `<div class="lte-leg">${items.map(i => `<span><i style="background:${i[1]}"></i>${i[0]}</span>`).join('')}</div>`;
@@ -180,12 +181,15 @@
     const wrap = d3.select(el).append('div').attr('class', 'lte-donut');
     const svg = wrap.append('svg').attr('viewBox', '0 0 190 190').attr('width', 190).attr('height', 190);
     const g = svg.append('g').attr('transform', 'translate(95,95)');
-    const arc = d3.arc().innerRadius(R * .58).outerRadius(R).cornerRadius(3).padAngle(.012), arcH = d3.arc().innerRadius(R * .58).outerRadius(R + 5).cornerRadius(3).padAngle(.012);
-    const pie = d3.pie().sort(null).value(d => d[2])(cnt);
+    /* same look as the RCTO FOPs donut: rounded segments with a gap, % inside, segment grows on hover */
+    const arc = d3.arc().innerRadius(R * .64).outerRadius(R).cornerRadius(7), arcH = d3.arc().innerRadius(R * .62).outerRadius(R + 6).cornerRadius(7);
+    const pie = d3.pie().sort(null).padAngle(.02).value(d => d[2])(cnt);
     g.selectAll('path').data(pie).join('path').attr('fill', d => d.data[1]).style('cursor', 'pointer')
       .on('mousemove', function (ev, d) { d3.select(this).attr('d', arcH); tipShow(`<b>${d.data[0]}</b>${trow(d.data[1], `${d.data[2]} sites · <b>${total ? (d.data[2] / total * 100).toFixed(1) : 0}%</b>`)}`, ev); })
       .on('mouseleave', function (ev, d) { d3.select(this).attr('d', arc(d)); tipHide(); })
       .transition().duration(900).attrTween('d', d => { const i = d3.interpolate({ startAngle: d.startAngle, endAngle: d.startAngle }, d); return t => arc(i(t)); });
+    g.selectAll('text.pc').data(pie.filter(d => total && d.data[2] / total >= .05)).join('text').attr('class', 'pc').attr('pointer-events', 'none').attr('text-anchor', 'middle').attr('dy', 4)
+      .attr('transform', d => `translate(${arc.centroid(d)})`).style('fill', '#fff').style('font', '700 12px var(--font)').text(d => Math.round(d.data[2] / total * 100) + '%');
     g.append('text').attr('text-anchor', 'middle').attr('y', 2).style('font', '800 30px var(--font)').style('fill', 'var(--ink)').text(f0(total));
     g.append('text').attr('text-anchor', 'middle').attr('y', 24).style('font', '700 14px var(--font)').style('fill', 'var(--ink)').text('Sites');
     wrap.append('ul').attr('class', 'lte-dl').selectAll('li').data(cnt).join('li').html(d => `<i style="background:${d[1]}"></i><span>${d[0]}</span><b>${d[2]}</b>`);
@@ -304,10 +308,17 @@
   function render() {
     if (!host || !host.isConnected) return;
     const rows = filtered(), a = agg(rows);
-    const [cardsHtml, body] = st.view === 'overview' ? overview(rows, a) : st.view === 'terrain' ? terrainView(rows) : st.view === 'subregion' ? subView(rows) : st.view === 'neighbors' ? neighborsView(rows) : methodView();
-    host.innerHTML = `<div class="lte">${header()}${cardsHtml}${filters()}<div class="lte-body">${body}</div></div>`;
+    /* one dashboard: Overview, then Terrain, then Sub-region (no title bar, no view tabs) */
+    st.view = 'overview';
+    const ov = overview(rows, a), dO = drawFns, tv = terrainView(rows), dT = drawFns, sv = subView(rows), dS = drawFns;
+    drawFns = dO.concat(dT, dS);
+    const F = foot(), TS = card('', 'table', 'Terrain Summary', terrainTable(rows));
+    const sec = (title) => `<h2 class="lte-sec">${title}</h2>`;
+    host.innerHTML = `<div class="lte">${ov[0]}${filters()}<div class="lte-body">${ov[1].replace(F, '')}
+      ${sec('Terrain')}${tv[0]}${tv[1].replace(TS, '').replace(F, '')}
+      ${sec('Sub-region')}${sv[1]}${F}</div></div>`;
     draw();
-    if (st.view === 'overview') countUp();
+    countUp();
   }
   function draw() { drawFns.forEach(f => f()); }
   function updateNb() {
@@ -318,19 +329,19 @@
   function bind() {
     if (bound) return; bound = true;
     document.addEventListener('click', e => {
-      if (!host || !host.contains(e.target)) return;
+      if (!host || !host.contains(e.target) || !e.target.closest(".lte")) return;   /* #view is shared with other tabs (3D map uses data-v too) */
       const v = e.target.closest('[data-v]'); if (v) { st.view = v.dataset.v; render(); return; }
       if (e.target.closest('[data-act="reset"]')) { Object.assign(st, { sub: 'All', terrain: 'All', assess: 'All', radius: 'initial', nSite: 'All', nZone: 'All', nQ: '' }); render(); }
     });
     document.addEventListener('change', e => {
-      if (!host || !host.contains(e.target)) return;
+      if (!host || !host.contains(e.target) || !e.target.closest(".lte")) return;   /* #view is shared with other tabs (3D map uses data-v too) */
       const t = e.target;
       if (t.dataset.f) { st[t.dataset.f] = t.value; render(); }
       else if (t.name === 'lte-rad') { st.radius = t.value; render(); }
       else if (t.dataset.n && t.tagName === 'SELECT') { st[t.dataset.n] = t.value; updateNb(); }
     });
     document.addEventListener('input', e => {
-      if (!host || !host.contains(e.target)) return;
+      if (!host || !host.contains(e.target) || !e.target.closest(".lte")) return;   /* #view is shared with other tabs (3D map uses data-v too) */
       if (e.target.dataset.n === 'nQ') { st.nQ = e.target.value; updateNb(); }
     });
     let tm; window.addEventListener('resize', () => { clearTimeout(tm); tm = setTimeout(() => { if (host && host.isConnected) { draw(); } }, 160); });

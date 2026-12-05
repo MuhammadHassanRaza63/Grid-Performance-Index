@@ -66,11 +66,10 @@
     xaxis: { categories: items.map(i => i[0]), labels: { style: { colors: tok().muted }, formatter: v => (o.f ? o.f(v) : fmt(v)) }, min: o.min, max: o.max }, yaxis: { labels: { style: { colors: tok().ink, fontSize: '12.5px' }, maxWidth: 190 } },
     dataLabels: { enabled: vals(), formatter: v => (o.f ? o.f(v) : fmt(v)), style: { fontSize: '12px', fontWeight: 700 }, textAnchor: 'start', offsetX: 6, background: { enabled: false } }, grid: { xaxis: { lines: { show: true } }, yaxis: { lines: { show: false } } },
   }, o.x || {}));
-  const donut = (id, obj, colors, o = {}) => draw(id, merge({
-    chart: { type: 'donut', height: o.h || 300 }, series: Object.values(obj), labels: Object.keys(obj), colors, stroke: { width: 2, colors: [tok().mode === 'dark' ? '#0B2016' : '#fff'] },
-    plotOptions: { pie: { donut: { size: '66%', labels: { show: true, total: { show: true, label: o.tl || 'Total', color: tok().ink, fontSize: '13px', formatter: w => fmt(w.globals.seriesTotals.reduce((a, b) => a + b, 0)) }, value: { color: tok().ink1, fontSize: '26px', fontWeight: 800, formatter: v => fmt(+v) } } } } },
-    legend: { position: 'bottom' }, dataLabels: { enabled: vals(), formatter: v => Math.round(v) + '%', dropShadow: { enabled: false } },
-  }, o.x || {}));
+  /* donut: same look as the FOPs donut (site/js/donut.js) */
+  const donut = (id, obj, colors, o = {}) => { const el = document.getElementById(id); if (!el) return;
+    if (!window.NiceDonut) { el.innerHTML = ''; return; }
+    NiceDonut(el, { labels: Object.keys(obj), values: Object.values(obj), colors, h: o.h || 270, inside: 'pct', centerLabel: (o.tl || 'Total').toLowerCase(), fmt, legend: 'bottom', legendVal: 'pct' }); };
   const radial = (id, v, color, label, o = {}) => draw(id, merge({
     chart: { type: 'radialBar', height: o.h || 300 }, series: [v], colors: [color], labels: [label],
     plotOptions: { radialBar: { hollow: { size: '62%' }, track: { background: tok().grid }, startAngle: -120, endAngle: 120, dataLabels: { name: { color: tok().muted, fontSize: '13px', offsetY: 24 }, value: { color: tok().ink1, fontSize: '34px', fontWeight: 800, offsetY: -16, formatter: x => (+x).toFixed(1) + '%' } } } },

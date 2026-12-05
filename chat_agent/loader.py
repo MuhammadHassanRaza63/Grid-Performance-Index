@@ -166,7 +166,10 @@ def load_all(target, data_dir, log=print):
     avail_path = base_dir / AVAIL_FILE
     if avail_path.exists():
         log("Network availability")
-        d = _clean_columns(pd.read_excel(avail_path, sheet_name="data"))
+        d = pd.read_excel(avail_path, sheet_name="data")
+        from grid_report.tracker import apply_grid_ls   # Aug-26 load shedding from the Grid Tracker, as on the Grid dashboard
+        apply_grid_ls(d)
+        d = _clean_columns(d)
         put(d, "chat_agent_networkavailability")
 
     rcto_path = base_dir / RCTO_FILE

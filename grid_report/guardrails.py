@@ -14,7 +14,8 @@ FORBIDDEN_SQL_RE = re.compile(
 )
 
 ACRONYM_MAP = {
-    "crm": ("CRM", "Customer Resolution Maintenance"),
+    "cpm": ("CPM", "Customer Perception Management"),
+    "crm": ("CPM", "Customer Perception Management"),
     "crr": ("CRR", "Customer Resolution Rate"),
     "crs": ("CRS", "Customer Resolution Satisfaction"),
     "tat": ("TAT", "Turn Around Time"),

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Grid Excellence Dashboard</title>
-{% include "site/_art.html" %}<script src="{% static 'site/js/theme.js' %}"></script>
+{% include "site/_art.html" %}<script src="{% static 'site/js/theme.js' %}?v=3"></script>
 <style>
 
 html{zoom:.90}
@@ -233,6 +233,8 @@ td.num,th.num{text-align:right}
 
 
 <link rel="stylesheet" href="{% static 'grid_report/css/grid-theme.css' %}">
+<link rel="stylesheet" href="{% static 'site/css/white.css' %}?v=6">
+<link rel="stylesheet" href="{% static 'site/css/fit.css' %}?v=12"><script src="{% static 'site/js/fit.js' %}?v=9"></script>
 </head>
 <body>
 <div class="bar"><div class="in">
@@ -246,6 +248,7 @@ td.num,th.num{text-align:right}
     </div>
     <div class="tools">
       <a class="iconbtn" data-nav href="{% url 'dashboards' %}" style="text-decoration:none" title="RCTO Central dashboards"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V11M12 21V4M19 21v-7"/></svg>RCTO</a>
+      <a class="iconbtn" data-nav href="{% url 'cross_analysis:index' %}" style="text-decoration:none" title="Cross Analysis"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="12" r="5.5"/><circle cx="15" cy="12" r="5.5"/></svg>Cross</a>
       <a class="iconbtn" data-nav href="{% url 'chat_agent:chat' %}" style="text-decoration:none" title="Z Chatbot"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6.5A2.5 2.5 0 0 1 6.5 4h11A2.5 2.5 0 0 1 20 6.5v8a2.5 2.5 0 0 1-2.5 2.5H10l-4 3.5V17h0A2.5 2.5 0 0 1 4 14.5z"/></svg></a>
       <a class="iconbtn" data-nav href="{% url 'grid_report:analysis' %}" style="text-decoration:none" title="Cross-metric analysis dashboard"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/></svg>Analysis</a>
       <a class="iconbtn" data-nav href="{% url 'grid_report:lte' %}" style="text-decoration:none" title="LTE traffic migration">LTE</a>

@@ -95,6 +95,9 @@ html[data-theme="dark"] .kpi-ref .k-spark .sp-end { stroke: #0b1220; }
 .kpi-ref.t-gold { --accent: #CA8A04; }
 .kpi-ref.t-coral { --accent: #EA580C; }
 .kpi-ref.t-violet { --accent: #7C3AED; }
+.kpi-ref.t-magenta { --accent: #DB2777; }
+.kpi-ref.t-sky { --accent: #0EA5E9; }
+.kpi-ref.t-indigo { --accent: #6366F1; }
 
 /* Chart / table cards: flat, quiet surface; no hover motion */
 .card { position: relative; background: var(--card); border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 1px 2px rgba(15,23,42,.05); }
@@ -237,13 +240,20 @@ body.app header.xbar.xwrap .tabs { grid-area: tabs; overflow: visible; flex-wrap
 body.app header.xbar.xwrap .tabs a { padding: 7px 12px; }
 @media (max-width: 560px) { body.app header.xbar.xwrap .tabs a { padding: 6px 9px; font-size: 12.5px; } }
 /* MoM / YoY change badge (top-right of a KPI card, as on the Grid Excellence cards) */
-.kpi-ref .k-dl { position: absolute; top: 7px; right: 9px; display: flex; flex-direction: column; align-items: flex-end; gap: 1px; font-size: 11.5px; font-weight: 800; line-height: 1.3; white-space: nowrap; font-variant-numeric: tabular-nums; color: var(--muted); }
-.kpi-ref .k-dl i { font-style: normal; font-weight: 700; color: var(--muted); margin-right: 4px; }
+.kpi-ref .k-dl { position: absolute; top: 7px; right: 9px; display: flex; flex-direction: column; align-items: flex-end; gap: 1px; font-size: 10.5px; font-weight: 800; line-height: 1.3; white-space: nowrap; font-variant-numeric: tabular-nums; color: var(--muted); }
+.kpi-ref .k-dl i { font-style: normal; font-weight: 700; color: var(--muted); margin-right: 3px; }
 .kpi-ref .k-dl .g { color: #16A34A; } .kpi-ref .k-dl .b { color: #DC2626; }
-.kpi-ref .k-dl ~ .k-head { padding-right: 64px; }
+.kpi-ref .k-dl ~ .k-head { padding-right: 58px; margin-top: 0; }
 
 /* Values + HD image live in the header now */
 body.app header.xbar .tools .xtool { height: 34px; padding: 0 12px; display: inline-flex; align-items: center; gap: 6px; font: 700 13px var(--font); white-space: nowrap; }
 body.app header.xbar .tools .kc-hd[disabled] { opacity: .6; cursor: progress; }
 @media (max-width: 1500px) { body.app header.xbar .tools .kc-hd { font-size: 0; gap: 0; padding: 0 10px; } }
 .xhero-top:not(:has(.xtitles h1:not(:empty))):not(:has(#pnote:not(:empty))) { display: none; }
+.kpi-ref.t-black { --accent: #64748B; }
+html[data-theme="dark"] .kpi-ref.t-black { --accent: #94A3B8; box-shadow: inset 0 1px 0 rgba(255,255,255,.35); }
+.kpi-ref.t-red { --accent: #DC2626; }
+.kpi-ref.t-lorange { --accent: #FDBA74; }
+
+/* card titles are never cut with "…": the whole title shows (up to 3 lines), a little tighter letter spacing */
+.kpi-ref .k-head { -webkit-line-clamp: unset; line-clamp: unset; display: block; overflow: visible; letter-spacing: .03em; }

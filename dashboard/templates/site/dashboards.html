@@ -5,11 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Dashboard · Zong RCTO Central</title>
 <meta name="theme-color" content="#040C07">
-{% include "site/_art.html" %}<script src="{% static 'site/js/theme.js' %}"></script>
+{% include "site/_art.html" %}<script src="{% static 'site/js/theme.js' %}?v=3"></script>
 <link rel="icon" href="{% static 'site/img/favicon.svg' %}" type="image/svg+xml">
 <link rel="stylesheet" href="{% static 'site/css/site.css' %}">
-<link rel="stylesheet" href="{% static 'dashboard/css/dashboard.css' %}?v=2">
-<link rel="stylesheet" href="{% static 'dashboard/css/rcto_extra.css' %}?v=3">
+<link rel="stylesheet" href="{% static 'dashboard/css/dashboard.css' %}?v=7">
+<link rel="stylesheet" href="{% static 'dashboard/css/rcto_extra.css' %}?v=4">
+<link rel="stylesheet" href="{% static 'site/css/white.css' %}?v=6">
+<link rel="stylesheet" href="{% static 'site/css/fit.css' %}?v=12"><script src="{% static 'site/js/fit.js' %}?v=9"></script>
 </head>
 <body class="app">
 {% include "site/_rcto_bar.html" with bar="dash" %}
@@ -29,16 +31,18 @@ var THEME = {
 var DATA = {{ data_json|safe }};
 var QDATA = {{ quality_json|safe }};
 var DSETS = {{ sets_json|safe }};
+var BIGMAP = {{ bigmap_json|safe }};
 window.PAGE_KEY = window.__KEY = "{{ view_key }}";
 </script>
 <script src="{% static 'dashboard/js/d3.min.js' %}"></script>
+<script src="{% static 'site/js/donut.js' %}?v=2"></script>
 <script src="{% static 'dashboard/js/apexcharts.min.js' %}"></script>
-<script src="{% static 'dashboard/js/kpi.js' %}"></script>
-<script src="{% static 'dashboard/js/app.js' %}"></script>
-<script src="{% static 'dashboard/js/rcto_extra.js' %}?v=5"></script>
-<script src="{% static 'dashboard/js/scorecard.js' %}"></script>
-<script src="{% static 'dashboard/js/quality.js' %}"></script>
-<script src="{% static 'dashboard/js/boot.js' %}"></script>
+<script src="{% static 'dashboard/js/kpi.js' %}?v=5"></script>
+<script src="{% static 'dashboard/js/app.js' %}?v=21"></script>
+<script src="{% static 'dashboard/js/rcto_extra.js' %}?v=11"></script>
+<script src="{% static 'dashboard/js/scorecard.js' %}?v=8"></script>
+<script src="{% static 'dashboard/js/quality.js' %}?v=2"></script>
+<script src="{% static 'dashboard/js/boot.js' %}?v=8"></script>
 {% include "site/_fs.html" %}
 <script src="{% static 'site/js/hd-export.js' %}?v=3"></script>
 </body>

@@ -7,6 +7,7 @@ urlpatterns = [
     path('dashboards/', views.dashboards, name='dashboards'),
     path('dashboards/integrated/', views.integrated, name='integrated'),
     path('dashboards/<slug:key>/', views.dashboard_page, name='dashboard_page'),
-    path('complaints/', views.central, name='central'),
-    path('complaints/<slug:key>/', views.central_page, name='central_page'),
+    # the old complaint hub (/complaints/...) was removed: its links open the Complaints & Fiber dashboard
+    path('complaints/', views.hub_gone),
+    path('complaints/<slug:key>/', views.hub_gone),
 ]

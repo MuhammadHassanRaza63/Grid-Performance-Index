@@ -49,7 +49,7 @@ def _chain_data():
 def _grid_kpis():
     """Central headline KPIs from the Grid Excellence report (same numbers as its KPI cards); None if unavailable."""
     try:
-        from grid_report.views import _load as _gr_load, _fe_trend
+        from grid_report.views import _load as _gr_load, _fe_trend, _y25 as _gr_y25
         rep = _gr_load()
         cen = next(r for r in rep["regions"] if r.get("name") == "Central")
         try:
@@ -64,6 +64,7 @@ def _grid_kpis():
             "rev_months": (rep.get("meta") or {}).get("rev_months"),
             "targets": (rep.get("meta") or {}).get("targets") or {},
             "fe": fe,
+            "y25": (_gr_y25() or {}).get("Central") or {},
         }
     except Exception:
         return None

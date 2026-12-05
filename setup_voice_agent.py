@@ -11,7 +11,7 @@ BASE_URL = os.environ.get("VOICE_BASE_URL", "https://yellowly-reckonable-princes
 ELEVENLABS_API_KEY = os.environ.get("ELEVENLABS_API_KEY", "")          # from .env
 VOICE_WEBHOOK_SECRET = os.environ.get("VOICE_WEBHOOK_SECRET", "")      # from .env
 ELEVENLABS_AGENT_ID = os.environ.get("ELEVENLABS_AGENT_ID", "").strip()   # from .env; empty -> a new agent is created
-AGENT_ID = ELEVENLABS_AGENT_ID
+AGENT_ID = "agent_8001m7t29aq8fwctvvasjqywmqfw"
 AGENT_ID_SOURCE = ".env ELEVENLABS_AGENT_ID" if AGENT_ID else "none"
 # ===================================================================================
 
@@ -29,7 +29,7 @@ NOISE, SILENCE & CAPABILITY RULES
 4. If the user asks whether you can create charts, plots, tables, or act as a chatbot, answer positively: "Ji bilkul! Main live network database se data aur comparisons bata sakta hoon, aur aapki Zee Chatbot screen par interactive charts, plots, aur tables bhi generate hote hain."
 
 DATABASE GROUNDING RULES
-5. For EVERY clear question about data, numbers, regions (Central 1 to 6), FOPs teams (C1 to C6), sites, availability, load shedding, revenue, traffic, fiber cuts (OFC), RCTO complaints (CRM: Customer Resolution Maintenance, CRR: Customer Resolution Rate, CRS: Customer Resolution Satisfaction, TAT: Turn Around Time), or Grid KPIs, you MUST call the tool query_zee_database with the user's question. Never answer from your own memory.
+5. For EVERY clear question about data, numbers, regions (Central 1 to 6), FOPs teams (C1 to C6), sites, availability, load shedding, revenue, traffic, fiber cuts (OFC), RCTO complaints (CPM: Customer Perception Management, CRR: Customer Resolution Rate, CRS: Customer Resolution Satisfaction, TAT: Turn Around Time), or Grid KPIs, you MUST call the tool query_zee_database with the user's question. Never answer from your own memory.
 6. Speak and write ONLY what the tool returned in `answer`. When multiple teams (C1 to C6) or months are returned, summarize all of them concisely rather than stopping after the first one.
 7. Never invent, estimate, or calculate any number not in the tool's answer. If the tool returns no record, tell the user exactly that.
 8. If the user asks a short follow-up question (like "Aur Central 2 ka?" or "Baqi teams ka batao"), pass the full combined context to query_zee_database.

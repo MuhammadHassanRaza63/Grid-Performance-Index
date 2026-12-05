@@ -15,7 +15,8 @@
 
   var totalQueries = 0, tableCounter = 0, msgCounter = 0, chartCounter = 0, started = false, busy = false, transcript = [];
   var isMobile = function () { return window.innerWidth <= 1000; };
-  var PALETTE = ['#3fe6b0', '#ff4d8d', '#8b5cf6', '#38bdf8', '#f59e0b', '#10b981'];
+  var PALETTE = ['#12B26A', '#F0147F', '#7B61FF', '#2F6BFF', '#FF9A1F', '#00B8A9'];
+  var dark = function () { return document.documentElement.getAttribute('data-theme') !== 'light'; };
 
   var ICON = {
     bolt: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 3 5 14h6l-1 7 8-11h-6z"/></svg>',
@@ -37,6 +38,7 @@
   function setSide(open) {
     root.classList.toggle('noside', !open);
     sideBtn.setAttribute('aria-expanded', String(open));
+    sideBtn.classList.toggle('is-active', open);
     sideTxt.textContent = open ? 'Hide sidebar' : 'Show sidebar';
     backdrop.hidden = !(open && isMobile());
   }
@@ -62,7 +64,7 @@
     var message = input.value.trim();
     if (!message || busy) return;
     busy = true; sendBtn.disabled = true;
-    if (!started) { started = true; var w = document.getElementById('welcome-hero'); if (w) w.remove(); }
+    markStarted();
 
     addMessage(message, 'user');
     input.value = ''; input.style.height = 'auto';
@@ -89,6 +91,12 @@
     } finally {
       clearTimeout(timer); loading.hidden = true; busy = false; sendBtn.disabled = false; input.focus();
     }
+  }
+
+  function markStarted() {
+    if (started) return;
+    started = true; var w = document.getElementById('welcome-hero'); if (w) w.remove();
+    root.classList.add('started');
   }
 
   /* ---------------------------------------------------------------- render */
@@ -149,22 +157,22 @@
       chart.setOption({
         tooltip: {
           trigger: 'axis',
-          backgroundColor: 'rgba(12,18,25,0.95)',
-          borderColor: 'rgba(255,255,255,0.15)',
-          textStyle: { color: '#e8eef2', fontSize: 11 }
+          backgroundColor: dark() ? 'rgba(4,18,11,0.95)' : 'rgba(255,255,255,0.97)',
+          borderColor: dark() ? 'rgba(180,240,60,0.25)' : 'rgba(20,70,30,0.18)',
+          textStyle: { color: dark() ? '#EAF3EC' : '#0A1A10', fontSize: 12 }
         },
-        legend: { top: 0, textStyle: { color: '#94a3b8', fontSize: 10.5 } },
+        legend: { top: 0, textStyle: { color: dark() ? '#C2D3C7' : '#2D4535', fontSize: 12 } },
         grid: { left: '3%', right: '3%', top: '16%', bottom: '6%', containLabel: true },
         xAxis: {
           type: 'category',
           data: spec.categories,
-          axisLabel: { color: '#94a3b8', fontSize: 10, rotate: spec.categories.length > 8 ? 25 : 0 },
-          axisLine: { lineStyle: { color: 'rgba(255,255,255,0.1)' } }
+          axisLabel: { color: dark() ? '#C2D3C7' : '#2D4535', fontSize: 11, rotate: spec.categories.length > 8 ? 25 : 0 },
+          axisLine: { lineStyle: { color: dark() ? 'rgba(255,255,255,0.14)' : 'rgba(20,70,30,0.2)' } }
         },
         yAxis: {
           type: 'value',
-          splitLine: { lineStyle: { color: 'rgba(255,255,255,0.06)', type: 'dashed' } },
-          axisLabel: { color: '#64748b', fontSize: 10 }
+          splitLine: { lineStyle: { color: dark() ? 'rgba(255,255,255,0.07)' : 'rgba(20,70,30,0.09)', type: 'dashed' } },
+          axisLabel: { color: dark() ? '#8FA999' : '#587063', fontSize: 11 }
         },
         series: series
       }, true);
@@ -181,25 +189,29 @@
     });
 
     card.querySelector('button[data-chart-dl]').addEventListener('click', function () {
-      download('ZeeChatbot_Chart_' + cid + '.png', null, null, chart.getDataURL({ type: 'png', pixelRatio: 2, backgroundColor: '#0c1219' }));
+      download('ZeeChatbot_Chart_' + cid + '.png', null, null, chart.getDataURL({ type: 'png', pixelRatio: 2, backgroundColor: dark() ? '#03100A' : '#FFFFFF' }));
     });
 
     window.addEventListener('resize', function () { chart.resize(); });
   }
 
-  function addMessage(text, sender, isError, secs, visualSpec) {
+  var VOICE_TAG = '<span class="vtag" title="Voice call"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>Voice</span>';
+
+  function addMessage(text, sender, isError, secs, visualSpec, opts) {
+    opts = opts || {};
+    markStarted();
     var time = nowTime();
-    transcript.push({ sender: sender.toUpperCase(), time: time, text: text });
+    transcript.push({ sender: sender.toUpperCase() + (opts.voice ? ' (voice)' : ''), time: time, text: text });
     var row = document.createElement('div');
-    row.className = 'msg-item ' + sender;
+    row.className = 'msg-item ' + sender + (opts.voice ? ' voice' : '');
     if (sender === 'user') {
-      row.innerHTML = '<div class="bubble user"><div class="meta"><span>You</span><span>' + time + '</span></div><div>' + esc(text).replace(/\n/g, '<br>') + '</div></div>';
+      row.innerHTML = '<div class="bubble user">' + (opts.voice ? VOICE_TAG : '') + '<div>' + esc(text).replace(/\n/g, '<br>') + '</div></div>';
     } else {
       var id = 'bot-msg-' + (++msgCounter);
       row.innerHTML =
         '<div class="bubble bot' + (isError ? ' err' : '') + '">' +
           '<div class="meta"><span class="who">' + ICON.bolt.replace('<svg ', '<svg width="14" height="14" ') + 'Z Chatbot' +
-            (secs ? '<span class="lat">' + secs + 's</span>' : '') + '</span><span>' + time + '</span></div>' +
+            (secs ? '<span class="lat">' + secs + 's</span>' : '') + (opts.voice ? VOICE_TAG : '') + '</span><span>' + time + '</span></div>' +
           '<div id="' + id + '" class="md"></div>' +
           '<div class="acts"><button type="button" data-act="copy" data-target="' + id + '">' + ICON.copy + '<span>Copy</span></button>' +
           '<button type="button" data-act="speak" data-target="' + id + '">' + ICON.speak + '<span>Listen</span></button></div>' +
@@ -211,7 +223,18 @@
     }
     chatBox.appendChild(row);
     scrollDown();
+    return row;
   }
+
+  function updateMessage(row, text) {
+    var body = row && row.querySelector('.md');
+    if (!body) return;
+    var tables = Array.prototype.slice.call(body.querySelectorAll('.tbar, .twrap'));
+    body.innerHTML = renderMarkdown(text);
+    tables.forEach(function (t) { body.appendChild(t); });
+  }
+
+  window.ZeeChat = { addMessage: addMessage, updateMessage: updateMessage };
 
   function enhanceTables(scope) {
     scope.querySelectorAll('table').forEach(function (table) {
@@ -287,7 +310,7 @@
     transcript.forEach(function (t) { md += '### ' + t.sender + ' (' + t.time + ')\n' + t.text + '\n\n---\n\n'; });
     download('ZeeChatbot_Report_' + new Date().toISOString().slice(0, 10) + '.md', md, 'text/markdown;charset=utf-8;');
   });
-  document.getElementById('clearBtn').addEventListener('click', function () { transcript = []; started = true; chatBox.innerHTML = ''; });
+  document.getElementById('clearBtn').addEventListener('click', function () { transcript = []; started = true; chatBox.innerHTML = ''; root.classList.add('started'); });
 
   var rec = null;
   document.getElementById('mic-btn').addEventListener('click', function () {

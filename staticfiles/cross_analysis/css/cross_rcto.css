@@ -1,0 +1,72 @@
+/* Cross Analysis in the look of the Complaints & FiberCuts (RCTO) module: same green canvas (site.css), lime tabs and
+   buttons, glass KPI cards with a soft colour glow, rounded cards. Loaded last on the Cross page; replaces cross_light.css. */
+
+/* same content width as the RCTO pages (1500px) */
+:root { --x-wrap: 1548px; --x-pad: 24px; }
+
+/* ---------- header: frosted bar, pill tab group, lime active tab ---------- */
+body.app header.xbar { background: var(--nav-bg); -webkit-backdrop-filter: blur(20px) saturate(1.5); backdrop-filter: blur(20px) saturate(1.5);
+  border-bottom: 1px solid var(--line); box-shadow: none; }
+body.app header.xbar::after { content: none; }
+body.app header.xbar .xrow { height: 66px; }
+body.app header.xbar .tabs { flex: 0 1 auto; margin: 0 auto; padding: 5px; gap: 4px; border-radius: 999px; background: var(--chip); border: 1px solid var(--line); box-shadow: none; }
+body.app header.xbar .tabs a { padding: 8px 16px; border-radius: 999px; font: 600 14.5px var(--font); color: var(--ink-2); box-shadow: none; }
+body.app header.xbar .tabs a:hover { color: var(--ink); background: var(--chip-hover); box-shadow: none; }
+html[data-theme] body.app header.xbar .tabs a.on,
+html[data-theme] body.app header.xbar .tabs a[aria-current="page"] { color: var(--on-lime); background: var(--lime); box-shadow: 0 8px 20px -8px rgba(180, 240, 60, .7); }
+body.app header.xbar.xtight .tabs a { padding: 7px 11px; font-size: 13.5px; }
+body.app header.xbar .tools .pillbtn, body.app header.xbar .tools .xtool { height: 38px; background: var(--chip); border: 1px solid var(--chip-line); color: var(--ink); box-shadow: none; }
+body.app header.xbar .tools .pillbtn:hover, body.app header.xbar .tools .xtool:hover { background: var(--chip-hover); border-color: var(--lime); color: var(--ink); }
+body.app header.xbar .tools .icon-btn { width: 38px; height: 38px; background: var(--chip); border-color: var(--chip-line); color: var(--ink); box-shadow: none; }
+body.app header.xbar .tools .icon-btn:hover { border-color: var(--lime); background: var(--chip-hover); color: var(--ink); }
+html[data-theme] body.app header.xbar .vchip.on { background: color-mix(in srgb, var(--lime) 26%, transparent); border-color: var(--lime); color: var(--ink); }
+
+/* ---------- KPI cards: the RCTO card (rounded glass, coloured outline, soft glow, uppercase label) ---------- */
+html[data-theme] body.xa .kpi-ref { --c: var(--accent); position: relative; overflow: hidden; isolation: isolate; min-height: 150px; padding: 16px 18px 10px; border-radius: 22px;
+  border: 1px solid color-mix(in srgb, var(--c) 42%, var(--line)); border-top: 1px solid color-mix(in srgb, var(--c) 42%, var(--line));
+  background: linear-gradient(150deg, color-mix(in srgb, var(--c) 22%, var(--surface, var(--canvas))), var(--surface, var(--canvas)) 74%);
+  box-shadow: var(--shadow); transition: transform .3s var(--ease, ease), border-color .25s, box-shadow .3s;
+  animation: kin .6s var(--ease, ease) backwards; animation-delay: calc(var(--i, 0) * 70ms); }
+html[data-theme] body.xa .kpi-ref::before { content: ""; position: absolute; z-index: -1; inset: -40% auto auto -20%; width: 70%; height: 90%; border-radius: 50%;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--c) 30%, transparent), transparent); opacity: .55; pointer-events: none; }
+html[data-theme] body.xa .kpi-ref:hover { transform: translateY(-3px); border-color: color-mix(in srgb, var(--c) 78%, var(--line));
+  box-shadow: 0 22px 44px -22px color-mix(in srgb, var(--c) 65%, transparent), var(--shadow); }
+body.xa .kpi-ref .k-head { font: 700 11.5px/1.3 var(--font); letter-spacing: .13em; text-transform: uppercase; color: var(--ink); min-height: 0; }
+body.xa .kpi-ref .k-val { margin-top: 8px; font: 800 32px/1.1 var(--font); letter-spacing: -.03em; color: var(--ink); }
+body.xa .kpi-ref .k-val small { font-size: 15px; font-weight: 500; color: var(--muted); }
+body.xa .kpi-ref .k-sub { margin-top: 4px; font: 500 13px/1.3 var(--font); color: var(--muted); }
+body.xa .kpi-ref .k-meter > i { background: linear-gradient(90deg, color-mix(in srgb, var(--c) 55%, transparent), var(--c)); }
+body.xa .kpis.kpi-ref-grid { gap: 14px; }
+
+/* ---------- chart / table cards: RCTO card ---------- */
+html[data-theme] body.xa .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--r-card, 20px); box-shadow: var(--shadow); }
+html[data-theme] body.xa .card:hover { border-color: color-mix(in srgb, var(--lime) 45%, var(--line)); }
+body.xa #view .card { padding: 20px 22px 18px; }
+body.xa #view .card .head h2 { font: 800 17px/1.3 var(--font); letter-spacing: -.01em; }
+body.xa .xtable thead th, body.xa .tscroll thead th { background: var(--card); }
+
+/* ---------- KPI Impact Chain: lime active step ---------- */
+html[data-theme] body.xa .kc-nav button.on { color: var(--on-lime); background: var(--lime); box-shadow: 0 6px 16px -8px rgba(180, 240, 60, .7); }
+html[data-theme] body.xa .kc-sec span { color: var(--on-lime); background: var(--lime); border: 0; }
+
+/* ---------- 3D Network Map: lime accents in place of teal / blue ---------- */
+html[data-theme] body.xa .g3-card { border-radius: var(--r-card, 20px); }
+html[data-theme] body.xa .g3-side { --ac: var(--accent-text, #7ED321); background: var(--card); border-right-color: var(--line); }
+html[data-theme] body.xa .g3-logo { color: var(--on-lime); background: linear-gradient(135deg, #CBFA5E, var(--lime)); box-shadow: 0 8px 18px -10px rgba(150, 220, 40, .9); }
+html[data-theme] body.xa .g3-logo svg { color: var(--on-lime) !important; stroke: var(--on-lime); }
+html[data-theme] body.xa .g3-side .g3-title span { color: var(--accent-text, #5FA80F); }
+html[data-theme] body.xa .g3-side .g3-seg { background: var(--chip); border-color: var(--line); }
+html[data-theme] body.xa .g3-side .g3-seg button.on { color: var(--on-lime); background: var(--lime); box-shadow: 0 4px 12px -6px rgba(150, 220, 40, .8); }
+html[data-theme] body.xa .g3-side .g3-fly button.on { color: var(--ink); background: color-mix(in srgb, var(--lime) 24%, transparent); border-color: var(--lime); }
+html[data-theme] body.xa .g3-side .g3-hot li:hover, html[data-theme] body.xa .g3-side .g3-hot li.on { background: color-mix(in srgb, var(--lime) 12%, transparent); border-color: color-mix(in srgb, var(--lime) 45%, var(--line)); }
+html[data-theme] body.xa .g3-tl2 button.on { color: var(--on-lime); background: var(--lime); box-shadow: 0 6px 14px -6px rgba(150, 220, 40, .8); }
+html[data-theme] body.xa .g3-tl2 button:hover { background: var(--chip-hover); }
+html[data-theme] body.xa .g3-play { color: var(--on-lime); background: linear-gradient(135deg, #CBFA5E, var(--lime)); box-shadow: 0 8px 20px -8px rgba(150, 220, 40, .9); }
+html[data-theme] body.xa .g3-shell .g3-cam button:hover { background: var(--chip-hover); color: var(--ink); }
+html[data-theme] body.xa .g3-bar { background: var(--card); }
+html[data-theme] body.xa .g3-th span { color: var(--accent-text, #5FA80F); }
+html[data-theme="light"] body.xa .g3-stage { background: radial-gradient(110% 85% at 55% 35%, #FBFEF6 0%, #EEF6E4 55%, #DFEBD2 100%); }
+html[data-theme="light"] body.xa .g3-stage::after { box-shadow: inset 0 0 100px rgba(40, 90, 30, .14); }
+html[data-theme="light"] body.xa .g3-tot { border-color: color-mix(in srgb, var(--lime) 40%, rgba(20, 70, 30, .12)); }
+html[data-theme="dark"] body.xa .g3-stage { background: radial-gradient(120% 90% at 50% 10%, #0B2016, #03100A 70%); }
+html[data-theme="dark"] body.xa .g3-tot { background: rgba(6, 22, 13, .88); border-color: rgba(180, 240, 60, .22); }

@@ -2,30 +2,17 @@
   <div class="in">
     <div class="row1">
       {% include "site/_brand.html" %}
-      {% if bar == 'central' %}
-      <nav class="tabs" id="tabs" aria-label="Complaint hub pages">
-        <a data-nav href="{% url 'central_page' key='cpm' %}" data-k="cpm"{% if page_key == 'cpm' %} class="on" aria-current="page"{% endif %}>CPM</a>
-        <a data-nav href="{% url 'central_page' key='crr' %}" data-k="crr"{% if page_key == 'crr' %} class="on" aria-current="page"{% endif %}>CRR</a>
-        <a data-nav href="{% url 'central_page' key='crs' %}" data-k="crs"{% if page_key == 'crs' %} class="on" aria-current="page"{% endif %}>CRS</a>
-        <a data-nav href="{% url 'central_page' key='tat' %}" data-k="tat"{% if page_key == 'tat' %} class="on" aria-current="page"{% endif %}>L-3 TAT</a>
-        <a data-nav href="{% url 'central_page' key='compare' %}" data-k="compare"{% if page_key == 'compare' %} class="on" aria-current="page"{% endif %}>Compare</a>
-      </nav>
-      {% else %}
       <nav class="tabs" id="tabs" aria-label="RCTO Central dashboards">
         <a data-nav href="{% url 'dashboard_page' key='complaints' %}" data-k="complaints"{% if page_key == 'complaints' %} class="on" aria-current="page"{% endif %}>Complaints &amp; Fiber</a>
         <a data-nav href="{% url 'dashboard_page' key='fops' %}" data-k="fops"{% if page_key == 'fops' %} class="on" aria-current="page"{% endif %}>FOPs</a>
         <a data-nav href="{% url 'dashboard_page' key='drivers' %}" data-k="drivers"{% if page_key == 'drivers' %} class="on" aria-current="page"{% endif %}>Availability &amp; LS</a>
         <a data-nav href="{% url 'dashboard_page' key='scorecard' %}" data-k="scorecard"{% if page_key == 'scorecard' %} class="on" aria-current="page"{% endif %}>Scorecard</a>
       </nav>
-      {% endif %}
       <div class="tools">
         <button type="button" class="vchip on" id="vals" aria-pressed="true" title="Show values on the charts">Values</button>
-        {% if bar == 'central' %}
-        <a class="pillbtn" data-nav href="{% url 'dashboards' %}" title="RCTO Central dashboards"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 20V12M12 20V5M19 20v-9"/></svg>RCTO</a>
-        {% else %}
-        <a class="pillbtn" data-nav href="{% url 'central_page' key='cpm' %}" title="Complaint hub: CPM, CRR, CRS, TAT, Compare"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 20V12M12 20V5M19 20v-9"/></svg>Complaint Hub</a>
-        {% endif %}{% optional_url 'grid_report:report' as grid_report_report %}{% if grid_report_report %}
-        <a class="pillbtn" data-nav href="{{ grid_report_report }}" title="Grid Performance Index dashboard"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg>Grid</a>{% endif %}{% optional_url 'chat_agent:chat' as chat_agent_chat %}{% if chat_agent_chat %}
+        {% optional_url 'grid_report:report' as grid_report_report %}{% if grid_report_report %}
+        <a class="pillbtn" data-nav href="{{ grid_report_report }}" title="Grid Performance Index dashboard"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg>Grid</a>{% endif %}{% optional_url 'cross_analysis:index' as cross_index %}{% if cross_index %}
+        <a class="pillbtn" data-nav href="{{ cross_index }}" title="Cross Analysis"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="12" r="5.5"/><circle cx="15" cy="12" r="5.5"/></svg>Cross</a>{% endif %}{% optional_url 'chat_agent:chat' as chat_agent_chat %}{% if chat_agent_chat %}
         <a class="pillbtn" data-nav href="{{ chat_agent_chat }}" title="Z Chatbot"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6.5A2.5 2.5 0 0 1 6.5 4h11A2.5 2.5 0 0 1 20 6.5v8a2.5 2.5 0 0 1-2.5 2.5H10l-4 3.5V17h0A2.5 2.5 0 0 1 4 14.5z"/></svg>Chat</a>{% endif %}
         <button class="icon-btn" id="fsBtn" type="button" aria-label="Fullscreen" title="Fullscreen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3M16 3h3a2 2 0 0 1 2 2v3M8 21H5a2 2 0 0 1-2-2v-3M16 21h3a2 2 0 0 0 2-2v-3"/></svg></button>
         <span class="periodchip" id="periodLbl"></span>

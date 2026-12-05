@@ -41,10 +41,11 @@ def _sites():
 
 
 def _ofc(year):
-    o = pd.DataFrame.from_records(OfcBreak.objects.filter(year=year).values('date', 'sub_region', 'network_type', 'sections', 'ofc_flag', 'vendor', 'duration_min'))
+    o = pd.DataFrame.from_records(OfcBreak.objects.filter(year=year).values('date', 'sub_region', 'network_type', 'sections', 'ofc_flag', 'vendor', 'duration_min', 'report_month'))
     d = pd.to_datetime(o['date'])
     return pd.DataFrame({
         'm': d.dt.month,
+        'rm': o['report_month'].fillna(d.dt.month).astype(int),   # the file's own 'Month' column (sub-region plot only)
         'ofc': o['ofc_flag'].astype(str).str.strip().str.upper().eq('OFC'),
         'team': o['sub_region'].str.extract(r'Central-(\d)')[0].astype(float),
         'net': o['network_type'], 'sections': o['sections'], 'vendor': o['vendor'], 'dur': o['duration_min'],

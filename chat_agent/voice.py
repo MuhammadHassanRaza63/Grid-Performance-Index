@@ -50,7 +50,7 @@ def _clean_for_tts(text: str) -> str:
     text = re.sub(r'\bFTR\b', 'First Time Resolution', text)
     text = re.sub(r'\bCRR\b', 'Customer Resolution Rate', text)
     text = re.sub(r'\bCRS\b', 'Customer Resolution Satisfaction', text)
-    text = re.sub(r'\bCRM\b', 'Customer Resolution Maintenance', text)
+    text = re.sub(r'\b(CRM|CPM)\b', 'Customer Perception Management', text)
     text = re.sub(r'\bTAT\b', 'Turn Around Time', text)
     text = re.sub(r'(\d+)\s+point\s+(\d+)', r'\1.\2', text, flags=re.IGNORECASE)
     return re.sub(r"\s+", " ", text).strip()
@@ -247,7 +247,7 @@ def _respond(user_query, ctx):
         if is_followup and ctx["last_tables"] and not tables:
             tables = list(ctx["last_tables"])
 
-        schema = chat_views.get_table_metadata_with_categories(tables)
+        schema = chat_views.get_table_metadata_with_categories(tables, user_query)
         if not schema:
             return JsonResponse({"answer": "Data abhi load nahi hua. Admin se load_chat_data chalwayen."})
 

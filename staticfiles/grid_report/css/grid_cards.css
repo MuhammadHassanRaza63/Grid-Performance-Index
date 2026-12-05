@@ -1,0 +1,33 @@
+/* Grid KPI cards (grid_cards.js): same look on the Grid report and the Analysis page */
+.kpis.gc{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+@media (max-width:1000px){.kpis.gc{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:460px){.kpis.gc{grid-template-columns:minmax(0,1fr)}}
+.gc .kpi{--c:var(--accent);position:relative;border:1px solid color-mix(in srgb,var(--c) 42%,var(--line));border-radius:14px;padding:10px 13px 7px;min-width:0;display:flex;flex-direction:column;gap:2px;color:var(--fg);
+  background:linear-gradient(155deg,color-mix(in srgb,var(--c) var(--gt,26%),var(--surface)) 0%,color-mix(in srgb,var(--c) 6%,var(--surface)) 78%);
+  box-shadow:0 12px 26px -16px color-mix(in srgb,var(--c) 75%,transparent),inset 0 1px 0 color-mix(in srgb,var(--fg) 9%,transparent)}
+.gc .kpi::before{content:"";position:absolute;left:0;right:0;top:0;height:4px;border-radius:16px 16px 0 0;background:linear-gradient(90deg,var(--c),color-mix(in srgb,var(--c) 35%,var(--surface)))}
+.gc .kpi .dl{position:absolute;top:8px;right:10px;display:flex;flex-direction:column;align-items:flex-end;gap:1px;font-family:var(--mono);font-size:11px;font-weight:700;line-height:1.3;white-space:nowrap}
+.gc .kpi .dl i{font-style:normal;color:var(--muted);font-weight:600;margin-right:4px}
+.gc .kpi .dl .g{color:var(--good)}.gc .kpi .dl .b{color:var(--crit)}
+.gc .kpi:has(.dl) .lab{padding-right:82px}
+.gc .kpi .lab{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:700}
+.gc .kpi .val{font-family:var(--mono);font-size:27px;font-weight:600;letter-spacing:-.02em;line-height:1.15;color:color-mix(in srgb,var(--c) 38%,var(--fg))}
+.gc .kpi .val small{font-size:13.5px;color:var(--muted);font-weight:500}
+.gc .kpi .sub{font-size:12px;color:var(--muted);font-family:var(--mono)}
+.gc .kpi .sp{margin:4px -4px 0}
+.gc .gc-spk{display:block;width:100%;height:34px;overflow:visible}
+.gc .kpi .dl .gc-lg{display:flex;gap:10px;justify-content:flex-end;align-items:center;margin-top:5px;line-height:1;font:600 10.5px var(--mono);color:var(--muted)}
+.gc .kpi .dl .gc-lg i{display:inline-block;width:12px;height:3px;border-radius:2px;margin-right:4px;vertical-align:middle}
+.gc .kpi .dl .gc-lg i.d{background:repeating-linear-gradient(90deg,var(--gc25,#334155) 0 4px,transparent 4px 7px)}
+.gc .track{position:relative;height:8px;background:var(--bg);border:1px solid var(--line);border-radius:5px}
+.gc .track i{position:absolute;inset:0 auto 0 0;border-radius:4px 3px 3px 4px}
+.gc .kpi .mini{height:6px;margin-top:8px;overflow:visible}
+.gc .kpi .mini u{position:absolute;z-index:2;opacity:1;top:-6px;bottom:-6px;border-radius:0;width:3px;transform:translateX(-1.5px);background:repeating-linear-gradient(to bottom,#ff1f1f 0 3px,transparent 3px 6px);filter:drop-shadow(0 0 1px rgba(255,255,255,.85))}
+@media (max-width:560px){.gc .kpi .val{font-size:27px}}
+
+/* every card as colourful as the "Grids >= 90%" card: green reads strong at a light tint, the other colours need a little more */
+.gc .kpi:first-child{--gt:19%}
+:root[data-theme="light"] .gc .kpi{border-color:color-mix(in srgb,var(--c) 30%,#F0F0F0)}
+
+/* 2025 dashed line in the cards: strong enough to read next to the 2026 line */
+:root{--gc25:#334155}:root[data-theme="dark"]{--gc25:#CBD5E1}
