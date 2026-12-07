@@ -1,4 +1,4 @@
-/* Zee Chatbot front end: sends the question to /chat/api/, renders interactive ECharts visuals, filterable tables, and executive summaries. */
+/* Z Chatbot front end: sends the question to /chat/api/, renders interactive ECharts visuals, filterable tables, and executive summaries. */
 (function () {
   'use strict';
   var root = document.getElementById('chat');
@@ -189,7 +189,7 @@
     });
 
     card.querySelector('button[data-chart-dl]').addEventListener('click', function () {
-      download('ZeeChatbot_Chart_' + cid + '.png', null, null, chart.getDataURL({ type: 'png', pixelRatio: 2, backgroundColor: dark() ? '#03100A' : '#FFFFFF' }));
+      download('ZChatbot_Chart_' + cid + '.png', null, null, chart.getDataURL({ type: 'png', pixelRatio: 2, backgroundColor: dark() ? '#03100A' : '#FFFFFF' }));
     });
 
     window.addEventListener('resize', function () { chart.resize(); });
@@ -277,7 +277,7 @@
         if (r.style.display === 'none') return;
         lines.push(Array.prototype.map.call(r.querySelectorAll('th,td'), function (c) { return '"' + c.innerText.replace(/"/g, '""') + '"'; }).join(','));
       });
-      download('Zee_KPI_' + el.id + '.csv', lines.join('\n'), 'text/csv;charset=utf-8;');
+      download('Z_KPI_' + el.id + '.csv', lines.join('\n'), 'text/csv;charset=utf-8;');
     } else if (act === 'copy') {
       if (navigator.clipboard) navigator.clipboard.writeText(el.innerText);
       var old = b.innerHTML; b.innerHTML = ICON.check + '<span>Copied</span>';
@@ -308,7 +308,7 @@
     if (!transcript.length) return;
     var md = '# Z Chatbot session report\n\n';
     transcript.forEach(function (t) { md += '### ' + t.sender + ' (' + t.time + ')\n' + t.text + '\n\n---\n\n'; });
-    download('ZeeChatbot_Report_' + new Date().toISOString().slice(0, 10) + '.md', md, 'text/markdown;charset=utf-8;');
+    download('ZChatbot_Report_' + new Date().toISOString().slice(0, 10) + '.md', md, 'text/markdown;charset=utf-8;');
   });
   document.getElementById('clearBtn').addEventListener('click', function () { transcript = []; started = true; chatBox.innerHTML = ''; root.classList.add('started'); });
 

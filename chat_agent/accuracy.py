@@ -1,4 +1,4 @@
-"""Accuracy layer for the Zee Chatbot (text chat and voice agent).
+"""Accuracy layer for the Z Chatbot (text chat and voice agent).
 
 Three parts, all deterministic:
   1. TABLE_NOTES   - business rules per table, the same definitions the dashboards use (given to the LLM with the schema).
@@ -252,7 +252,7 @@ _NOT_SUM = re.compile(r"avg|average|mean|pct|percent|rate|%|ratio|share|growth|c
 def grounded_summary(user_query, cols, rows, capped=False):
     """Insights built only from the rows. Every number shown is a value of the result or a sum/difference of its values."""
     if not rows:
-        return "Database mein is filter ke liye koi record nahi mila."
+        return "No records were found in the database for this filter."
     n = len(rows)
     ncol = len(cols)
     numeric = [j for j in range(ncol) if sum(1 for r in rows if _is_num(r[j])) >= max(1, (n + 1) // 2)]
@@ -260,7 +260,7 @@ def grounded_summary(user_query, cols, rows, capped=False):
     if n == 1:
         r = rows[0]
         if all(v is None for v in r):
-            return "Is filter ke liye value maujood nahi (sab cells khali hain)."
+            return "No value is available for this filter (all cells are empty)."
         for j, c in enumerate(cols):
             out.append(f"- **{_label(c)}:** {_fmt(r[j], c)}")
         return "### 📊 Result\n" + "\n".join(out)

@@ -1,8 +1,8 @@
-# RCTO Central Performance Hub (Django) + Zee Chatbot
+# RCTO Central Performance Hub (Django) + Z Chatbot
 
-One project, three modules on one landing page: **RCTO Central** (`/dashboards/`), **Grid Excellence** (`/grid/`) and **Zee Chatbot** (`/chat/`), sharing one database, one theme (dark / light) and one navigation.
+One project, three modules on one landing page: **RCTO Central** (`/dashboards/`), **Grid Excellence** (`/grid/`) and **Z Chatbot** (`/chat/`), sharing one database, one theme (dark / light) and one navigation.
 
-## Zee Chatbot (app `chat_agent`)
+## Z Chatbot (app `chat_agent`)
 Text-to-SQL assistant: a plain-English question is routed to the right tables, turned into a read-only SQL query by Groq (`openai/gpt-oss-120b`), run on the project database and answered with a filterable / exportable table and an executive summary.
 ```
 pip install -r requirements.txt

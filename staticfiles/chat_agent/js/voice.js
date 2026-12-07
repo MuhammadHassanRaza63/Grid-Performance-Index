@@ -1,4 +1,4 @@
-/* Zee voice-to-voice call (ElevenLabs Conversational AI) inside the Chatbot page.
+/* Z voice-to-voice call (ElevenLabs Conversational AI) inside the Chatbot page.
    1. GET  /chat/voice/session/  -> signed WebSocket URL (the API key stays on the server)
    2. mic -> 16 kHz PCM chunks -> WebSocket; agent audio chunks -> speakers
    3. the agent's tool `query_zee_database` runs here: POST /chat/voice/ask/ -> database answer + table,
@@ -19,7 +19,7 @@
   var playing = [], nextTime = 0, pendingTable = null, pendingTimer = null, startedAt = 0, clock = null, raf = 0, levelIn = 0;
   var lastBot = null;
 
-  var LABEL = { idle: 'Voice call', connecting: 'Connecting…', listening: 'Listening', thinking: 'Reading the database…', speaking: 'Zee is speaking', ended: 'Call ended', error: 'Could not connect' };
+  var LABEL = { idle: 'Voice call', connecting: 'Connecting…', listening: 'Listening', thinking: 'Reading the database…', speaking: 'Z is speaking', ended: 'Call ended', error: 'Could not connect' };
 
   function cookie(name) {
     var m = document.cookie.split(';').map(function (c) { return c.trim(); }).filter(function (c) { return c.indexOf(name + '=') === 0; })[0];
@@ -131,7 +131,7 @@
         var md = m.conversation_initiation_metadata_event || {};
         var fi = parseFmt(md.user_input_audio_format, 16000), fo = parseFmt(md.agent_output_audio_format, 16000);
         inRate = fi.rate; outRate = fo.rate; outFmt = fo.kind;
-        setState('listening', 'Bolna shuru karein: availability, load shedding, revenue, OFC cuts, complaints…');
+        setState('listening', 'Start speaking: availability, load shedding, revenue, OFC cuts, complaints…');
         break;
       case 'ping':
         var pe = m.ping_event || {};
@@ -181,7 +181,7 @@
         body: JSON.stringify({ query: q })
       });
       var data = await res.json().catch(function () { return {}; });
-      result = data.answer || data.error || 'Database se jawab nahi mila.';
+      result = data.answer || data.error || 'No answer came back from the database.';
       isErr = !res.ok;
       if (data.table_markdown && data.rows) {
         pendingTable = data.table_markdown;
@@ -192,7 +192,7 @@
         }, 15000);
       }
     } catch (e) {
-      result = 'Server tak rasai nahi ho saki.'; isErr = true;
+      result = 'Could not reach the server.'; isErr = true;
     }
     send({ type: 'client_tool_result', tool_call_id: call.tool_call_id, result: result, is_error: isErr });
   }
@@ -202,13 +202,13 @@
     if (live) return;
     live = true; muted = false; muteBtn.setAttribute('aria-pressed', 'false');
     dock.hidden = false; btn.classList.add('on'); btn.setAttribute('aria-pressed', 'true');
-    setState('connecting', 'Microphone aur voice agent se connect ho raha hai…');
+    setState('connecting', 'Connecting to the microphone and the voice agent…');
     try {
-      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) throw new Error('Is browser mein microphone available nahi. Chrome ya Edge use karein (https ya localhost par).');
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) throw new Error('No microphone is available in this browser. Use Chrome or Edge (on https or localhost).');
       stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true, channelCount: 1 } });
       var res = await fetch(SESSION, { credentials: 'same-origin' });
       var s = await res.json().catch(function () { return {}; });
-      if (!res.ok || !(s.signed_url || s.agent_id)) throw new Error(s.error || 'Voice session nahi mila (HTTP ' + res.status + ').');
+      if (!res.ok || !(s.signed_url || s.agent_id)) throw new Error(s.error || 'Could not start a voice session (HTTP ' + res.status + ').');
       if (!live) return cleanup();
       var url = s.signed_url || ('wss://api.elevenlabs.io/v1/convai/conversation?agent_id=' + encodeURIComponent(s.agent_id));
 
@@ -230,11 +230,11 @@
       ws = new WebSocket(url);
       ws.onmessage = onMessage;
       ws.onopen = function () { send({ type: 'conversation_initiation_client_data' }); };
-      ws.onerror = function () { if (state === 'connecting') setState('error', 'Voice agent se connection nahi ban saka.'); };
+      ws.onerror = function () { if (state === 'connecting') setState('error', 'Could not connect to the voice agent.'); };
       ws.onclose = function (e) {
         if (!live) return;
-        var why = e.code === 3000 ? ': ElevenLabs voice agent abhi available nahi (credits khatam ya agent band)' : e.reason ? ' (' + e.reason + ')' : '';
-        stop(state === 'connecting' || e.code === 1008 ? 'error' : 'ended', e.code === 1000 ? 'Call khatam ho gayi.' : 'Connection band ho gaya' + why + '.');
+        var why = e.code === 3000 ? ': the ElevenLabs voice agent is not available right now (credits used up or agent switched off)' : e.reason ? ' (' + e.reason + ')' : '';
+        stop(state === 'connecting' || e.code === 1008 ? 'error' : 'ended', e.code === 1000 ? 'Call ended.' : 'Connection closed' + why + '.');
       };
       startedAt = Date.now();
       clock = setInterval(function () {
@@ -243,7 +243,7 @@
       }, 500);
       cancelAnimationFrame(raf); animate();
     } catch (err) {
-      stop('error', (err && err.name === 'NotAllowedError') ? 'Microphone ki ijazat nahi mili. Browser mein mic allow karein.' : (err.message || String(err)));
+      stop('error', (err && err.name === 'NotAllowedError') ? 'Microphone permission was denied. Allow the microphone in your browser.' : (err.message || String(err)));
     }
   }
 
@@ -267,7 +267,7 @@
     cleanup();
     btn.classList.remove('on'); btn.setAttribute('aria-pressed', 'false');
     orb.style.setProperty('--lvl', '0');
-    setState(endState || 'ended', note || 'Call khatam ho gayi.');
+    setState(endState || 'ended', note || 'Call ended.');
     setTimeout(function () { if (!live) dock.hidden = true; }, endState === 'error' ? 12000 : 1800);
   }
 

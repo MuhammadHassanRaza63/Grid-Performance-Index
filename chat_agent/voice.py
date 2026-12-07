@@ -18,11 +18,11 @@ from django.views.decorators.http import require_GET, require_POST
 
 from . import views as chat_views
 
-NOT_IN_DB = "Ye information mere database mein maujood nahi hai, is liye main iska jawab nahi de sakta."
-NO_RECORD = "Database mein is filter ke liye koi record nahi mila."
-READ_ONLY = "Main sirf read-only analytics aur comparisons ke liye authorized hoon. Create, Update, ya Delete operations allowed nahi hain."
-RETRY_MSG = ("Ye sawal database se resolve nahi ho saka. Please thoda specific poochein, "
-             "masalan region, mahina ya site ID bata dein.")
+NOT_IN_DB = "This information is not in my database, so I can't answer it."
+NO_RECORD = "No records were found in the database for this filter."
+READ_ONLY = "I am authorized only for read-only analytics and comparisons. Create, update and delete operations are not allowed."
+RETRY_MSG = ("This question could not be answered from the database. Please ask something more specific, "
+             "for example with the region, month or site ID.")
 
 VOICE_CONVERSATION_CONTEXT = {
     "last_user_query": "",
@@ -108,22 +108,22 @@ def _rule_based_answer(cols, rows):
     clean_cols = [str(c).replace('_', ' ') for c in cols]
     if len(rows) == 1:
         items = [f"{c} is {_fmt(v)}" for c, v in zip(clean_cols, rows[0]) if v is not None]
-        return "Database ke mutabiq, " + ", aur ".join(items) + "."
+        return "According to the database, " + ", and ".join(items) + "."
     parts = []
     for r in rows[:6]:
         row_txt = ", ".join(f"{c} {_fmt(v)}" for c, v in zip(clean_cols, r) if v is not None)
         parts.append(row_txt)
-    tail = f" Kul {len(rows)} records hain." if len(rows) > 6 else ""
-    return "Database ke mutabiq: " + ". ".join(parts) + "." + tail
+    tail = f" {len(rows)} records in total." if len(rows) > 6 else ""
+    return "According to the database: " + ". ".join(parts) + "." + tail
 
 
 _SAY_RULES = """STRICT VOICE & WRITTEN TRANSCRIPT RULES (live voice database analyst):
-1. ALWAYS write ALL numbers, decimals (.), and percentages (%) strictly as numeric digits (e.g., 410, 98.22%, 6,953) — NEVER spell numbers out in English, Urdu, or Roman Urdu words (NEVER write "chaar soo daas" or "four hundred ten").
+1. ALWAYS write ALL numbers, decimals (.), and percentages (%) strictly as numeric digits (e.g., 410, 98.22%, 6,953) — NEVER spell numbers out in words (NEVER write "four hundred ten").
 2. Use ONLY the facts and numbers present in DATA below. Do NOT invent or estimate any number not in DATA.
 3. If DATA contains multiple teams (e.g., FOPs C1 to C6) or multiple months (Jan to Oct), summarize ALL teams/groups present in DATA concisely—do NOT stop after just the first team!
 4. Keep the spoken response natural and concise (3 to 5 short sentences, max 95 words).
 5. NO markdown, NO tables, NO bullet points, NO asterisks, NO emojis in the spoken answer.
-6. Reply in the exact language of the caller (English, Urdu, or Roman Urdu). Keep telecom terms (Availability, Load Shedding, OFC, CRR, CRS, TAT) in English.
+6. ALWAYS reply in English only, even if the caller speaks another language. Keep telecom terms (Availability, Load Shedding, OFC, CRR, CRS, TAT) in English.
 7. NEVER call "LS" Lost-Signal or traffic throttling—LS ALWAYS means "Load Shedding".
 8. Never mention any telecom operator or company brand name."""
 
@@ -206,20 +206,20 @@ def voice_session(request):
 
 def _respond(user_query, ctx):
     if not user_query or _NOISE_RE.search(user_query) or len(user_query) < 3:
-        return JsonResponse({"answer": "Awaaz clear nahi aayi, please apna network data sawal dobara poochein."})
+        return JsonResponse({"answer": "I could not hear that clearly. Please repeat your network data question."})
 
     q = user_query.lower()
 
     if q in ['hi', 'hello', 'hey', 'salam', 'assalam o alaikum', 'aoa']:
         return JsonResponse({
-            "answer": "Assalam o Alaikum! Main Zee hoon. Aap network ki availability, load shedding, revenue, OFC cuts, ya customer complaints ka analysis aur comparison pooch sakte hain."
+            "answer": "Hello! I am Z. You can ask me to analyse and compare network availability, load shedding, revenue, OFC cuts or customer complaints."
         })
 
     if any(k in q for k in ['plot', 'chart', 'graph', 'dashboard', 'chatbot']) and not any(
         d in q for d in ['avail', 'ls', 'load', 'complaint', 'crr', 'crs', 'tat', 'ofc', 'revenue', 'site', 'fops', 'central', 'month']
     ):
         return JsonResponse({
-            "answer": "Ji bilkul! Main live network database se har KPI ka analysis kar sakta hoon, aur Zee Chatbot screen par interactive tables aur summaries bhi generate hote hain. Aap kis metric ka data dekhna chahte hain?"
+            "answer": "Yes, absolutely! I can analyse every KPI from the live network database, and the Z Chatbot screen also shows interactive tables and summaries. Which metric would you like to see?"
         })
 
     if any(w in q for w in ['password', 'secret_key', 'api_key', 'credential']) or chat_views._CUD_INTENT_RE.search(user_query):
@@ -227,7 +227,7 @@ def _respond(user_query, ctx):
 
     api_key = getattr(settings, 'GROQ_API_KEY', None)
     if not api_key:
-        return JsonResponse({"answer": "Server par GROQ API key set nahi hai."}, status=503)
+        return JsonResponse({"answer": "The GROQ API key is not set on the server."}, status=503)
 
     try:
         from langchain_groq import ChatGroq
@@ -249,12 +249,12 @@ def _respond(user_query, ctx):
 
         schema = chat_views.get_table_metadata_with_categories(tables, user_query)
         if not schema:
-            return JsonResponse({"answer": "Data abhi load nahi hua. Admin se load_chat_data chalwayen."})
+            return JsonResponse({"answer": "The data is not loaded yet. Please ask the admin to run load_chat_data."})
 
         followup_block = ""
         if ctx["last_user_query"]:
             followup_block = f"""
-PREVIOUS VOICE TURN (Use ONLY if the caller is asking a follow-up like "aur Central 2 ka?", "baqi teams ka?", or "month on month"):
+PREVIOUS VOICE TURN (Use ONLY if the caller is asking a follow-up like "what about Central 2?", "and the other teams?", or "month on month"):
 - Previous Caller Question: {ctx["last_user_query"]}
 - Previous SQL Executed: {ctx["last_sql_query"]}
 """
@@ -364,8 +364,8 @@ Spoken answer (use numeric digits like 410 and 98.22%, never spelled-out words, 
         print(f"[Voice query error]: {e}")
         if 'rate_limit' in str(e) or 'Error code: 429' in str(e):
             wait = re.search(r'try again in ([\dhms.]+)', str(e))
-            return JsonResponse({"answer": "Abhi AI model ki limit poori ho gayi hai, is liye database query nahi ho saki. "
-                                           + (f"Taqreeban {wait.group(1).split('.')[0]}s baad dobara poochein." if wait else "Thori der baad dobara poochein.")})
+            return JsonResponse({"answer": "The AI model's usage limit has been reached, so the database query could not run. "
+                                           + (f"Please try again in about {wait.group(1).split('.')[0]}s." if wait else "Please try again shortly.")})
         return JsonResponse({"answer": RETRY_MSG})
 
 

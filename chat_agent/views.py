@@ -657,9 +657,9 @@ def chat_with_data(request):
     if q_lower in ['hi', 'hello', 'hey', 'salam', 'assalam o alaikum', 'aoa']:
         return JsonResponse({
             "answer": (
-                "Hello! I am your **ZeeChatbot Telecom Intelligence Assistant**. Ask me about Network Availability, "
+                "Hello! I am your **Z Chatbot Telecom Intelligence Assistant**. Ask me about Network Availability, "
                 "Load Shedding, Revenue, Voice/Data Traffic, OFC Breaks, all RCTO Complaint tables (CPM, CRR, CRS, L-3 TAT), "
-                "and all updated Grid tables in `ZeeDashboard`!"
+                "and all updated Grid tables in the database!"
             )
         })
 
@@ -712,7 +712,7 @@ def chat_with_data(request):
             schema_with_categories = get_table_metadata_with_categories(relevant_tables, user_query)
             if not schema_with_categories:
                 return JsonResponse({
-                    "answer": "⚠️ **Chat data is not loaded yet.** Please check PostgreSQL `ZeeDashboard` connection or run `python manage.py load_chat_data`."
+                    "answer": "⚠️ **Chat data is not loaded yet.** Please check the PostgreSQL database connection or run `python manage.py load_chat_data`."
                 })
 
             followup_context_block = ""
