@@ -53,7 +53,7 @@ body::before{background:transparent}
 .bar{padding-top:6px;padding-bottom:6px;background:var(--nav-bg);-webkit-backdrop-filter:blur(20px) saturate(1.5);backdrop-filter:blur(20px) saturate(1.5);border-bottom:1px solid var(--line)}
 .bar .in{gap:6px}
 .row1{gap:10px}
-.brand .mark{width:30px!important;height:30px!important}
+.brand .mark{width:42px!important;height:42px!important}
 .brand .name b{font-size:14px!important}
 .brand .name small{font-size:10px!important;letter-spacing:1.8px;text-transform:uppercase;font-weight:700;color:var(--lime)!important}
 :root[data-theme="light"] .brand .name small{color:#2F7D0E!important}

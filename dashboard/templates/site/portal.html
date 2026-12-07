@@ -12,6 +12,16 @@
 <link rel="stylesheet" href="{% static 'site/css/site.css' %}">
 <link rel="stylesheet" href="{% static 'site/css/portal.css' %}">
 <style>/* home page at 90% (same as Chrome zoom 90%) */ html{zoom: 0.9;}</style>
+<style>/* landing header: big logo and title, readable from a distance */
+.lp .nav .wrap{height:96px}
+.lp .nav .brand{gap:18px}
+.lp .nav .brand .mark{width:72px;height:72px}
+.lp .nav .brand .sep{height:52px;margin:0 6px}
+.lp .nav .brand .name{flex-direction:column!important;align-items:flex-start!important;gap:6px!important}
+.lp .nav .brand .name b{font-size:30px;font-weight:800;letter-spacing:.2px}
+.lp .nav .brand .name small{font-size:17px;letter-spacing:3px;margin-top:0}
+@media (max-width:720px){.lp .nav .brand .mark{width:56px;height:56px}}
+</style>
 {% if hero_bg %}<style>
 /* hero photo, recoloured per theme (static/site/photos/hero-bg.* = dark/green, hero-bg-light.* = light/green); the normal theme text colours apply */
 :root{--lp-art:url('{% static hero_bg %}');--lp-veil:linear-gradient(90deg,rgba(3,16,10,.66) 0%,rgba(3,16,10,.34) 40%,rgba(3,16,10,0) 68%)}

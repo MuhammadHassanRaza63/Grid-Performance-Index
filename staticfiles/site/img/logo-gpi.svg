@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <linearGradient id="gpiG" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#A8D84B"/>
+      <stop offset="1" stop-color="#6CB33F"/>
+    </linearGradient>
+    <linearGradient id="gpiM" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#EC1C8C"/>
+      <stop offset="1" stop-color="#C8007A"/>
+    </linearGradient>
+    <clipPath id="gpiC"><circle cx="31" cy="33" r="27"/></clipPath>
+  </defs>
+  <!-- green circle with a magenta ring -->
+  <circle cx="31" cy="33" r="27" fill="url(#gpiG)"/>
+  <circle cx="31" cy="33" r="28.5" fill="none" stroke="#E4007C" stroke-width="3"/>
+  <!-- Z watermark underneath -->
+  <g clip-path="url(#gpiC)">
+    <path d="M13 15h36L13 51h36" fill="none" stroke="#2E7A16" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" opacity=".42"/>
+  </g>
+  <!-- highlighted GPI on top -->
+  <rect x="10" y="25" width="42" height="16" rx="8" fill="url(#gpiM)"/>
+  <text x="31" y="37.9" text-anchor="middle" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="13.5" font-weight="900" letter-spacing="1.2" fill="#fff">GPI</text>
+  <!-- sparkle, as on the Zong 5G mark -->
+  <path d="M55 2.5l1.6 4.4 4.4 1.6-4.4 1.6L55 14.5l-1.6-4.4-4.4-1.6 4.4-1.6z" fill="#E4007C"/>
+</svg>

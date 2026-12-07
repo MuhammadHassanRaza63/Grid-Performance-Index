@@ -273,10 +273,10 @@ body{background-image:
 </style>
 
 
-<link rel="stylesheet" href="{% static 'grid_report/css/grid-theme.css' %}?v=3">
+<link rel="stylesheet" href="{% static 'grid_report/css/grid-theme.css' %}?v=4">
 <link rel="stylesheet" href="{% static 'grid_report/css/grid_cards.css' %}?v=8">
 <link rel="stylesheet" href="{% static 'site/css/white.css' %}?v=6">
-<link rel="stylesheet" href="{% static 'site/css/fit.css' %}?v=12"><script src="{% static 'site/js/fit.js' %}?v=9"></script>
+<link rel="stylesheet" href="{% static 'site/css/fit.css' %}?v=13"><script src="{% static 'site/js/fit.js' %}?v=9"></script>
 </head>
 <body>
 <div class="bar"><div class="in">
@@ -726,7 +726,7 @@ body{background-image:
       const ok = rows.filter(g => g.score >= 90).length;
       const body = rows.map(g =>
         '<button type="button" class="gr" data-g="' + esc(g.name) + '" style="--c:var(' + BAND[bandOf(g.score)].c + ')">'
-        + '<b>#' + Math.round(g.rank) + ' ' + esc(g.name) + '</b>'
+        + '<b>' + (Math.round(g.rank) === 1 ? '<span style="color:var(--good)">#1</span>' : '#' + Math.round(g.rank)) + ' ' + esc(g.name) + '</b>'
         + '<span class="pv" title="Baseline Q3">' + f1(g.q3) + '</span>'
         + '<span class="gbar"><i style="width:' + Math.min(100, Math.max(0, g.score / 110 * 100)).toFixed(1) + '%"></i><u></u></span>'
         + '<span class="nv ' + (g.score >= 90 ? 'ok' : 'bad') + '">' + f1(g.score) + '</span>'

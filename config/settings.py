@@ -115,6 +115,8 @@ elif os.environ.get("DATABASE_URL") or os.environ.get("POSTGRES_URL"):
             "PORT": str(_u.port or 5432),
             "OPTIONS": {k: v for k, v in parse_qsl(_u.query) if k in ("sslmode", "options")} or {"sslmode": "require"},
             "CONN_MAX_AGE": 0,
+            # Supabase transaction pooler (port 6543) has no server-side cursors (.iterator() would fail)
+            "DISABLE_SERVER_SIDE_CURSORS": str(_u.port) == "6543",
         }
     }
 else:

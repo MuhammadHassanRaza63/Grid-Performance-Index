@@ -24,7 +24,7 @@
       {c:'--s6', dk:'fuel', lo:1, ser:sF, l:'Fuel / site · '+NOW, v:int(oct(sF, row.fuel))+'<small> Liter</small>', s:'YTD '+int(ytdOf(sF))+' Liter · target '+int(o.TGT_FUEL), sp:'t_fuel', series:sF, fmt:v=>Math.round(v).toLocaleString()},
       {c:'--accent', dk:'units', lo:1, ser:sU, l:'CP Units / site · '+NOW, v:int(oct(sU, row.units))+'<small> units</small>', s:'YTD '+int(ytdOf(sU))+' units · target '+int(o.TGT_UNITS), sp:'t_units', series:sU, fmt:v=>Math.round(v).toLocaleString()},
       {c:'--s3', dk:'rev', l:'Revenue / site · '+M[(META.rev_months || M.length)-1], ser:row.t_rev, v:f1(oct(row.t_rev, row.rev)/1000)+'<small> K</small>', s:'YTD '+f1(ytdOf(row.t_rev)/1000)+' K', sp:'t_rev', fmt:v=>(v/1000).toFixed(0)+'K'},
-      {c:'--s5', dk:'data', l:'Data GB / site / day · '+NOW, ser:row.t_data, v:int(oct(row.t_data, row.data))+'<small> GB</small>', s:'YTD '+int(ytdOf(row.t_data)), sp:'t_data', fmt:v=>v.toFixed(0)},
+      {c:'--gc-purple', dk:'data', l:'Data GB / site / day · '+NOW, ser:row.t_data, v:int(oct(row.t_data, row.data))+'<small> GB</small>', s:'YTD '+int(ytdOf(row.t_data)), sp:'t_data', fmt:v=>v.toFixed(0)},
       {c:'--s2', dk:'voice', l:'Voice ERL / site / day · '+NOW, ser:row.t_voice, v:int(oct(row.t_voice, row.voice))+'<small> ERL</small>', s:'YTD '+int(ytdOf(row.t_voice)), sp:'t_voice', fmt:v=>v.toFixed(0)}
     ];
     const dlt = t => {
@@ -91,7 +91,7 @@
     const hit = M.map((m, j) => '<rect x="' + (X(j) - (W - 2 * P) / (2 * Math.max(1, n - 1))).toFixed(1) + '" y="0" width="' + ((W - 2 * P) / Math.max(1, n - 1)).toFixed(1) + '" height="' + H + '" fill="transparent"><title>'
       + m + ' · 2026: ' + f(v26[j]) + (v25 ? ' · 2025: ' + f(v25[j]) : '') + '</title></rect>').join('');
     return '<svg class="gc-spk" viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none" width="100%" height="' + H + '">'
-      + (area ? '<path d="' + area + '" fill="' + col + '" opacity=".12"/>' : '')
+      + (area ? '<path d="' + area + '" fill="' + col + '" opacity=".18"/>' : '')
       + (d25 ? '<path d="' + d25 + '" fill="none" style="stroke:var(--gc25,#334155)" stroke-width="2" stroke-dasharray="4 3" vector-effect="non-scaling-stroke" opacity="1"/>' : '')
       + '<path d="' + d26 + '" fill="none" stroke="' + col + '" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/>'
       + '<circle cx="' + X(lastI).toFixed(1) + '" cy="' + Yv(v26[lastI]).toFixed(1) + '" r="3.2" fill="' + col + '"/>'

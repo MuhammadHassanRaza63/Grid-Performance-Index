@@ -31,3 +31,14 @@
 
 /* 2025 dashed line in the cards: strong enough to read next to the 2026 line */
 :root{--gc25:#334155}:root[data-theme="dark"]{--gc25:#CBD5E1}
+
+/* card colours as in the reference: one even pastel tint over the whole card, a border in the card's own colour,
+   dark titles and numbers. --t = tint colour (the Grids card is tinted blue, its progress bar stays green) */
+:root{--gc-purple:#8B5CF6}:root[data-theme="dark"]{--gc-purple:#A78BFA}
+.gc .kpi{--t:var(--c);background:linear-gradient(160deg,color-mix(in srgb,var(--t) 15%,var(--surface)) 0%,color-mix(in srgb,var(--t) 9%,var(--surface)) 100%);
+  border:1px solid color-mix(in srgb,var(--t) 32%,transparent);box-shadow:0 6px 18px -12px color-mix(in srgb,var(--t) 55%,transparent)}
+:root[data-theme="light"] .gc .kpi{border-color:color-mix(in srgb,var(--t) 32%,#fff)}
+.gc .kpi::before{display:none}
+.gc .kpi:first-child{--t:var(--s1)}
+.gc .kpi .val{color:var(--fg)}
+.gc .kpi .lab{color:color-mix(in srgb,var(--fg) 82%,transparent)}

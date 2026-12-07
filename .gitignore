@@ -29,3 +29,5 @@ Thumbs.db
 
 # raw Grid Excellence exports (build inputs only, 100 MB)
 grid_report/data/Network_KPI_*.json
+
+.vercel

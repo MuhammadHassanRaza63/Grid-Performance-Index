@@ -44,3 +44,13 @@ html.fitz .kpi-ref .k-dl ~ .k-head { padding-right: 92px; }
 html.fitz .tip, html.fitz #tip, html.fitz .nd-tip, html.fitz .cmap-tip { font-size: 11px !important; padding: 5px 8px !important; border-radius: 8px !important; max-width: 240px; }
 html.fitz .tip *, html.fitz #tip *, html.fitz .nd-tip *, html.fitz .cmap-tip * { font-size: inherit !important; }
 html.fitz .tip i, html.fitz #tip i { width: 8px !important; height: 8px !important; }
+
+/* header logo and title on every module page: big enough to read from a distance
+   (73% pages: 60px here = ~44px on screen; the Chatbot page runs at 100%) */
+html .brand img.mark, html .xbrand .brand img.mark { width: 48px !important; height: 48px !important; max-height: none !important; }
+html .brand .name b { font-size: 18px !important; font-weight: 800 !important; }
+html .brand .name small { font-size: 12.5px !important; }
+html.fitz .brand img.mark, html.fitz .xbrand .brand img.mark { width: 60px !important; height: 60px !important; }
+html.fitz .brand .name b { font-size: 22px !important; }
+html.fitz .brand .name small { font-size: 15px !important; }
+html.fitz .brand .sep { height: 34px !important; }
