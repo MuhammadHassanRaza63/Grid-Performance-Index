@@ -18,7 +18,7 @@
 <link rel="stylesheet" href="{% static 'cross_analysis/vendor/maplibre-gl.css' %}">
 <link rel="stylesheet" href="{% static 'cross_analysis/css/geo3d.css' %}?v=23">
 <link rel="stylesheet" href="{% static 'cross_analysis/css/cross_rcto.css' %}?v=3">
-<link rel="stylesheet" href="{% static 'cross_analysis/css/ctr.css' %}?v=6">
+<link rel="stylesheet" href="{% static 'cross_analysis/css/ctr.css' %}?v=9">
 <link rel="stylesheet" href="{% static 'site/css/white.css' %}?v=6">
 <link rel="stylesheet" href="{% static 'site/css/fit.css' %}?v=13"><script src="{% static 'site/js/fit.js' %}?v=9"></script>
 </head>
@@ -79,7 +79,7 @@ const CROSS = {{ cross_json|safe }};
 <script src="{% static 'cross_analysis/js/pak_geo.js' %}?v=2"></script>
 <script src="{% static 'cross_analysis/js/geo3d.js' %}?v=44"></script>
 <script src="{% static 'dashboard/js/apexcharts.min.js' %}"></script>
-<script src="{% static 'cross_analysis/js/ctr.js' %}?v=5"></script>
+<script src="{% static 'cross_analysis/js/ctr.js' %}?v=10"></script>
 <input type="hidden" id="ctr-url" value="{% url 'cross_analysis:ctr_data' %}">
 <script src="{% static 'cross_analysis/js/cross.js' %}?v=46"></script>
 {% include "site/_fs.html" %}

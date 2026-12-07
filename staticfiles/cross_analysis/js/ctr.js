@@ -153,6 +153,9 @@
     const ch = new ApexCharts(el, opt); ch.render(); charts.push(ch);
   }
   const ink = () => css('--ink') || (dark() ? '#E8F2EA' : '#0F172A');
+  /* value labels above each point of a line (point annotations: they stay above the point whatever the bars do) */
+  const ptLab = (cats, v, fmt, color, yi) => (vals() ? cats.map((x, i) => (v[i] == null ? null : { x, y: v[i], yAxisIndex: yi || 0, marker: { size: 0 },
+    label: { text: fmt(v[i]), borderWidth: 0, offsetY: -6, style: { background: 'transparent', color, fontSize: '10.5px', fontWeight: 800 } } })).filter(Boolean) : []);
   function q3Oct(labels) {
     const has = l => labels.includes(l);
     return { xaxis: [
@@ -230,10 +233,11 @@
         { name: 'Total', type: 'line', data: mm(a.mt.t) }],
       colors: [COL.el, COL.fu, '#14B870', dark() ? '#E8F2EA' : '#0F3D22'], stroke: { width: [0, 0, 0, 2.5], curve: 'smooth' },
       plotOptions: { bar: { columnWidth: '56%', borderRadius: 3 } }, markers: { size: [0, 0, 0, 3.5], strokeWidth: 0 },
-      dataLabels: { enabled: vals(), enabledOnSeries: [3], formatter: v => (v ? v.toFixed(0) : ''), offsetY: -8, style: { fontSize: '10.5px', fontWeight: 800 }, background: { enabled: false } },
-      xaxis: { categories: lab, labels: { rotate: 0, style: { fontSize: '11px' } }, axisTicks: { show: false } },
-      yaxis: { labels: { formatter: v => v.toFixed(0), style: { fontSize: '11px' } } },
-      annotations: q3Oct(lab), legend: { position: 'top', horizontalAlign: 'left' },
+      xaxis: { categories: lab, labels: { rotate: -90, rotateAlways: true, hideOverlappingLabels: false, trim: false, style: { fontSize: '11px' } }, axisTicks: { show: false } },
+      yaxis: (() => { const T = mm(a.mt.t), neg = Math.min(0, ...lab.map((_, i) => Math.min(0, mm(a.mt.u)[i]) + Math.min(0, mm(a.mt.f)[i]) + Math.min(0, mm(a.mt.v)[i]))), hi = Math.max(1, ...T);
+        const st = [1, 2, 5, 10, 20, 25, 50, 100].find(x => hi * 1.12 / x <= 6) || 200, lo = neg < 0 ? -Math.ceil(-neg / st) * st : 0, top = Math.ceil(hi * 1.12 / st) * st;
+        return { min: lo, max: top, tickAmount: Math.round((top - lo) / st), labels: { formatter: v => v.toFixed(0), style: { fontSize: '11px' } } }; })(),
+      annotations: Object.assign(q3Oct(lab), { points: ptLab(lab, mm(a.mt.t), v => v.toFixed(1), dark() ? '#E8F2EA' : '#0F3D22') }), legend: { position: 'top', horizontalAlign: 'left' },
       tooltip: { shared: true, intersect: false, y: { formatter: v => (v == null ? '–' : 'PKR ' + v.toFixed(2) + ' M') } },
     }));
     const p = a.perf;
@@ -252,7 +256,7 @@
       plotOptions: { bar: { columnWidth: '58%', borderRadius: 4 } },
       fill: { type: ['gradient', 'solid'], gradient: { shade: 'light', type: 'vertical', opacityFrom: .95, opacityTo: .5 } }, markers: { size: [0, 3], strokeWidth: 0 },
       dataLabels: { enabled: vals(), enabledOnSeries: [0], formatter: v => (v || ''), offsetY: -6, style: { fontSize: '10px', fontWeight: 800, colors: [dark() ? '#BFDBFE' : '#1E3A8A'] }, background: { enabled: false } },
-      xaxis: { categories: lab2, labels: { rotate: 0, hideOverlappingLabels: true, style: { fontSize: '11px' } }, axisTicks: { show: false } },
+      xaxis: { categories: lab2, labels: { rotate: -90, rotateAlways: true, hideOverlappingLabels: false, trim: false, style: { fontSize: '11px' } }, axisTicks: { show: false } },
       yaxis: [{ labels: { formatter: v => fI(v), style: { fontSize: '11px' } }, min: 0 },
         { opposite: true, labels: { formatter: v => (v == null ? '' : v.toFixed(0) + '%'), style: { fontSize: '11px' } } }],
       annotations: Object.assign(q3Oct(lab2), { yaxis: [{ y: 0, yAxisIndex: 1, borderColor: '#94A3B8', strokeDashArray: 4 }] }),
@@ -357,7 +361,7 @@
       series: MAINS.map(m => ({ name: MAINS_SHORT[m], data: REGS.map(g => +M(sum(R.filter(r => r.reg === g && r.main === m), 'tn')).toFixed(2)) })),
       colors: MAINC, plotOptions: { bar: { columnWidth: '58%', borderRadius: 3 } },
       xaxis: { categories: REGS.map(g => g.replace('Central-', 'C')), axisTicks: { show: false } }, yaxis: { labels: { formatter: v => v.toFixed(0) } },
-      legend: { position: 'top', fontSize: '11px' }, tooltip: { shared: true, intersect: false, y: { formatter: v => 'PKR ' + v.toFixed(2) + ' M' } },
+      legend: { position: 'bottom', fontSize: '11px', offsetY: 4 }, tooltip: { shared: true, intersect: false, y: { formatter: v => 'PKR ' + v.toFixed(2) + ' M' } },
     }));
     const a = agg(rows), qs = quarters(a.mt.t), qv = qs.map(e => +M(e[1]).toFixed(1));
     draw('ctr-qtr', merge(270, 'bar', {
@@ -371,9 +375,11 @@
     const lab = OFFS.map(k => (k > 0 ? '+' + k : '' + k));
     S.forEach(s => {
       if (!s.n) { const e = document.getElementById('ctr-fx-' + s.K.k); if (e) e.innerHTML = '<div class="empty-note">No sites</div>'; return; }
-      draw('ctr-fx-' + s.K.k, merge(150, 'area', {
+      draw('ctr-fx-' + s.K.k, merge(190, 'area', {
         series: [{ name: s.K.n + ' vs before', data: s.line }], colors: [s.K.col], stroke: { width: 2.5, curve: 'smooth' },
-        fill: { type: 'gradient', gradient: { opacityFrom: .35, opacityTo: .02 } }, markers: { size: 0, hover: { size: 4 } },
+        fill: { type: 'gradient', gradient: { opacityFrom: .35, opacityTo: .02 } }, markers: { size: 3, strokeWidth: 0, hover: { size: 5 } },
+        dataLabels: { enabled: vals(), formatter: v => (v == null ? '' : v.toFixed(1)), offsetY: -7, style: { fontSize: '9.5px', fontWeight: 800, colors: [s.K.col] }, background: { enabled: false } },
+        grid: { padding: { top: 6, right: 24, left: 10 } },
         xaxis: { categories: lab, labels: { style: { fontSize: '10px' } }, axisTicks: { show: false }, tooltip: { enabled: false } },
         yaxis: { tickAmount: 3, labels: { formatter: v => (v == null ? '' : v.toFixed(0) + '%'), style: { fontSize: '10px' } } },
         annotations: { yaxis: [{ y: 0, borderColor: '#94A3B8', strokeDashArray: 4 }], xaxis: [{ x: '-1', x2: '+1', fillColor: '#94A3B8', opacity: .1 }] },
@@ -469,11 +475,12 @@
       draw(id, merge(280, 'line', {
         series: [{ name, type: 'column', data: B.map(b => b.n) }, { name: 'Availability change (points)', type: 'line', data: B.map(b => (b.av == null ? null : +b.av.toFixed(2))) }],
         colors: [col, '#8B5CF6'], stroke: { width: [0, 3], curve: 'smooth' }, markers: { size: [0, 4], strokeWidth: 0 },
-        plotOptions: { bar: { columnWidth: '62%', borderRadius: 4, dataLabels: { position: 'top' } } },
-        fill: { type: ['gradient', 'solid'], gradient: { shade: 'light', type: 'vertical', opacityFrom: 1, opacityTo: .55 } },
-        dataLabels: { enabled: vals(), enabledOnSeries: [0], offsetY: -16, style: { fontSize: '10.5px', fontWeight: 800, colors: [ink()] }, background: { enabled: false } },
-        xaxis: { categories: ELAB, labels: { rotate: 0, hideOverlappingLabels: false, style: { fontSize: '10px' } }, axisTicks: { show: false } },
-        yaxis: [{ labels: { formatter: v => fI(v) } }, { opposite: true, labels: { formatter: v => (v == null ? '' : v.toFixed(1)) } }],
+        plotOptions: { bar: { columnWidth: '62%', borderRadius: 4, dataLabels: { position: 'center' } } },
+        fill: { type: ['gradient', 'solid'], gradient: { shade: 'light', type: 'vertical', opacityFrom: 1, opacityTo: .7 } },
+        dataLabels: { enabled: vals(), enabledOnSeries: [0], formatter: v => (v || ''), style: { fontSize: '11px', fontWeight: 800, colors: ['#fff'] }, background: { enabled: false }, dropShadow: { enabled: true, top: 1, left: 0, blur: 2, opacity: .35 } },
+        xaxis: { categories: ELAB, labels: { rotate: -90, rotateAlways: true, hideOverlappingLabels: false, trim: false, style: { fontSize: '10.5px' } }, axisTicks: { show: false } },
+        yaxis: [{ labels: { formatter: v => fI(v) } }, { opposite: true, labels: { formatter: v => (v == null ? '' : v.toFixed(1)) }, max: m => m + Math.max(.2, Math.abs(m) * .25) }],
+        annotations: { points: ptLab(ELAB, B.map(b => (b.av == null ? null : +b.av.toFixed(2))), v => (v >= 0 ? '+' : '') + v.toFixed(2), '#8B5CF6', 1) },
         legend: { position: 'top', horizontalAlign: 'left' }, tooltip: { shared: true, intersect: false },
       }));
     };
@@ -572,7 +579,7 @@
         { from: hmax * .1, to: hmax * .35, color: '#86EFAC', name: 'mid' }, { from: hmax * .35, to: hmax * .7, color: '#22C55E', name: 'high' }, { from: hmax * .7, to: 1e9, color: '#15803D', name: 'top' }] } } },
       dataLabels: { enabled: vals(), formatter: v => (v ? (+v).toFixed(1) : ''), style: { fontSize: '11px', fontWeight: 800, colors: [dark() ? '#E8F2EA' : '#0F2A18'] } },
       stroke: { width: 2, colors: [css('--card') || '#fff'] }, legend: { show: false },
-      xaxis: { labels: { rotate: -25, style: { fontSize: '10.5px' } } }, tooltip: { y: { formatter: v => 'PKR ' + (+v).toFixed(2) + ' M / month' } },
+      xaxis: { labels: { rotate: -90, rotateAlways: true, hideOverlappingLabels: false, trim: false, style: { fontSize: '10.5px' } } }, tooltip: { y: { formatter: v => 'PKR ' + (+v).toFixed(2) + ' M / month' } },
     }));
     const RC = rcRows(R);
     const mv = REGS.map(g => { const X = RC.filter(r => r.reg === g); let u = 0, d = 0; X.forEach(r => { const a = BANDS.indexOf(r.rcb), b = BANDS.indexOf(r.rcn); if (b > a) u++; else if (b < a) d++; }); return { u, d, n: X.length }; });
@@ -606,9 +613,10 @@
     view.innerHTML = `<div class="ctr">
       <div class="ctr-bar">
         <div class="ctr-views">${VIEWS.map(v => `<button type="button" class="vchip${CV === v[0] ? ' on' : ''}" data-cv="${v[0]}">${v[1]}</button>`).join('')}</div>
-        <div class="ctr-fs">${selHtml('main', 'Main project')}${selHtml('init', 'Initiative')}${selHtml('act', 'Activity')}${selHtml('reg', 'Sub-region')}${selHtml('ten', 'Tenure')}
-          ${any ? '<button type="button" class="ctr-reset" id="ctr-reset">Reset</button>' : ''}</div>
+        <span class="ctr-count"><b>${fI(rows.length)}</b> closed activities</span>
       </div>
+      <div class="ctr-fs">${selHtml('main', 'Main project')}${selHtml('init', 'Project initiative')}${selHtml('act', 'CTR activity')}${selHtml('reg', 'Sub-region')}${selHtml('ten', 'RCTO tenure year')}
+        <button type="button" class="ctr-reset" id="ctr-reset"${any ? '' : ' disabled'}>Reset</button></div>
       ${body}
     </div>`;
     if (rows.length) {

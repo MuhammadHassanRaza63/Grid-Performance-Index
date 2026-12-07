@@ -6,21 +6,27 @@ html[data-theme="dark"] .ctr { --g: #4ADE80; --a: #FBBF24; --l: #FB7185; --el: #
 @media (max-width: 900px) { #view .ctr .grid > .c3 { grid-column: span 12; } }
 
 /* view switch + filters */
-.ctr-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; margin: 0 0 14px; }
+.ctr-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; margin: 0 0 10px; }
 .ctr-views { display: flex; gap: 6px; flex-wrap: wrap; }
 .ctr-views .vchip { height: 34px; padding: 0 16px; font: 700 13px var(--font); }
 .ctr-views .vchip.on { background: color-mix(in srgb, var(--lime) 26%, transparent); border-color: var(--lime); color: var(--ink); }
-.ctr-fs { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-.ctr-f { position: relative; display: inline-flex; align-items: center; }
-.ctr-f span { position: absolute; left: 11px; top: -7px; padding: 0 4px; font: 800 9.5px var(--font); letter-spacing: .07em; text-transform: uppercase; color: var(--muted); background: var(--bg, var(--card)); border-radius: 4px; pointer-events: none; }
-.ctr-f select { appearance: none; -webkit-appearance: none; height: 34px; width: 170px; padding: 0 28px 0 11px; border-radius: 10px; border: 1px solid var(--chip-line, var(--line)); background: var(--chip)
-  url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%2378917f' stroke-width='1.6'/%3E%3C/svg%3E") no-repeat right 10px center;
-  color: var(--ink); font: 700 12.5px var(--font); cursor: pointer; text-overflow: ellipsis; }
-.ctr-f select.on { border-color: var(--lime); box-shadow: 0 0 0 3px color-mix(in srgb, var(--lime) 22%, transparent); }
+.ctr-count { font: 600 12.5px var(--font); color: var(--muted); }
+.ctr-count b { color: var(--ink); font-weight: 800; }
+.ctr-fs { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)) auto; align-items: end; gap: 12px; margin: 0 0 16px; padding: 12px 14px;
+  border: 1px solid var(--line); border-radius: 16px; background: var(--card); box-shadow: 0 6px 18px -14px rgba(15, 40, 20, .35); }
+@media (max-width: 1100px) { .ctr-fs { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.ctr-f { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+.ctr-f span { font: 800 11.5px var(--font); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.ctr-f select { appearance: none; -webkit-appearance: none; width: 100%; height: 40px; padding: 0 30px 0 12px; border-radius: 10px; border: 1px solid var(--chip-line, var(--line)); background: var(--chip)
+  url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%2378917f' stroke-width='1.6'/%3E%3C/svg%3E") no-repeat right 11px center;
+  color: var(--ink); font: 700 14.5px var(--font); cursor: pointer; text-overflow: ellipsis; white-space: nowrap; overflow: hidden; }
+.ctr-f select:hover { border-color: var(--lime); }
+.ctr-f select.on { border-color: var(--lime); background-color: color-mix(in srgb, var(--lime) 14%, var(--chip)); box-shadow: 0 0 0 3px color-mix(in srgb, var(--lime) 20%, transparent); }
 .ctr-f select option { background: var(--surface, #fff); color: var(--ink); }
 html[data-theme="dark"] .ctr-f select option { background: #0f1a14; }
-.ctr-reset { height: 34px; padding: 0 14px; border-radius: 10px; border: 1px solid var(--chip-line, var(--line)); background: var(--chip); color: var(--ink); font: 800 12.5px var(--font); cursor: pointer; }
-.ctr-reset:hover { border-color: var(--lime); }
+.ctr-reset { height: 40px; padding: 0 18px; border-radius: 10px; border: 1px solid var(--chip-line, var(--line)); background: var(--chip); color: var(--ink); font: 800 12.5px var(--font); cursor: pointer; }
+.ctr-reset:hover:not(:disabled) { border-color: var(--lime); background: color-mix(in srgb, var(--lime) 18%, var(--chip)); }
+.ctr-reset:disabled { opacity: .45; cursor: default; }
 
 /* electricity / fuel / revenue */
 .ctr-cat { --c: var(--el); border-top: 3px solid var(--c) !important; }
@@ -33,7 +39,8 @@ html[data-theme="dark"] .ctr-f select option { background: #0f1a14; }
 #view .ctr .card .chart { min-height: 0; }
 
 /* speedometers */
-.ctr-gauges { display: grid; grid-template-columns: repeat(auto-fill, minmax(168px, 1fr)); gap: 10px; }
+.ctr-gauges { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 10px; }
+@media (max-width: 1100px) { .ctr-gauges { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); } }
 .ctr-g { --sc: var(--g); border: 1px solid var(--line); border-radius: 14px; background: color-mix(in srgb, var(--sc) 5%, var(--card)); padding: 9px 10px 8px; cursor: pointer; min-width: 0;
   transition: border-color .15s, transform .15s, box-shadow .15s; }
 .ctr-g:hover { border-color: var(--sc); transform: translateY(-2px); box-shadow: 0 10px 24px -14px color-mix(in srgb, var(--sc) 70%, transparent); }
