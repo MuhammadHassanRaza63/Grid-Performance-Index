@@ -189,7 +189,7 @@
       { l: 'Net saved per month', v: fM(a.tn), unit: 'PKR M', sub: `Gross ${fM(a.tg, 1)} M`, tone: 't-green', sparkColor: '#16A34A', progress: a.tg ? a.tn / a.tg * 100 : null },
       { l: 'Net realised so far', v: fM(a.sn, 1), unit: 'PKR M', sub: `Gross ${fI(M(a.sg))} M`, tone: 't-teal',
         spark: cum, sparkLabels: lab, sparkName: 'Gross realised, running total (PKR M)', sparkColor: '#0D9488', sparkFmt: v => v.toFixed(1) },
-      { l: 'Net per year', v: fM(a.tn * 12, 1), unit: 'PKR M', sub: `Gross ${fI(M(a.tg * 12))} M`, tone: 't-mint', sparkColor: '#059669', progress: a.tg ? a.tn / a.tg * 100 : null },
+      { l: 'Net per year', v: fI(M(a.tn * 12)), unit: 'PKR M', sub: `Gross ${fI(M(a.tg * 12))} M`, tone: 't-mint', sparkColor: '#059669', progress: a.tg ? a.tn / a.tg * 100 : null },
       { l: 'Unique closed sites', v: fI(a.uniq), sub: `${a.uniq ? (a.n / a.uniq).toFixed(2) : '–'} activities / site`, tone: 't-gold', sparkColor: '#CA8A04' },
       { l: 'Net per site / month', v: fI(a.uniq ? a.tn / a.uniq : null), unit: 'PKR', sub: `Gross ${fI(a.uniq ? a.tg / a.uniq : null)}`, tone: 't-coral', sparkColor: '#EA580C' },
     ]);
