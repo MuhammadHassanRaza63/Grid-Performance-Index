@@ -65,17 +65,33 @@ def dashboard(request):
     return render(request, "grid_report/dashboard.html", {"report_data": _load(), "fe_data": _fe_trend(), "cmap_data": _complaints_map(), "y25_data": _y25()})
 
 
+TRACKER_CACHE = Path(__file__).resolve().parent / "data" / "tracker_cache.json"
+
+
+def _tracker_charts():
+    """Degradation-loss and LS x backup data. Built from the 63 MB Tracker export when it is on this machine and saved
+    to tracker_cache.json; a host without the export (Vercel) reads the saved file."""
+    try:
+        from grid_report.tracker import q3_oct_loss, ls_backup_availability
+        out = {"loss": q3_oct_loss(), "lsbk": ls_backup_availability()}
+        try:
+            text = json.dumps(out, default=str)
+            if not TRACKER_CACHE.exists() or TRACKER_CACHE.read_text(encoding="utf-8") != text:
+                TRACKER_CACHE.write_text(text, encoding="utf-8")
+        except OSError:
+            pass
+        return out["loss"], out["lsbk"]
+    except Exception:
+        try:
+            out = json.loads(TRACKER_CACHE.read_text(encoding="utf-8"))
+            return out.get("loss"), out.get("lsbk")
+        except Exception:
+            return None, None
+
+
 @xframe_options_sameorigin
 def report(request):
-    from grid_report.tracker import q3_oct_loss, ls_backup_availability
-    try:
-        loss = q3_oct_loss()
-    except Exception:
-        loss = None
-    try:
-        lsbk = ls_backup_availability()
-    except Exception:
-        lsbk = None
+    loss, lsbk = _tracker_charts()
     return render(request, "grid_report/report.html", {"report_data": _load(), "fe_data": _fe_trend(), "cmap_data": _complaints_map(), "loss_data": loss, "y25_data": _y25(), "lsbk_data": lsbk})
 
 
