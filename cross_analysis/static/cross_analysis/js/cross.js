@@ -15,7 +15,8 @@
     ['chain', 'KPI Impact Chain'],
     ['map3d', '3D Network Map'],
     ['cluster360', '360° Peer & Cluster'],
-    ['profit', 'Cost to Revenue Profitability']
+    ['profit', 'Cost to Revenue Profitability'],
+    ['ctr', 'CTR Savings']
   ];
   const HEAD = {
     executive: ['', ''],
@@ -23,6 +24,7 @@
     map3d: ['', ''],
     cluster360: ['', ''],
     profit: ['', ''],
+    ctr: ['', ''],
   };
 
   /* ---------- KPI card helpers: month-by-month sparkline + hover breakdowns ---------- */
@@ -137,6 +139,14 @@
     const kp = document.getElementById('hero-kpis'); if (kp) kp.innerHTML = '';
     document.getElementById('view').innerHTML = window.ProfitTab ? ProfitTab.html(D)
       : '<div class="empty-note">Profitability module did not load. Hard refresh the page.</div>';
+  };
+
+  /* ---------- CTR Savings: cost to revenue saving activities, Aug-25 to 2026 (ctr.js) ---------- */
+  pages.ctr = function (C) {
+    const kp = document.getElementById('hero-kpis'); if (kp) kp.innerHTML = '';
+    const view = document.getElementById('view');
+    if (!window.CtrTab || !window.ApexCharts) { view.innerHTML = '<div class="empty-note">CTR module did not load. Hard refresh the page.</div>'; return; }
+    CtrTab.mount(C, view);
   };
 
   /* ---------- 360° Peer & Cluster = LTE Traffic Migration Analysis (replaces the former 360° page) ---------- */

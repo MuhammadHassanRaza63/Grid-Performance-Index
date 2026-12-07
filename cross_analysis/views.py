@@ -228,3 +228,18 @@ def ceo_overview_data(request):
         _ceo_cache.clear() if len(_ceo_cache) > 12 else None
         _ceo_cache[key] = payload
     return _JsonResponse(_ceo_cache[key])
+
+# ---------- CTR Savings tab: cost to revenue saving activities (built by cross_analysis/tools/build_ctr.py) ----------
+from django.http import HttpResponse as _HttpResponse
+from django.views.decorators.gzip import gzip_page as _gzip_page
+
+CTR_FILE = Path(__file__).resolve().parent / "data" / "ctr.json"
+
+
+@_gzip_page
+def ctr_data(request):
+    if not CTR_FILE.exists():
+        return JsonResponse({"error": "ctr.json is missing. Run python cross_analysis/tools/build_ctr.py"}, status=503)
+    resp = _HttpResponse(CTR_FILE.read_bytes(), content_type="application/json")
+    resp["Cache-Control"] = "private, max-age=600"
+    return resp
