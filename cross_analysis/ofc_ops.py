@@ -1,5 +1,5 @@
 """OFC cut operations view for the KPI Impact Chain tab: link type by month, sub-region table, root cause,
-vendor restoration and focus grids. Input = the 2026 OFC frame from analysis.load_ofc (Jan-Oct, OFC only).
+vendor restoration and focus grids. Input = the 2026 OFC frame from analysis.load_ofc (Jan-Nov, OFC only).
 
 Definitions
 - restoration hours = register 'Duration' (minutes) / 60; mean is used everywhere (not median)
@@ -78,10 +78,11 @@ def build_ofc_ops(o, site_grid):
     d["_vendor"] = d["OFC Vendor"].map(vendor_of)
     d["_sub"] = d["Sub-Region"].astype(str).str.extract(r"(\d)")[0].map(lambda x: f"Central-{x}" if pd.notna(x) else None)
 
-    by_type = {t: [int(((d.m == i) & (d[TYPE_COL] == t)).sum()) for i in range(1, 11)] for t in TYPES}
-    out_mon = [int(d.loc[d.m == i, "_os"].sum()) for i in range(1, 11)]
-    out_min_mon = [int(round(float((d.loc[d.m == i, "hrs"] * 60).sum()))) for i in range(1, 11)]   # total cut outage minutes
-    out_cuts_mon = [int(((d.m == i) & (d["_os"] > 0)).sum()) for i in range(1, 11)]
+    M = range(1, int(d.m.max()) + 1)   # Jan .. last month in the register (Nov)
+    by_type = {t: [int(((d.m == i) & (d[TYPE_COL] == t)).sum()) for i in M] for t in TYPES}
+    out_mon = [int(d.loc[d.m == i, "_os"].sum()) for i in M]
+    out_min_mon = [int(round(float((d.loc[d.m == i, "hrs"] * 60).sum()))) for i in M]   # total cut outage minutes
+    out_cuts_mon = [int(((d.m == i) & (d["_os"] > 0)).sum()) for i in M]
     subs = [{"sub": s, **_block(g)} for s, g in d.dropna(subset=["_sub"]).groupby("_sub")]
     total = {"sub": "Central", **_block(d)}
 

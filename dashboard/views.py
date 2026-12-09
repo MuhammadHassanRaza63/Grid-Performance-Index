@@ -57,11 +57,11 @@ def _monthly_outage_sums():
 
 
 def _apply_monthly_outage(payload, sums):
-    """drivers.net.outage25 / outage26: outage minutes per month, 2025 vs 2026 (2026 only up to the last month of network data)."""
+    """drivers.net.outage25 / outage26: outage minutes per month, 2025 vs 2026 (2026 up to the last month of the OFC log)."""
     net = payload['drivers']['net']
     if 'outage26' in net:
         return payload
-    n26 = len(net['avail26'])
+    n26 = max(len(net['avail26']), len(((payload.get('complaints') or {}).get('ofc') or {}).get('cuts') or []))   # OFC log runs to Nov
     net['outage25'] = [int(round(sums[2025].get(m, 0))) for m in range(1, 13)]
     net['outage26'] = [int(round(sums[2026].get(m, 0))) for m in range(1, n26 + 1)]
     return payload

@@ -10,7 +10,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-OFC_FILE = "OFC_Breaks_Detail_2025_2026_Merged.xlsx"
+OFC_FILE = "OFC_Breaks_Detail_2025_2026_Merged_Updated_Nov2026.xlsx"
 AVAIL_FILE = "Network_Availability_with_LS_Jan25_-_Oct26_LABELED.xlsx"
 RCTO_FILE = "Central-RCTO.xlsx"
 GRID_CSV_DIRNAME = "grid chatbot data"

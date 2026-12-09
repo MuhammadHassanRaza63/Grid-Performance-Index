@@ -19,6 +19,10 @@
 .kc-val { margin-top: 4px; font: 800 34.5px var(--font); line-height: 1.05; color: var(--ink); font-variant-numeric: tabular-nums; }
 .kc-val small { font-size: 16px; font-weight: 700; color: var(--muted); margin-left: 3px; }
 .kc-val em { font-style: normal; font-size: 12.5px; font-weight: 700; color: var(--muted); margin-left: 8px; }
+.kc-val .kc-val2 { margin-left: 14px; padding-left: 14px; border-left: 2px solid var(--line); color: var(--c, var(--ink)); }
+.kc-val .kc-val2 em { color: var(--muted); }
+.cellsub.kc-nov { margin-top: 4px; }
+.cellsub.kc-nov b { color: var(--ink); }
 .kc-chips { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px; }
 .kc-verdict { margin-top: 8px; font: 700 13px var(--font); }
 .kc-verdict.g { color: #16A34A; } .kc-verdict.b { color: #DC2626; } .kc-verdict.nt { color: var(--muted); }

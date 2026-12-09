@@ -43,6 +43,8 @@ TABLE_NOTES = {
   - "year" is an integer (2025, 2026). EVERY query on this table MUST filter "year": the user's year, else "year" = 2026
     (2025 and 2026 together only when the user asks for both / YoY). The "year" filter is for THIS table only. "Jan to Oct" = "year" = 2026 AND "month" IN ('January'..'October'). "month" holds full month names ('January' .. 'December');
     "date" is the break date (timestamp). Oct-26 = "year" = 2026 AND "month" = 'October'. Q3 = 'July','August','September'.
+    This table runs to Nov-26 ("month" = 'November'): its latest month is Nov-26, "Jan to Nov" = 'January'..'November';
+    Q3 vs Oct vs Nov = three columns (Q3 monthly average, October, November).
   - "sub_region" = 'Central-1'..'Central-6'. "network_type_lh_metro_ftts" = 'FTTS','Metro','LH'. "ring_spur_ftts" = 'Ring','Spur','FTTS'.
     "ofc_vendor" = vendor, "ofc_sections" = cut section text, "rca" = root cause text, "delay_reason" = why restore was late.
   - "duration" = minutes from break to restoration (use it for restore / outage time; "outage_minutes" is empty).

@@ -64,7 +64,13 @@ def build():
     span = f"{MONTHS_FULL[labels[0]]}–{MONTHS_FULL[labels[-1]]} 2026"
     comp_mom = H['complaints_mom']
     nm = f"{labels[0]}–{labels[-1]}"
-    cy, cyc = _yoy(C['kpis']['cuts'], C['kpis']['cuts_py'], up_is_good=False)
+    # OFC cuts run past the complaints (OFC log to Nov): their total covers Jan..last OFC month, against the same months of 2025
+    O = C.get('ofc') or {}
+    ol = O.get('labels') or labels
+    cuts_t = sum(O['cuts']) if O.get('cuts') else C['kpis']['cuts']
+    cuts_py = sum(O['cuts25']) if O.get('cuts25') else C['kpis']['cuts_py']
+    ospan = f"{MONTHS_FULL[ol[0]]}–{MONTHS_FULL[ol[-1]]} 2026"
+    cy, cyc = _yoy(cuts_t, cuts_py, up_is_good=False)
     ay, ayc = _yoy(D['kpis']['avail_avg'], D['kpis']['avail_avg_py'], '%', 2)
     ly, lyc = _yoy(D['kpis']['ls_avg'], D['kpis']['ls_avg_py'], 'h', 2, up_is_good=False)
     hc, hcc = _yoy(H['cuts'], H['cuts_py'], up_is_good=False)
@@ -86,7 +92,7 @@ def build():
         },
         'stats': [
             {'v': _fmt(C['kpis']['complaints']), 'u': '', 'l': f'Customer complaints, {span}', 'c': 'var(--m-complaints)'},
-            {'v': _fmt(C['kpis']['cuts']), 'u': '', 'l': f'OFC cuts, {span}', 'c': 'var(--m-cuts)', 'd': cy and f'{cy} vs {nm} 2025', 'dc': cyc},
+            {'v': _fmt(cuts_t), 'u': '', 'l': f'OFC cuts, {ospan}', 'c': 'var(--m-cuts)', 'd': cy and f'{cy} vs {ol[0]}–{ol[-1]} 2025', 'dc': cyc},
             {'v': f"{D['kpis']['avail_avg']:.2f}", 'u': '%', 'l': 'Average cell availability', 'c': 'var(--m-avail)', 'd': ay and f'{ay} vs {nm} 2025', 'dc': ayc},
             {'v': f"{D['kpis']['ls_avg']:.1f}", 'u': 'h', 'l': 'Average load shedding per site, per day', 'c': 'var(--m-ls)', 'd': ly and f'{ly} vs {nm} 2025', 'dc': lyc},
         ],

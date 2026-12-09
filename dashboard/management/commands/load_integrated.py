@@ -10,7 +10,7 @@ class Command(BaseCommand):
     def add_arguments(self, parser):
         parser.add_argument("--complaints", default="dashboard/data/integrated_sources/Central-RCTO(1).xlsx")
         parser.add_argument("--availability", default="dashboard/data/integrated_sources/Network_Availability_with_LS_Jan25_-_Oct26_LABELED.xlsx")
-        parser.add_argument("--ofc", default="dashboard/data/integrated_sources/OFC_Breaks_Detail_2025_2026_Merged.xlsx")
+        parser.add_argument("--ofc", default="dashboard/data/integrated_sources/OFC_Breaks_Detail_2025_2026_Merged_Updated_Nov2026.xlsx")
 
     def handle(self, *args, **opts):
         complaint_file = opts["complaints"]

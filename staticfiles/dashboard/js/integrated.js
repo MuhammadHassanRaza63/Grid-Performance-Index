@@ -33,7 +33,7 @@
       ['CRS records',fmt(k.CRS),'2026 Jan–Oct'], ['L-3 TAT records',fmt(k.TAT),'2026 Jan–Oct'],
       ['Oct availability',k.availability == null ? '—' : Number(k.availability).toFixed(2)+'%','Site average'],
       ['Oct load shedding',k.ls == null ? '—' : Number(k.ls).toFixed(2)+' h','Site average'],
-      ['OFC events',fmt(k.ofc),'2026 Jan–Oct']
+      ['OFC events',fmt(k.ofc),'2026 Jan–'+(((D.network||{}).months||[]).slice(-1)[0]||'Oct')]
     ];
     document.getElementById('ib-kpis').innerHTML = cards.map(x =>
       `<div class="kpi"><div class="v">${x[1]}</div><div class="l">${x[0]} <small style="display:block;text-transform:none;letter-spacing:0;font-weight:500">${x[2]}</small></div></div>`
@@ -181,7 +181,7 @@
       {name:'Availability %',data:n.availability||[]},{name:'Load shedding (h)',data:n.ls||[]},
       {name:'OFC events',data:n.ofc||[]},{name:'OFC duration (min)',data:n.ofc_duration||[]}
     ],colors:[C.avail,C.ls,C.ofc,'#38BDF8'],stroke:{curve:'smooth',width:3},markers:{size:4},
-      xaxis:{categories:MONTHS},yaxis:[
+      xaxis:{categories:n.months||MONTHS},yaxis:[
         {seriesName:'Availability %',min:0,max:100,title:{text:'Availability %'}},
         {seriesName:'Load shedding (h)',show:false},
         {seriesName:'OFC events',opposite:true,title:{text:'OFC events'},labels:{formatter:fmt}},

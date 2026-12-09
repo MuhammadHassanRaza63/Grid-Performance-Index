@@ -65,6 +65,7 @@
     const D = C.D, T = C.T, L = D.labels || [], subs = D.subs || [];
     if (!subs.length || L.length < 2) return;
     const io = L.length - 1, is = io - 1, q3 = ['Jul', 'Aug', 'Sep'].map(m => idx(L, m)).filter(i => i >= 0);
+    const LO = (D.ofc && D.ofc.labels) || L, ino = LO.length - 1, OS = ino > io && D.ofc ? D.ofc.subs : null, MN = OS ? LO[ino] : null;
     const R = subs.map(s => {
       const c = s.complaints || [], o = s.cuts || [];
       const r = { name: 'C' + s.team, color: (T.teams || [])[s.team - 1] || '#64748B', c, o,
@@ -73,6 +74,10 @@
       r.cm = pct(r.cS, r.cO); r.om = pct(r.oS, r.oO); r.cq = pct(r.cQ, r.cO); r.oq = pct(r.oQ, r.oO);
       r.cma = r.cS; r.cmb = r.cO; r.oma = r.oS; r.omb = r.oO;
       r.per = r.oO ? r.cO / r.oO : null;
+      /* OFC cuts run one month past the complaints (Nov): Q4 = Oct + Nov monthly average, against Q3 */
+      const on = OS && OS[s.team] ? OS[s.team] : null;
+      r.on = on; r.oN = on ? mean([on[io], on[ino]]) : null; r.onq = r.oN == null ? null : pct(r.oQ, r.oN);
+      r.oTN = on ? on.reduce((t, v) => t + (num(v) || 0), 0) : null;
       return r;
     });
     const M = L[io], P = L[is];
@@ -84,8 +89,9 @@
         <div class="rx-wrow"><span>Complaints</span><strong>${C.fmt(r.cO)}</strong>${chip('MoM', r.cm)}${chip('Q3→' + M, r.cq)}</div>
         ${spark(r.c, T.complaints)}
         <div class="rx-wrow"><span>OFC cuts</span><strong>${C.fmt(r.oO)}</strong>${chip('MoM', r.om)}${chip('Q3→' + M, r.oq)}</div>
-        ${spark(r.o, T.cuts)}
-        <div class="rx-wfoot"><span>Jan–${M}: <b>${C.fmt(r.cT)}</b> complaints · <b>${C.fmt(r.oT)}</b> cuts</span></div>
+        ${r.oN != null ? `<div class="rx-wrow"><span>OFC cuts Q4 avg</span><strong>${C.fmt(Math.round(r.oN))}</strong>${chip('Q3→Q4', r.onq)}</div>` : ''}
+        ${spark(r.on || r.o, T.cuts)}
+        <div class="rx-wfoot"><span>Jan–${M}: <b>${C.fmt(r.cT)}</b> complaints · ${r.oTN != null ? `Jan–${MN}: <b>${C.fmt(r.oTN)}</b> cuts` : `<b>${C.fmt(r.oT)}</b> cuts`}</span></div>
       </div>`).join('');
     section(card('c12', `Sub-region wall · ${M} 2026`, 'Ranked by complaints this month', `<div class="rx-wall">${wall}</div>`, `${R.length} sub-regions`));
 
@@ -95,13 +101,13 @@
     if (!s) return;
     movers(C, '#rx-mov', [...R].sort((a, b) => (a.cm ?? 0) - (b.cm ?? 0)),
       [{ k: 'cm', name: 'Complaints', short: 'C', from: P, to: M }, { k: 'om', name: 'OFC cuts', short: 'F', from: P, to: M }]);
-    bigRegion(C, R, L, io, q3);
+    bigRegion(C, R, L, io, q3, MN);
   }
 
 
   /* Central A vs Central B: the sub-regions grouped by the Big Region column of the complaint file (BIGMAP from the server).
      Bars = complaints per month for each big region; table = latest month vs the Q3 average, share, OFC cuts, complaints per cut. */
-  function bigRegion(C, R, L, io, q3) {
+  function bigRegion(C, R, L, io, q3, MN) {
     const host = document.getElementById('rx-big'); if (!host) return;
     const BM = window.BIGMAP;
     if (!BM || !Object.keys(BM).length) { host.innerHTML = '<p class="cap">Big region not loaded: run python manage.py load_integrated</p>'; return; }
@@ -111,7 +117,8 @@
       const add = k => L.map((_, i) => rs.reduce((t, r) => t + (num(r[k][i]) || 0), 0));
       const c = add('c'), o = add('o');
       return { name, color: COL[gi % COL.length], subs: rs.map(r => r.name), c, o,
-        cO: c[io], oO: o[io], cQ: mean(q3.map(i => c[i])), oQ: mean(q3.map(i => o[i])), cT: c.slice(0, io + 1).reduce((a, b) => a + b, 0) };
+        cO: c[io], oO: o[io], cQ: mean(q3.map(i => c[i])), oQ: mean(q3.map(i => o[i])), cT: c.slice(0, io + 1).reduce((a, b) => a + b, 0),
+        oN: MN ? rs.reduce((t, r) => t + (num(r.oN) || 0), 0) : null };
     }).filter(g => g.subs.length);
     if (!G.length) return;
     const octAll = G.reduce((t, g) => t + g.cO, 0), totAll = G.reduce((t, g) => t + g.cT, 0);
@@ -149,9 +156,9 @@
     const ch = p => chip('', p).replace('<i></i>', '');
     document.getElementById('rx-bigt').innerHTML = `<div class="legend static">${G.map(g => `<span><i style="background:${g.color}"></i>${g.name} · ${g.subs.join(', ')}</span>`).join('')}</div>`
       + `<div class="tscroll"><table class="tbl rx-bigtbl"><thead><tr><th>Big region</th><th class="num">Complaints ${M}</th><th class="num">Q3 avg</th><th class="num">Q3 → ${M}</th>`
-      + `<th class="num">Share ${M}</th><th class="num">OFC cuts ${M}</th><th class="num">Q3 → ${M}</th><th class="num">Complaints per cut</th><th class="num">Complaints Jan–${M}</th></tr></thead><tbody>`
+      + `<th class="num">Share ${M}</th><th class="num">OFC cuts ${M}</th><th class="num">Q3 → ${M}</th>${MN ? `<th class="num">OFC cuts Q4 avg</th><th class="num">Q3 → Q4</th>` : ''}<th class="num">Complaints per cut</th><th class="num">Complaints Jan–${M}</th></tr></thead><tbody>`
       + G.map(g => `<tr><td><b style="color:${g.color}">${g.name}</b></td><td class="num"><b>${C.fmt(g.cO)}</b></td><td class="num">${C.fmt(Math.round(g.cQ))}</td><td class="num">${ch(pct(g.cQ, g.cO))}</td>`
-        + `<td class="num">${(100 * g.cO / octAll).toFixed(1)}%</td><td class="num"><b>${C.fmt(g.oO)}</b></td><td class="num">${ch(pct(g.oQ, g.oO))}</td>`
+        + `<td class="num">${(100 * g.cO / octAll).toFixed(1)}%</td><td class="num"><b>${C.fmt(g.oO)}</b></td><td class="num">${ch(pct(g.oQ, g.oO))}</td>${MN ? `<td class="num"><b>${C.fmt(Math.round(g.oN))}</b></td><td class="num">${ch(pct(g.oQ, g.oN))}</td>` : ''}`
         + `<td class="num">${g.oO ? (g.cO / g.oO).toFixed(2) : '–'}</td><td class="num">${C.fmt(g.cT)} <span class="cap">(${(100 * g.cT / totAll).toFixed(1)}%)</span></td></tr>`).join('')
       + '</tbody></table></div>';
   }

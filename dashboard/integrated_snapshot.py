@@ -127,16 +127,17 @@ def compute_payload():
             ls_sub[s][i] = round(l / ln, 3) if ln else None
 
     # OFC counts and duration by month/subregion (2026).
-    ofc_month = [0] * 10
-    ofc_duration = [0.0] * 10
+    # the OFC log runs to Nov (complaints to Oct): OFC series are 11 months, correlations use Jan-Oct
+    ofc_month = [0] * 11
+    ofc_duration = [0.0] * 11
     ofc_sub = {s: [0] * 10 for s in SUBS}
     ofc_qs = OfcBreak.objects.filter(date__year=2026, ofc_flag__iexact="OFC")
     for r in ofc_qs.values("date__month").annotate(n=Count("id")):
         m = r["date__month"]
-        if 1 <= m <= 10: ofc_month[m - 1] = int(r["n"])
+        if 1 <= m <= 11: ofc_month[m - 1] = int(r["n"])
     for r in ofc_qs.values("date__month").annotate(total=Count("id"), duration=Sum("duration_min")):
         m = r["date__month"]
-        if 1 <= m <= 10 and r["duration"] is not None:
+        if 1 <= m <= 11 and r["duration"] is not None:
             ofc_duration[m - 1] = round(float(r["duration"]), 1)
     for r in ofc_qs.values("sub_region", "date__month").annotate(n=Count("id")):
         s, m = _sub(r["sub_region"]), r["date__month"]
@@ -171,7 +172,7 @@ def compute_payload():
 
     series = {d: monthly[d] for d in DATASETS}
     series.update({"Availability %": avail_month, "Load shedding (h)": ls_month,
-                   "OFC events": ofc_month, "OFC duration (min)": ofc_duration})
+                   "OFC events": ofc_month[:10], "OFC duration (min)": ofc_duration[:10]})
     corr = {a: {b: _pearson(series[a], series[b]) for b in series} for a in series}
 
     # H1 / Q3 / October comparison. Complaint and team figures are monthly averages,
@@ -230,8 +231,8 @@ def compute_payload():
         "teams": {"monthly": team_monthly, "totals": team_totals, "correlation": team_corr},
         "q3_oct": q3_oct, "correlation": corr,
         "period_comparison": period_comparison,
-        "network": {"availability": avail_month, "ls": ls_month, "ofc": ofc_month,
-                    "ofc_duration": ofc_duration},
+        "network": {"availability": avail_month + [None], "ls": ls_month + [None], "ofc": ofc_month,
+                    "ofc_duration": ofc_duration, "months": MONTHS + ["Nov"]},
     }
 
 

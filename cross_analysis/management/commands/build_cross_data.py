@@ -32,7 +32,7 @@ class Command(BaseCommand):
     def add_arguments(self, parser):
         d = Path(settings.BASE_DIR) / "chat_agent" / "data"
         parser.add_argument("--complaints", default=str(d / "Central-RCTO.xlsx"))
-        parser.add_argument("--ofc", default=str(d / "OFC_Breaks_Detail_2025_2026_Merged.xlsx"))
+        parser.add_argument("--ofc", default=str(d / "OFC_Breaks_Detail_2025_2026_Merged_Updated_Nov2026.xlsx"))
         parser.add_argument("--availability", default=str(d / "Network_Availability_with_LS_Jan25_-_Oct26_LABELED.xlsx"))
         parser.add_argument("--kpi", default=str(d / "Network KPI Reports - Grid Excellence v1.1 (1).xlsb"), help="Grid Excellence .xlsb workbook (needs: pip install pyxlsb)")
         parser.add_argument("--migration", default=str(d / "LTE_Traffic_Migration_Analysis.xlsx"), help="LTE Traffic Migration / Site Lat-Long workbook")
@@ -56,9 +56,22 @@ class Command(BaseCommand):
                 self.stdout.write(self.style.WARNING(f"KPI workbook not found: {o['kpi']}"))
             payload["cluster360"] = build_cluster_360([o["migration"], o["kpi"], o["availability"]])
         else:
+            fresh = payload.get("gridlink")
             for k in KEPT:
                 if k in old:
                     payload[k] = old[k]
+            # gridlink is kept for its extra fields (r, lag1_r, r0), but its fiber-cut series follow the current OFC register
+            gl = payload.get("gridlink")
+            if fresh and gl and gl is not fresh:
+                fg = {g["grid"]: g for g in fresh["grids"]}
+                fs = {s["sub"]: s for s in fresh["subs"]}
+                for g in gl.get("grids", []):
+                    if g["grid"] in fg:
+                        g["o"], g["o_total"] = fg[g["grid"]]["o"], fg[g["grid"]]["o_total"]
+                for s in gl.get("subs", []):
+                    if s["sub"] in fs:
+                        s["o"] = fs[s["sub"]]["o"]
+                gl.setdefault("repeat_monthly", {})["cuts"] = fresh["repeat_monthly"]["cuts"]
             self.stdout.write(f"Kept as is: {', '.join(k for k in KEPT if k in old)}")
 
         if out.exists():

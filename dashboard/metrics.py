@@ -245,9 +245,17 @@ def compute(c, a, o26, o25, cuts_target, cuts_target_source):
             'chronic': by_attr('chronic', lambda v: 'Chronic below target' if v else 'Other sites'),
             'grids': gr[:10]}
 
-    # month N+1 of the OFC log is still running -> carried in the year-on-year chart as "partial"
-    has_next = N < 12 and int((f26['m'] == N + 1).sum()) > 0
-    y2026 = [int((f26['m'] == m).sum()) for m in range(1, (N + 1 if has_next else N) + 1)]
+    # the OFC log can run past the complaints (complaints Jan-Oct, OFC Jan-Nov): NO = last month of the OFC report
+    # (its own 'Month' column; a few report-Nov cuts are dated 1 Dec and stay out, as everywhere else)
+    rm_ = o26['rm'] if 'rm' in o26 else o26['m']
+    NO = max(N, int(rm_.max()) if len(rm_) else N)
+    mo = range(1, NO + 1)
+    cuts_o = [int((f26['m'] == m).sum()) for m in mo]
+    out_o = [int(round(float(f26.loc[f26['m'] == mm, 'dur'].sum()))) for mm in mo]
+    out25_o = [int(round(float(f25.loc[f25['m'] == mm, 'dur'].sum()))) for mm in mo]
+    team_cuts_o = {t: [int(((f26['m'] == m) & (f26['team'] == t)).sum()) for m in mo] for t in range(1, 7)}
+    sub_cuts_o = {t: [int(((rmon == m) & (f26['team'] == t)).sum()) for m in mo] for t in range(1, 7)}
+    y2026 = cuts_o
 
     return {
         'complaints': {
@@ -257,6 +265,9 @@ def compute(c, a, o26, o25, cuts_target, cuts_target_source):
                      'peak_complaints_n': comp[top_m], 'peak_cuts_n': int(max(cuts)),
                      'cuts_py': int(sum(cuts25_12[:N]))},
             'monthly': {'complaints': comp, 'cuts': cuts, 'cuts25': cuts25_12[:N]},
+            # fiber cuts to the last OFC month (Nov), for the cards and charts that show cuts on their own
+            'ofc': {'labels': ALL_LABELS[:NO], 'cuts': cuts_o, 'cuts25': cuts25_12[:NO], 'outage': out_o, 'outage25': out25_o,
+                    'subs': {t: team_cuts_o[t] for t in range(1, 7)}, 'subs_rm': {t: sub_cuts_o[t] for t in range(1, 7)}},
             'target': {'cuts': cuts_target, 'source': cuts_target_source},
             'gap': gap,
             'scatter': {'points': [{'m': labels[i], 'cuts': cuts[i], 'complaints': comp[i], 'minutes': out_min[i], 'timed': out_timed[i]} for i in ok_m],
@@ -266,7 +277,7 @@ def compute(c, a, o26, o25, cuts_target, cuts_target_source):
                       'total': sum(geo_comp[t]), 'cuts_total': sum(team_cuts[t]),
                       'cuts_rm': sub_cuts[t], 'cuts_rm_total': sum(sub_cuts[t])} for t in range(1, 7)],
             'link_r': link, 'mix': mix,
-            'yoy': {'labels': ALL_LABELS, 'y2025': cuts25_12, 'y2026': y2026, 'partial_month': (N + 1) if has_next else None},
+            'yoy': {'labels': ALL_LABELS, 'y2025': cuts25_12, 'y2026': y2026, 'partial_month': None},
             'site_link': site_link,
         },
         'fops': {'labels': labels, 'teams': [1, 2, 3, 4, 5, 6], 'kpis': fkp, 'team_total': team_total, 'matrix': matrix,

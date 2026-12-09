@@ -76,6 +76,15 @@ function initCharts(P) {
     const b = g.append('g').attr('class', 'q3oct').attr('pointer-events', 'none');
     b.append('rect').attr('x', cx(j) - st / 2).attr('width', cx(s) - cx(j) + st).attr('y', small ? 0 : -2).attr('height', h + (small ? 0 : 2)).attr('rx', small ? 3 : 6)
       .attr('fill', '#8795AF').attr('opacity', 0.14);
+    const nv = lab.indexOf('Nov');   /* fiber-cut charts run to Nov: Oct + Nov = Q4 band */
+    if (nv === k + 1) {
+      b.append('rect').attr('x', cx(k) - st / 2).attr('width', cx(nv) - cx(k) + st).attr('y', small ? 0 : -2).attr('height', h + (small ? 0 : 2)).attr('rx', small ? 3 : 6)
+        .attr('fill', '#0E7490').attr('opacity', 0.12);
+      if (small) return;
+      b.append('text').attr('class', 'lbl').attr('x', (cx(j) + cx(s)) / 2).attr('y', ly == null ? 10 : ly).attr('text-anchor', 'middle').style('fill', '#5B6B86').style('font-weight', 800).text('Q3');
+      b.append('text').attr('class', 'lbl').attr('x', (cx(k) + cx(nv)) / 2).attr('y', ly == null ? 10 : ly).attr('text-anchor', 'middle').style('fill', '#0E7490').style('font-weight', 800).text('Q4');
+      return;
+    }
     b.append('line').attr('x1', cx(k)).attr('x2', cx(k)).attr('y1', 0).attr('y2', h).attr('stroke', '#12A15F').attr('stroke-width', small ? 1.4 : 2).attr('opacity', 0.75);
     if (small) return;
     b.append('text').attr('class', 'lbl').attr('x', (cx(j) + cx(s)) / 2).attr('y', ly == null ? 10 : ly).attr('text-anchor', 'middle').style('fill', '#5B6B86').style('font-weight', 800).text('Q3');
@@ -147,7 +156,7 @@ function initCharts(P) {
       const halo = s => s.style('paint-order', 'stroke').style('stroke', 'var(--card)').style('stroke-width', 3);
       g.selectAll('text.bv').data(o.hideBars || !vals() ? [] : o.bars).join('text').attr('class', 'lbl bv').attr('text-anchor', 'middle').style('fill', '#fff')
         .attr('x', (d, i) => x(i) + x.bandwidth() / 2).attr('y', d => (d == null ? h : y1(d) + 17)).text(d => (d == null ? '' : fmt(d)));
-      g.selectAll('text.nd').data(o.hideBars ? [] : o.bars.map((v, i) => ({ v, i })).filter(d => d.v == null)).join('text').attr('class', 'lbl nd').attr('text-anchor', 'middle').style('fill', 'var(--muted)')
+      g.selectAll('text.nd').data(o.hideBars ? [] : o.bars.map((v, i) => ({ v, i })).filter(d => d.v == null && !(o.noData === false && d.i >= (o.barsUpTo ?? 1e9)))).join('text').attr('class', 'lbl nd').attr('text-anchor', 'middle').style('fill', 'var(--muted)')
         .attr('x', d => x(d.i) + x.bandwidth() / 2).attr('y', h - 8).text('no data');
       g.selectAll('text.lv').data(o.hideLine || !vals() ? [] : o.line).join('text').attr('class', 'lbl lv').attr('text-anchor', 'middle').style('fill', o.lineColor).call(halo)
         .attr('x', (d, i) => x(i) + x.bandwidth() / 2).attr('y', d => y2(d) - 12).text(d => fmt(d));
@@ -159,7 +168,7 @@ function initCharts(P) {
         .attr('x', i => x(i) - x.step() * 0.17).attr('width', x.step()).attr('y', 0).attr('height', h).attr('fill', 'transparent')
         .on('mousemove', (ev, i) => {
           guide.attr('x', x(i) - x.step() * 0.17).attr('opacity', 0.05);
-          tip.show(`<b>${o.labels[i]}</b>` + row(o.barColor, `${o.barName}: <b>${o.bars[i] == null ? 'no data' : fmt(o.bars[i])}</b>`).slice(o.hideBars ? 1e9 : 0) +
+          tip.show(`<b>${o.labels[i]}</b>` + row(o.barColor, `${o.barName}: <b>${o.bars[i] == null ? 'no data' : fmt(o.bars[i])}</b>`).slice(o.hideBars || i >= (o.barsUpTo ?? 1e9) ? 1e9 : 0) +
             (o.hideLine ? '' : row(o.lineColor, `${o.lineName}: <b>${fmt(o.line[i])}</b>`)) +
             (o.line2 && !o.hideLine2 ? row(o.line2Color, `${o.line2Name}: <b>${fmt(o.line2[i])}</b>`) : ''), ev);
         })
@@ -615,6 +624,8 @@ pages.complaints = function (C) {
   // ---- month by month
   document.getElementById('cap-combo').textContent =
     `Complaints peak ${K.peak_complaints} (${fmt(K.peak_complaints_n)}) · cuts peak ${K.peak_cuts} (${fmt(K.peak_cuts_n)})`;
+  /* complaints run to Oct, OFC cuts to Nov: the month chart runs to the last OFC month, Nov without a complaints bar */
+  const OM = D.ofc && D.ofc.labels && D.ofc.labels.length > D.labels.length ? D.ofc : { labels: D.labels, cuts: D.monthly.cuts, cuts25: D.monthly.cuts25 }, OL = OM.labels;
   const HAS_T = !!(D.target && D.target.cuts != null);   // set CUTS_TARGET = None in settings.py to hide every target line
   const TG = HAS_T ? { y: D.target.cuts, color: '#0F9D8A', label: `Target ≤ ${D.target.cuts} cuts / month` } : null;
   C.withLegend('#combo', [
@@ -623,8 +634,8 @@ pages.complaints = function (C) {
     { key: 'p', label: 'OFC cuts 2025', color: '#8896B8', type: 'ln' },
     ...(HAS_T ? [{ key: 't', label: `Cuts target ≤ ${D.target.cuts}`, color: TG.color, type: 'ln', title: D.target.source }] : []),
   ], hd =>
-    C.combo('#combo', { labels: D.labels, bars: D.monthly.complaints.map((v, i) => ((D.gap || []).includes(D.labels[i]) ? null : v)), line: D.monthly.cuts, hideBars: hd.has('b'), hideLine: hd.has('l'),
-      line2: D.monthly.cuts25, line2Color: '#8896B8', line2Name: 'OFC cuts 2025', hideLine2: hd.has('p'), target: TG, hideTarget: hd.has('t'),
+    C.combo('#combo', { labels: OL, bars: OL.map((_, i) => (i >= D.labels.length || (D.gap || []).includes(D.labels[i]) ? null : D.monthly.complaints[i])), line: OM.cuts, noData: false, barsUpTo: D.labels.length, hideBars: hd.has('b'), hideLine: hd.has('l'),
+      line2: OM.cuts25, line2Color: '#8896B8', line2Name: 'OFC cuts 2025', hideLine2: hd.has('p'), target: TG, hideTarget: hd.has('t'),
       barColor: T.complaints, lineColor: T.cuts, barName: 'Complaints 2026', lineName: 'OFC cuts 2026', h: 350 }));
 
   // ---- scatter
@@ -649,20 +660,23 @@ pages.complaints = function (C) {
     sec.after(wrap);
     if (pts.every(p => p.minutes == null)) { document.getElementById('outmom').innerHTML = '<p class="cap">Outage minutes are not in this saved data yet. Run the data load again to refresh it.</p>'; return; }
     document.getElementById('outmom-h').textContent = 'Total outage minutes in each month';
-    C.lines('#outmom', { labels: pts.map(p => p.m), h: 320, zero: true,
-      series: [{ name: 'Outage minutes', values: pts.map(p => p.minutes), color: T.complaints, w: 3.6, dot: 5 }] });
+    const ext = OL.length > D.labels.length && D.ofc && D.ofc.outage;   /* OFC log runs to Nov */
+    C.lines('#outmom', { labels: ext ? OL : pts.map(p => p.m), h: 320, zero: true,
+      series: [{ name: 'Outage minutes', values: ext ? D.ofc.outage : pts.map(p => p.minutes), color: T.complaints, w: 3.6, dot: 5 }] });
   })();
 
   // ---- mini multiples
   const host = document.getElementById('minis');
+  /* sub-region cuts to the last OFC month (Nov); complaints bars stop at Oct */
+  const subCuts = s => (OL.length > D.labels.length && D.ofc && (D.ofc.subs_rm || D.ofc.subs) ? (D.ofc.subs_rm || D.ofc.subs)[s.team] : (s.cuts_rm || s.cuts));
   host.innerHTML = D.subs.map(s => {
     const c = rColor(s.r);
     return `<div class="mini"><div class="t"><b>C${s.team}</b></div>
       <div class="chart" id="mini-${s.team}"></div>
-      <div class="nums"><span>${fmt(s.total)} complaints</span><span>${fmt(s.cuts_rm_total ?? s.cuts_total)} cuts</span></div></div>`;
+      <div class="nums"><span>${fmt(s.total)} complaints</span><span>${fmt(subCuts(s).reduce((a, b) => a + (b || 0), 0))} cuts</span></div></div>`;
   }).join('');
   C.withLegend('#minis', [{ key: 'b', label: 'Complaints', color: T.complaints }, { key: 'l', label: 'OFC cuts', color: T.cuts, type: 'ln' }], hd =>
-    D.subs.forEach(s => C.mini('#mini-' + s.team, { labels: D.labels, bars: s.complaints, line: s.cuts_rm || s.cuts, hideBars: hd.has('b'), hideLine: hd.has('l') })));
+    D.subs.forEach(s => C.mini('#mini-' + s.team, { labels: subCuts(s).length > D.labels.length ? OL : D.labels, bars: (subCuts(s).length > D.labels.length ? OL : D.labels).map((_, i) => (i < s.complaints.length ? s.complaints[i] : null)), line: subCuts(s), hideBars: hd.has('b'), hideLine: hd.has('l') })));
 
   // ---- correlation by link type (lollipop)
   /* fiber-type correlation chart removed: drop its card, the 2025 vs 2026 cuts chart takes the full row */

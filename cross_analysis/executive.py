@@ -33,7 +33,7 @@ def build_executive(rcto_xlsx, ofc_xlsx, availability_xlsx):
     ofc_yoy = []
     ofc_frames = {}
     for year in [2025,2026]:
-        q = ofc[(ofc["Year"]==year)&(ofc["month_num"]<=10)].copy()
+        q = ofc[(ofc["Year"]==year)&(ofc["month_num"]<=11)].copy()
         ofc_frames[year] = q
         cl = q["OFC / Non OFC"].astype(str).str.strip().str.upper()
         ofc_yoy.append({"year":year,"events":int(len(q)),
@@ -45,9 +45,9 @@ def build_executive(rcto_xlsx, ofc_xlsx, availability_xlsx):
             "records_with_duration":int(q["duration_num"].notna().sum()),
             "missing_rca":int(q["RCA"].isna().sum()),
             "missing_delay_reason":int(q["Delay Reason"].isna().sum()),
-            "monthly":[int((q["month_num"]==i).sum()) for i in range(1,11)],
+            "monthly":[int((q["month_num"]==i).sum()) for i in range(1,12)],
             # OFC-classified cuts only, by month: the same basis as the "Fiber cuts" KPI (ofc.monthly), used for its YoY
-            "ofc_monthly":[int(((q["month_num"]==i)&cl.eq("OFC")).sum()) for i in range(1,11)]})
+            "ofc_monthly":[int(((q["month_num"]==i)&cl.eq("OFC")).sum()) for i in range(1,12)]})
     site_counts = av.groupby("sub_region")["site_id"].nunique().to_dict()
     subs = []
     for sub,g in av.groupby("sub_region"):
@@ -83,11 +83,11 @@ def build_executive(rcto_xlsx, ofc_xlsx, availability_xlsx):
     subtop=[{"name":str(k),"count":int(v)} for k,v in ofc_frames[2026]["Sub-Region"].value_counts().items()]
     subtop.sort(key=lambda x:x["count"],reverse=True)
     flags=[
-      {"severity":"High","area":"OFC concentration","finding":"Central-1 and Central-5 account for most 2026 Jan-Oct OFC register events.","evidence":f"{subtop[0]['count']:,} and {subtop[1]['count']:,} events; geographic concentration, not direct team fault."},
+      {"severity":"High","area":"OFC concentration","finding":"Central-1 and Central-5 account for most 2026 Jan-Nov OFC register events.","evidence":f"{subtop[0]['count']:,} and {subtop[1]['count']:,} events; geographic concentration, not direct team fault."},
       {"severity":"High","area":"Load shedding","finding":"The overall LS metric worsened despite a small availability gain.","evidence":f"Monthly mean {ls_overall['2025']:.3f} to {ls_overall['2026']:.3f}; Central-6 is the highest 2026 sub-region."},
       {"severity":"High","area":"Complaint burden","finding":"FOPs C1 and C5 carry the highest routed complaint volume.","evidence":"Compare ticket mix, severity, site count and closure quality before accountability decisions."},
       {"severity":"Medium","area":"Complaint site linkage","finding":"Some complaints cannot be linked to a network site.","evidence":f"{int(missing_site.sum()):,} of {len(crr):,} records have missing or placeholder Site ID."},
-      {"severity":"Medium","area":"OFC RCA completeness","finding":"RCA and delay fields are incomplete in the OFC register.","evidence":f"2026 Jan-Oct RCA missing {int(ofc_frames[2026]['RCA'].isna().sum()):,}; Delay Reason missing {int(ofc_frames[2026]['Delay Reason'].isna().sum()):,}."},
+      {"severity":"Medium","area":"OFC RCA completeness","finding":"RCA and delay fields are incomplete in the OFC register.","evidence":f"2026 Jan-Nov RCA missing {int(ofc_frames[2026]['RCA'].isna().sum()):,}; Delay Reason missing {int(ofc_frames[2026]['Delay Reason'].isna().sum()):,}."},
       {"severity":"Medium","area":"OFC grid mapping","finding":"Some OFC sections cannot be mapped to a grid using the supplied site register.","evidence":"See repeat-analysis unmapped-grid count in metadata."},
       {"severity":"Medium","area":"Duplicate RCTO views","finding":"CRR E2E and CRR NOMC contain overlapping ticket IDs and must not be added together.","evidence":f"{len(ids & nomc):,} shared ticket IDs; use one canonical view."},
       {"severity":"Medium","area":"Historical lifecycle","finding":"The supplied workbook is a ticket snapshot, not a complete issue-event history.","evidence":"It supports ticket status and re-open indicators, but not verified month-by-month persistence from opening to final restoration."}

@@ -1,6 +1,6 @@
 """Pure pandas logic (no Django imports) - builds the JSON the Cross Analysis page reads.
 
-Periods: H1 = Jan-Jun, Q3 = Jul-Sep, Oct. Year 2026 only.
+Periods: H1 = Jan-Jun, Q3 = Jul-Sep, Oct, Nov. Year 2026 only. Complaints run to Oct; the OFC register runs to Nov.
 Rank 1 = worst (most complaints / most fiber cuts).
 """
 import json
@@ -12,8 +12,10 @@ import pandas as pd
 from .gridlink import build_gridlink
 from .ofc_ops import build_ofc_ops
 
-PERIODS = {"all": range(1, 11), "h1": range(1, 7), "q3": range(7, 10), "oct": [10]}
-LABELS = {"all": "Jan - Oct 2026", "h1": "H1 (Jan - Jun)", "q3": "Q3 (Jul - Sep)", "oct": "October"}
+PERIODS = {"all": range(1, 12), "h1": range(1, 7), "q3": range(7, 10), "oct": [10], "nov": [11]}
+LABELS = {"all": "Jan - Nov 2026", "h1": "H1 (Jan - Jun)", "q3": "Q3 (Jul - Sep)", "oct": "October", "nov": "November"}
+PCOLS = ("h1", "q3", "oct", "nov")
+_per = lambda m: "h1" if m <= 6 else "q3" if m <= 9 else "oct" if m == 10 else "nov"  # noqa: E731
 TOP_N, CHRONIC_N = 15, 30
 
 
@@ -48,7 +50,7 @@ def load_ofc(path, site_grid):
     df = pd.read_excel(path)
     df = df[(df["Year"] == 2026) & (df["OFC / Non OFC"].astype(str).str.strip().str.upper() == "OFC")].copy()
     df["m"] = pd.to_datetime(df["Date"]).dt.month
-    df = df[df.m.between(1, 10)]
+    df = df[df.m.between(1, 11)]   # Jan..Nov (a few report-Nov cuts are dated 1 Dec)
     # A --- B and B --- A are the same section
     df["sec"] = df["OFC Sections"].astype(str).map(
         lambda v: " --- ".join(sorted(t.strip() for t in re.split(r"\s*-{3,}\s*", v) if t.strip())))
@@ -72,17 +74,17 @@ def _count(df, months):
 
 def repeat_block(df, key, meta):
     """Per period: top repeating keys (count>=2); plus 'chronic' = keys seen in H1, Q3 and Oct."""
-    pv = df.pivot_table(index=key, columns=df.m.map(lambda m: "h1" if m <= 6 else "q3" if m <= 9 else "oct"),
+    pv = df.pivot_table(index=key, columns=df.m.map(_per),
                         values="m", aggfunc="count", fill_value=0)
-    for c in ("h1", "q3", "oct"):
+    for c in PCOLS:
         if c not in pv:
             pv[c] = 0
-    pv["all"] = pv[["h1", "q3", "oct"]].sum(axis=1)
+    pv["all"] = pv[list(PCOLS)].sum(axis=1)
     m = meta(df, key)
     pv = pv.join(m)
 
     def rows(t):
-        return [{"k": str(i), "g": r.g, "t": r.t, "h1": int(r.h1), "q3": int(r.q3), "oct": int(r.oct), "all": int(r["all"])}
+        return [{"k": str(i), "g": r.g, "t": r.t, "h1": int(r.h1), "q3": int(r.q3), "oct": int(r.oct), "nov": int(r.nov), "all": int(r["all"])}
                 for i, r in t.iterrows()]
 
     lists = {}
@@ -104,16 +106,16 @@ def _sub_name(v):
 
 
 def repeat_by_sub(df, key, sub):
-    """Jan-Oct repeat counts per sub-region. `sub` = Series (same index as df) with the sub-region of each row.
+    """Jan-Nov repeat counts per sub-region. `sub` = Series (same index as df) with the sub-region of each row.
     A key (site / fiber section) belongs to the sub-region it appears in most."""
     d = df.assign(_sub=sub.map(_sub_name)).dropna(subset=["_sub"])
     home = d.groupby(key)["_sub"].agg(_mode)
-    per = d.m.map(lambda m: "h1" if m <= 6 else "q3" if m <= 9 else "oct")
+    per = d.m.map(_per)
     pv = d.assign(_p=per).pivot_table(index=key, columns="_p", values="m", aggfunc="count", fill_value=0)
-    for c in ("h1", "q3", "oct"):
+    for c in PCOLS:
         if c not in pv:
             pv[c] = 0
-    pv["all"] = pv[["h1", "q3", "oct"]].sum(axis=1)
+    pv["all"] = pv[list(PCOLS)].sum(axis=1)
     pv["sub"] = home.reindex(pv.index)
     out = {}
     for s, t in pv.groupby("sub"):
@@ -177,7 +179,7 @@ def build(complaints_xlsx, ofc_xlsx, availability_xlsx, sheet="CRR - NOMC"):
         "g": d.groupby(k)["grid"].agg(_mode),
         "t": d.groupby(k).apply(lambda x: f"{_mode(x['Sub-Region'])} | {_mode(x['Network Type (LH/Metro/FTTS)'])} | {x['hrs'].sum():.0f} h down")})
 
-    monthly = lambda d: [int((d.m == i).sum()) for i in range(1, 11)]  # noqa: E731
+    monthly = lambda d: [int((d.m == i).sum()) for i in range(1, int(d.m.max()) + 1)]  # noqa: E731   complaints Jan-Oct, OFC Jan-Nov
     out = {
         "meta": {"generated": datetime.now().strftime("%Y-%m-%d %H:%M"), "labels": LABELS,
                  "complaint_sheet": sheet, "complaints": int(len(c)), "ofc_cuts": int(len(o)),

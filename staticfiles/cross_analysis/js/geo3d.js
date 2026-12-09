@@ -80,7 +80,11 @@
   /* everything about one site, in plain words: used by map labels and the top-sites list */
   const lineA = x => `${plural(x.cp, 'complaint')} · ${x.fc ? plural(x.fc, 'fiber cut') + ' on its links' + (x.rfc ? ` (${fmt(x.rfc)} repeated)` : '') : 'no fiber cut on its links'}`;
   const lineB = x => [x.out != null ? `Outage ${hrs(x.out)}` : '', x.avl != null ? `${f2(x.avl)}% avail` : '', x.mtr != null ? `MTTR ${hrs(x.mtr)}` : ''].filter(Boolean).join(' · ');
-  const DAYS = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31];   /* Jan–Oct 2026 */
+  const DAYS = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30];   /* Jan–Nov 2026 */
+  /* fiber cuts run to Nov; complaints, availability and LS to Oct (CM = index of their last month) */
+  const CMI = () => (GEO && GEO.R && GEO.R.complaints ? GEO.R.complaints.length - 1 : 9);
+  const noCp = () => st.m !== 'all' && st.m > CMI();
+  const ALL = () => `Jan–${GEO.M[GEO.M.length - 1]}`;
   const outH = (a, i) => (a == null ? null : Math.max(0, 100 - a) / 100 * DAYS[i] * 24);
   const st = { m: 'init', mode: 'bubbles', metric: 'all', on: { cols: true, cp: true, arcs: true, ls: true, dots: false, labels: false, prov: true },
     tot: true, min: 1, types: { FTTS: true, Metro: true, LH: true }, focus: null, play: null, flat: false };
@@ -90,7 +94,7 @@
   const mean = a => { const v = a.filter(x => x != null); return v.length ? v.reduce((s, x) => s + x, 0) / v.length : null; };
   const sum = a => a.reduce((s, x) => s + (x || 0), 0);
   const per = (arr, agg) => (st.m === 'all' ? agg(arr) : arr[st.m]);
-  const perLabel = () => (st.m === 'all' ? 'Jan–Oct 2026' : GEO.M[st.m] + ' 2026');
+  const perLabel = () => (st.m === 'all' ? ALL() + ' 2026' : GEO.M[st.m] + ' 2026');
 
   function prep(G) {
     const S = G.sites.map(r => ({ id: r[0], lat: r[1], lon: r[2], grid: r[3], sub: r[4], dist: r[5], cp: r[6], avl: r[7], ls: r[8] }));
@@ -114,13 +118,13 @@
       if (!sub) return a;
       const y = a.bs && a.bs[sub]; return y ? { n: y[0], h: y[1], k: y[2] } : null;
     }
-    const n = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0], h = n.slice(), k = n.slice(); let any = false;
+    const n = GEO.M.map(() => 0), h = n.slice(), k = n.slice(); let any = false;
     for (const t in a.ts) {
       if (only ? t !== only : st.types[t] === false) continue;
       for (const sr in a.ts[t]) {
         if (sub && sr !== sub) continue;
         const y = a.ts[t][sr];
-        for (let i = 0; i < 10; i++) { n[i] += y[0][i] || 0; h[i] += y[1][i] || 0; k[i] += y[2][i] || 0; }
+        for (let i = 0; i < n.length; i++) { n[i] += y[0][i] || 0; h[i] += y[1][i] || 0; k[i] += y[2][i] || 0; }
         any = true;
       }
     }
@@ -198,8 +202,8 @@
         </div>
         <div class="g3-stage"><div class="g3-map" id="g3-map"></div><div class="g3-tot" id="g3-tot"></div></div>
         <div class="g3-bar g3-bot">
-          <button type="button" class="g3-play" id="g3-play" title="Play Jan to Oct">${IC.play}</button>
-          <div class="g3-tl2" id="g3-time"><button type="button" data-m="all">Jan–Oct</button>${GEO.M.map((m, i) => `<button type="button" data-m="${i}">${m}</button>`).join('')}</div>
+          <button type="button" class="g3-play" id="g3-play" title="Play Jan to ${GEO.M[GEO.M.length - 1]}">${IC.play}</button>
+          <div class="g3-tl2" id="g3-time"><button type="button" data-m="all">${ALL()}</button>${GEO.M.map((m, i) => `<button type="button" data-m="${i}">${m}</button>`).join('')}</div>
           <div class="g3-off" id="g3-off" hidden>Base map needs internet · data layers still shown</div>
         </div>
       </div>
@@ -375,7 +379,7 @@
       if (bits.length) miss = `<div class="g3-tmiss">No site location: ${bits.join(' · ')}</div>`;
     }
     /* header opens / closes the panel; the chips under it show or hide map layers (same switches as the sidebar) */
-    const head = `<button type="button" class="g3-th" data-tot aria-expanded="${st.tot}" title="${st.tot ? 'Hide' : 'Show'} map totals"><b>${st.m === 'all' ? 'Jan–Oct 2026' : GEO.M[st.m] + ' 2026'}</b><span>${esc(st.focus ? st.focus.v : 'Central')}</span>`
+    const head = `<button type="button" class="g3-th" data-tot aria-expanded="${st.tot}" title="${st.tot ? 'Hide' : 'Show'} map totals"><b>${perLabel()}</b><span>${esc(st.focus ? st.focus.v : 'Central')}</span>`
       + `<svg class="g3-chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>`;
     el.classList.toggle('g3-closed', !st.tot);
     if (!st.tot) { el.innerHTML = head; return; }
@@ -383,15 +387,15 @@
     el.innerHTML = head
       + `<div class="g3-lts">${tg('dots', 'All sites', 'g3-ld', '#94A3B8')}${tg('labels', 'Top 5 labels', 'g3-ll', '#8B5CF6')}</div>`
       + row('Sites', fmt(v.length))
-      + row('Complaints', fmt(sum(v.map(x => x.cp))), COL.cp, 'cp')
-      + row('Sites with complaints', fmt(v.filter(x => x.cp > 0).length))
+      + row('Complaints', noCp() ? '–' : fmt(sum(v.map(x => x.cp))), COL.cp, 'cp')
+      + row('Sites with complaints', noCp() ? '–' : fmt(v.filter(x => x.cp > 0).length))
       + row('Fiber cuts', fmt(F.cuts), COL.fc, 'arcs')
       + Object.keys(TYPE).map(t => `<button type="button" class="g3-tr2 g3-tg g3-ty${st.types[t] !== false ? ' on' : ''}" data-t="${t}" title="${st.types[t] !== false ? 'Hide' : 'Show'} ${t} cuts">`
         + `<span><i style="--c:${TYPE[t]}"></i>${t}</span><b>${fmt(fiber(GEO.A, t).cuts)}</b></button>`).join('')
       + row('Repeated fiber cuts', fmt(F.rep), COL.rfc)
       + row('Sections cut', fmt(F.A.length))
       + row('Sites with fiber cuts', fmt(v.filter(x => x.fc > 0).length))
-      + row('Outage hrs (all sites)', ov.length ? hrs(outSum) : '–', COL.out)
+      + row('Outage hrs (all sites)', ov.length && !noCp() ? hrs(outSum) : '–', COL.out)
       + row('MTTR', F.mtr == null ? '–' : hrs(F.mtr), COL.mtr)
       + row('Avg availability', av == null ? '–' : f2(av) + '%')
       + row('Avg load shedding', ls == null ? '–' : f2(ls) + ' h/day', COL.ls, 'ls')
@@ -438,7 +442,7 @@
     const by = st.focus ? 'grid' : 'sub';
     const grp = d3.rollups(v.filter(x => x.avl != null), r => d3.mean(r, x => x.avl), x => x.s[by]).sort((a, b) => a[1] - b[1]);
     const where = st.focus ? st.focus.v.toUpperCase() : 'CENTRAL';
-    const PM = st.m === 'all' ? 'JAN–OCT' : GEO.M[st.m].toUpperCase();
+    const PM = st.m === 'all' ? ALL().toUpperCase() : GEO.M[st.m].toUpperCase();
     /* line plot in every card: the same measure, month by month (Jan..Oct), for the same area and type filter */
     const S0 = GEO.S.filter(inFocus);
     const monthly = fn => { const keep = st.m; const out = GEO.M.map((_, i) => { st.m = i; return fn(i); }); st.m = keep; return out; };
@@ -446,33 +450,33 @@
     const low = grp.length ? grp[0][0] : null;
     const spark = (arr, name, color, f) => ({ spark: arr, sparkLabels: GEO.M, sparkName: name, sparkColor: color, sparkFmt: f });
     /* same intent as the Insights cards: "<name> Oct-26", the month's value, Q3 (Jul–Sep) average under it, badge = Q3 -> month */
-    const one = st.m !== 'all', PL = one ? `${GEO.M[st.m]}-26` : 'Jan–Oct 26';
+    const one = st.m !== 'all', PL = one ? `${GEO.M[st.m]}-26` : `${ALL()} 26`, CML = GEO.M[CMI()], NC = noCp();
     const q3 = a => mean((a || []).slice(6, 9));
-    const jo = a => mean((a || []).slice(0, 10));   /* line under each number: Jan–Oct 2026 monthly average */
+    const jo = a => mean(a || []);   /* line under each number: monthly average over the months with data */
     const badge = (q, now, lo, dg) => {
       if (!one || q == null || now == null || !q) return '';
       const p = (now - q) / Math.abs(q) * 100, up = p >= 0, good = lo ? !up : up;
       return `<div class="k-dl" title="Q3: Jul–Sep 26 average vs ${PL}"><span class="${Math.abs(p) < 0.005 ? '' : good ? 'g' : 'b'}"><i>Q3</i>${up ? '▲' : '▼'} ${Math.abs(p).toFixed(dg || 1)}%</span></div>`;
     };
-    const sCp = monthly(i => sum(S0.map(s => s.cp[i]))), sFc = fm.map(x => x.cuts), sRf = fm.map(x => x.rep);
-    const sOut = monthly(i => sum(S0.map(s => outH(s.avl[i], i) || 0)));
+    const sCp = monthly(i => (i > CMI() ? null : sum(S0.map(s => s.cp[i])))), sFc = fm.map(x => x.cuts), sRf = fm.map(x => x.rep);
+    const sOut = monthly(i => (i > CMI() ? null : sum(S0.map(s => outH(s.avl[i], i) || 0))));
     /* MTTR: monthly series, and Q3 as total restore hours / cuts with a Duration over Jul–Sep (not an average of three averages) */
     const sMt = fm.map(x => x.mtr), qK = sum(fm.slice(6, 9).map(x => x.kd)), qMt = qK ? sum(fm.slice(6, 9).map(x => x.hours)) / qK : null;
-    const yK = sum(fm.slice(0, 10).map(x => x.kd)), yMt = yK ? sum(fm.slice(0, 10).map(x => x.hours)) / yK : null;   /* Jan–Oct MTTR, same method */
+    const yK = sum(fm.map(x => x.kd)), yMt = yK ? sum(fm.map(x => x.hours)) / yK : null;   /* Jan–Nov MTTR, same method */
     const sLow = low ? monthly(i => mean(S0.filter(s => s[by] === low).map(s => s.avl[i]))) : null;
     const lowNow = low ? grp[0][1] : null;
     CC.kpis([
-      { v: fmt(cps), l: `Customer Complaints ${PL}`, sub: `Jan–Oct ${fmt(Math.round(jo(sCp)))}`, tone: 't-blue',
-        delta: badge(q3(sCp), cps, 1), ...spark(sCp, 'Customer complaints', COL.cp, v => fmt(Math.round(v))) },
-      { v: fmt(cuts), l: `Fiber Cuts ${PL}`, sub: `Jan–Oct ${fmt(Math.round(jo(sFc)))}`, tone: 't-red',
+      { v: NC ? '–' : fmt(cps), l: `Customer Complaints ${PL}`, sub: `Jan–${CML} ${fmt(Math.round(jo(sCp)))}`, tone: 't-blue',
+        delta: NC ? '' : badge(q3(sCp), cps, 1), ...spark(sCp, 'Customer complaints', COL.cp, v => fmt(Math.round(v))) },
+      { v: fmt(cuts), l: `Fiber Cuts ${PL}`, sub: `${ALL()} ${fmt(Math.round(jo(sFc)))}`, tone: 't-red',
         delta: badge(q3(sFc), cuts, 1), ...spark(sFc, 'Fiber cuts', COL.fc, v => fmt(Math.round(v))) },
-      { v: fmt(sum(rep.map(x => x.n))), l: `Repeated Fiber Cuts ${PL}`, sub: `Jan–Oct ${fmt(Math.round(jo(sRf)))}`, tone: 't-violet',
+      { v: fmt(sum(rep.map(x => x.n))), l: `Repeated Fiber Cuts ${PL}`, sub: `${ALL()} ${fmt(Math.round(jo(sRf)))}`, tone: 't-violet',
         delta: badge(q3(sRf), sum(rep.map(x => x.n)), 1), ...spark(sRf, 'Repeated fiber cuts', COL.rfc, v => fmt(Math.round(v))) },
-      { v: fmt(Math.round(outSum)), unit: ' h', l: `Site Outage hrs ${PL}`, sub: `Jan–Oct ${fmt(Math.round(jo(sOut)))} h`, tone: 't-lorange',
-        delta: badge(q3(sOut), outSum, 1), ...spark(sOut, 'Outage hrs', '#F97316', v => fmt(Math.round(v)) + ' h') },
-      { v: F.mtr == null ? '–' : f1(F.mtr), unit: F.mtr == null ? '' : ' h', l: `MTTR (h) ${PL}`, sub: `Jan–Oct ${yMt == null ? '–' : f1(yMt) + ' h'}`, tone: 't-mint',
+      { v: NC ? '–' : fmt(Math.round(outSum)), unit: NC ? '' : ' h', l: `Site Outage hrs ${PL}`, sub: `Jan–${CML} ${fmt(Math.round(jo(sOut)))} h`, tone: 't-lorange',
+        delta: NC ? '' : badge(q3(sOut), outSum, 1), ...spark(sOut, 'Outage hrs', '#F97316', v => fmt(Math.round(v)) + ' h') },
+      { v: F.mtr == null ? '–' : f1(F.mtr), unit: F.mtr == null ? '' : ' h', l: `MTTR (h) ${PL}`, sub: `${ALL()} ${yMt == null ? '–' : f1(yMt) + ' h'}`, tone: 't-mint',
         delta: badge(qMt, F.mtr, 1), ...spark(sMt, 'MTTR', COL.mtr, v => f1(v) + ' h') },
-      { v: low ? esc(low) : '–', l: `Lowest Availability · ${by === 'sub' ? 'Sub-region' : 'Grid'} ${PL}`, sub: low ? `Jan–Oct ${f2(jo(sLow))}%` : '', tone: 't-gold',
+      { v: low ? esc(low) : '–', l: `Lowest Availability · ${by === 'sub' ? 'Sub-region' : 'Grid'} ${PL}`, sub: low ? `Jan–${CML} ${f2(jo(sLow))}%` : '', tone: 't-gold',
         delta: low ? badge(q3(sLow), lowNow, 0, 2) : '', ...(low ? spark(sLow, `Availability · ${low}`, '#CA8A04', v => f2(v) + '%') : {}) },
     ]);
   }
@@ -517,7 +521,7 @@
     if (deckgl) { try { deckgl.finalize(); } catch (e) { /* gone */ } deckgl = null; }
     if (st.play) { clearInterval(st.play); st.play = null; }
     CC = C; GEO = GEO || prep(window.GEO3D);
-    if (st.m === 'init') st.m = GEO.M.length - 1;   /* opens on the latest month (Oct) */
+    if (st.m === 'init') st.m = CMI();   /* opens on Oct, the latest month with every layer; Nov (fiber cuts only) is on the timeline */
     /* large KPI cards only on this tab */
     document.body.classList.add('g3-on');
     if (!window.__g3hash) { window.__g3hash = true; window.addEventListener('hashchange', () => { if (location.hash !== '#map3d') document.body.classList.remove('g3-on'); }); }
@@ -554,8 +558,8 @@
     $('g3-time').onclick = e => { const b = e.target.closest('[data-m]'); if (!b) return; stop(); st.m = b.dataset.m === 'all' ? 'all' : +b.dataset.m; redraw(); };
     $('g3-play').onclick = () => {
       if (st.play) return stop();
-      st.m = st.m === 'all' || st.m >= 9 ? 0 : st.m + 1;
-      st.play = setInterval(() => { if (!$('g3-map')) return stop(); if (st.m >= 9) return stop(); st.m += 1; redraw(); }, 1500);
+      st.m = st.m === 'all' || st.m >= GEO.M.length - 1 ? 0 : st.m + 1;
+      st.play = setInterval(() => { if (!$('g3-map')) return stop(); if (st.m >= GEO.M.length - 1) return stop(); st.m += 1; redraw(); }, 1500);
       redraw();
     };
     seg('g3-mode', v => { st.mode = v; });

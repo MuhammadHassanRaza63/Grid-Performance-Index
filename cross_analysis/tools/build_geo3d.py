@@ -1,6 +1,6 @@
 """Builds static/cross_analysis/js/geo3d_data.js for the 3D Network Map tab.
 
-Site coordinates come from spatial_dashboard_data.js (site, lat, lon). Monthly values (Jan-Oct 2026):
+Site coordinates come from spatial_dashboard_data.js (site, lat, lon). Monthly values (Jan-Nov 2026; complaints, availability and LS run to Oct, so their Nov value is null):
   complaints per site       <- Central-RCTO.xlsx (CRR - NOMC), same loader as the Cross page
   availability / LS per site <- Network_Availability_with_LS_..._LABELED.xlsx
   fiber cut arcs             <- OFC register: each 'A --- B' section joined to the first known site id on each side
@@ -19,7 +19,8 @@ from cross_analysis import analysis as A
 ROOT = Path(__file__).resolve().parents[2]
 DATA = ROOT / "chat_agent" / "data"
 JS = ROOT / "cross_analysis" / "static" / "cross_analysis" / "js"
-MON = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct"]
+MON = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov"]
+N = len(MON)
 
 
 def coords():
@@ -45,8 +46,9 @@ def main():
 
     c = A.load_complaints(DATA / "Central-RCTO.xlsx", "CRR - NOMC", site_grid)
     cp = c.groupby(["sid", "m"]).size()
+    CM = int(c.m.max())   # last month with complaints (Oct)
 
-    o = A.load_ofc(DATA / "OFC_Breaks_Detail_2025_2026_Merged.xlsx", site_grid)
+    o = A.load_ofc(DATA / "OFC_Breaks_Detail_2025_2026_Merged_Updated_Nov2026.xlsx", site_grid)
 
     ids = [s for s in S if s in av.index]
     sites = []
@@ -54,7 +56,7 @@ def main():
         s, a = S[sid], av.loc[sid]
         sites.append([sid, round(s["lat"], 5), round(s["lon"], 5), str(a.get("grid") or s.get("grid") or ""),
                       str(a.get("sub_region") or s.get("subregion") or ""), str(s.get("district") or ""),
-                      [int(cp.get((sid, m), 0)) for m in range(1, 11)],
+                      [int(cp.get((sid, m), 0)) if m <= CM else None for m in range(1, N + 1)],
                       [r1(a.get(f"avail_{m}_2026")) for m in MON],
                       [r1(a.get(f"ls_{m}_2026")) for m in MON]])
 
@@ -77,20 +79,20 @@ def main():
             miss += len(g)
             continue
         key = tuple(sorted(x for x in (a_, b_) if x)) + (("",) if not (a_ and b_) else ())
-        x = arcs.setdefault(key, {"n": [0] * 10, "h": [0.0] * 10, "k": [0] * 10, "t": {}, "sec": sec, "s": {}, "ts": {}})
+        x = arcs.setdefault(key, {"n": [0] * N, "h": [0.0] * N, "k": [0] * N, "t": {}, "sec": sec, "s": {}, "ts": {}})
         for m, gg in g.groupby("m"):
             x["n"][m - 1] += len(gg)
             x["h"][m - 1] += float(gg["hrs"].fillna(0).sum())
             x["k"][m - 1] += int(gg["hrs"].notna().sum())   # cuts with a Duration: MTR = h / k
             # the register's own Sub-Region per cut, so a sub-region view counts each cut exactly once
             for sr, gs in gg.groupby(gg["Sub-Region"].astype(str).str.strip()):
-                y = x["s"].setdefault(sr, [[0] * 10, [0.0] * 10, [0] * 10])
+                y = x["s"].setdefault(sr, [[0] * N, [0.0] * N, [0] * N])
                 y[0][m - 1] += len(gs)
                 y[1][m - 1] += float(gs["hrs"].fillna(0).sum())
                 y[2][m - 1] += int(gs["hrs"].notna().sum())
             # every cut by its own network type (FTTS / Metro / LH) and sub-region, so type totals and the type filter are exact
             for (tp, sr), gt in gg.groupby([gg["Network Type (LH/Metro/FTTS)"].astype(str).str.strip(), gg["Sub-Region"].astype(str).str.strip()]):
-                y = x["ts"].setdefault(tp, {}).setdefault(sr, [[0] * 10, [0.0] * 10, [0] * 10])
+                y = x["ts"].setdefault(tp, {}).setdefault(sr, [[0] * N, [0.0] * N, [0] * N])
                 y[0][m - 1] += len(gt)
                 y[1][m - 1] += float(gt["hrs"].fillna(0).sum())
                 y[2][m - 1] += int(gt["hrs"].notna().sum())
@@ -101,13 +103,13 @@ def main():
                  {tp: {sr: [y[0], [round(h, 2) for h in y[1]], y[2]] for sr, y in by.items()} for tp, by in v["ts"].items()}]
                 for k, v in arcs.items()]
 
-    out = {"months": ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct"],
+    out = {"months": [m.capitalize() for m in MON],
            "fields": {"site": ["id", "lat", "lon", "grid", "sub", "district", "cp", "avl", "ls"], "arc": ["a", "b", "type", "cuts", "hours", "section", "cuts_with_duration", "by_sub_region", "by_type_sub_region"]},
            "sites": sites, "arcs": arc_rows,
-           "register": {"cuts": [int((o.m == m).sum()) for m in range(1, 11)],
-                        "cuts_type": {tp: [int(((o.m == m) & (o["Network Type (LH/Metro/FTTS)"].astype(str).str.strip() == tp)).sum()) for m in range(1, 11)]
+           "register": {"cuts": [int((o.m == m).sum()) for m in range(1, N + 1)],
+                        "cuts_type": {tp: [int(((o.m == m) & (o["Network Type (LH/Metro/FTTS)"].astype(str).str.strip() == tp)).sum()) for m in range(1, N + 1)]
                                       for tp in sorted(o["Network Type (LH/Metro/FTTS)"].astype(str).str.strip().unique())}, "complaints": A._monthly_all(DATA / "Central-RCTO.xlsx", "CRR - NOMC")},   # every complaint, with or without a site ID
-           "meta": {"sites": len(sites), "complaints": int(c.m.between(1, 10).sum()), "complaints_on_map": int(sum(sum(s[6]) for s in sites)),
+           "meta": {"sites": len(sites), "complaints": int(c.m.between(1, 10).sum()), "complaints_on_map": int(sum(sum(v or 0 for v in s[6]) for s in sites)),
                     "cuts": int(len(o)), "cuts_on_map": int(sum(sum(a[3]) for a in arc_rows)), "cuts_unplaced": int(miss),
                     "arcs": sum(1 for a in arc_rows if a[1]), "one_end": sum(1 for a in arc_rows if not a[1])}}
     dst = JS / "geo3d_data.js"

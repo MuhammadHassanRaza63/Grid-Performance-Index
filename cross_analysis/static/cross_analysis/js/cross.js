@@ -175,10 +175,12 @@
     const Y25 = K.y25 || {};
     const sp = (arr, name, color, tone, f, key) => {
       const a = (arr || []).map(n), p = key && Y25[key] ? Y25[key].slice(0, a.length).map(n) : null;
-      return a.filter(v => v != null).length > 1 ? { spark: a, sparkLabels: GM.slice(0, a.length), sparkFmt: f, sparkName: `${name} 2026`, sparkColor: color, tone,
+      return a.filter(v => v != null).length > 1 ? { spark: a, sparkLabels: (a.length > GM.length ? MALL : GM).slice(0, a.length), sparkFmt: f, sparkName: `${name} 2026`, sparkColor: color, tone,
         ...(p && p.some(v => v != null) ? { sparkPrev: p, sparkPrevName: `${name} 2025` } : {}) } : { sparkColor: color, tone };
     };
     /* every card: big number = latest month (Oct), line under it = Q3 (Jul–Sep average), badge = Q3 → Oct and YoY (same as the Grid page) */
+    const MALL = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    const lastIx = a => { a = a || []; for (let i = a.length - 1; i >= 0; i--) if (n(a[i]) != null) return i; return -1; };
     const lastOf = a => { a = a || []; for (let i = a.length - 1; i >= 0; i--) if (n(a[i]) != null) return n(a[i]); return null; };
     const Q3I = ['Jul', 'Aug', 'Sep'].map(m => GM.indexOf(m)).filter(i => i >= 0);
     const q3of = a => { const v = Q3I.map(i => n((a || [])[i])).filter(x => x != null); return v.length ? v.reduce((x, y) => x + y, 0) / v.length : null; };
@@ -192,19 +194,26 @@
         const p = (b - a) / Math.abs(a) * 100, up = p >= 0, good = lowerBetter ? !up : up;
         return `<span class="${Math.abs(p) < 0.005 ? '' : good ? 'g' : 'b'}"><i>${lab}</i>${up ? '▲' : '▼'} ${Math.abs(p).toFixed(key === 'avl' ? 2 : 1)}%</span>`;
       };
+      if (lastIx(ser) >= 10)   /* fiber cuts run to Nov: Q3 vs Q4 (Oct–Nov average) */
+        return `<div class="k-dl" title="Q3: Jul–Sep 26 average vs Q4: Oct–Nov 26 average · YoY: Q4-25 vs Q4-26 (Oct–Nov)">${one('Q3→Q4', q3of(ser), q4of(ser))}${o.oct26 != null ? one('YoY', o.oct25, o.oct26) : ''}</div>`;
       return `<div class="k-dl" title="Q3: Jul–Sep 26 average vs ${NOW}-26 · YoY: ${NOW}-25 vs ${NOW}-26">${one('Q3', q3of(ser), lastOf(ser))}${o.oct26 != null ? one('YoY', o.oct25, o.oct26) : ''}</div>`;
     };
     const sc = K.scores || [], n90 = sc.filter(s => s >= 90).length, onT = sc.length ? n90 / sc.length * 100 : 0;
     const fe = K.fe || {};
     const YR = ((/(\d{4})\s*$/.exec((D.meta && D.meta.labels && D.meta.labels.all) || '') || [])[1] || '2026').slice(2);
+    const q4of = a => mean_([(a || [])[9], (a || [])[10]]);   /* Q4 = Oct + Nov only */
+    const nowOf = ser => (lastIx(ser) >= GM.length ? MALL[lastIx(ser)] : NOW);
+    const avgOf = ser => (lastIx(ser) >= GM.length ? mean_(ser) : ytdOf(ser));
+    const mean_ = a => { const v = (a || []).map(n).filter(x => x != null); return v.length ? v.reduce((x, y) => x + y, 0) / v.length : null; };
     const row = (key, ser, label, unit, f, color, tone, lowerBetter, sparkF, yoy) => ({
-      v: f(lastOf(ser)), unit, l: `${label} ${NOW}-${YR}`, sub: `Jan–Oct ${f(ytdOf(ser))}${ytdOf(ser) == null ? "" : (unit || "")}`, delta: badge(key, ser, lowerBetter, yoy), ...sp(ser, label, color, tone, sparkF || f, key) });
+      v: f(lastIx(ser) >= 10 ? q4of(ser) : lastOf(ser)), unit, l: lastIx(ser) >= 10 ? `${label} Q4-${YR} avg` : `${label} ${nowOf(ser)}-${YR}`, sub: `${lastIx(ser) >= 10 ? `Q3 ${f(q3of(ser))} · ` : ''}Jan–${nowOf(ser)} ${f(avgOf(ser))}${avgOf(ser) == null ? "" : (unit || "")}`, delta: badge(key, ser, lowerBetter, yoy), ...sp(ser, label, color, tone, sparkF || f, key) });
     const cpS = (D.complaints && (D.complaints.monthly_all || D.complaints.monthly)) || [],   /* every complaint, with or without a site ID */
     cuS = (D.ofc && D.ofc.monthly) || [];
     /* fiber-cut YoY on the same basis as the card (OFC cuts only); no YoY when the build has no OFC-only 2025 series */
     const c25 = ((((D.executive || {}).ofc_yoy) || []).find(y => y.year === 2025) || {}).ofc_monthly || [];
     if (c25.length) Y25.cuts = c25;   /* OFC cuts per month, 2025: the 2025 line on the Fiber Cuts card */
-    const cutYoY = c25.length ? { oct25: n(c25[cuS.length - 1]), oct26: lastOf(cuS) } : null;
+    const cutYoY = !c25.length ? null : cuS.length >= 11 ? { oct25: (n(c25[9]) + n(c25[10])) / 2, oct26: (n(cuS[9]) + n(cuS[10])) / 2 }   /* Q4-25 vs Q4-26 */
+      : { oct25: n(c25[cuS.length - 1]), oct26: lastOf(cuS) };
     const k1 = v => (v == null ? '–' : f1(v / 1000));
     return [
       { v: `${n90}`, unit: `/ ${sc.length}`, l: 'Grids ≥ 90%', sub: `${Math.round(onT)}% on target`, progress: onT, marker: 90, tone: 't-green', sparkColor: '#16A34A' },
