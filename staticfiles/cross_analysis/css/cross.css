@@ -260,3 +260,6 @@ html[data-theme="dark"] .kpi-ref.t-black { --accent: #94A3B8; box-shadow: inset 
 
 /* card titles are never cut with "…": the whole title shows (up to 3 lines), a little tighter letter spacing */
 .kpi-ref .k-head { -webkit-line-clamp: unset; line-clamp: unset; display: block; overflow: visible; letter-spacing: .03em; }
+/* MoM / YoY rows of the card badge: same label width so both lines are the same size */
+.kpi-ref .k-dl > span { display: inline-flex; align-items: baseline; justify-content: flex-end; min-width: 6.4em; }
+.kpi-ref .k-dl > span > i { display: inline-block; min-width: 2.3em; text-align: left; }

@@ -188,6 +188,7 @@
     const NOW = GM[GM.length - 1] || 'Oct';
     /* line under the Oct number: Jan–Oct 2026 monthly average */
     const ytdOf = a => { const v = (a || []).slice(0, GM.length).map(n).filter(x => x != null); return v.length ? v.reduce((x, y) => x + y, 0) / v.length : null; };
+    const GRIDK = ['avl', 'ls', 'fuel', 'units', 'rev', 'data', 'voice'];
     const badge = (key, ser, lowerBetter, yoy) => {
       const o0 = yoy || dl[key] || {};
       const o = { oct25: o0.py !== undefined ? o0.py : o0.oct25, oct26: o0.now !== undefined ? o0.now : o0.oct26 };   /* Grid report: py / now (same month last year / this year) */
@@ -196,6 +197,10 @@
         const p = (b - a) / Math.abs(a) * 100, up = p >= 0, good = lowerBetter ? !up : up;
         return `<span class="${Math.abs(p) < 0.005 ? '' : good ? 'g' : 'b'}"><i>${lab}</i>${up ? '▲' : '▼'} ${Math.abs(p).toFixed(key === 'avl' ? 2 : 1)}%</span>`;
       };
+      if (GRIDK.includes(key)) {   /* Grid KPI cards: MoM (previous month -> latest) and YoY, same as the Grid pages */
+        const li = lastIx(ser), pv = li > 0 ? n(ser[li - 1]) : null;
+        return `<div class="k-dl" title="MoM: ${MALL[li - 1] || ''}-26 vs ${MALL[li]}-26 · YoY: ${MALL[li]}-25 vs ${MALL[li]}-26">${one('MoM', pv, lastOf(ser))}${o.oct26 != null ? one('YoY', o.oct25, o.oct26) : ''}</div>`;
+      }
       if (lastIx(ser) >= 10)   /* complaints and fiber cuts run to Nov: Q3 average vs Nov */
         return `<div class="k-dl" title="Q3: Jul–Sep 26 average vs ${MALL[lastIx(ser)]}-26 · YoY: ${MALL[lastIx(ser)]}-25 vs ${MALL[lastIx(ser)]}-26">${one('Q3→' + MALL[lastIx(ser)], q3of(ser), lastOf(ser))}${o.oct26 != null ? one('YoY', o.oct25, o.oct26) : ''}</div>`;
       return `<div class="k-dl" title="Q3: Jul–Sep 26 average vs ${NOW}-26 · YoY: ${NOW}-25 vs ${NOW}-26">${one('Q3', q3of(ser), lastOf(ser))}${o.oct26 != null ? one('YoY', o.oct25, o.oct26) : ''}</div>`;

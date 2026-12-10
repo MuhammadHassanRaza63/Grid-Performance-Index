@@ -9,7 +9,7 @@
 <link rel="icon" href="{% static 'site/img/favicon.svg' %}" type="image/svg+xml">
 <link rel="stylesheet" href="{% static 'site/css/site.css' %}">
 <link rel="stylesheet" href="{% static 'dashboard/css/dashboard.css' %}?v=4">
-<link rel="stylesheet" href="{% static 'cross_analysis/css/cross.css' %}?v=28">
+<link rel="stylesheet" href="{% static 'cross_analysis/css/cross.css' %}?v=29">
 <link rel="stylesheet" href="{% static 'cross_analysis/css/profit.css' %}?v=1">
 <link rel="stylesheet" href="{% static 'cross_analysis/css/lte360.css' %}?v=4">
 <link rel="stylesheet" href="{% static 'cross_analysis/css/gpi_dash.css' %}?v=1">
@@ -81,7 +81,7 @@ const CROSS = {{ cross_json|safe }};
 <script src="{% static 'dashboard/js/apexcharts.min.js' %}"></script>
 <script src="{% static 'cross_analysis/js/ctr.js' %}?v=11"></script>
 <input type="hidden" id="ctr-url" value="{% url 'cross_analysis:ctr_data' %}">
-<script src="{% static 'cross_analysis/js/cross.js' %}?v=52"></script>
+<script src="{% static 'cross_analysis/js/cross.js' %}?v=53"></script>
 <script src="{% static 'cross_analysis/js/legend_toggle.js' %}?v=7"></script>
 {% include "site/_fs.html" %}
 <script src="{% static 'site/js/chart-export.js' %}?v=2"></script>
