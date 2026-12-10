@@ -95,7 +95,8 @@ function initCharts(P) {
     grad.append('stop').attr('offset', '100%').attr('stop-color', strokeColor).attr('stop-opacity', 0.02);
     const glow = defs.append('filter').attr('id', id + 'f').attr('x', '-20%').attr('y', '-40%').attr('width', '140%').attr('height', '180%');
     glow.append('feDropShadow').attr('dx', 0).attr('dy', 1.5).attr('stdDeviation', 2).attr('flood-color', strokeColor).attr('flood-opacity', 0.45);
-    const ok = vals.filter(v => v != null);
+    /* scale covers 2026 and the 2025 line, so last year never falls outside the card */
+    const ok = vals.concat(prev ? prev.map(v => (v == null || isNaN(v) ? null : +v)) : []).filter(v => v != null);
     const lo = d3.min(ok), hi = d3.max(ok);
     const pad = (hi - lo) * 0.2 || 1;
     const x = d3.scaleLinear().domain([0, vals.length - 1]).range([4, w - 4]);
@@ -174,7 +175,9 @@ function initCharts(P) {
       const markerPct = k.marker != null ? Math.max(0, Math.min(100, k.marker)) : null;
       return `
       <div class="kpi-ref ${tone}" style="--i:${i}">
-        ${k.delta || ''}
+        ${k.delta && Array.isArray(k.sparkPrev) && k.sparkPrev.some(v => v != null) && Array.isArray(k.spark) && k.spark.length > 1
+          ? k.delta.replace(/<\/div>\s*$/, `<div class="gc-lg"><span><i style="background:${spColor}"></i>2026</span><span><i class="d"></i>2025</span></div></div>`)
+          : (k.delta || '')}
         <div class="k-head">${String(k.l).replace(/([A-Za-z]{3}-\d{2})/g, '<span style="white-space:nowrap">$1</span>')}</div>
         <div class="k-val">${k.v}${k.unit ? `<small>${k.unit}</small>` : ''}</div>
         ${k.sub ? `<div class="k-sub">${k.sub}</div>` : ''}

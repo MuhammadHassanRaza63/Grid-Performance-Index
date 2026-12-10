@@ -277,8 +277,9 @@
       { c: CC, t: `<b>${both.length}</b> grids sit above the median on <b>both</b> complaints and fiber cuts` },
     ]);
     const hasL = window.GridLeague && GridLeague.ok(D), hasT = window.LtePerf && LtePerf.ok(D);
-    document.getElementById('view').innerHTML = topBottomHtml(rows) + ((hasL || hasT)
-      ? (hasL ? GridLeague.html(D) : '') + (hasT ? LtePerf.html(D) : '')
+    /* Top / Bottom 5 grids sit under the sub-region scorecard (end of the league block) */
+    document.getElementById('view').innerHTML = ((hasL || hasT)
+      ? (hasL ? GridLeague.html(D) : '') + topBottomHtml(rows) + (hasT ? LtePerf.html(D) : '')
       : '<div class="empty-note">Grid data is missing. Rebuild the data so <code>network.league</code> and <code>network.grid_metrics</code> are created.</div>');
     if (hasL) GridLeague.draw(C, D);
     if (hasT) { try { LtePerf.draw(C, D); } catch (e) { console.error('LTE performance', e); } }

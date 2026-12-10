@@ -266,3 +266,8 @@ html[data-theme="dark"] .kpi-ref.t-black { --accent: #94A3B8; box-shadow: inset 
 
 /* last-year dashed line on the KPI card sparklines (same colour as the Grid cards) */
 :root{--gc25:#334155}:root[data-theme="dark"]{--gc25:#CBD5E1}
+/* 2026 / 2025 legend under the MoM / YoY badge, same as the Grid KPI cards */
+.kpi-ref .k-dl .gc-lg { display: flex; gap: 10px; justify-content: flex-end; align-items: center; margin-top: 3px; line-height: 1; font-size: 10.5px; font-weight: 600; color: var(--muted); }
+.kpi-ref .k-dl .gc-lg span { display: inline-flex; align-items: center; min-width: 0; }
+.kpi-ref .k-dl .gc-lg i { display: inline-block; width: 12px; min-width: 0; height: 3px; border-radius: 2px; margin-right: 4px; }
+.kpi-ref .k-dl .gc-lg i.d { background: repeating-linear-gradient(90deg, var(--gc25, #334155) 0 4px, transparent 4px 7px); }
