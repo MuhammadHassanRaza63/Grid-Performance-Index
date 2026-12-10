@@ -466,23 +466,26 @@
   }
 
   /* ---------- 4 · Top 5 / Bottom 5 grids ---------- */
-  const RANK_MODES = [['level', 'Oct-26 level'], ['q3', 'Q3 → Oct change']];
+  /* level and Q3 change use the latest month with data for that KPI (Nov when it has Nov, else Oct) */
+  const rankIx = (K, grids) => (grids.some(g => num((g[K.k].s26 || [])[10]) != null) ? 10 : 9);
+  const RANK_MODES = [['level', 'level'], ['q3', 'Q3 → latest month']];
   function rankCard(K, grids) {
-    const val = g => { const s = g[K.k].s26 || []; const oct = num(s[9]);
+    const ix = rankIx(K, grids), LM = MON[ix];
+    const val = g => { const s = g[K.k].s26 || []; const oct = num(s[ix]);
       if (st.rank === 'level') return oct;
       const base = q3(s);
       if (oct == null || base == null) return null;
       return K.k === 'avl' ? (base ? (oct - base) / base * 100 : null) : oct - base; };
-    const rows = grids.map(g => ({ g, v: val(g), oct: num((g[K.k].s26 || [])[9]), mom: q3c(K, g[K.k].s26) })).filter(r => r.v != null);
+    const rows = grids.map(g => ({ g, v: val(g), oct: num((g[K.k].s26 || [])[ix]), mom: chg(K, q3(g[K.k].s26), (g[K.k].s26 || [])[ix]) })).filter(r => r.v != null);
     const better = (a, b) => (K.lo ? a.v - b.v : b.v - a.v);
     const best = [...rows].sort(better).slice(0, 5), worst = [...rows].sort((a, b) => better(b, a)).slice(0, 5);
     const mx = d3.max(rows, r => Math.abs(r.v)) || 1;
     const lvl = st.rank === 'level';
     const li = (r, i, tone) => `<li><span class="kc-rk">${i + 1}</span><span class="kc-gn"><b>${esc(r.g.grid)}</b><small>${esc(r.g.sub)} · ${r.g.sites || '–'} sites</small></span>
         <span class="kc-bar"><i class="${tone}" style="width:${Math.max(4, Math.abs(r.v) / mx * 100)}%"></i></span>
-        <span class="kc-v">${lvl ? fu(K, r.v) : absTxt(K, r.v)}</span>${lvl ? `<span class="kc-chip sm ${cls(r.mom)}" title="Q3-26 average vs Oct-26">${r.mom ? r.mom.txt : '–'}</span>` : `<span class="kc-mut">→ ${fu(K, r.oct)}</span>`}</li>`;
+        <span class="kc-v">${lvl ? fu(K, r.v) : absTxt(K, r.v)}</span>${lvl ? `<span class="kc-chip sm ${cls(r.mom)}" title="Q3-26 average vs ${LM}-26">${r.mom ? r.mom.txt : '–'}</span>` : `<span class="kc-mut">→ ${fu(K, r.oct)}</span>`}</li>`;
     const hb = lvl ? ['Top 5 · best', 'Bottom 5 · needs attention'] : ['Top 5 · most improved', 'Bottom 5 · most declined'];
-    return `<article class="card c6 kc-rcard" style="--c:${K.color}"><div class="head"><div><h2>${K.n} · ${st.rank === 'level' ? 'Oct-26' : 'Q3 avg → Oct-26'}</h2></div></div>
+    return `<article class="card c6 kc-rcard" style="--c:${K.color}"><div class="head"><div><h2>${K.n} · ${st.rank === 'level' ? `${LM}-26` : `Q3 avg → ${LM}-26`}</h2></div></div>
       <div class="kc-rank"><div><h4 class="g">${hb[0]}</h4><ol>${best.map((r, i) => li(r, i, 'g')).join('')}</ol></div>
       <div><h4 class="b">${hb[1]}</h4><ol>${worst.map((r, i) => li(r, i, 'b')).join('')}</ol></div></div></article>`;
   }
@@ -563,7 +566,7 @@
         <article class="card c4"><div class="head"><div><h2>Availability → Complaints (CRR) · ${span(X.cen.cp.s26)} 2026</h2></div>${HOT ? `<span class="badge kc-outb" title="Sites with ${HOT.min}+ CRR complaints in the month">Avg/month · ${Math.round(d3.mean(HOT.sites))} sites ${HOT.min}+ · ${Math.round(d3.mean(HOT.cmp))} CRR complaints</span>` : ''}</div><div class="chart" id="kc-l2"></div><div class="legend static"><span><i style="background:${BY.cp.color}"></i>Complaints (CRR)</span><span><i style="background:${BY.avl.color}"></i>Cell availability %</span></div></article>
         <article class="card c4"><div class="head"><div><h2>Fiber cuts → Complaints (CRR) · ${span(X.cen.fc.s26)} 2026</h2></div>${OUT ? `<span class="badge kc-outb">Avg/month · ${Math.round(avgM / 1000)}k min${SITES ? ` · ${d3.format(',')(avgS)} sites` : ''}</span>` : ''}</div><div class="chart" id="kc-l3"></div><div class="legend static"><span><i style="background:${BY.fc.color}"></i>Fiber cuts</span><span><i style="background:${BY.cp.color}"></i>Complaints (CRR)</span></div></article>
       </section>
-      ${sec('rank', 'grids per KPI', `<div class="xtool kc-stool" id="kc-rmode">${RANK_MODES.map(m => `<button type="button" class="vchip${st.rank === m[0] ? ' on' : ''}" data-kcrank="${m[0]}">${m[1]}</button>`).join('')}</div>`)}
+      ${sec('rank', 'grids per KPI', `<div class="xtool kc-stool" id="kc-rmode">${RANK_MODES.map(m => `<button type="button" class="vchip${st.rank === m[0] ? ' on' : ''}" data-kcrank="${m[0]}">${m[0] === 'level' ? `${MON[rankIx(BY.cp, X.grids)]}-26 level` : `Q3 → ${MON[rankIx(BY.cp, X.grids)]} change`}</button>`).join('')}</div>`)}
       <section class="grid" id="kc-ranks"></section>
       ${sec('sub', 'Oct-26 vs Q3-26 avg · complaints &amp; fiber cuts Nov-26')}
       <section class="grid">

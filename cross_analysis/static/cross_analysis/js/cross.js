@@ -232,6 +232,34 @@
     ];
   }
 
+  /* ---------- Insights: Top 5 / Bottom 5 grids by customer complaints and by fiber cuts, latest month, MoM chip ---------- */
+  function topBottomHtml(rows) {
+    const MALL = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    const KS = [{ k: 'c', n: 'Customer Complaints', color: '#0EA5E9' }, { k: 'o', n: 'Fiber Cuts', color: '#991B1B' }];
+    const card = K => {
+      const ix = d3.max(rows, g => { const s = g[K.k] || []; for (let i = s.length - 1; i >= 0; i--) if (s[i] != null) return i; return -1; });
+      if (ix == null || ix < 0) return '';
+      const LM = MALL[ix], PM = MALL[ix - 1];
+      const R = rows.map(g => ({ g, v: g[K.k][ix], p: ix > 0 ? g[K.k][ix - 1] : null })).filter(r => r.v != null);
+      const rate = r => (r.g.sites ? r.v / r.g.sites : 0);
+      const best = [...R].sort((a, b) => a.v - b.v || rate(a) - rate(b)).slice(0, 5);
+      const worst = [...R].sort((a, b) => b.v - a.v || rate(b) - rate(a)).slice(0, 5);
+      const mx = d3.max(R, r => r.v) || 1;
+      const chip = r => {
+        if (r.p == null || !r.p) return `<span class="kc-chip sm nt" title="MoM: ${PM}-26 vs ${LM}-26">–</span>`;
+        const d = (r.v - r.p) / r.p * 100, cl = Math.abs(d) < 0.05 ? 'nt' : d < 0 ? 'g' : 'b';
+        return `<span class="kc-chip sm ${cl}" title="MoM: ${PM}-26 ${fmt(r.p)} → ${LM}-26 ${fmt(r.v)}">${cl === 'nt' ? '0%' : `${d > 0 ? '▲' : '▼'} ${Math.abs(d).toFixed(1)}%`}</span>`;
+      };
+      const li = (r, i, tone) => `<li><span class="kc-rk">${i + 1}</span><span class="kc-gn"><b>${esc(r.g.grid)}</b><small>${esc(r.g.sub)} · ${r.g.sites || '–'} sites</small></span>
+        <span class="kc-bar"><i class="${tone}" style="width:${Math.max(4, r.v / mx * 100)}%"></i></span><span class="kc-v">${fmt(r.v)}</span>${chip(r)}</li>`;
+      return `<article class="card c6 kc-rcard" style="--c:${K.color}"><div class="head"><div><h2>${K.n} · Top / Bottom 5 grids · ${LM}-26</h2></div><span class="badge">MoM ${PM} → ${LM}</span></div>
+        <div class="kc-rank"><div><h4 class="g">Top 5 · fewest</h4><ol>${best.map((r, i) => li(r, i, 'g')).join('')}</ol></div>
+        <div><h4 class="b">Bottom 5 · most</h4><ol>${worst.map((r, i) => li(r, i, 'b')).join('')}</ol></div></div></article>`;
+    };
+    const h = KS.map(card).join('');
+    return h ? `<section class="grid">${h}</section>` : '';
+  }
+
   /* ---------- Insights: complaints x fiber cuts, grid by grid, month by month (Grid link plots) ---------- */
   pages.executive = function (C) {
     const G = (D.gridlink && D.gridlink.grids) || [];
@@ -249,9 +277,9 @@
       { c: CC, t: `<b>${both.length}</b> grids sit above the median on <b>both</b> complaints and fiber cuts` },
     ]);
     const hasL = window.GridLeague && GridLeague.ok(D), hasT = window.LtePerf && LtePerf.ok(D);
-    document.getElementById('view').innerHTML = (hasL || hasT)
+    document.getElementById('view').innerHTML = topBottomHtml(rows) + ((hasL || hasT)
       ? (hasL ? GridLeague.html(D) : '') + (hasT ? LtePerf.html(D) : '')
-      : '<div class="empty-note">Grid data is missing. Rebuild the data so <code>network.league</code> and <code>network.grid_metrics</code> are created.</div>';
+      : '<div class="empty-note">Grid data is missing. Rebuild the data so <code>network.league</code> and <code>network.grid_metrics</code> are created.</div>');
     if (hasL) GridLeague.draw(C, D);
     if (hasT) { try { LtePerf.draw(C, D); } catch (e) { console.error('LTE performance', e); } }
   };
@@ -270,9 +298,10 @@
       const C = initCharts({ theme: THEME, data: D });
       const need = ['chart', 'combo', 'bars', 'hbars', 'donut', 'scatter', 'kpis', 'story', 'withLegend', 'tip', 'row'].filter(n => !C[n]);
       if (need.length) throw new Error('Your app.js is older than this module needs; missing: ' + need.join(', ') + '. Replace dashboard/static/dashboard/js/app.js with the latest version.');
-      /* every tab shows the same 10 headline cards as Insights (MoM and YoY badges); a page's own kpis() call is ignored */
-      C.kpis(gridKpis());
-      pages[k](Object.assign({}, C, { kpis: () => {} }));
+      /* every tab except Profitability and CTR shows the same 10 headline cards as Insights (MoM and YoY badges); a page's own kpis() call is ignored.
+         Profitability has no headline cards; CTR keeps its own. */
+      if (k === 'profit' || k === 'ctr') { const kp = document.getElementById('hero-kpis'); if (kp) kp.innerHTML = ''; pages[k](C); }
+      else { C.kpis(gridKpis()); pages[k](Object.assign({}, C, { kpis: () => {} })); }
     } catch (err) {
       console.error(err);
       document.getElementById('view').innerHTML = '<div class="card c12" style="padding:24px"><h2>This page could not be drawn</h2><p class="empty-note">' + esc(err.message) + '</p></div>';
