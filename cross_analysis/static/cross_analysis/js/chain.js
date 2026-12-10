@@ -127,7 +127,9 @@
     const a = d + `L${X(pts[pts.length - 1][0]).toFixed(1)},${h}L${X(pts[0][0]).toFixed(1)},${h}Z`, id = 'kcs' + (++_spk);
     return `<svg class="kc-spk" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${color}" stop-opacity=".38"/><stop offset="1" stop-color="${color}" stop-opacity="0"/></linearGradient></defs><path d="${a}" fill="url(#${id})"/><path d="${d}" fill="none" stroke="${color}" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg>`;
   }
-  const SECS = [['chain', 'Impact chain'], ['sub', 'Sub-regions'], ['rep', 'Repeats'], ['ofc', 'OFC cuts'], ['score', 'Scorecard'], ['link', 'KPI links'], ['rank', 'Top / Bottom 5'], ['drv', 'Driver check']];
+  /* plots first (bars / lines), summary tables after */
+  const SECS = [['chain', 'Impact chain'], ['subc', 'Sub-region trends'], ['ofc', 'OFC cuts'], ['link', 'KPI links'], ['rank', 'Top / Bottom 5'],
+    ['sub', 'Sub-regions'], ['rep', 'Repeats'], ['ofct', 'OFC tables'], ['score', 'Scorecard'], ['drv', 'Driver check']];
   const sec = (k, sub, tools) => { const i = SECS.findIndex(x => x[0] === k); return `<div class="kc-sec" id="kc-s-${k}"><span>${String(i + 1).padStart(2, '0')}</span><h3>${SECS[i][1]}</h3>${sub ? `<em>${sub}</em>` : ''}<i></i>${tools || ''}</div>`; };
 
   /* ---------- 1 · impact chain diagram ---------- */
@@ -309,7 +311,18 @@
   const LT = [['FTTS', 'ftts', '#EA580C'], ['Metro', 'metro', '#2563EB'], ['LH', 'lh', '#8B5CF6']];
   const nf = v => (v == null ? '–' : Math.round(v).toLocaleString('en-US'));
   const hf = v => (v == null ? '–' : Number(v).toFixed(1) + ' h');
+  const VEND_ROWS = (O, sla, mxV) => O.vendors.map(v => `<tr><td><b>${esc(v.vendor)}</b></td><td class="num">${nf(v.cuts)}</td>
+      <td class="num kc-vbar"><b>${hf(v.mean_h)}</b><span><i style="width:${(v.mean_h || 0) / mxV * 100}%;background:${(v.mean_h || 0) > sla ? '#DC2626' : '#16A34A'}"></i></span></td>
+      <td class="num"><span class="kc-chip sm ${v.sla_pct == null || O.total.sla_pct == null ? '' : v.sla_pct > O.total.sla_pct + 1 ? 'b' : v.sla_pct < O.total.sla_pct - 1 ? 'g' : ''}" title="Central: ${O.total.sla_pct}%">${v.sla_pct == null ? '–' : v.sla_pct.toFixed(0) + '%'}</span></td><td class="num">${nf(v.out_site_h)}</td></tr>`).join('');
   function ofcHtml(O) {
+    const sla = O.sla_h, P = span(O.by_type.FTTS || []);
+    return `${sec('ofc', P + ' 2026 · SLA ' + sla + ' h · mean restoration')}
+      <section class="grid">
+        <article class="card c7"><div class="head"><div><h2>OFC cuts per month by link type · ${P} 2026</h2></div><span class="badge">${nf(O.total.cuts)} cuts</span></div><div class="chart" id="kc-ofc-mon"></div></article>
+        <article class="card c5"><div class="head"><div><h2>Root cause of OFC cuts · % of cuts</h2></div><span class="badge">${P} 2026</span></div><div class="chart" id="kc-ofc-rca"></div></article>
+      </section>`;
+  }
+  function ofcTables(O) {
     const sla = O.sla_h, P = span(O.by_type.FTTS || []);
     const mix = r => `<span class="kc-mix">${LT.map(t => `<i style="width:${r.cuts ? r[t[1]] / r.cuts * 100 : 0}%;background:${t[2]}"></i>`).join('')}</span>`;
     const subRow = (r, tot) => `<tr${tot ? ' class="kc-tot"' : ''}><td>${tot ? '<b>Central</b>' : `<span class="kc-dot" style="background:${subColor(r.sub, 0)}"></span><b>${esc(r.sub)}</b>`}</td>
@@ -318,14 +331,8 @@
       <td class="num"><b>${hf(r.mean_h)}</b></td><td class="num"><b>${nf(r.out_sites)}</b><span class="cellsub">${nf(r.out_site_h)} site-h</span></td></tr>`;
     const subs = [...O.subs].sort((a, b) => a.sub.localeCompare(b.sub));
     const mxV = d3.max(O.vendors, v => v.mean_h) || 1;
-    const vend = O.vendors.map(v => `<tr><td><b>${esc(v.vendor)}</b></td><td class="num">${nf(v.cuts)}</td>
-      <td class="num kc-vbar"><b>${hf(v.mean_h)}</b><span><i style="width:${(v.mean_h || 0) / mxV * 100}%;background:${(v.mean_h || 0) > sla ? '#DC2626' : '#16A34A'}"></i></span></td>
-      <td class="num"><span class="kc-chip sm ${v.sla_pct == null || O.total.sla_pct == null ? '' : v.sla_pct > O.total.sla_pct + 1 ? 'b' : v.sla_pct < O.total.sla_pct - 1 ? 'g' : ''}" title="Central: ${O.total.sla_pct}%">${v.sla_pct == null ? '–' : v.sla_pct.toFixed(0) + '%'}</span></td><td class="num">${nf(v.out_site_h)}</td></tr>`).join('');
-    return `${sec('ofc', P + ' 2026 · SLA ' + sla + ' h · mean restoration')}
-      <section class="grid">
-        <article class="card c7"><div class="head"><div><h2>OFC cuts per month by link type · ${P} 2026</h2></div><span class="badge">${nf(O.total.cuts)} cuts</span></div><div class="chart" id="kc-ofc-mon"></div></article>
-        <article class="card c5"><div class="head"><div><h2>Root cause of OFC cuts · % of cuts</h2></div><span class="badge">${P} 2026</span></div><div class="chart" id="kc-ofc-rca"></div></article>
-      </section>
+    const vend = VEND_ROWS(O, sla, mxV);
+    return `${sec('ofct', P + ' 2026 · SLA ' + sla + ' h')}
       <section class="grid">
         <article class="card c12"><div class="head"><div><h2>Sub-region view · where cuts happen and their impact · ${P} 2026</h2></div><span class="badge">SLA ${sla} h</span></div>
           <div class="kc-full"><table class="tbl kc-ofctbl"><thead><tr><th>Sub-region</th><th class="num">OFC cuts</th><th class="num">FTTS</th><th class="num">Metro</th><th class="num">LH</th><th class="num">SLA breached<span class="cellsub">over ${sla} h</span></th><th class="num">Mean h<span class="cellsub">restoration</span></th><th class="num">Outage sites</th></tr></thead>
@@ -541,20 +548,11 @@
           <div class="kc-foot"><span><b>${improvedAv}</b> of ${X.grids.length} grids improved availability vs Q3</span><span><b>${fewerCp}</b> of ${X.grids.length} grids reduced CRR complaints vs Q3</span><span><b>${cnt.ls}</b> grids: CRR complaints up with load shedding up and availability down</span><span><b>${cnt.fc}</b> grids: CRR complaints up with fiber cuts up</span></div>
         </article>
       </section>
-      ${sec('sub', 'Oct-26 vs Q3-26 avg · complaints &amp; fiber cuts Q4-26')}
-      <section class="grid">
-        <article class="card c12"><div class="head"><div><h2>Sub-regions · Oct-26 vs Q3-26 avg · complaints &amp; fiber cuts Q4-26</h2></div><span class="badge">${X.subs.length} sub-regions</span></div>
-          <div class="kc-full"><table class="tbl kc-subtbl" id="kc-subtbl"></table></div></article>
-      </section>
+      ${sec('subc', span(X.cen.cp.s26) + ' 2026')}
       <section class="grid">
         ${DEF.map(K => `<article class="card c6" style="--c:${K.color}"><div class="head"><div><h2>${K.k === 'fc' ? 'OFC · fiber cuts' : K.n} by sub-region · ${span(X.cen[K.k].s26)} 2026</h2></div></div><div class="chart" id="kc-sub-${K.k}"></div></article>`).join('')}
       </section>
-      ${repBlocks(D).length ? `${sec('rep', 'sites and fiber sections with 2+')}<section class="grid">${repBlocks(D).map(repTable).join('')}</section>` : ''}
       ${OPS ? ofcHtml(OPS) : ''}
-      ${sec('score', 'Central')}
-      <section class="grid">
-        <article class="card c12"><div class="head"><div><h2>Scorecard · Q3 vs Oct · Q4</h2></div><span class="badge">Central</span></div><div class="tscroll"><table class="tbl kc-score" id="kc-score"></table></div></article>
-      </section>
       ${sec('link', 'Jan–Oct 2026')}
       <section class="grid">
         <article class="card c4"><div class="head"><div><h2>Load shedding → Availability · Jan–Oct 2026</h2></div></div><div class="chart" id="kc-l1"></div><div class="legend static"><span><i style="background:${BY.ls.color}"></i>Load shedding (hrs)</span><span><i style="background:${BY.avl.color}"></i>Cell availability %</span></div></article>
@@ -563,6 +561,17 @@
       </section>
       ${sec('rank', 'grids per KPI', `<div class="xtool kc-stool" id="kc-rmode">${RANK_MODES.map(m => `<button type="button" class="vchip${st.rank === m[0] ? ' on' : ''}" data-kcrank="${m[0]}">${m[1]}</button>`).join('')}</div>`)}
       <section class="grid" id="kc-ranks"></section>
+      ${sec('sub', 'Oct-26 vs Q3-26 avg · complaints &amp; fiber cuts Q4-26')}
+      <section class="grid">
+        <article class="card c12"><div class="head"><div><h2>Sub-regions · Oct-26 vs Q3-26 avg · complaints &amp; fiber cuts Q4-26</h2></div><span class="badge">${X.subs.length} sub-regions</span></div>
+          <div class="kc-full"><table class="tbl kc-subtbl" id="kc-subtbl"></table></div></article>
+      </section>
+      ${repBlocks(D).length ? `${sec('rep', 'sites and fiber sections with 2+')}<section class="grid">${repBlocks(D).map(repTable).join('')}</section>` : ''}
+      ${OPS ? ofcTables(OPS) : ''}
+      ${sec('score', 'Central')}
+      <section class="grid">
+        <article class="card c12"><div class="head"><div><h2>Scorecard · Q3 vs Oct · Q4</h2></div><span class="badge">Central</span></div><div class="tscroll"><table class="tbl kc-score" id="kc-score"></table></div></article>
+      </section>
       ${sec('drv', 'Oct-26 vs Q3-26 avg')}
       <section class="grid">
         <article class="card c12"><div class="head"><div><h2>Grid driver check · Oct-26 vs Q3-26 avg</h2></div><span class="badge">${X.grids.length} grids · sorted by Oct CRR complaints</span></div>

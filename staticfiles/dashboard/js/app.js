@@ -682,14 +682,15 @@ pages.complaints = function (C) {
       const R = 9, boxes = vis.map(p => ({ x0: x(p.cuts) - R, x1: x(p.cuts) + R, y0: y(p.minutes) - R, y1: y(p.minutes) + R }));
       const hit = (b, c) => b.x0 < c.x1 && b.x1 > c.x0 && b.y0 < c.y1 && b.y1 > c.y0;
       const place = p => { const cx = x(p.cuts), cy = y(p.minutes), tw = p.m.length * 7.2 + 2, th = 13;
-        const opts = [[cx + R + 4, cy + 4, 'start'], [cx - R - 4, cy + 4, 'end'], [cx, cy - R - 5, 'middle'], [cx, cy + R + 14, 'middle']];
+        const up = [cx, cy - R - 5, 'middle'], opts = p.q.k === 'Q1' ? [up] : [[cx + R + 4, cy + 4, 'start'], [cx - R - 4, cy + 4, 'end'], up, [cx, cy + R + 14, 'middle']];   /* Q1: month name above the bubble */
         for (const [lx, ly, an] of opts) { const x0 = an === 'start' ? lx : an === 'end' ? lx - tw : lx - tw / 2, b = { x0, x1: x0 + tw, y0: ly - th + 2, y1: ly + 2 };
           if (b.x0 >= -4 && b.x1 <= w + 4 && b.y0 >= -6 && b.y1 <= h && !boxes.some(o => hit(b, o))) { boxes.push(b); return [lx, ly, an]; } }
+        if (p.q.k === 'Q1') boxes.push({ x0: cx - tw / 2, x1: cx + tw / 2, y0: cy - R - 5 - th + 2, y1: cy - R - 3 });
         return opts[0]; };
       const P = g.selectAll('g.sp').data(vis).join('g').attr('class', 'sp').attr('transform', p => `translate(${x(p.cuts)},${y(p.minutes)})`).style('cursor', 'pointer');
       P.append('circle').attr('r', anim ? 0 : R).attr('fill', p => p.q.c).style('stroke', 'var(--card)').attr('stroke-width', 2)
         .call(s => { if (anim) s.transition().delay((d, i) => 150 + i * 50).duration(450).attr('r', R); });
-      vis.forEach(p => { p.lp = place(p); });
+      [...vis.filter(p => p.q.k === 'Q1'), ...vis.filter(p => p.q.k !== 'Q1')].forEach(p => { p.lp = place(p); });   /* Q1 first: labels above */
       g.selectAll('text.sl').data(vis).join('text').attr('class', 'sl').attr('x', p => p.lp[0]).attr('y', p => p.lp[1]).attr('text-anchor', p => p.lp[2])
         .style('font', '700 12px var(--body)').style('fill', p => p.q.c).style('paint-order', 'stroke').style('stroke', 'var(--card)').style('stroke-width', 3).attr('pointer-events', 'none').text(p => p.m);
       P.on('mouseenter', function () { d3.select(this).select('circle').attr('r', R + 3); })
