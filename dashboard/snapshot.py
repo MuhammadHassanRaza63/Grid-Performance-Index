@@ -54,9 +54,104 @@ def _ofc(year):
     })
 
 
+RES_ORDER = {'res': ['Resolved', 'Future Resolved', 'Pending Resolution', 'Not Resolved'],
+             'tat': ['Within TAT', 'Pending Within TAT', 'TAT Over']}
+
+
+def resolution_block():
+    """Resolution status per sub-region (Central I..VI -> 1..6) and month, for CPM, CRR, CRS and L-3 TAT (CentralCase).
+    CPM complaints are the same tickets as the CRR tab (same SN, sub-region and month); the CPM tab carries
+    'Resolution Status' for Oct only, so CPM takes the CRR status of the same SN (Oct agrees 100%).
+    L-3 TAT has no 'Resolution Status': its TAT status is used. TAT rows without a sub-region (Aug, Nov) take it
+    from the same SN in the other tabs. Returns {ds: {'kind', 'statuses', 'months', 'n': {sub: {status: [per month]}}, 'nf': same per FOPs team}}."""
+    from .models import CentralCase
+    rows = list(CentralCase.objects.values_list('dataset', 'sn', 'month', 'sub_region', 'resolution', 'tat_status', 'team'))
+    if not rows:
+        return None
+    sub_of, crr_res = {}, {}
+    for ds, sn, m, sub, res, ts, _ in rows:
+        if sub and sn not in sub_of:
+            sub_of[sn] = sub
+        if ds == 'CRR' and res:
+            crr_res[sn] = res
+    months = sorted({m for _, _, m, _, _, _, _ in rows if 1 <= m <= 12})
+    M = max(months) if months else 0
+    out = {}
+    for ds in ('CPM', 'CRR', 'CRS', 'TAT'):
+        kind = 'tat' if ds == 'TAT' else 'res'
+        order = RES_ORDER[kind]
+        n = {t: {s: [0] * M for s in order} for t in range(1, 7)}
+        nf = {t: {s: [0] * M for s in order} for t in range(1, 7)}
+        other = 0
+        for d, sn, m, sub, res, ts, team in rows:
+            if d != ds or not (1 <= m <= M):
+                continue
+            st = ts if kind == 'tat' else (res or (crr_res.get(sn, '') if ds == 'CPM' else ''))
+            if st in order and team in nf:
+                nf[team][st][m - 1] += 1
+            t = ROMAN.get((sub or sub_of.get(sn, '')).replace('Central ', ''), None)
+            if t is None or st not in order:
+                other += 1
+                continue
+            n[t][st][m - 1] += 1
+        ms = sorted({m for d, _, m, _, _, _, _ in rows if d == ds})
+        out[ds] = {'kind': kind, 'statuses': order, 'months': ms, 'n': n, 'nf': nf, 'left_out': other}
+    return {'labels': metrics.ALL_LABELS[:M], 'sets': out}
+
+
+CLOSURE_ORDER = ['Closed by System', 'Complaint Closed with Timeline', 'Closed by Customer',
+                 'Issue Resolved - Customer Response Awaited', 'Other']
+
+
+def closure_block():
+    """Closure State per sub-region and month, for CPM, CRR, CRS and L-3 TAT (CentralCase), same shape as
+    resolution_block. CPM carries 'Closure State' for Oct only and L-3 TAT has none: both take the CRR closure
+    of the same SN (CPM Oct agrees 100%). Small states (Re-Opened, handler change, ...) go to 'Other'."""
+    from .models import CentralCase
+    rows = list(CentralCase.objects.values_list('dataset', 'sn', 'month', 'sub_region', 'closure', 'team'))
+    if not rows:
+        return None
+    sub_of, crr_cl = {}, {}
+    for ds, sn, m, sub, cl, _ in rows:
+        if sub and sn not in sub_of:
+            sub_of[sn] = sub
+        if ds == 'CRR' and cl:
+            crr_cl[sn] = cl
+    months = sorted({m for _, _, m, _, _, _ in rows if 1 <= m <= 12})
+    M = max(months) if months else 0
+    out = {}
+    for ds in ('CPM', 'CRR', 'CRS', 'TAT'):
+        n = {t: {s: [0] * M for s in CLOSURE_ORDER} for t in range(1, 7)}
+        nf = {t: {s: [0] * M for s in CLOSURE_ORDER} for t in range(1, 7)}
+        other = 0
+        for d, sn, m, sub, cl, team in rows:
+            if d != ds or not (1 <= m <= M):
+                continue
+            st = cl or (crr_cl.get(sn, '') if ds in ('CPM', 'TAT') else '')
+            if st and team in nf:
+                nf[team][st if st in CLOSURE_ORDER else 'Other'][m - 1] += 1
+            t = ROMAN.get((sub or sub_of.get(sn, '')).replace('Central ', ''), None)
+            if t is None or not st:
+                other += 1
+                continue
+            n[t][st if st in CLOSURE_ORDER else 'Other'][m - 1] += 1
+        ms = sorted({m for d, _, m, _, _, _ in rows if d == ds})
+        out[ds] = {'kind': 'closure', 'statuses': CLOSURE_ORDER, 'months': ms, 'n': n, 'nf': nf, 'left_out': other}
+    return {'labels': metrics.ALL_LABELS[:M], 'sets': out}
+
+
 def compute_payload():
-    return metrics.compute(_complaints(), _sites(), _ofc(2026), _ofc(2025),
-                           settings.CUTS_TARGET, settings.CUTS_TARGET_SOURCE)
+    p = metrics.compute(_complaints(), _sites(), _ofc(2026), _ofc(2025),
+                        settings.CUTS_TARGET, settings.CUTS_TARGET_SOURCE)
+    try:
+        p['resolution'] = resolution_block()
+    except Exception:
+        p['resolution'] = None
+    try:
+        p['closure'] = closure_block()
+    except Exception:
+        p['closure'] = None
+    return p
 
 
 def refresh():

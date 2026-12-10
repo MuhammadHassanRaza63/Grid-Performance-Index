@@ -748,6 +748,20 @@ pages.complaints = function (C) {
 })();
 
 };
+/* FOPs team / Sub-region switch in the top-right corner of a card head; mode kept per chart id in window.__grpMode */
+function grpToggle(sel, onChange) {
+  const host = document.querySelector(sel), head = host && host.closest('.card') && host.closest('.card').querySelector('.head');
+  if (!head) return;
+  const id = host.id, M = window.__grpMode = window.__grpMode || {};
+  if (!M[id]) M[id] = 'fops';
+  const seg = document.createElement('div'); seg.className = 'seg gt'; seg.setAttribute('role', 'group');
+  seg.innerHTML = [['fops', 'FOPs'], ['geo', 'Sub-region']].map(([k, l]) => `<button type="button" data-g="${k}"${M[id] === k ? ' class="on"' : ''}>${l}</button>`).join('');
+  head.appendChild(seg);
+  seg.onclick = e => { const b = e.target.closest('button'); if (!b || M[id] === b.dataset.g) return; M[id] = b.dataset.g;
+    seg.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); onChange(M[id]); if (typeof retitle === 'function') retitle(); };
+  return M[id];
+}
+
 pages.fops = function (C) {
 /* Dashboard 2 - RCTO Central overview, routing team FOPs C1 to C6 */
 (function () {
@@ -759,7 +773,8 @@ pages.fops = function (C) {
   { const X = (DATA.complaints || {}).cx;
     if (X && X.labels && X.labels.length > D.labels.length && X.fops) {
       const mx = D.teams.map(t => (X.fops[t] || []).map(v => v || 0));
-      D = Object.assign({}, D, { labels: X.labels, matrix: mx, monthly_total: X.complaints, team_total: mx.map(r => r.reduce((a, b) => a + b, 0)) });
+      const gm = X.subs ? D.teams.map(t => (X.subs[t] || []).map(v => v || 0)) : null;
+      D = Object.assign({}, D, { labels: X.labels, matrix: mx, geo_matrix: gm, monthly_total: X.complaints, team_total: mx.map(r => r.reduce((a, b) => a + b, 0)) });
       const tt = D.team_total, all = tt.reduce((a, b) => a + b, 0), ti = tt.indexOf(Math.max(...tt));
       K = Object.assign({}, K, { top_team: D.teams[ti], top_team_share: all ? tt[ti] / all * 100 : K.top_team_share });
     } }
@@ -786,18 +801,22 @@ pages.fops = function (C) {
     { c: T.ls, t: `Peak hour: <b>${String(d3.maxIndex(d3.range(24).map(h => d3.sum(D.weekday_hour, r => r[h])))).padStart(2, '0')}:00</b>` },
   ]);
 
-  // ---- donut + legend
-  const tot = D.team_total.reduce((a, b) => a + b, 0);
-  C.withLegend('#donut', names.map((n, i) => ({ key: n, label: `${n} ${f1(D.team_total[i] / tot * 100)}%`, color: teamCol[i] })), hd => {
-    const ix = names.map((_, i) => i).filter(i => !hd.has(names[i]));
-    C.donut('#donut', { values: ix.map(i => D.team_total[i]), labels: ix.map(i => names[i]), colors: ix.map(i => teamCol[i]), h: 250 });
+  // ---- donut + legend, heat: team x month · FOPs team (routing team) or sub-region (Central I..VI), switch top right
+  const GEOM = D.geo_matrix && D.geo_matrix.length === names.length ? D.geo_matrix : null;
+  const MX = g => (g === 'geo' && GEOM ? GEOM : D.matrix), GN = g => (g === 'geo' && GEOM ? 'Sub-region ' : '');
+  const drawShare = g => {
+    const tt = MX(g).map(r => r.reduce((a, b) => a + (b || 0), 0)), tot = tt.reduce((a, b) => a + b, 0) || 1;
+    C.withLegend('#donut', names.map((n, i) => ({ key: n, label: `${n} ${f1(tt[i] / tot * 100)}%`, color: teamCol[i] })), hd => {
+      const ix = names.map((_, i) => i).filter(i => !hd.has(names[i]));
+      C.donut('#donut', { values: ix.map(i => tt[i]), labels: ix.map(i => names[i]), colors: ix.map(i => teamCol[i]), h: 250 });
+    });
+  };
+  const drawHeat = g => C.heat('#heat', {
+    values: MX(g), rowLabels: names, rowColors: teamCol, colLabels: D.labels, cellH: 46, left: 34, topPad: 28,
+    tip: (r, c, v) => `<b>${GN(g)}${names[r]} · ${D.labels[c]}</b><br>${fmt(v)} complaints`,
   });
-
-  // ---- heat: team x month
-  C.heat('#heat', {
-    values: D.matrix, rowLabels: names, rowColors: teamCol, colLabels: D.labels, cellH: 46, left: 34, topPad: 28,
-    tip: (r, c, v) => `<b>${names[r]} · ${D.labels[c]}</b><br>${fmt(v)} complaints`,
-  });
+  if (GEOM) { drawShare(grpToggle('#donut', drawShare)); drawHeat(grpToggle('#heat', drawHeat)); }
+  else { if (window.__grpMode) { delete window.__grpMode.donut; delete window.__grpMode.heat; } drawShare('fops'); drawHeat('fops'); }
 
   C.gradient('#heat', 'Fewer', 'More complaints', T.complaints);
 

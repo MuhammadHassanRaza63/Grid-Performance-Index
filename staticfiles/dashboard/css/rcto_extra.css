@@ -60,3 +60,6 @@
 .rx-bigtbl th, .rx-bigtbl td { padding: 7px 6px; white-space: nowrap; }
 .rx-bigtbl th { font-size: 10px; letter-spacing: .02em; }
 .rx-bigtbl .rx-chip { padding: 1px 5px; font-size: 11px; }
+/* FOPs / Sub-region switch, top right of a card head */
+.head .seg.gt { flex: none; align-self: flex-start; padding: 3px; }
+.head .seg.gt button { padding: 5px 11px; font-size: 12.5px; }

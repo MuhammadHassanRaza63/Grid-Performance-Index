@@ -47,6 +47,7 @@ const NEED_RANGE = ['minis', 'linkr', 'donut', 'mixbar', 'heat', 'weekbars',
 /* charts that compare 2025 with 2026: fixed period */
 const FIXED_RANGE = { availyoy: 'Jan 2025 – Oct 2026', lsyoy: 'Jan 2025 – Oct 2026', outyoy: 'Jan 2025 – Nov 2026', cutscatter: '2025 and Jan–Oct 2026, by month' };
 const SITE_MONTHS = ['bubble', 'avbars', 'lsbars', 'grid2d', 'grpbars', 'bbbars', 'chrbars', 'dgbars'];
+const RETITLE_GEO = { donut: 'Share of complaints in each sub-region', heat: 'Complaints per sub-region in each month' };
 function retitle() {
   Object.keys(RETITLE).forEach(id => {
     const el = document.getElementById(id), h = el && el.closest('.card') && el.closest('.card').querySelector('h2');
@@ -54,6 +55,8 @@ function retitle() {
     const LAST = (window.__rng || '').split('–')[1];   /* e.g. 'Oct 2026' */
     /* complaints-only charts that run to the last complaint month (Nov) */
     const CXL = window.DATA && DATA.complaints && DATA.complaints.cx && DATA.complaints.cx.labels;
+    const GT = (window.__grpMode || {})[id] === 'geo' && RETITLE_GEO[id];   /* FOPs / Sub-region switch on the card */
+    if (GT) { h.textContent = GT + (window.__rng ? ' · ' + (CXL && /^Jan–\w+ 2026$/.test(window.__rng) && CXL.length > (DATA.complaints.labels || []).length ? 'Jan–' + CXL[CXL.length - 1] + ' 2026' : window.__rng) : ''); return; }
     if (['minis', 'donut', 'heat'].includes(id) && CXL && window.__rng && /^Jan–\w+ 2026$/.test(window.__rng) && CXL.length > (DATA.complaints.labels || []).length) { h.textContent = RETITLE[id] + ' · Jan–' + CXL[CXL.length - 1] + ' 2026'; return; }
     /* availability / load shedding 2025 vs 2026: to the last month with data; type mix per team: the latest month */
     const NET = window.DATA && DATA.drivers && DATA.drivers.net, MI = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];

@@ -235,6 +235,81 @@
       });
     });
     movers(C, '#rx-mov2', [...R].sort((a, b) => (a.mom ?? 0) - (b.mom ?? 0)), [{ k: 'mom', name: 'Complaints', short: '', from: P, to: M }]);
+    statusBars(C, 'resolution', 'Resolution status', 'rr');
+    statusBars(C, 'closure', 'Closure state', 'rc');
+  }
+
+  /* ---- resolution status per sub-region: 100% stacked bars, one dataset at a time (CPM, CRR, CRS, L-3 TAT) */
+  function statusBars(C, key, title, id) {
+    const RS = (typeof DATA !== 'undefined' && DATA[key]) || C.D[key];
+    if (!RS || !RS.sets) return;
+    const T = C.T, LAB = RS.labels || [];
+    const DS = [['CPM', 'CPM'], ['CRR', 'CRR'], ['CRS', 'CRS'], ['TAT', 'L-3 TAT']].filter(([k]) => RS.sets[k]);
+    if (!DS.length) return;
+    const COL = { 'Resolved': '#12A15F', 'Future Resolved': '#3B82F6', 'Pending Resolution': '#F59E0B', 'Not Resolved': '#E0245E',
+      'Within TAT': '#12A15F', 'Pending Within TAT': '#F59E0B', 'TAT Over': '#E0245E',
+      'Closed by System': '#3B5BDB', 'Complaint Closed with Timeline': '#12A15F', 'Closed by Customer': '#F0147F',
+      'Issue Resolved - Customer Response Awaited': '#F59E0B', 'Other': '#94A3B8' };
+    const s = section(card('c12', title, '% of tickets',
+      `<div class="rx-mchips" id="rx-${id}ds"></div><div class="rx-mchips" id="rx-${id}mon"></div><div class="chart" id="rx-${id}"></div><div class="legend static" id="rx-${id}lg"></div>`));
+    if (!s) return;
+    let ds = DS[0][0], mon = 'all', off = new Set();   /* legend toggle: hidden statuses */
+    const hasF = DS.every(([k]) => RS.sets[k].nf), h2 = s.querySelector('h2'), capEl = s.querySelector('.cap');
+    let grp = 'geo';
+    const head = () => { h2.textContent = title + (grp === 'fops' ? ' by FOPs team' : ' by sub-region'); capEl.textContent = '% of tickets per ' + (grp === 'fops' ? 'FOPs team' : 'sub-region'); };
+    const dsEl = s.querySelector(`#rx-${id}ds`), monEl = s.querySelector(`#rx-${id}mon`), lgEl = s.querySelector(`#rx-${id}lg`);
+    dsEl.innerHTML = DS.map(([k, n]) => `<button type="button" data-k="${k}"${k === ds ? ' class="on"' : ''}>${n}</button>`).join('');
+    const monChips = () => {
+      const ms = RS.sets[ds].months || [], last = LAB[ms[ms.length - 1] - 1] || '';
+      monEl.innerHTML = `<button type="button" data-m="all"${mon === 'all' ? ' class="on"' : ''}>${ms.length > 1 ? `${LAB[ms[0] - 1]}–${last}` : last}</button>`
+        + (ms.length > 1 ? ms.map(m => `<button type="button" data-m="${m}"${String(mon) === String(m) ? ' class="on"' : ''}>${LAB[m - 1]}</button>`).join('') : '');
+    };
+    const draw = () => {
+      const S = RS.sets[ds], st = S.statuses, ms = S.months || [];
+      const sum = a => mon === 'all' ? d3.sum(a || []) : (a || [])[mon - 1] || 0;
+      const rows = d3.range(1, 7).map(t => {
+        const NN = (grp === 'fops' ? S.nf : S.n) || {}, n = NN[t] || NN[String(t)] || {}, v = st.map(k => sum(n[k])), tot = d3.sum(v);
+        return { name: 'C' + t, color: (T.teams || [])[t - 1] || '#64748B', v, tot, vt: d3.sum(v.filter((_, j) => !off.has(st[j]))) };
+      }).filter(r => r.vt > 0);
+      const allTot = st.map((k, i) => d3.sum(rows, r => r.v[i]));
+      const GT = d3.sum(allTot) || 1;
+      lgEl.innerHTML = st.map((k, i) => `<button type="button" class="lg${off.has(k) ? ' off' : ''}" data-s="${esc(k)}"><i style="background:${COL[k] || MUTE}"></i>${k} · ${(allTot[i] / GT * 100).toFixed(1)}%</button>`).join('');
+      const per = mon === 'all' ? (ms.length > 1 ? `${LAB[ms[0] - 1]}–${LAB[ms[ms.length - 1] - 1]}` : LAB[ms[0] - 1]) : LAB[mon - 1];
+      C.chart(`#rx-${id}`, { h: Math.max(1, rows.length) * 46 + 34, m: { t: 6, r: 78, b: 26, l: 48 } }, (g, w, h) => {
+        if (!rows.length) { g.append('text').attr('x', w / 2).attr('y', h / 2).attr('text-anchor', 'middle').style('fill', 'var(--muted)').text('No tickets'); return; }
+        const x = d3.scaleLinear().domain([0, 100]).range([0, w]);
+        const y = d3.scaleBand().domain(d3.range(rows.length)).range([0, h]).padding(0.26);
+        [0, 25, 50, 75, 100].forEach(t => {
+          g.append('line').attr('x1', x(t)).attr('x2', x(t)).attr('y1', 0).attr('y2', h).style('stroke', 'var(--line)').attr('stroke-dasharray', '2 5');
+          g.append('text').attr('x', x(t)).attr('y', h + 18).attr('text-anchor', 'middle').style('fill', 'var(--muted)').style('font', '600 11.5px var(--font)').text(t + '%');
+        });
+        rows.forEach((r, i) => {
+          const yy = y(i), bh = y.bandwidth();
+          g.append('text').attr('x', -10).attr('y', yy + bh / 2 + 5).attr('text-anchor', 'end').style('fill', r.color).style('font', '800 14px var(--font)').text(r.name);
+          let acc = 0;
+          r.v.forEach((v, j) => {
+            if (!v || off.has(st[j])) return;
+            const p = v / r.vt * 100, x0 = x(acc), ww = Math.max(1.5, x(acc + p) - x0), col = COL[st[j]] || MUTE;
+            acc += p;
+            g.append('rect').attr('x', x0).attr('y', yy).attr('width', ww).attr('height', bh).attr('fill', col)
+              .style('stroke', 'var(--card)').style('stroke-width', 1)
+              .on('mousemove', ev => C.tip.show(`<b>${grp === 'geo' ? 'Sub-region ' : ''}${r.name} · ${DS.find(d => d[0] === ds)[1]} · ${per}</b>`
+                + st.map((k, q) => C.row(COL[k] || MUTE, `${k}: <b>${C.fmt(r.v[q])}</b> (${(r.v[q] / r.tot * 100).toFixed(1)}%)`)).join(''), ev))
+              .on('mouseleave', C.tip.hide);
+            if (ww >= 44) g.append('text').attr('pointer-events', 'none').attr('x', x0 + ww / 2).attr('y', yy + bh / 2 + 4.5).attr('text-anchor', 'middle')
+              .style('fill', '#fff').style('font', '800 12px var(--font)').text(p.toFixed(p >= 99.95 ? 0 : 1) + '%');
+          });
+          g.append('text').attr('x', w + 10).attr('y', yy + bh / 2 + 5).style('fill', 'var(--ink)').style('font', '800 13px var(--font)').text(C.fmt(r.vt));
+        });
+      });
+    };
+    lgEl.onclick = e => { const b = e.target.closest('button'); if (!b) return; const k = b.dataset.s;
+      if (off.has(k)) off.delete(k); else if (off.size < RS.sets[ds].statuses.length - 1) off.add(k); draw(); };
+    dsEl.onclick = e => { const b = e.target.closest('button'); if (!b) return; ds = b.dataset.k; mon = 'all'; off = new Set();
+      dsEl.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); monChips(); draw(); };
+    monEl.onclick = e => { const b = e.target.closest('button'); if (!b) return; mon = b.dataset.m === 'all' ? 'all' : +b.dataset.m; monChips(); draw(); };
+    if (hasF && typeof grpToggle === 'function') grp = grpToggle(`#rx-${id}`, g => { grp = g; head(); draw(); }) || 'fops';
+    head(); monChips(); draw();
   }
 
   /* ============ 01 · complaint type: share per month (pie) + previous month vs latest month (bars) ============ */

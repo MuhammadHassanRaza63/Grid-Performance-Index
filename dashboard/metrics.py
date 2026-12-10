@@ -299,6 +299,7 @@ def compute(c, a, o26, o25, cuts_target, cuts_target_source):
             'cx': cx,
         },
         'fops': {'labels': labels, 'teams': [1, 2, 3, 4, 5, 6], 'kpis': fkp, 'team_total': team_total, 'matrix': matrix,
+                 'geo_matrix': [geo_comp[t] for t in range(1, 7)],
                  'team_mix': team_mix, 'team_mix_m': team_mix_m, 'cats': CAT_ORDER, 'monthly_total': comp, 'cities': cities, 'classes': classes,
                  'weekday_hour': wh.tolist(), 'weekdays': WEEKDAYS,
                  'weekday_hour_last': wh_last.tolist(), 'last_label': labels[-1], 'cities_last': cities_last},
