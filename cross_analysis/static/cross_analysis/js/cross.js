@@ -131,20 +131,18 @@
   /* ---------- KPI Impact Chain: LS -> Availability -> Complaints, Fiber cuts as external shock (chain.js) ---------- */
   pages.chain = function (C) {
     const view = document.getElementById('view');
-    if (!window.KpiChain) { const kp = document.getElementById('hero-kpis'); if (kp) kp.innerHTML = ''; view.innerHTML = '<div class="empty-note">KPI chain module did not load. Hard refresh the page.</div>'; return; }
+    if (!window.KpiChain) { view.innerHTML = '<div class="empty-note">KPI chain module did not load. Hard refresh the page.</div>'; return; }
     KpiChain.mount(C, D, view);
   };
 
   /* ---------- Cost to Revenue Profitability ---------- */
   pages.profit = function (C) {
-    const kp = document.getElementById('hero-kpis'); if (kp) kp.innerHTML = '';
     document.getElementById('view').innerHTML = window.ProfitTab ? ProfitTab.html(D)
       : '<div class="empty-note">Profitability module did not load. Hard refresh the page.</div>';
   };
 
   /* ---------- CTR Savings: cost to revenue saving activities, Aug-25 to 2026 (ctr.js) ---------- */
   pages.ctr = function (C) {
-    const kp = document.getElementById('hero-kpis'); if (kp) kp.innerHTML = '';
     const view = document.getElementById('view');
     if (!window.CtrTab || !window.ApexCharts) { view.innerHTML = '<div class="empty-note">CTR module did not load. Hard refresh the page.</div>'; return; }
     CtrTab.mount(C, view);
@@ -159,7 +157,6 @@
   };
 
   pages.cluster360 = function (C) {
-    const kp = document.getElementById('hero-kpis'); if (kp) kp.innerHTML = '';
     const view = document.getElementById('view');
     if (!window.LteMigration || !window.LTE_DATA) { view.innerHTML = '<div class="empty-note">LTE migration module did not load. Hard refresh the page.</div>'; return; }
     LteMigration.mount(view);
@@ -248,8 +245,6 @@
     const sumM = k => MON.map((_, i) => d3.sum(rows, g => g[k][i]));
     const cM = one ? one.c : sumM('c'), oM = one ? one.o : sumM('o');
     const both = rows.filter(g => g.c_total >= d3.median(rows, x => x.c_total) && g.o_total >= d3.median(rows, x => x.o_total));
-    /* 9 headline cards, all Oct-26 with a Jan–Oct line: 7 Grid KPIs + Customer Complaints + Fiber Cuts */
-    C.kpis(gridKpis());
     C.story([
       { c: CC, t: `<b>${both.length}</b> grids sit above the median on <b>both</b> complaints and fiber cuts` },
     ]);
@@ -275,7 +270,9 @@
       const C = initCharts({ theme: THEME, data: D });
       const need = ['chart', 'combo', 'bars', 'hbars', 'donut', 'scatter', 'kpis', 'story', 'withLegend', 'tip', 'row'].filter(n => !C[n]);
       if (need.length) throw new Error('Your app.js is older than this module needs; missing: ' + need.join(', ') + '. Replace dashboard/static/dashboard/js/app.js with the latest version.');
-      pages[k](C);
+      /* every tab shows the same 10 headline cards as Insights (MoM and YoY badges); a page's own kpis() call is ignored */
+      C.kpis(gridKpis());
+      pages[k](Object.assign({}, C, { kpis: () => {} }));
     } catch (err) {
       console.error(err);
       document.getElementById('view').innerHTML = '<div class="card c12" style="padding:24px"><h2>This page could not be drawn</h2><p class="empty-note">' + esc(err.message) + '</p></div>';

@@ -522,7 +522,7 @@
   /* ---------- mount ---------- */
   function mount(C, D, view) {
     const X = build(D);
-    if (!X) { const kp = document.getElementById('hero-kpis'); if (kp) kp.innerHTML = ''; view.innerHTML = '<div class="empty-note">KPI chain data is missing: needs grid_report/data/multiyear.json and the grid link data in cross.json.</div>'; return; }
+    if (!X) { view.innerHTML = '<div class="empty-note">KPI chain data is missing: needs grid_report/data/multiyear.json and the grid link data in cross.json.</div>'; return; }
     const S = Object.fromEntries(DEF.map(K => [K.k, stat(K, X.cen[K.k])]));
     const OPS = (D.ofc && D.ofc.ops && D.ofc.ops.subs) ? D.ofc.ops : null;
     const OUT = OPS && OPS.out_min_mon ? OPS.out_min_mon : null, OUTC = '#C026D3', SITES = OPS && OPS.out_mon, SITC = '#DB2777';
