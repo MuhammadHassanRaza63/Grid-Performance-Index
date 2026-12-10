@@ -103,7 +103,8 @@ function initCharts(P) {
     const area = d3.area().defined(d => d != null).x((d, i) => x(i)).y0(h).y1(d => y(d)).curve(d3.curveCatmullRom.alpha(0.5));
     const line = d3.line().defined(d => d != null).x((d, i) => x(i)).y(d => y(d)).curve(d3.curveCatmullRom.alpha(0.5));
     svg.append('path').attr('class', 'sp-area').attr('d', area(vals)).attr('fill', `url(#${id}g)`);
-    if (prev) svg.append('path').attr('d', line(prev)).attr('fill', 'none').attr('stroke', strokeColor).attr('stroke-opacity', 0.35).attr('stroke-dasharray', '3 3').attr('stroke-width', 1.4);
+    /* last year: dark dashed line, the same as the Grid KPI cards */
+    if (prev) svg.append('path').attr('d', line(prev)).attr('fill', 'none').style('stroke', 'var(--gc25, #334155)').attr('stroke-dasharray', '4 3').attr('stroke-width', 2);
     svg.append('path').attr('class', 'sp-line').attr('d', line(vals)).attr('pathLength', 1).attr('fill', 'none').attr('stroke', strokeColor)
       .attr('stroke-width', 2.4).attr('stroke-linecap', 'round').attr('filter', `url(#${id}f)`);
     const endI = vals.map((v, i) => (v != null ? i : -1)).filter(i => i >= 0).pop();
@@ -122,7 +123,7 @@ function initCharts(P) {
         dot.attr('cx', x(i)).attr('cy', y(vals[i])).style('opacity', 1);
         const d = i > 0 && vals[i - 1] != null ? vals[i] - vals[i - 1] : null;
         const dTxt = d == null ? '' : `<div class="row"><i style="background:${d >= 0 ? '#16A34A' : '#DC2626'}"></i>vs ${labels[i - 1]}: <b>${d >= 0 ? '+' : '−'}${ff(Math.abs(d))}</b></div>`;
-        const pTxt = prev && prev[i] != null ? `<div class="row"><i style="background:#94A3B8"></i>${o.prevName || 'Last year'}: <b>${ff(prev[i])}</b></div>` : '';
+        const pTxt = prev && prev[i] != null ? `<div class="row"><i style="background:var(--gc25, #334155)"></i>${o.prevName || 'Last year'}: <b>${ff(prev[i])}</b></div>` : '';
         tip.show(`<b>${labels[i]}</b><div class="row"><i style="background:${strokeColor}"></i>${o.name || 'Value'}: <b>${ff(vals[i])}${o.unit || ''}</b></div>${pTxt}${dTxt}`, ev);
       })
       .on('pointerleave', () => { guide.style('opacity', 0); dot.style('opacity', 0); tip.hide(); });

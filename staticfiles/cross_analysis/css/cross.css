@@ -263,3 +263,6 @@ html[data-theme="dark"] .kpi-ref.t-black { --accent: #94A3B8; box-shadow: inset 
 /* MoM / YoY rows of the card badge: same label width so both lines are the same size */
 .kpi-ref .k-dl > span { display: inline-flex; align-items: baseline; justify-content: flex-end; min-width: 6.4em; }
 .kpi-ref .k-dl > span > i { display: inline-block; min-width: 2.3em; text-align: left; }
+
+/* last-year dashed line on the KPI card sparklines (same colour as the Grid cards) */
+:root{--gc25:#334155}:root[data-theme="dark"]{--gc25:#CBD5E1}
