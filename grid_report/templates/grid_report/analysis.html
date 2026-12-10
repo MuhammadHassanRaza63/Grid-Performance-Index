@@ -173,7 +173,10 @@ input[type=range]{width:100%;accent-color:var(--accent);height:28px;cursor:point
 .tr-mix .tr-bar i{display:grid;place-items:center;font-style:normal;font-family:var(--mono);font-size:11px;font-weight:700;color:#fff;min-width:0;white-space:nowrap;overflow:hidden;transition:flex-basis .5s}
 .tr-mix .r.on{color:var(--fg)}
 .tr-lg{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px;color:var(--muted);margin-top:2px}
-.tr-lg span{display:inline-flex;align-items:center;gap:6px}.tr-lg i{width:10px;height:10px;border-radius:3px}
+.tr-lg span{display:inline-flex;align-items:center;gap:6px;cursor:pointer;user-select:none;padding:2px 6px;border-radius:999px;transition:opacity .15s,background .15s}
+.tr-lg span:hover{background:var(--surface2)}.tr-lg span.off,.tr-dlg>div.off{opacity:.38;text-decoration:line-through}
+.tr-cell{transition:opacity .15s}.tr-cell.lg-dim{opacity:.15}
+.tr-mix .tr-bar i[data-tt]{cursor:default}.tr-lg i{width:10px;height:10px;border-radius:3px}
 .tr-tbl td.num,.tr-tbl th.num{text-align:right}
 .tr-tbl th{white-space:normal;line-height:1.25;vertical-align:bottom;font-size:10.5px}.tr-tbl td{padding-left:8px;padding-right:8px}
 .tr-tbl tr.tot td{font-weight:800;border-top:2px solid var(--line);background:color-mix(in srgb,var(--accent) 7%,transparent)}
@@ -508,6 +511,26 @@ body{background-image:
   const isDark = () => { const t = document.documentElement.getAttribute('data-theme'); return t ? t==='dark' : matchMedia('(prefers-color-scheme: dark)').matches; };
   const reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
   const esc = s => String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  /* HTML legends: click an item to hide (bars) or dim (matrix cells) its parts; state kept across re-draws */
+  function hlg(lgId, hostId, mode){
+    const lg = $(lgId), host = $(hostId); if (!lg || !host) return;
+    const hid = (window.__hlg = window.__hlg || {})[lgId] = (window.__hlg[lgId] || {});
+    const apply = () => {
+      lg.querySelectorAll('[data-k]').forEach(it => it.classList.toggle('off', !!hid[it.dataset.k]));
+      host.querySelectorAll('[data-k]').forEach(el => { const off = !!hid[el.dataset.k];
+        if (mode === 'hide') el.style.display = off ? 'none' : ''; else el.classList.toggle('lg-dim', off); }); };
+    lg.onclick = ev => { const it = ev.target.closest('[data-k]'); if (!it) return; hid[it.dataset.k] = !hid[it.dataset.k]; apply(); };
+    apply();
+  }
+  if (!window.__ttOn) { window.__ttOn = 1;
+    const tt = document.createElement('div'); tt.className = 'nd-tip'; document.body.appendChild(tt);
+    document.addEventListener('mousemove', ev => { const el = ev.target.closest && ev.target.closest('[data-tt]');
+      if (!el) { tt.style.opacity = '0'; return; }
+      tt.innerHTML = el.dataset.tt; tt.style.opacity = '1';
+      const w = tt.offsetWidth, h = tt.offsetHeight; let x = ev.clientX + 14, y = ev.clientY + 14;
+      if (x + w > innerWidth - 8) x = ev.clientX - w - 14; if (y + h > innerHeight - 8) y = ev.clientY - h - 14;
+      tt.style.left = x + 'px'; tt.style.top = y + 'px'; }); }
+
   const sum = (a,f) => a.reduce((x,y)=>x+f(y),0);
   const mean = a => a.length ? a.reduce((x,y)=>x+y,0)/a.length : NaN;
   const median = a => { const s=[...a].sort((x,y)=>x-y), n=s.length; return n ? (n%2 ? s[(n-1)/2] : (s[n/2-1]+s[n/2])/2) : NaN; };
@@ -694,11 +717,13 @@ body{background-image:
         tooltip:{shared:true, y:{formatter:v=>v==null?'–':(+v).toFixed(1)}}}, 'auto'); });
 
     const mixCols = {dd:css('--crit'), uu:css('--s3'), ff:css('--faint'), dv:css('--line')};
-    $('trMixLg').innerHTML = [['dd','Both ↓'],['uu','Both ↑'],['ff','Both flat'],['dv','Divergent']].map(([k,l]) => '<span><i style="background:'+mixCols[k]+'"></i>'+l+'</span>').join('');
+    const mixL = {dd:'Both ↓', uu:'Both ↑', ff:'Both flat', dv:'Divergent'};
+    $('trMixLg').innerHTML = [['dd','Both ↓'],['uu','Both ↑'],['ff','Both flat'],['dv','Divergent']].map(([k,l]) => '<span data-k="'+k+'"><i style="background:'+mixCols[k]+'"></i>'+l+'</span>').join('');
     $('trMix').innerHTML = subs.map(sb => { const X = TR.scopes[sb].cls, n = TR.scopes[sb].n;
       const parts = [['dd',X.dd.n],['uu',X.uu.n],['ff',X.ff.n],['dv',n-X.dd.n-X.uu.n-X.ff.n]];
       return '<div class="r'+(sb===key?' on':'')+'"><span>'+esc(sb)+'</span><div class="tr-bar">'+parts.map(([k,v]) => { const p = trP(v,n);
-        return '<i style="flex-basis:'+p.toFixed(2)+'%;background:'+mixCols[k]+(k==='dv'?';color:var(--fg)':'')+'" title="'+trN(v)+' sites">'+(p>=7?Math.round(p)+'%':'')+'</i>'; }).join('')+'</div></div>'; }).join('');
+        return '<i data-k="'+k+'" data-tt="<b>'+esc(sb)+'</b> · '+mixL[k]+'<br>'+trN(v)+' of '+trN(n)+' sites ('+p.toFixed(1)+'%)" style="flex-basis:'+p.toFixed(2)+'%;background:'+mixCols[k]+(k==='dv'?';color:var(--fg)':'')+'">'+(p>=7?Math.round(p)+'%':'')+'</i>'; }).join('')+'</div></div>'; }).join('');
+    hlg('trMixLg', 'trMix', 'hide');
 
     const rowA = (name, X, cls) => { const net = X.dd.dr+X.uu.dr+X.ff.dr, netD = X.dd.dd+X.uu.dd+X.ff.dd;
       return '<tr class="'+cls+'"><td><b>'+esc(name)+'</b></td><td class="num mono tr-dn">'+trN(X.dd.n)+'</td><td class="num mono tr-dn">'+trM(X.dd.dr)+'</td>'
@@ -712,16 +737,22 @@ body{background-image:
     $('trH2').innerHTML = 'Traffic fell at <b>' + trN(D.n) + ' sites</b>' + esc(scopeTxt) + ', yet revenue held or improved at ' + Math.round(trP(held, D.n)) + '% of them';
     $('trS2').textContent = 'Divergence between traffic and revenue · ' + TR.period + ' · same ±' + TR.band_data + ' GB/day and ±Rs ' + (TR.band_rev/1000) + 'K/month bands';
     const tone = {du:'--s4', df:'--s4', dd:'--crit', fu:'--s1', ff:'--faint', fd:'--s5', uu:'--s3', uf:'--s1', ud:'--s5'};
-    const cell = k => '<div class="tr-cell'+(k==='du'?' hl':'')+'" style="--k:var('+tone[k]+')"><b>'+trN(C[k].n)+'</b><span class="'+trTone(C[k].dr)+'">'+trM(C[k].dr)+'</span></div>';
+    const cell = k => '<div class="tr-cell'+(k==='du'?' hl':'')+'" data-k="'+tone[k]+'" style="--k:var('+tone[k]+')"><b>'+trN(C[k].n)+'</b><span class="'+trTone(C[k].dr)+'">'+trM(C[k].dr)+'</span></div>';
     $('trMx').innerHTML = '<span></span><div class="ch">Traffic ↓</div><div class="ch">Traffic →</div><div class="ch">Traffic ↑</div>'
       + [['u','Rev ↑'],['f','Rev →'],['d','Rev ↓']].map(([r,l]) => '<div class="rh">'+l+'</div>' + ['d','f','u'].map(t => cell(t+r)).join('')).join('');
-    $('trMxLg').innerHTML = [['--s4','Traffic ↓, rev held / up'],['--s5','Rev ↓, traffic not ↓'],['--s1','One up, other flat']].map(([c,l]) => '<span><i style="background:var('+c+')"></i>'+l+'</span>').join('');
+    $('trMxLg').innerHTML = [['--s4','Traffic ↓, rev held / up'],['--s5','Rev ↓, traffic not ↓'],['--s1','One up, other flat']].map(([c,l]) => '<span data-k="'+c+'"><i style="background:var('+c+')"></i>'+l+'</span>').join('');
+    hlg('trMxLg', 'trMx', 'dim');
 
     $('trDonutH').textContent = 'Revenue at the ' + trN(D.n) + ' traffic-drop sites';
     const dn = [['du','Revenue ↑','--s3'],['df','Revenue flat','--s4'],['dd','Revenue ↓','--crit']];
-    nd('trDonut', {labels:dn.map(x=>x[1]), values:dn.map(x=>C[x[0]].n), colors:dn.map(x=>css(x[2])), h:230, inside:'pct', total:trN(D.n), centerLabel:'sites', legend:false,
-      tip:i=>'<b>'+dn[i][1]+'</b> · '+trN(C[dn[i][0]].n)+' sites'});
-    $('trDonutLg').innerHTML = dn.map(([k,l,c]) => '<div><i style="background:var('+c+')"></i><b>'+l+'</b><em>'+trN(C[k].n)+' · '+trM(C[k].dr)+'/mo</em></div>').join('');
+    const dHid = (window.__hlg = window.__hlg || {}).trDonutLg = (window.__hlg.trDonutLg || {});
+    const drawDn = () => { const v = dn.filter(x => !dHid[x[0]]);
+      if (!v.length) { $('trDonut').innerHTML = '<div class="empty">Everything is hidden. Click a legend item to show it again.</div>'; return; }
+      nd('trDonut', {labels:v.map(x=>x[1]), values:v.map(x=>C[x[0]].n), colors:v.map(x=>css(x[2])), h:230, inside:'pct', total:trN(D.n), centerLabel:'sites', legend:false,
+        tip:i=>'<b>'+v[i][1]+'</b> · '+trN(C[v[i][0]].n)+' sites ('+trP(C[v[i][0]].n, D.n).toFixed(1)+'%)<br>Δ Rev '+trM(C[v[i][0]].dr)+'/mo'}); };
+    $('trDonutLg').innerHTML = dn.map(([k,l,c]) => '<div data-k="'+k+'" class="'+(dHid[k]?'off':'')+'" style="cursor:pointer"><i style="background:var('+c+')"></i><b>'+l+'</b><em>'+trN(C[k].n)+' · '+trM(C[k].dr)+'/mo</em></div>').join('');
+    $('trDonutLg').onclick = ev => { const it = ev.target.closest('[data-k]'); if (!it) return; dHid[it.dataset.k] = !dHid[it.dataset.k]; it.classList.toggle('off', !!dHid[it.dataset.k]); drawDn(); };
+    drawDn();
 
     const tser = [{name:'Traffic (all drop sites)', data:D.tidx},{name:'Rev · rev ↑ group', data:C.du.ridx},{name:'Rev · rev flat group', data:C.df.ridx},{name:'Rev · rev ↓ group', data:C.dd.ridx}];
     const tv = tser.flatMap(x=>x.data).filter(v=>v!=null);
@@ -822,11 +853,12 @@ body{background-image:
         return '<div class="tt"><b>'+esc(d.id)+'</b> · '+esc(d.c)+' · '+esc(d.s)+'<br><span>Δ availability</span> '+sg(d.ax,2)+'%<br><span>Δ traffic</span> '+sg(d.ay,1)+'% of Q1</div>'; }}}, 'auto');
 
     const cols = {fell:css('--crit'), held:css('--s4')};
-    $('bdSubLg').innerHTML = '<span><i style="background:'+cols.fell+'"></i>Availability fell</span><span><i style="background:'+cols.held+'"></i>Availability held</span>';
+    $('bdSubLg').innerHTML = '<span data-k="fell"><i style="background:'+cols.fell+'"></i>Availability fell</span><span data-k="held"><i style="background:'+cols.held+'"></i>Availability held</span>';
     $('bdSub').innerHTML = subs.map(sb => { const X = TR.scopes[sb].bd, m = X.fell.n + X.held.n;
       return '<div class="r'+(sb===key?' on':'')+'"><span>'+esc(sb)+'</span><div class="tr-bar">'
-        + [['fell',X.fell.n],['held',X.held.n]].map(([k,v]) => { const p = trP(v,m); return '<i style="flex-basis:'+p.toFixed(2)+'%;background:'+cols[k]+'" title="'+trN(v)+' sites">'+(p>=8?Math.round(p)+'% · '+trN(v):'')+'</i>'; }).join('')
+        + [['fell',X.fell.n],['held',X.held.n]].map(([k,v]) => { const p = trP(v,m); return '<i data-k="'+k+'" data-tt="<b>'+esc(sb)+'</b> · Availability '+k+'<br>'+trN(v)+' of '+trN(m)+' both-down sites ('+p.toFixed(1)+'%)" style="flex-basis:'+p.toFixed(2)+'%;background:'+cols[k]+'">'+(p>=8?Math.round(p)+'% · '+trN(v):'')+'</i>'; }).join('')
         + '</div></div>'; }).join('');
+    hlg('bdSubLg', 'bdSub', 'hide');
 
     const C = B.cities.slice(0, 8), spikes = B.fell.spikes + B.held.spikes;
     $('bdCity').querySelector('thead').innerHTML = '<tr><th class="num">#</th><th>City · sub-region</th><th class="num">Sites</th><th>Availability fell</th><th class="num">Traffic lost GB/d</th><th class="num">Δ Rev/mo</th></tr>';
@@ -953,6 +985,7 @@ body{background-image:
   function dtxt(m, dv){ if (dv === null || dv === undefined) return '–'; const t = dv.toFixed(MET[m].dif ? 2 : 1); return (/^-0\.0+$/.test(t) ? t.slice(1) : (dv >= 0 ? '+' : '') + t) + '%'; }
   function tone(m, dv){ if (dv === null || dv === undefined || Math.abs(dv) < (MET[m].dif ? 0.005 : 0.05)) return ''; return dv * MET[m].good > 0 ? 'up' : 'dn'; }
   function dspan(m, dv){ return '<span class="mono ' + tone(m, dv) + '" style="font-weight:800">' + dtxt(m, dv) + '</span>'; }
+  const BW = () => [{ key:'up', label:'Better', color:GOOD() }, { key:'dn', label:'Worse', color:BAD() }, { key:'', label:'No change', color:'#8795AF' }];
   const tcol = (m, dv) => tone(m, dv) === 'up' ? GOOD() : tone(m, dv) === 'dn' ? BAD() : '#8795AF';
   const names = ks => ks.map(k => MET[k].s).join(', ');
   const li = (c, html) => '<li style="--c:' + c + '"><span>' + html + '</span></li>';
@@ -991,6 +1024,17 @@ body{background-image:
       dataLabels: { enabled:false },
       legend: { position:'top', horizontalAlign:'left', fontSize:'12px', markers:{ radius:3 } }
     };
+    let lgo = null;
+    if (opts.lgPts) { lgo = opts.lgPts; opts = Object.assign({}, opts); delete opts.lgPts; const orig = Object.assign({}, opts);
+      const H = (window.__rxHid = window.__rxHid || {}), hid = H[id] = H[id] || {};
+      const items = lgo.items.filter(it => lgo.keys.some(k => k === it.key));
+      let bar = document.getElementById('lg-' + id);
+      if (!bar) { bar = document.createElement('div'); bar.id = 'lg-' + id; bar.className = 'lgbar'; host.parentNode.insertBefore(bar, host); }
+      bar.innerHTML = items.map(it => '<button type="button" class="lgi" data-lk="' + it.key + '" aria-pressed="' + !hid[it.key] + '"><i class="sw sq" style="background:' + it.color + '"></i>' + esc(it.label) + '</button>').join('');
+      bar.onclick = ev => { const b = ev.target.closest('.lgi'); if (!b) return; hid[b.dataset.lk] = !hid[b.dataset.lk]; renderApex(id, Object.assign({}, orig, { lgPts: lgo })); };
+      opts.series = opts.series.map(se => Object.assign({}, se, { data: se.data.map((v, i) => (hid[lgo.keys[i]] ? null : v)) }));
+      if (opts.dataLabels && opts.dataLabels.formatter) { const f = opts.dataLabels.formatter; opts.dataLabels = Object.assign({}, opts.dataLabels, { formatter: (v, o) => (v == null ? '' : f(v, o)) }); }
+    }
     const merged = Object.assign({}, base, opts);
     merged.chart = Object.assign({}, base.chart, opts.chart || {});
     const ch = new ApexCharts(host, merged);
@@ -1079,7 +1123,7 @@ body{background-image:
       series:[{ name:'Jan–Oct 26 vs 25', data:rows.map(r => r.d === null ? null : +r.d.toFixed(2)) }],
       plotOptions:{ bar:{ horizontal:true, distributed:true, borderRadius:4, barHeight:'58%' } },
       colors: rows.map(r => tcol(r.m, r.d)),
-      legend:{ show:false },
+      legend:{ show:false }, lgPts:{ items:BW(), keys:rows.map(r => tone(r.m, r.d)) },
       dataLabels:{ enabled:true, formatter:(v, o) => dtxt(rows[o.dataPointIndex].m, v), style:{ fontSize:'11.5px', fontWeight:700 }, offsetX:4 },
       xaxis:{ categories:rows.map(r => MET[r.m].s), labels:{ formatter: v => (+v).toFixed(0) + '%' } },
       tooltip:{ custom: ({ dataPointIndex }) => { const r = rows[dataPointIndex], k = sc.kpi[r.m];
@@ -1106,7 +1150,7 @@ body{background-image:
       series:[{ name:'2026 vs 2025', data:d.map(v => v === null ? null : +v.toFixed(2)) }],
       plotOptions:{ bar:{ distributed:true, borderRadius:4, columnWidth:'58%' } },
       colors: d.map(v => tcol(m, v)),
-      legend:{ show:false },
+      legend:{ show:false }, lgPts:{ items:BW(), keys:d.map(v => tone(m, v)) },
       dataLabels:{ enabled:false },
       xaxis:{ categories:MON.slice(0, 10), axisBorder:{ show:false }, labels:{ style:{ colors:MON.slice(0, 10).map(x => x === 'Oct' ? OCTC() : ['Jul','Aug','Sep'].includes(x) ? Q3C() : (dark() ? '#93A3C2' : '#4E5F7D')) } } },
       yaxis:{ labels:{ formatter: v => (+v).toFixed(MET[m].dif ? 1 : 0) + '%' } },
@@ -1252,7 +1296,7 @@ body{background-image:
       series:[{ name:'Contribution', data:rows.map(r => +r.v.toFixed(m === 'avl' ? 4 : 2)) }],
       plotOptions:{ bar:{ horizontal:true, distributed:true, borderRadius:3, barHeight:'62%' } },
       colors: rows.map(r => r.v * cfg.good >= 0 ? GOOD() : BAD()),
-      legend:{ show:false },
+      legend:{ show:false }, lgPts:{ items:[{ key:'up', label:'Helped', color:GOOD() }, { key:'dn', label:'Held back', color:BAD() }], keys:rows.map(r => r.v * cfg.good >= 0 ? 'up' : 'dn') },
       dataLabels:{ enabled:true, formatter: v => (v >= 0 ? '+' : '') + nfmt(v, dec), style:{ fontSize:'11px', fontWeight:700 } },
       xaxis:{ categories:rows.map(r => r.n), labels:{ formatter: v => nfmt(v, m === 'avl' ? 2 : cfg.d) } },
       tooltip:{ y:{ formatter: v => (v >= 0 ? '+' : '') + nfmt(v, dec) + ' ' + cfg.u } }
