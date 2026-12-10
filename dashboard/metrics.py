@@ -299,7 +299,7 @@ def compute(c, a, o26, o25, cuts_target, cuts_target_source):
                  'team_mix': team_mix, 'cats': CAT_ORDER, 'monthly_total': comp, 'cities': cities, 'classes': classes,
                  'weekday_hour': wh.tolist(), 'weekdays': WEEKDAYS,
                  'weekday_hour_last': wh_last.tolist(), 'last_label': labels[-1], 'cities_last': cities_last},
-        'scorecard': scorecard(c, a, comp_site, N, labels, comp, cuts, fops_b, f26, cuts_target, f25, ok_m, ok_s),
+        'scorecard': scorecard(c, a, comp_site, N, labels, comp, cuts, fops_b, f26, cuts_target, f25, ok_m, ok_s, c_all=c_all),
         'drivers': {'labels': labels, 'fops': fops_b, 'geo': geo_b, 'net': net, 'attr': attr, 'avail_buckets': ab, 'ls_buckets': lb, 'ls_story': ls_story,
                     'grid': {'rows': A_LABELS, 'cols': L_LABELS, 'cells': cells}, 'fiber_site': fiber_site,
                     'kpis': {'avail_avg': round(float(np.nanmean(a[[AV[i] for i in ok_m]].values)), 2),
@@ -323,7 +323,7 @@ def _pct(a, b):
     return None if not b else round(100 * (a - b) / b, 1)
 
 
-def scorecard(c, a, comp_site, N, labels, comp, cuts, fops_b, f26, cuts_target, f25, ok_m=None, ok_s=None):
+def scorecard(c, a, comp_site, N, labels, comp, cuts, fops_b, f26, cuts_target, f25, ok_m=None, ok_s=None, c_all=None):
     ok_m = list(range(N)) if ok_m is None else ok_m
     ok_s = ok_m if ok_s is None else ok_s
     AV = [f'av{i}' for i in range(N)]
@@ -422,6 +422,35 @@ def scorecard(c, a, comp_site, N, labels, comp, cuts, fops_b, f26, cuts_target, 
         'links': [{'link': k, **mt(q26[q26['net'] == k]), **mt_py(q25[q25['net'] == k])} for k in ['FTTS', 'Metro', 'LH']],
     }
 
-    return {'head': head, 'rows': rows, 'total': total,
+    # --- complaints (and OFC cuts) past the availability months: the next month (Nov) on its own, per FOPs team, and city movers Oct -> Nov
+    nxt = None
+    if c_all is not None and int(c_all['m'].max()) == N + 1:
+        M = N + 1
+        cm = lambda d, m: int((d['m'] == m).sum())
+        cty_a = c_all['city'].replace(CITY_ALIASES)
+        a_, b_ = cty_a[c_all['m'] == N].value_counts(), cty_a[c_all['m'] == M].value_counts()
+        mv2 = pd.DataFrame({'prev': a_, 'now': b_}).fillna(0).astype(int)
+        mv2['diff'] = mv2['now'] - mv2['prev']
+        mv2 = mv2.rename_axis('city').reset_index()
+        if not len(b_):
+            mv2 = mv2.iloc[0:0]
+        tot_m = cm(c_all, M)
+        nxt = {'label': ALL_LABELS[M - 1],
+               'rows': [{'team': t['team'], 'complaints': cm(c_all[c_all['fops'] == t['team']], M),
+                         'mom': _pct(cm(c_all[c_all['fops'] == t['team']], M), cm(c_all[c_all['fops'] == t['team']], N)),
+                         'ytd': int((c_all['fops'] == t['team']).sum()),
+                         'share': round(100 * int((c_all['fops'] == t['team']).sum()) / max(1, len(c_all)), 1),
+                         'cuts': int(((f26['m'] == M) & (f26['team'] == t['team'])).sum()),
+                         'cuts_py': int(((f25['m'] == M) & (f25['team'] == t['team'])).sum())} for t in fops_b['teams']],
+               'total': {'complaints': tot_m, 'mom': _pct(tot_m, cm(c_all, N)), 'ytd': int(len(c_all)),
+                         'vs_h1': _pct(tot_m, h1_avg) if h1_avg else None,
+                         'cuts': int((f26['m'] == M).sum()), 'cuts_py': int((f25['m'] == M).sum()),
+                         'cuts_ytd': int((f26['m'] <= M).sum()), 'cuts_ytd_py': int((f25['m'] <= M).sum())},
+               'movers': {'prev': labels[L], 'now': ALL_LABELS[M - 1],
+                          'up': fmt_mv(mv2[mv2['diff'] > 0].sort_values(['diff', 'city'], ascending=[False, True]).head(5)),
+                          'down': fmt_mv(mv2[mv2['diff'] < 0].sort_values(['diff', 'city'], ascending=[True, True]).head(5)),
+                          'aliases': CITY_ALIASES, 'unavailable': not len(b_)}}
+
+    return {'head': head, 'rows': rows, 'total': total, 'next': nxt,
             'movers': {'prev': labels[P], 'now': labels[L], 'up': fmt_mv(up), 'down': fmt_mv(down), 'aliases': CITY_ALIASES, 'unavailable': bool(no_city)},
             'sites': sites, 'fiber': fiber, 'labels': labels}
