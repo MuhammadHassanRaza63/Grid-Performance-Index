@@ -188,7 +188,7 @@
     const NOW = GM[GM.length - 1] || 'Oct';
     /* line under the Oct number: Jan–Oct 2026 monthly average */
     const ytdOf = a => { const v = (a || []).slice(0, GM.length).map(n).filter(x => x != null); return v.length ? v.reduce((x, y) => x + y, 0) / v.length : null; };
-    const GRIDK = ['avl', 'ls', 'fuel', 'units', 'rev', 'data', 'voice'];
+    const GRIDK = ['avl', 'ls', 'fuel', 'units', 'rev', 'data', 'voice', 'cp', 'cuts'];   /* every card: MoM + YoY */
     const badge = (key, ser, lowerBetter, yoy) => {
       const o0 = yoy || dl[key] || {};
       const o = { oct25: o0.py !== undefined ? o0.py : o0.oct25, oct26: o0.now !== undefined ? o0.now : o0.oct26 };   /* Grid report: py / now (same month last year / this year) */
