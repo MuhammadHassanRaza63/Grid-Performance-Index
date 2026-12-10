@@ -557,10 +557,10 @@
         ${DEF.map(K => `<article class="card c6" style="--c:${K.color}"><div class="head"><div><h2>${K.k === 'fc' ? 'OFC · fiber cuts' : K.n} by sub-region · ${span(X.cen[K.k].s26)} 2026</h2></div></div><div class="chart" id="kc-sub-${K.k}"></div></article>`).join('')}
       </section>
       ${OPS ? ofcHtml(OPS) : ''}
-      ${sec('link', 'Jan–Oct 2026')}
+      ${sec('link', span(X.cen.avl.s26) + ' 2026')}
       <section class="grid">
-        <article class="card c4"><div class="head"><div><h2>Load shedding → Availability · Jan–Oct 2026</h2></div></div><div class="chart" id="kc-l1"></div><div class="legend static"><span><i style="background:${BY.ls.color}"></i>Load shedding (hrs)</span><span><i style="background:${BY.avl.color}"></i>Cell availability %</span></div></article>
-        <article class="card c4"><div class="head"><div><h2>Availability → Complaints (CRR) · Jan–Oct 2026</h2></div>${HOT ? `<span class="badge kc-outb" title="Sites with ${HOT.min}+ CRR complaints in the month">Avg/month · ${Math.round(d3.mean(HOT.sites))} sites ${HOT.min}+ · ${Math.round(d3.mean(HOT.cmp))} CRR complaints</span>` : ''}</div><div class="chart" id="kc-l2"></div><div class="legend static"><span><i style="background:${BY.cp.color}"></i>Complaints (CRR)</span><span><i style="background:${BY.avl.color}"></i>Cell availability %</span></div></article>
+        <article class="card c4"><div class="head"><div><h2>Load shedding → Availability · ${span(X.cen.avl.s26)} 2026</h2></div></div><div class="chart" id="kc-l1"></div><div class="legend static"><span><i style="background:${BY.ls.color}"></i>Load shedding (hrs)</span><span><i style="background:${BY.avl.color}"></i>Cell availability %</span></div></article>
+        <article class="card c4"><div class="head"><div><h2>Availability → Complaints (CRR) · ${span(X.cen.cp.s26)} 2026</h2></div>${HOT ? `<span class="badge kc-outb" title="Sites with ${HOT.min}+ CRR complaints in the month">Avg/month · ${Math.round(d3.mean(HOT.sites))} sites ${HOT.min}+ · ${Math.round(d3.mean(HOT.cmp))} CRR complaints</span>` : ''}</div><div class="chart" id="kc-l2"></div><div class="legend static"><span><i style="background:${BY.cp.color}"></i>Complaints (CRR)</span><span><i style="background:${BY.avl.color}"></i>Cell availability %</span></div></article>
         <article class="card c4"><div class="head"><div><h2>Fiber cuts → Complaints (CRR) · ${span(X.cen.fc.s26)} 2026</h2></div>${OUT ? `<span class="badge kc-outb">Avg/month · ${Math.round(avgM / 1000)}k min${SITES ? ` · ${d3.format(',')(avgS)} sites` : ''}</span>` : ''}</div><div class="chart" id="kc-l3"></div><div class="legend static"><span><i style="background:${BY.fc.color}"></i>Fiber cuts</span><span><i style="background:${BY.cp.color}"></i>Complaints (CRR)</span></div></article>
       </section>
       ${sec('rank', 'grids per KPI', `<div class="xtool kc-stool" id="kc-rmode">${RANK_MODES.map(m => `<button type="button" class="vchip${st.rank === m[0] ? ' on' : ''}" data-kcrank="${m[0]}">${m[1]}</button>`).join('')}</div>`)}
@@ -588,14 +588,15 @@
     if (X.subs.length) { document.getElementById('kc-subtbl').innerHTML = subTable(X, D); drawSubs(C, X); }
     if (OPS) drawOfc(C, X, OPS);
     const c = X.cen;
-    const M10 = MON.slice(0, 10), M3 = MON.slice(0, Math.max(10, lastI(c.fc.s26) + 1));
-    dual(C, '#kc-l1', { labels: M10, bars: c.ls.s26.slice(0, 10), line: c.avl.s26.slice(0, 10), barsAuto: true, barColor: BY.ls.color, lineColor: BY.avl.color, barName: 'Load shedding', lineName: 'Availability',
+    const NL = Math.max(10, Math.min(lastI(c.ls.s26), lastI(c.avl.s26)) + 1), NC = Math.max(10, Math.min(lastI(c.cp.s26), lastI(c.avl.s26)) + 1);
+    const M10 = MON.slice(0, NL), MC = MON.slice(0, NC), M3 = MON.slice(0, Math.max(10, lastI(c.fc.s26) + 1));
+    dual(C, '#kc-l1', { labels: M10, bars: c.ls.s26.slice(0, NL), line: c.avl.s26.slice(0, NL), barsAuto: true, barColor: BY.ls.color, lineColor: BY.avl.color, barName: 'Load shedding', lineName: 'Availability',
       barK: BY.ls, lineK: BY.avl, barFmt: v => fu(BY.ls, v), barLbl: v => v.toFixed(2), lineFmt: v => fu(BY.avl, v), barTick: v => v.toFixed(1), lineTick: v => v.toFixed(1) });
-    dual(C, '#kc-l2', { labels: M10, bars: c.cp.s26.slice(0, 10), line: c.avl.s26.slice(0, 10), barColor: BY.cp.color, lineColor: BY.avl.color, barName: 'Complaints (CRR)', lineName: 'Availability',
+    dual(C, '#kc-l2', { labels: MC, bars: c.cp.s26.slice(0, NC), line: c.avl.s26.slice(0, NC), barColor: BY.cp.color, lineColor: BY.avl.color, barName: 'Complaints (CRR)', lineName: 'Availability',
       barK: BY.cp, lineK: BY.avl, barFmt: v => fv(BY.cp, v), lineFmt: v => fu(BY.avl, v), lineTick: v => v.toFixed(1),
       extra: HOT ? [
-        { vals: HOT.sites, name: `Sites with ${HOT.min}+ CRR complaints`, short: `Sites ${HOT.min}+`, color: HS, fmt: v => d3.format(',')(v || 0) },
-        { vals: HOT.cmp, name: 'Their CRR complaints', short: 'CRR', color: HC, fmt: v => d3.format(',')(v || 0),
+        { vals: HOT.sites.slice(0, NC), name: `Sites with ${HOT.min}+ CRR complaints`, short: `Sites ${HOT.min}+`, color: HS, fmt: v => d3.format(',')(v || 0) },
+        { vals: HOT.cmp.slice(0, NC), name: 'Their CRR complaints', short: 'CRR', color: HC, fmt: v => d3.format(',')(v || 0),
           tip: i => ` ${d3.format(',')(HOT.cmp[i])} <span class="kc-mut">· ${c.cp.s26[i] ? (HOT.cmp[i] / c.cp.s26[i] * 100).toFixed(1) : '–'}% of all</span>` }] : null });
     dual(C, '#kc-l3', { labels: M3, bars: c.fc.s26.slice(0, M3.length), line: c.cp.s26.slice(0, M3.length), barColor: BY.fc.color, lineColor: BY.cp.color, barName: 'Fiber cuts', lineName: 'Complaints (CRR)',
       barK: BY.fc, lineK: BY.cp, barFmt: v => fv(BY.fc, v), lineFmt: v => fv(BY.cp, v),

@@ -128,7 +128,7 @@ def repeat_by_sub(df, key, sub):
 
 
 HOT_N = 5
-MON = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct"]
+MON = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov"]
 
 
 def hot_sites(c, av, n=HOT_N):
