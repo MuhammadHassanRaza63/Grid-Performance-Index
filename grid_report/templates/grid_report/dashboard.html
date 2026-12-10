@@ -450,7 +450,7 @@ html{scroll-behavior:smooth}
         .cmap-leg .cmap-note{font-size:11px;color:var(--faint)}
         .cmap-wrap.h-bub .cm-bub,.cmap-wrap.h-rep .cm-rep,.cmap-wrap.h-pts .cm-pts,.cmap-wrap.h-lab .cm-lab{display:none}
         .cmap-list{display:flex;flex-direction:column;gap:7px}
-        .cmap-row{display:grid;grid-template-columns:118px minmax(0,1fr) 92px;gap:8px;align-items:center;font-size:12.5px;cursor:default}
+        .cmap-row{cursor:default;display:grid;grid-template-columns:118px minmax(0,1fr) 92px;gap:8px;align-items:center;font-size:12.5px;cursor:default}
         .cmap-row .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
         .cmap-row .bar{height:9px;border-radius:5px;background:var(--line);position:relative;overflow:hidden}
         .cmap-row .bar i{position:absolute;left:0;top:0;bottom:0;border-radius:5px;background:var(--accent)}
@@ -655,7 +655,7 @@ html{scroll-behavior:smooth}
 {{ y25_data|json_script:"y25-data" }}
 {{ cmap_data|json_script:"cmap-data" }}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/apexcharts/3.45.1/apexcharts.min.js"></script>
-<script src="{% static 'grid_report/js/grid_cards.js' %}?v=9"></script>
+<script src="{% static 'grid_report/js/grid_cards.js' %}?v=11"></script>
 <script src="{% static 'dashboard/js/d3.min.js' %}"></script>
 <script src="{% static 'site/js/donut.js' %}?v=2"></script>
 <script>window.ApexCharts||document.write('<script src="https://cdn.jsdelivr.net/npm/apexcharts@3.45.1/dist/apexcharts.min.js"><\/script>');</script>
@@ -964,6 +964,27 @@ html{scroll-behavior:smooth}
     document.getElementById('cmapFcList').innerHTML = fcTop.map(a =>
       '<div class="cmap-row fc"><span class="nm" title="' + a.d + '">' + a.d + '</span><span class="bar"><u style="width:' + (100 * a.fr / fcMax).toFixed(1) + '%">' + (a.fr ? fmt(a.fr) : '') + '</u><i style="left:' + (100 * a.fr / fcMax).toFixed(1) + '%;width:' + (100 * (a.fc - a.fr) / fcMax).toFixed(1) + '%">' + seg(a.fc - a.fr, 100 * (a.fc - a.fr) / fcMax) + '</i></span><span class="v"><b>' + fmt(a.fc) + '</b></span></div>').join('') +
       '<div class="cmap-leg" style="margin-top:2px"><span><i style="width:10px;height:10px;border-radius:2px;background:var(--warn)"></i>Other cuts</span><span><i style="width:10px;height:10px;border-radius:2px;background:var(--crit)"></i>Repeat cuts (same section cut 2+ times)</span><span>number on the right = total</span></div>';
+    /* tooltips on the two district lists */
+    let ltip = document.querySelector('.nd-tip.cm-ltip');
+    if (!ltip) { ltip = document.createElement('div'); ltip.className = 'nd-tip cm-ltip'; document.body.appendChild(ltip); }
+    const lshow = (html, ev) => { ltip.innerHTML = html; ltip.style.opacity = '1';
+      const w = ltip.offsetWidth, h = ltip.offsetHeight; let x = ev.clientX + 14, y = ev.clientY + 14;
+      if (x + w > innerWidth - 8) x = ev.clientX - w - 14; if (y + h > innerHeight - 8) y = ev.clientY - h - 14;
+      ltip.style.left = x + 'px'; ltip.style.top = y + 'px'; };
+    const lhide = () => { ltip.style.opacity = '0'; };
+    const sw = c => '<i style="display:inline-block;width:9px;height:9px;border-radius:2px;background:' + c + ';margin-right:6px"></i>';
+    const pct = (v, t) => t ? ' (' + (100 * v / t).toFixed(0) + '%)' : '';
+    const hook = (id, list, html) => document.querySelectorAll('#' + id + ' .cmap-row').forEach((row, i) => { const a = list[i]; if (!a) return;
+      row.querySelector('.nm').removeAttribute('title');
+      row.onmousemove = ev => lshow(html(a, i), ev); row.onmouseleave = lhide; });
+    hook('cmapList', top, (a, i) => '<b>#' + (i + 1) + ' ' + a.d + '</b><br>Oct complaints: <b>' + fmt(a.oct) + '</b>'
+      + '<br>' + sw('var(--crit)') + 'At repeat sites (&gt;5x): <b>' + fmt(a.repc) + '</b>' + pct(a.repc, a.oct) + ' · ' + fmt(a.rep) + ' sites'
+      + '<br>' + sw('var(--accent)') + 'Other complaints: <b>' + fmt(a.oct - a.repc) + '</b>' + pct(a.oct - a.repc, a.oct)
+      + '<br>Sites with complaints: ' + fmt(a.has) + ' of ' + fmt(a.sites));
+    hook('cmapFcList', fcTop, (a, i) => '<b>#' + (i + 1) + ' ' + a.d + '</b><br>Oct fiber cuts: <b>' + fmt(a.fc) + '</b>'
+      + '<br>' + sw('var(--crit)') + 'Repeat cuts: <b>' + fmt(a.fr) + '</b>' + pct(a.fr, a.fc)
+      + '<br>' + sw('var(--warn)') + 'Other cuts: <b>' + fmt(a.fc - a.fr) + '</b>' + pct(a.fc - a.fr, a.fc)
+      + '<br>Oct complaints: ' + fmt(a.oct));
   }
 
   function drawLists(){

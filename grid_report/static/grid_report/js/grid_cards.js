@@ -21,9 +21,9 @@
       {c:'--good', l:'Grids ≥ 90%', v:n90+'<small> / '+grids.length+'</small>', s:Math.round(100*n90/ng)+'% on target', mini:[100*n90/ng, 90]},
       {c:'--s1', dk:'avl', ser:row.t_avl, l:'Cell availability - '+NOW, v:f2(oct(row.t_avl, row.avl))+'<small>%</small>', s:'YTD '+f2(ytdOf(row.t_avl)), sp:'t_avl', fmt:v=>v.toFixed(2)+'%'},
       {c:'--s4', dk:'ls', lo:1, ser:row.t_ls, l:'Load shedding - '+NOW, v:f2(oct(row.t_ls, row.ls))+'<small> hrs</small>', s:'YTD '+f2(ytdOf(row.t_ls)), sp:'t_ls', fmt:v=>v.toFixed(2)},
-      {c:'--s6', dk:'fuel', lo:1, ser:sF, l:'Fuel / site - '+NOW, v:int(oct(sF, row.fuel))+'<small> Liter</small>', s:'YTD '+int(ytdOf(sF))+' Liter · target '+int(o.TGT_FUEL), sp:'t_fuel', series:sF, fmt:v=>Math.round(v).toLocaleString()},
-      {c:'--accent', dk:'units', lo:1, ser:sU, l:'CP Units / site - '+NOW, v:int(oct(sU, row.units))+'<small> units</small>', s:'YTD '+int(ytdOf(sU))+' units · target '+int(o.TGT_UNITS), sp:'t_units', series:sU, fmt:v=>Math.round(v).toLocaleString()},
-      {c:'--s3', dk:'rev', l:'Revenue / site - '+M[(META.rev_months || M.length)-1], ser:row.t_rev, v:f1(oct(row.t_rev, row.rev)/1000)+'<small> K</small>', s:'YTD '+f1(ytdOf(row.t_rev)/1000)+' K', sp:'t_rev', fmt:v=>(v/1000).toFixed(0)+'K'},
+      {c:'--s6', dk:'fuel', lo:1, ser:sF, l:'Fuel / site - '+NOW, v:int(oct(sF, row.fuel))+'<small> Liter</small>', s:'YTD '+int(ytdOf(sF))+' · target '+int(o.TGT_FUEL), sp:'t_fuel', series:sF, fmt:v=>Math.round(v).toLocaleString()},
+      {c:'--accent', dk:'units', lo:1, ser:sU, l:'CP Units / site - '+NOW, v:int(oct(sU, row.units))+'<small> units</small>', s:'YTD '+int(ytdOf(sU))+' · target '+int(o.TGT_UNITS), sp:'t_units', series:sU, fmt:v=>Math.round(v).toLocaleString()},
+      {c:'--s3', dk:'rev', l:'Revenue / site - '+M[(META.rev_months || M.length)-1], ser:row.t_rev, v:f1(oct(row.t_rev, row.rev)/1000)+'<small> K</small>', s:'YTD '+f1(ytdOf(row.t_rev)/1000), sp:'t_rev', fmt:v=>(v/1000).toFixed(0)+'K'},
       {c:'--gc-purple', dk:'data', l:'Data GB / site / day - '+NOW, ser:row.t_data, v:int(oct(row.t_data, row.data))+'<small> GB</small>', s:'YTD '+int(ytdOf(row.t_data)), sp:'t_data', fmt:v=>v.toFixed(0)},
       {c:'--s2', dk:'voice', l:'Voice ERL / site / day - '+NOW, ser:row.t_voice, v:int(oct(row.t_voice, row.voice))+'<small> ERL</small>', s:'YTD '+int(ytdOf(row.t_voice)), sp:'t_voice', fmt:v=>v.toFixed(0)}
     ];
