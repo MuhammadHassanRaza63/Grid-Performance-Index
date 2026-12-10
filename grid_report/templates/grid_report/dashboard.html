@@ -423,7 +423,7 @@ html{scroll-behavior:smooth}
       <div class="card c6"><h2>Fuel: YTD baseline vs Oct <em>target {{ report_data.meta.targets.fuel|floatformat:"0g"|default:"182" }}</em> <em id="feNote"></em></h2><div id="chFuelYtd"></div></div>
       <div class="card c6"><h2>Electricity (Units): YTD baseline vs Oct <em>target {{ report_data.meta.targets.units|floatformat:"0g"|default:"3,425" }}</em></h2><div id="chElecYtd"></div></div>
     </div>
-    <div class="card"><h2>Grid ranking <em id="rankN"></em></h2><div id="chRank"></div></div>
+    <div class="card"><h2>Grid ranking <em id="rankN"></em> <span class="legend"><span><i class="sw" style="background:var(--band-95)"></i>95%+</span><span><i class="sw" style="background:var(--band-90)"></i>90–95</span><span><i class="sw" style="background:var(--band-80)"></i>80–90</span><span><i class="sw" style="background:var(--band-0)"></i>&lt;80</span></span></h2><div id="chRank"></div></div>
     <div class="grid12">
       {% comment %} <div class="card c6"><h2>Fuel trend, month on month <em>target {{ report_data.meta.targets.fuel|floatformat:"0g"|default:"182" }}</em></h2><div id="chFuelTrend"></div></div> {% endcomment %}
       {% comment %} <div class="card c6"><h2>Electricity (Units) trend, month on month <em>target {{ report_data.meta.targets.units|floatformat:"0g"|default:"3,425" }}</em></h2><div id="chElecTrend"></div></div> {% endcomment %}
@@ -479,7 +479,7 @@ html{scroll-behavior:smooth}
     <div class="card"><h2>Grid wall <em id="wallN"></em></h2><div class="wall" id="wall"></div></div>
     <div class="grid12">
       <div class="card c7"><h2>Score vs availability <span class="legend" id="lgBub"></span></h2><div id="chBub"></div></div>
-      <div class="card c5"><h2>Biggest movers</h2><div id="chMovers"></div></div>
+      <div class="card c5"><h2>Biggest movers <span class="legend"><span><i class="sw" style="background:var(--good)"></i>Up</span><span><i class="sw" style="background:var(--crit)"></i>Down</span></span></h2><div id="chMovers"></div></div>
     </div>
     <div class="card"><h2>KPI heatmap <span class="legend"><span><i class="sw" style="background:var(--good)"></i>5</span><span><i class="sw" style="background:color-mix(in srgb,var(--good) 40%,var(--surface))"></i>4+</span><span><i class="sw" style="background:var(--warn)"></i>2.5+</span><span><i class="sw" style="background:var(--crit)"></i>&lt;2.5</span></span></h2><div class="tablewrap scroll"><table class="heat" id="heat"></table></div></div>
     <div class="card"><h2>Scorecard <em id="rowCount"></em></h2><div class="tablewrap scroll"><table id="tbl"><thead></thead><tbody></tbody></table></div></div>
@@ -503,12 +503,12 @@ html{scroll-behavior:smooth}
   <section class="panel" id="p-perf">
     <div class="card"><h2>Trend by sub-region <span class="grp" id="pmChips"></span></h2><div id="chPerf"></div></div>
     <div class="grid12">
-      <div class="card c4"><h2>Revenue growth YoY</h2><div id="chYoy"></div></div>
+      <div class="card c4"><h2>Revenue growth YoY <span class="legend"><span><i class="sw" style="background:var(--good)"></i>Growth</span><span><i class="sw" style="background:var(--crit)"></i>Decline</span></span></h2><div id="chYoy"></div></div>
       <div class="card c4"><h2>Degradation loss sites <span class="legend" id="lgLossSites"></span></h2><div id="chLossSites"></div></div>
-      <div class="card c4"><h2>Units per site YTD <em>target {{ report_data.meta.targets.units|floatformat:"0g"|default:"3,425" }}</em></h2><div id="chUnits"></div></div>
+      <div class="card c4"><h2>Units per site YTD <em>target {{ report_data.meta.targets.units|floatformat:"0g"|default:"3,425" }}</em> <span class="legend"><span><i class="sw" style="background:var(--good)"></i>Within target</span><span><i class="sw" style="background:var(--crit)"></i>Above target</span></span></h2><div id="chUnits"></div></div>
     </div>
     <div class="grid12">
-      <div class="card c6"><h2>Fuel per site MTD <em>target {{ report_data.meta.targets.fuel|default:220 }}</em></h2><div id="chFuel"></div></div>
+      <div class="card c6"><h2>Fuel per site MTD <em>target {{ report_data.meta.targets.fuel|default:220 }}</em> <span class="legend"><span><i class="sw" style="background:var(--good)"></i>Within target</span><span><i class="sw" style="background:var(--crit)"></i>Above target</span></span></h2><div id="chFuel"></div></div>
       <div class="card c6"><h2>Not-operational &amp; under-used DGs</h2><div id="chDG"></div></div>
     </div>
   </section>
@@ -564,7 +564,7 @@ html{scroll-behavior:smooth}
     <div class="sechead"><h2>Where to act</h2></div>
     <div class="grid12">
       <div class="card c6"><h2>Grid momentum</h2><div id="chImpQuad"></div></div>
-      <div class="card c6"><h2>Upside from closing the gap</h2><div class="note" id="treeNote"></div><div id="chImpTree"></div></div>
+      <div class="card c6"><h2>Upside from closing the gap <span class="legend" id="lgTree"></span></h2><div class="note" id="treeNote"></div><div id="chImpTree"></div></div>
     </div>
   </section>
 
@@ -658,6 +658,7 @@ html{scroll-behavior:smooth}
 <script src="{% static 'grid_report/js/grid_cards.js' %}?v=11"></script>
 <script src="{% static 'dashboard/js/d3.min.js' %}"></script>
 <script src="{% static 'site/js/donut.js' %}?v=2"></script>
+<script src="{% static 'grid_report/js/gdl.js' %}?v=3"></script>
 <script>window.ApexCharts||document.write('<script src="https://cdn.jsdelivr.net/npm/apexcharts@3.45.1/dist/apexcharts.min.js"><\/script>');</script>
 <script>window.ApexCharts||document.write('<script src="{% static "grid_report/js/apexcharts.min.js" %}"><\/script>');</script>
 <script>
@@ -764,7 +765,8 @@ html{scroll-behavior:smooth}
     const el = $(id); if (!el) return;
     if (!window.ApexCharts){ el.innerHTML = '<div class="empty">Charts could not load.</div>'; return; }
     el.innerHTML = '';
-    charts[id] = new ApexCharts(el, merge(base(), opts)); charts[id].render();
+    const P = window.GDL ? GDL.prep(id, opts, el, () => draw(id, opts)) : { opts };
+    charts[id] = new ApexCharts(el, merge(base(), P.opts)); const ch = charts[id], r = ch.render(); if (window.GDL && r && r.then) r.then(() => GDL.done(ch, P));
   }
   const noData = id => { if (charts[id]){ try{charts[id].destroy();}catch(e){} delete charts[id]; } const el=$(id); if (el) el.innerHTML = '<div class="empty">No data for this filter</div>'; };
   /* donuts: same look as the RCTO FOPs donut (site/js/donut.js) */
@@ -1465,7 +1467,8 @@ dataPointSelection:(e,c,cfg)=>{ const s = cfg.w.config.series[cfg.seriesIndex]; 
       tooltip:{theme:dark?'dark':'light'},
       dataLabels:{enabled:false}, legend:{show:false}
     };
-    const c = new ApexCharts(el, mrg(base, opts)); charts[id] = c; c.render();
+    const P = window.GDL ? GDL.prep(id, opts, el, () => draw(id, opts)) : { opts };
+    const c = new ApexCharts(el, mrg(base, P.opts)); charts[id] = c; const r = c.render(); if (window.GDL && r && r.then) r.then(() => GDL.done(c, P));
   }
   const noData = id => { const el=$(id); if(charts[id]){try{charts[id].destroy()}catch(e){} delete charts[id];} if(el) el.innerHTML = '<div class="empty">No grids match the current filters.</div>'; };
 
@@ -2004,6 +2007,7 @@ dataPointSelection:(e,c,cfg)=>{ const s = cfg.w.config.series[cfg.seriesIndex]; 
     const upl = L.map(g => { const p=pairAvg(g,c,c); if(!p) return null; const dl = goalV - p.x; if (dl*C.good<=0) return null; const per = S.m*dl; return {g, dl, per, tot:per*g.sites}; })
       .filter(o => o && o.tot>0).sort((a,b)=>b.tot-a.tot).slice(0,16);
     $('treeNote').innerHTML = 'If grids below top-quartile <b>'+C.n.toLowerCase()+'</b> ('+C.f(goalV)+') reached it → est. change in '+E.n.toLowerCase()+'.';
+    $('lgTree').innerHTML = REGN.filter(n => upl.some(o => o.g.region === n)).map(n => '<span><i class="sw" style="background:'+regCol(n)+'"></i>'+n.replace('Central-','C-')+'</span>').join('');
     if (upl.length) draw('chImpTree', {
       chart:{type:'treemap', height:340}, series:[{data:upl.map(o => ({x:o.g.name, y:+o.tot.toFixed(2), per:o.per, dl:o.dl, reg:o.g.region}))}],
       colors:upl.map(o => regCol(o.g.region)), plotOptions:{treemap:{distributed:true, enableShades:false, borderRadius:6}},
@@ -2022,7 +2026,7 @@ dataPointSelection:(e,c,cfg)=>{ const s = cfg.w.config.series[cfg.seriesIndex]; 
       + '<div class="imp-stat" style="--c:var('+E.c+')"><span class="l">'+(perSiteMeasure ? 'Network total' : 'Network average')+'</span><span class="v">'+(perSiteMeasure ? (per>=0?'+':'−')+fBig(Math.abs(per*sites)) : sgn2(e,per))+'</span><span class="s">'+(perSiteMeasure ? 'all '+sites.toLocaleString('en-US')+' sites · per month' : 'site-weighted')+'</span></div>';
     const R0 = +$('whatSlider').max, pts = Array.from({length:41},(_,i) => -R0 + 2*R0*i/40);
     draw('chImpResp', {
-      chart:{type:'area', height:210}, series:[{name:'Estimate', data:pts.map(v=>({x:v,y:S.m*v}))},{name:'95% upper', data:pts.map(v=>({x:v,y:Math.max(S.ci[0]*v,S.ci[1]*v)}))},{name:'95% lower', data:pts.map(v=>({x:v,y:Math.min(S.ci[0]*v,S.ci[1]*v)}))}],
+      chart:{type:'area', height:210}, legend:{show:true, position:'top', horizontalAlign:'left', fontSize:'11.5px'}, series:[{name:'Estimate', data:pts.map(v=>({x:v,y:S.m*v}))},{name:'95% upper', data:pts.map(v=>({x:v,y:Math.max(S.ci[0]*v,S.ci[1]*v)}))},{name:'95% lower', data:pts.map(v=>({x:v,y:Math.min(S.ci[0]*v,S.ci[1]*v)}))}],
       colors:[css(E.c), css('--faint'), css('--faint')], stroke:{width:[3,1,1], dashArray:[0,5,5], curve:'straight'},
       fill:{type:['gradient','solid','solid'], opacity:[1,0,0], gradient:{shadeIntensity:1, opacityFrom:.35, opacityTo:.02, stops:[0,100]}},
       xaxis:{type:'numeric', tickAmount:4, labels:{formatter:v=>(+v>0?'+':'')+C.ax(+v).replace('%','')}, title:{text:'Change in '+C.sh}, axisBorder:{show:false}},
