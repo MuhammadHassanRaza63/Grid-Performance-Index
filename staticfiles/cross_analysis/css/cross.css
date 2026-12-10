@@ -219,8 +219,11 @@ main.wrap { padding-top: 12px; padding-bottom: 32px; }
 .xsec { margin: 22px 0 12px; padding-top: 6px; }
 .xsec h2 { margin: 0; font: 800 18px/1.25 var(--font); letter-spacing: -.015em; color: var(--ink); }
 .xsec p { margin: 3px 0 0; font: 500 13px/1.4 var(--font); color: var(--muted); }
-#view .legend.static span { cursor: default; }
-#view .legend.static span:hover { background: var(--chip); }
+#view .legend.static span { cursor: pointer; }
+#view .legend.static span:hover { background: var(--line-2); }
+#view .legend > span.off { opacity: .38; text-decoration: line-through; }
+#view .lte-leg > span { cursor: pointer; user-select: none; transition: opacity .15s; }
+#view .lte-leg > span.off { opacity: .38; text-decoration: line-through; }
 #view .legend small { font-weight: 500; color: var(--muted); }
 .lg-scroll { width: 100%; overflow-x: auto; overflow-y: hidden; }
 .lg-scroll .chart { min-width: 900px; }

@@ -56,7 +56,7 @@ pages.scorecard = function (C) {
   const q3s = (a, f) => { const v = (a || []).slice(0, 10).filter(x => x != null && isFinite(x)); return v.length ? `Jan–Oct ${f(v.reduce((t, x) => t + x, 0) / v.length)}` : undefined; };
   C.kpis([
     ...KPI.octCards(DATA),
-    { l: `Cell availability · ${L}`, v: f2(H.avail), unit: '%', d: KPI.delta(H.avail, H.avail_py, { unit: '%', dp: 2, vs: `${L} 2025` }), spark: DATA.drivers.net.avail26, s: q3s(DATA.drivers.net.avail26, v => f2(v) + '%'), c: 'var(--m-avail)' },
+    { l: `Cell availability / ${L}`, v: f2(H.avail), unit: '%', d: KPI.delta(H.avail, H.avail_py, { unit: '%', dp: 2, vs: `${L} 2025` }), spark: DATA.drivers.net.avail26, s: q3s(DATA.drivers.net.avail26, v => f2(v) + '%'), c: 'var(--m-avail)' },
   ]);
   const top = D.rows.slice().sort((a, b) => b.per100 - a.per100)[0];
   const HAS_T = H.cuts_target != null;   // CUTS_TARGET = None in settings.py hides the target

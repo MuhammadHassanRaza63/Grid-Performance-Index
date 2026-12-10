@@ -259,6 +259,23 @@ body{background-image:
 .rg-ring span{position:absolute;inset:0;display:grid;place-items:center;font:800 30px var(--font);color:#1F6FBF}
 .rg-dq{font:600 12.5px var(--font);color:var(--muted)}.rg-dq b{font-size:16px;color:#1F6FBF;margin-right:4px}
 .rg-tblwrap{overflow-x:auto}
+.rg-row{cursor:pointer;transition:opacity .18s}
+.rg-bar i{transition:width .9s cubic-bezier(.22,.8,.3,1),filter .15s,box-shadow .15s}
+.rg-rows:hover .rg-row{opacity:.5}.rg-rows .rg-row:hover{opacity:1}
+.rg-row:hover .rg-bar i{filter:brightness(1.08) saturate(1.1);box-shadow:0 2px 8px rgba(31,111,191,.35)}
+.rg-row:hover .rg-rk{transform:scale(1.12)}.rg-rk{transition:transform .15s}
+.rg-row.rg-dim{opacity:.45}
+.rg-ring{cursor:default}.rg-ring .rg-arc{transition:stroke-dasharray 1s cubic-bezier(.22,.8,.3,1),stroke-width .15s,filter .15s}
+.rg-ring:hover .rg-arc{stroke-width:19;filter:brightness(1.08) drop-shadow(0 0 4px rgba(59,143,216,.45))}
+.rg-c s{transition:width .8s cubic-bezier(.22,.8,.3,1),filter .15s}
+.rg-tbl td[data-c],.rg-tbl td.sr{cursor:pointer;transition:background .12s,opacity .15s}
+.rg-tbl td[data-c]{border-radius:6px}
+.rg-tbl tr.rg-hr td.sr{background:color-mix(in srgb,var(--line) 100%,transparent)}
+.rg-tbl tr.rg-hr td[data-c],.rg-tbl td.rg-hc{background:color-mix(in srgb,var(--line) 45%,transparent)}
+.rg-tbl tr.rg-hr td.rg-hc{background:color-mix(in srgb,var(--line) 85%,transparent)}
+.rg-tbl tr.rg-hr td.rg-hc s{filter:brightness(1.1) saturate(1.15)}
+.rg-tbl th{transition:filter .12s,transform .12s}.rg-tbl th.rg-hh{filter:brightness(1.1);transform:translateY(-1px)}
+.rg-tbl tr.rg-dim{opacity:.45}
 .rg-tbl{width:100%;border-collapse:separate;border-spacing:6px 6px}
 .rg-tbl th{font:700 12px var(--font);color:#fff;padding:8px 6px;border-radius:6px;text-align:center;white-space:nowrap}
 .rg-tbl th small{display:block;font-weight:600;opacity:.9}
@@ -514,7 +531,7 @@ body{background-image:
 <script src="https://cdnjs.cloudflare.com/ajax/libs/apexcharts/3.45.1/apexcharts.min.js"></script>
 <script src="{% static 'dashboard/js/d3.min.js' %}"></script>
 <script src="{% static 'site/js/donut.js' %}?v=2"></script>
-<script src="{% static 'grid_report/js/grid_cards.js' %}?v=8"></script>
+<script src="{% static 'grid_report/js/grid_cards.js' %}?v=9"></script>
 <script>window.ApexCharts||document.write('<script src="https://cdn.jsdelivr.net/npm/apexcharts@3.45.1/dist/apexcharts.min.js"><\/script>');</script>
 <script>window.ApexCharts||document.write('<script src="{% static "grid_report/js/apexcharts.min.js" %}"><\/script>');</script>
 <script>
@@ -668,20 +685,65 @@ body{background-image:
     const subs = REG.slice().sort((a,b) => (a.rank||99) - (b.rank||99) || b.score - a.score);
     const RK = ['#E8A317','#8A8F99','#C25A1E','#1E3A8A','#1F8FA6','#C0262D'], MAX = 108;
     const cen = CEN, sc = (S.filter(x => x.region === 'Central')[0] || {}), dq = sc.q ? (cen.score - sc.q) / sc.q * 100 : null;
-    const rows = subs.map((r, i) => `<div class="rg-row"><span class="rg-rk" style="background:${RK[i % RK.length]}">${r.rank || i + 1}</span><span class="rg-nm">${esc(r.name)}</span>`
-      + `<span class="rg-bar" title="${esc(r.name)}: ${f1(r.score)}% of ${MAX}%"><i style="width:${Math.min(100, r.score / MAX * 100).toFixed(1)}%"><b>${f1(r.score)}%</b></i></span></div>`).join('');
+    const q3 = n => (S.filter(x => x.region === n)[0] || {}).q;
+    const sel = state.region && state.region !== 'All' ? state.region : null;
+    const rows = subs.map((r, i) => `<div class="rg-row${sel && sel !== r.name ? ' rg-dim' : ''}" data-i="${i}"><span class="rg-rk" style="background:${RK[i % RK.length]}">${r.rank || i + 1}</span><span class="rg-nm">${esc(r.name)}</span>`
+      + `<span class="rg-bar"><i data-w="${Math.min(100, r.score / MAX * 100).toFixed(1)}" style="width:0"><b>${f1(r.score)}%</b></i></span></div>`).join('');
     const C = 2 * Math.PI * 62, fill = Math.min(1, cen.score / MAX);
     hostR.innerHTML = `<div class="rg-rows">${rows}</div><div class="rg-side"><h3>Central scoring</h3>`
       + `<div class="rg-ring"><svg viewBox="0 0 150 150"><defs><linearGradient id="rgG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5FB04B"/><stop offset="1" stop-color="#3B8FD8"/></linearGradient></defs>`
-      + `<circle cx="75" cy="75" r="62" fill="none" stroke="var(--line)" stroke-width="16"/><circle cx="75" cy="75" r="62" fill="none" stroke="url(#rgG)" stroke-width="16" stroke-linecap="round" stroke-dasharray="${(C * fill).toFixed(1)} ${C.toFixed(1)}"/></svg>`
-      + `<span>${Math.round(cen.score)}%</span></div>`
-      + (dq == null ? '' : `<div class="rg-dq" title="Central ${f2(cen.score)}% vs Q3 average ${f2(sc.q)}%"><b>${dq >= 0 ? '' : '−'}${Math.round(Math.abs(dq))}%</b>vs Q3 avg</div>`) + `</div>`;
+      + `<circle cx="75" cy="75" r="62" fill="none" stroke="var(--line)" stroke-width="16"/><circle class="rg-arc" cx="75" cy="75" r="62" fill="none" stroke="url(#rgG)" stroke-width="16" stroke-linecap="round" stroke-dasharray="0 ${C.toFixed(1)}"/></svg>`
+      + `<span>0%</span></div>`
+      + (dq == null ? '' : `<div class="rg-dq"><b>${dq >= 0 ? '' : '−'}${Math.round(Math.abs(dq))}%</b>vs Q3 avg</div>`) + `</div>`;
     const COLS = [['s_avl','Cell AVL',43,'#2F6FE0','#1E3A8A'],['s_fuel','Fuel Efficiency',5,'#22B14C','#15803D'],['s_underu','UnderU DGs',5,'#F28C28','#C2410C'],
                   ['s_units','Unit Efficiency',5,'#E5304A','#B91C1C'],['s_basics','3 Basics + TXN',50,'#7C4DDB','#4C1D95']];
-    hostC.innerHTML = '<table class="rg-tbl"><thead><tr><th class="sr">Sub Region</th>' + COLS.map(c => `<th style="background:${c[3]}">${c[1]}<small>(${c[2]}%)</small></th>`).join('') + '</tr></thead><tbody>'
-      + subs.map(r => '<tr><td class="sr">' + esc(r.name) + '</td>' + COLS.map(c => { const v = +r[c[0]] || 0;
-          return `<td><div class="rg-c" title="${esc(r.name)} · ${c[1]}: ${f2(v)} of ${c[2]}"><b style="color:${c[4]}">${f1(v)}</b><i><s style="width:${Math.min(100, v / c[2] * 100).toFixed(1)}%;background:${c[3]}"></s></i></div></td>`; }).join('') + '</tr>').join('')
+    hostC.innerHTML = '<table class="rg-tbl"><thead><tr><th class="sr">Sub Region</th>' + COLS.map((c, j) => `<th data-c="${j}" style="background:${c[3]}">${c[1]}<small>(${c[2]}%)</small></th>`).join('') + '</tr></thead><tbody>'
+      + subs.map((r, i) => `<tr data-i="${i}"${sel && sel !== r.name ? ' class="rg-dim"' : ''}><td class="sr">` + esc(r.name) + '</td>' + COLS.map((c, j) => { const v = +r[c[0]] || 0;
+          return `<td data-c="${j}"><div class="rg-c"><b style="color:${c[4]}">${f1(v)}</b><i><s data-w="${Math.min(100, v / c[2] * 100).toFixed(1)}" style="width:0;background:${c[3]}"></s></i></div></td>`; }).join('') + '</tr>').join('')
       + '</tbody></table>';
+
+    /* grow the bars and sweep the ring in, like the other charts */
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      hostR.querySelectorAll('.rg-bar i').forEach((el, k) => { el.style.transitionDelay = (k * 70) + 'ms'; el.style.width = el.dataset.w + '%'; });
+      hostC.querySelectorAll('.rg-c s').forEach((el, k) => { el.style.transitionDelay = (Math.floor(k / COLS.length) * 60 + (k % COLS.length) * 40) + 'ms'; el.style.width = el.dataset.w + '%'; });
+      const arc = hostR.querySelector('.rg-arc'), num = hostR.querySelector('.rg-ring span');
+      if (arc) arc.setAttribute('stroke-dasharray', `${(C * fill).toFixed(1)} ${C.toFixed(1)}`);
+      if (num) { const t0 = performance.now(), to = cen.score;
+        const step = t => { const p = Math.min(1, (t - t0) / 900), e = 1 - Math.pow(1 - p, 3); num.textContent = Math.round(to * e) + '%'; if (p < 1) requestAnimationFrame(step); };
+        requestAnimationFrame(step); }
+    }));
+
+    /* hover tooltip (same look as the other charts) and click a sub-region to filter */
+    let tip = document.querySelector('.nd-tip.rg-tip');
+    if (!tip) { tip = document.createElement('div'); tip.className = 'nd-tip rg-tip'; document.body.appendChild(tip); }
+    const show = (html, ev) => { tip.innerHTML = html; tip.style.opacity = '1';
+      const w = tip.offsetWidth, h = tip.offsetHeight; let x = ev.clientX + 14, y = ev.clientY + 14;
+      if (x + w > innerWidth - 8) x = ev.clientX - w - 14; if (y + h > innerHeight - 8) y = ev.clientY - h - 14;
+      tip.style.left = x + 'px'; tip.style.top = y + 'px'; };
+    const hide = () => { tip.style.opacity = '0'; };
+    const dot = c => `<i style="display:inline-block;width:9px;height:9px;border-radius:50%;background:${c};margin-right:6px"></i>`;
+    const pick = r => toggle('region', r.name);
+
+    hostR.querySelectorAll('.rg-row').forEach(row => {
+      const r = subs[+row.dataset.i], q = q3(r.name), d = q ? (r.score - q) / q * 100 : null;
+      row.onmousemove = ev => show(`<b>${esc(r.name)}</b> · rank ${r.rank || +row.dataset.i + 1}<br>${dot('#3B8FD8')}${META.now}: <b>${f1(r.score)}%</b> of ${MAX}%`
+        + (q ? `<br>${dot('#94A3B8')}Q3 avg: <b>${f1(q)}%</b> · ${d >= 0 ? '▲' : '▼'} ${Math.abs(d).toFixed(1)}%` : ''), ev);
+      row.onmouseleave = hide; row.onclick = () => { hide(); pick(r); };
+    });
+    const ring = hostR.querySelector('.rg-ring');
+    if (ring) { ring.onmousemove = ev => show(`<b>Central</b><br>${dot('#3B8FD8')}${META.now}: <b>${f1(cen.score)}%</b> of ${MAX}%` + (sc.q ? `<br>${dot('#94A3B8')}Q3 avg: <b>${f1(sc.q)}%</b>` : ''), ev); ring.onmouseleave = hide; }
+    const tb = hostC.querySelector('tbody'), th = hostC.querySelectorAll('thead th[data-c]');
+    const mark = (i, j) => { tb.querySelectorAll('tr').forEach(tr => tr.classList.toggle('rg-hr', i != null && +tr.dataset.i === i));
+      tb.querySelectorAll('td[data-c]').forEach(td => td.classList.toggle('rg-hc', j != null && +td.dataset.c === j));
+      th.forEach(h => h.classList.toggle('rg-hh', j != null && +h.dataset.c === j)); };
+    tb.querySelectorAll('td[data-c]').forEach(td => {
+      const i = +td.parentNode.dataset.i, j = +td.dataset.c, r = subs[i], c = COLS[j], v = +r[c[0]] || 0;
+      td.onmousemove = ev => { mark(i, j); show(`<b>${esc(r.name)}</b> · ${c[1]}<br>${dot(c[3])}<b>${f2(v)}</b> of ${c[2]} points (${f1(v / c[2] * 100)}%)`, ev); };
+      td.onmouseleave = () => { mark(); hide(); }; td.onclick = () => { hide(); pick(r); };
+    });
+    tb.querySelectorAll('td.sr').forEach(td => { const r = subs[+td.parentNode.dataset.i];
+      td.onmousemove = ev => { mark(+td.parentNode.dataset.i); show(`<b>${esc(r.name)}</b><br>${COLS.map(c => `${dot(c[3])}${c[1]}: <b>${f1(+r[c[0]] || 0)}</b> / ${c[2]}`).join('<br>')}`, ev); };
+      td.onmouseleave = () => { mark(); hide(); }; td.onclick = () => { hide(); pick(r); }; });
   }
   function cGauge(){
     const s = sRow(), v = s.now;

@@ -206,7 +206,7 @@
     const avgOf = ser => (lastIx(ser) >= GM.length ? mean_(ser) : ytdOf(ser));
     const mean_ = a => { const v = (a || []).map(n).filter(x => x != null); return v.length ? v.reduce((x, y) => x + y, 0) / v.length : null; };
     const row = (key, ser, label, unit, f, color, tone, lowerBetter, sparkF, yoy) => ({
-      v: f(lastIx(ser) >= 10 ? q4of(ser) : lastOf(ser)), unit, l: lastIx(ser) >= 10 ? `${label} Q4-${YR} avg` : `${label} ${nowOf(ser)}-${YR}`, sub: `${lastIx(ser) >= 10 ? `Q3 ${f(q3of(ser))} · ` : ''}Jan–${nowOf(ser)} ${f(avgOf(ser))}${avgOf(ser) == null ? "" : (unit || "")}`, delta: badge(key, ser, lowerBetter, yoy), ...sp(ser, label, color, tone, sparkF || f, key) });
+      v: f(lastIx(ser) >= 10 ? q4of(ser) : lastOf(ser)), unit, l: lastIx(ser) >= 10 ? `${label} Q4-${YR} avg` : `${label} ${nowOf(ser)}-${YR}`, sub: `${lastIx(ser) >= 10 ? `Q3 ${f(q3of(ser))} · ` : ''}Jan–${nowOf(ser)} ${f(avgOf(ser))}`, delta: badge(key, ser, lowerBetter, yoy), ...sp(ser, label, color, tone, sparkF || f, key) });
     const cpS = (D.complaints && (D.complaints.monthly_all || D.complaints.monthly)) || [],   /* every complaint, with or without a site ID */
     cuS = (D.ofc && D.ofc.monthly) || [];
     /* fiber-cut YoY on the same basis as the card (OFC cuts only); no YoY when the build has no OFC-only 2025 series */
