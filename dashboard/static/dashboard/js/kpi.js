@@ -189,11 +189,11 @@
     const ext = O && ino > io;
     const cuO = ext ? O.cuts : cu, outO = ext ? (O.outage || out) : out;
     return [
-      { l: `Complaints · ${now}-26`, v: fmt(cp[io]), s: `Jan–${now} ${fmt(ytd(cp))}`, tr: badge(cp, null), spark: cp, lab: L, c: 'var(--m-complaints)' },
-      ext ? { l: 'OFC cuts · Q4-26 avg', v: fmt(q4(cuO)), s: `Q3 ${fmt(q3(cuO))} · Jan–${nowO} ${fmt(avgO(cuO))}`, tr: badgeO(cuO, q4(O.cuts25)), spark: cuO, lab: LO, c: 'var(--m-cuts)' }
-        : { l: `OFC cuts · ${now}-26`, v: fmt(cu[io]), s: `Jan–${now} ${fmt(ytd(cu))}`, tr: badge(cu, (M.cuts25 || [])[io]), spark: cu, lab: L, c: 'var(--m-cuts)' },
-      ext ? { l: 'Outage · Q4-26 avg', v: fmt(q4(outO)), unit: ' min', s: `Q3 ${fmt(q3(outO))} · Jan–${nowO} ${fmt(avgO(outO))} min`, tr: badgeO(outO, q4(O.outage25 || N.outage25)), spark: outO.slice(0, LO.length), lab: LO, u: ' min', c: '#7B61FF' }
-        : { l: `Outage · ${now}-26`, v: fmt(out[io]), unit: ' min', s: `Jan–${now} ${fmt(ytd(out))} min`, tr: badge(out, (N.outage25 || [])[io]), spark: out.slice(0, L.length), lab: L, u: ' min', c: '#7B61FF' },
+      { l: `Complaints / ${now}-26`, v: fmt(cp[io]), s: `Jan–${now} ${fmt(ytd(cp))}`, tr: badge(cp, null), spark: cp, lab: L, c: 'var(--m-complaints)' },
+      ext ? { l: 'OFC cuts / Q4-26 avg', v: fmt(q4(cuO)), s: `Q3 ${fmt(q3(cuO))} · Jan–${nowO} ${fmt(avgO(cuO))}`, tr: badgeO(cuO, q4(O.cuts25)), spark: cuO, lab: LO, c: 'var(--m-cuts)' }
+        : { l: `OFC cuts / ${now}-26`, v: fmt(cu[io]), s: `Jan–${now} ${fmt(ytd(cu))}`, tr: badge(cu, (M.cuts25 || [])[io]), spark: cu, lab: L, c: 'var(--m-cuts)' },
+      ext ? { l: 'Outage / Q4 avg', v: fmt(q4(outO)), unit: ' min', s: `Q3 ${fmt(q3(outO))} · Jan–${nowO} ${fmt(avgO(outO))}`, tr: badgeO(outO, q4(O.outage25 || N.outage25)), spark: outO.slice(0, LO.length), lab: LO, u: ' min', c: '#7B61FF' }
+        : { l: `Outage / ${now}-26`, v: fmt(out[io]), unit: ' min', s: `Jan–${now} ${fmt(ytd(out))} min`, tr: badge(out, (N.outage25 || [])[io]), spark: out.slice(0, L.length), lab: L, u: ' min', c: '#7B61FF' },
     ];
   }
 

@@ -76,8 +76,8 @@ function initCharts(P) {
     const b = g.append('g').attr('class', 'q3oct').attr('pointer-events', 'none');
     b.append('rect').attr('x', cx(j) - st / 2).attr('width', cx(s) - cx(j) + st).attr('y', small ? 0 : -2).attr('height', h + (small ? 0 : 2)).attr('rx', small ? 3 : 6)
       .attr('fill', '#8795AF').attr('opacity', 0.14);
-    const nv = lab.indexOf('Nov');   /* fiber-cut charts run to Nov: Oct + Nov = Q4 band */
-    if (nv === k + 1) {
+    const nv = lab.indexOf('Dec') === k + 2 ? k + 2 : lab.indexOf('Nov');   /* Q4 band: Oct–Nov, or Oct–Dec on Jan–Dec charts */
+    if (nv > k) {
       b.append('rect').attr('x', cx(k) - st / 2).attr('width', cx(nv) - cx(k) + st).attr('y', small ? 0 : -2).attr('height', h + (small ? 0 : 2)).attr('rx', small ? 3 : 6)
         .attr('fill', '#0E7490').attr('opacity', 0.12);
       if (small) return;
@@ -855,8 +855,8 @@ pages.drivers = function (C) {
   const oi = D.labels.indexOf('Oct'), q3m = a => { const v = [6, 7, 8].map(i => (a || [])[i]).filter(x => x != null); return v.length ? v.reduce((t, x) => t + x, 0) / v.length : null; };
   C.kpis([
     ...KPI.octCards(DATA),
-    { l: 'Cell availability · Oct-26', v: f2(NET.avail26[oi]), unit: '%', s: `Jan–Oct ${f2(ytdm(NET.avail26))}%`, spark: NET.avail26, lab: D.labels, c: 'var(--m-avail)' },
-    { l: 'Load shedding · Oct-26', v: f2(NET.ls26[oi]), unit: ' hrs/day', s: `Jan–Oct ${f2(ytdm(NET.ls26))} hrs/day`, spark: NET.ls26, lab: D.labels, c: 'var(--m-ls)', good: 'down' },
+    { l: 'Cell availability / Oct-26', v: f2(NET.avail26[oi]), unit: '%', s: `Jan–Oct ${f2(ytdm(NET.avail26))}%`, spark: NET.avail26, lab: D.labels, c: 'var(--m-avail)' },
+    { l: 'Load shedding / Oct-26', v: f2(NET.ls26[oi]), unit: ' hrs/day', s: `Jan–Oct ${f2(ytdm(NET.ls26))}`, spark: NET.ls26, lab: D.labels, c: 'var(--m-ls)', good: 'down' },
   ]);
   function renderStory() {
     const c = cur().central;
@@ -1029,9 +1029,13 @@ pages.drivers = function (C) {
   const MEAS = { avail: { yf: v => d3.format('.1f')(v) + '%' }, ls: { yf: v => d3.format('.1f')(v) + ' h' }, cuts: { yf: fmt }, complaints: { yf: fmt } };
   let meas = 'avail';
   function drawExplorer() {
-    const ts = cur().teams.map(t => ({ name: 'C' + t.team, color: teamCol[t.team - 1], values: t[meas], w: 2.8 }));
+    /* OFC cuts run to Nov (the other measures to Oct) */
+    const OF = (DATA.complaints || {}).ofc, oc = meas === 'cuts' && OF && OF.labels && OF.labels.length > D.labels.length && OF.subs;
+    const ts = cur().teams.map(t => ({ name: 'C' + t.team, color: teamCol[t.team - 1], values: oc && OF.subs[t.team] ? OF.subs[t.team] : t[meas], w: 2.8 }));
+    const mh = document.getElementById('mline'), mh2 = mh && mh.closest('.card') && mh.closest('.card').querySelector('.head h2');
+    if (mh2) mh2.textContent = mh2.textContent.replace(/Jan–(Oct|Nov)/, oc ? 'Jan–' + OF.labels[OF.labels.length - 1] : 'Jan–' + D.labels[D.labels.length - 1]);
     C.withLegend('#mline', ts.map(s => ({ key: s.name, label: s.name, color: s.color, type: 'ln' })), hd =>
-      C.lines('#mline', { labels: D.labels, h: 330, zero: meas === 'cuts' || meas === 'complaints', yfmt: MEAS[meas].yf, series: ts.filter(s => !hd.has(s.name)) }));
+      C.lines('#mline', { labels: oc ? OF.labels : D.labels, h: 330, zero: meas === 'cuts' || meas === 'complaints', yfmt: MEAS[meas].yf, series: ts.filter(s => !hd.has(s.name)) }));
   }
   document.querySelectorAll('#mseg button').forEach(b => b.addEventListener('click', () => {
     meas = b.dataset.m;
