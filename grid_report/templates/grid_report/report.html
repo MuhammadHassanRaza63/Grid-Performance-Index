@@ -346,8 +346,8 @@ body{background-image:
     </div>
     </div>
     <div class="grid12">
-      <div class="card c6"><h2>Fuel: Q3 baseline vs {{ report_data.meta.now|default:"Oct" }} <em>target {{ report_data.meta.targets.fuel|floatformat:"0g"|default:"182" }}</em> <em id="feNote"></em></h2><div id="chFuelYtd"></div></div>
-      <div class="card c6"><h2>Electricity (Units): Q3 baseline vs {{ report_data.meta.now|default:"Oct" }} <em>target {{ report_data.meta.targets.units|floatformat:"0g"|default:"3,425" }}</em></h2><div id="chElecYtd"></div></div>
+      <div class="card c6"><h2><span id="feHdFuel">Fuel: Oct vs Nov</span> <em>target {{ report_data.meta.targets.fuel|floatformat:"0g"|default:"182" }}</em> <em id="feNote"></em></h2><div id="chFuelYtd"></div></div>
+      <div class="card c6"><h2><span id="feHdUnits">Electricity (Units): Sep vs Oct</span> <em>target {{ report_data.meta.targets.units|floatformat:"0g"|default:"3,425" }}</em></h2><div id="chElecYtd"></div></div>
     </div>
     <div class="card"><h2>Grid ranking <em id="rankN"></em></h2><div class="wall" id="chRankWall"></div></div>
     <div class="grid12">
@@ -355,8 +355,8 @@ body{background-image:
       <div class="card c6"><h2>Electricity (Units) trend, month on month <em>Jan–{{ report_data.meta.now|default:"Oct" }} 2026</em> <em>target {{ report_data.meta.targets.units|floatformat:"0g"|default:"3,425" }}</em></h2><div id="chElecTrend"></div></div>
     </div>
     <div class="grid12">
-      <div class="card c6"><h2>Sites by data volume · 50 GB <em id="bN50"></em></h2><div id="chBand50"></div></div>
-      <div class="card c6"><h2>Sites by data volume · 100 GB <em id="bN100"></em></h2><div id="chBand100"></div></div>
+      <div class="card c6"><h2>Sites by data volume · 500 GB <em id="bN50"></em></h2><div id="chBand50"></div></div>
+      <div class="card c6"><h2>Sites by data volume · 1000 GB <em id="bN100"></em></h2><div id="chBand100"></div></div>
     </div>
     <div class="card" id="cmapCard"><h2>Complaints map by district <em id="cmapNote">{{ cmap_data.month|default:"Oct-26" }}</em></h2>
       <style>
@@ -397,7 +397,7 @@ body{background-image:
       <div class="cmap-kpis" id="cmapKpis"></div>
       <div class="cmap">
         <div><div class="cmap-wrap" id="cmapWrap"></div>
-          <div class="cmap-leg" id="cmapLeg"><button type="button" class="cgl" data-k="bub" title="Click to hide / show"><i style="width:12px;height:12px;background:var(--accent);opacity:.55"></i>Oct complaints (bubble size)</button><button type="button" class="cgl" data-k="rep" title="Click to hide / show"><i style="width:9px;height:9px;background:var(--crit)"></i>Repeat sites &gt;5 complaints (red dot)</button><button type="button" class="cgl" data-k="pts" title="Click to hide / show"><i style="width:5px;height:5px;background:var(--faint);opacity:.6"></i>All sites</button><button type="button" class="cgl" data-k="lab" title="Click to hide / show"><i style="width:12px;height:2px;border-radius:0;background:var(--fg)"></i>District names</button><span class="cmap-note">click an item to hide / show</span></div></div>
+          <div class="cmap-leg" id="cmapLeg"><button type="button" class="cgl" data-k="bub" title="Click to hide / show"><i style="width:12px;height:12px;background:var(--accent);opacity:.55"></i><span data-cmm>Nov complaints (bubble size)</span></button><button type="button" class="cgl" data-k="rep" title="Click to hide / show"><i style="width:9px;height:9px;background:var(--crit)"></i>Repeat sites &gt;5 complaints (red dot)</button><button type="button" class="cgl" data-k="pts" title="Click to hide / show"><i style="width:5px;height:5px;background:var(--faint);opacity:.6"></i>All sites</button><button type="button" class="cgl" data-k="lab" title="Click to hide / show"><i style="width:12px;height:2px;border-radius:0;background:var(--fg)"></i>District names</button><span class="cmap-note">click an item to hide / show</span></div></div>
         <div><div class="cmap-h">Top districts by {{ cmap_data.month|default:"Oct-26"|slice:":3" }} complaints</div><div class="cmap-list" id="cmapList"></div>
           <div id="cmapFcBox" style="margin-top:18px"><div class="cmap-h">Top districts by {{ cmap_data.month|default:"Oct-26"|slice:":3" }} fiber cuts</div><div class="cmap-list" id="cmapFcList"></div></div></div>
       </div>
@@ -537,7 +537,7 @@ body{background-image:
 <script src="https://cdnjs.cloudflare.com/ajax/libs/apexcharts/3.45.1/apexcharts.min.js"></script>
 <script src="{% static 'dashboard/js/d3.min.js' %}"></script>
 <script src="{% static 'site/js/donut.js' %}?v=2"></script>
-<script src="{% static 'grid_report/js/grid_cards.js' %}?v=13"></script>
+<script src="{% static 'grid_report/js/grid_cards.js' %}?v=14"></script>
 <script>window.ApexCharts||document.write('<script src="https://cdn.jsdelivr.net/npm/apexcharts@3.45.1/dist/apexcharts.min.js"><\/script>');</script>
 <script>window.ApexCharts||document.write('<script src="{% static "grid_report/js/apexcharts.min.js" %}"><\/script>');</script>
 <script>
@@ -892,7 +892,7 @@ body{background-image:
   }
 
 
-  /* Fuel & Electricity (Units): Q3-26 average (Jul–Sep) = baseline vs Oct-26, both from the monthly series */
+  /* Fuel & Electricity (Units): previous month vs latest month with data (units have no report-month value yet), from the monthly series */
   function cFuelElecYtdOct(){
     const byReg = state.region === 'All';
     const rows = byReg ? R.map(r => ({n: r.name === 'Central' ? 'Central' : r.name.replace('Central-', 'C-'), r: r}))
@@ -901,13 +901,18 @@ body{background-image:
     if (el) el.textContent = byReg ? 'sub-regions' : state.region + ' grids';
     const FE = JSON.parse(document.getElementById('fe-data').textContent);
     const serOf = (x, k) => { const o = byReg ? (x.r.name === 'Central' ? FE.Central : FE.regions[x.r.name]) : FE.grids[x.r.name]; return o ? o[k] : null; };
-    const one = (id, k, unit, dec, tgt) => {
-      const ok = rows.map(x => ({ n: x.n, q: q3of(serOf(x, k)), v: lastOf(serOf(x, k)) })).filter(x => x.q != null && x.v != null);
+    const one = (id, k, unit, dec, tgt, hd) => {
+      const cs = FE.Central && FE.Central[k] || [], li = cs.reduce((p, v, j) => v == null || isNaN(v) ? p : j, -1);
+      if (li < 1) return noData(id);
+      const PM = M[li - 1] + '-26', CM = M[li] + '-26';
+      const h = document.getElementById(hd); if (h) h.textContent = (k === 'fuel' ? 'Fuel: ' : 'Electricity (Units): ') + M[li - 1] + ' vs ' + M[li];
+      const at = (a, i) => a && a[i] != null && !isNaN(a[i]) ? Number(a[i]) : null;
+      const ok = rows.map(x => ({ n: x.n, q: at(serOf(x, k), li - 1), v: at(serOf(x, k), li) })).filter(x => x.q != null && x.v != null);
       if (!ok.length) return noData(id);
       const b = ok.map(x => +x.q.toFixed(dec)), o = ok.map(x => +x.v.toFixed(dec));
       draw(id, {
         chart: { type: 'bar', height: 290 },
-        series: [{ name: 'Q3-26 avg (baseline)', data: b }, { name: (META.now || 'Oct') + '-26', data: o }],
+        series: [{ name: PM, data: b }, { name: CM, data: o }],
         colors: [css('--faint'), css('--accent')],
         /* value written vertically inside each bar */
         plotOptions: { bar: { columnWidth: '62%', borderRadius: 4, dataLabels: { position: 'center', orientation: 'vertical' } } },
@@ -919,13 +924,13 @@ body{background-image:
         legend: { show: true, position: 'top' },
         tooltip: { shared: true, intersect: false, y: { formatter: (v, ctx) => {
           if (v == null) return '–';
-          if (ctx.seriesIndex === 1) { const d = o[ctx.dataPointIndex] - b[ctx.dataPointIndex]; return Math.round(v).toLocaleString() + '  (' + (d >= 0 ? '+' : '') + Math.round(d).toLocaleString() + ' vs Q3)'; }
+          if (ctx.seriesIndex === 1) { const d = o[ctx.dataPointIndex] - b[ctx.dataPointIndex]; return Math.round(v).toLocaleString() + '  (' + (d >= 0 ? '+' : '') + Math.round(d).toLocaleString() + ' vs ' + PM + ')'; }
           return Math.round(v).toLocaleString();
         } } }
       }, 'auto');
     };
-    one('chFuelYtd', 'fuel', 'Fuel / site', 0, TGT_FUEL);
-    one('chElecYtd', 'units', 'Units / site', 0, TGT_UNITS);
+    one('chFuelYtd', 'fuel', 'Fuel / site', 0, TGT_FUEL, 'feHdFuel');
+    one('chElecYtd', 'units', 'Units / site', 0, TGT_UNITS, 'feHdUnits');
   }
 
   /* Fuel & Electricity month-on-month trend (Jan..Oct) with yellow target line */
@@ -956,12 +961,13 @@ body{background-image:
     one('chElecTrend', 'units', TGT_UNITS);
   }
 
-  /* Complaints map: districts placed by latitude / longitude, Oct complaints + repeat (>5x) sites */
+  /* Complaints map: districts placed by latitude / longitude, latest-month complaints + repeat (>5x) sites */
   function cComplaintsMap(){
     const wrap = document.getElementById('cmapWrap'); if (!wrap) return;
     let CM; try { CM = JSON.parse(document.getElementById('cmap-data').textContent); } catch(e){ CM = null; }
     if (!CM || !CM.rows || !CM.rows.length){ wrap.innerHTML = '<div class="empty">No map data</div>'; return; }
     const reg = state.region, CMM = String(CM.month || 'Oct').slice(0, 3);
+    document.querySelectorAll("[data-cmm]").forEach(e => e.textContent = CMM + " complaints (bubble size)");
     const rows = CM.rows.filter(r => reg === 'All' || r.r === reg);
     const by = {};
     rows.forEach(r => {
@@ -1088,14 +1094,16 @@ body{background-image:
     const lo = o['lt'+t], hi = o['ge'+t], L = DB.labels, n = L.length - 1;
     const fmt = v => v == null ? '' : Number(v).toLocaleString();
     const em = $(id === 'chBand50' ? 'bN50' : 'bN100');
-    if (em) em.textContent = L[n] + ': ' + fmt(lo[n]) + ' below · ' + fmt(hi[n]) + ' above';
+    if (em) em.textContent = L[n] + ' · Below ' + t + ' GB: ' + fmt(lo[n]) + ' sites · ' + t + ' GB & above: ' + fmt(hi[n]) + ' sites';
     draw(id, {
       chart: {type: 'line', height: 300},
       series: [{name: 'Below ' + t + ' GB', data: lo}, {name: t + ' GB & above', data: hi}],
       colors: [css('--crit'), css('--good')],
       stroke: {width: [3, 3], curve: 'smooth'},
       markers: {size: [3, 0], hover: {size: 5}},
-      dataLabels: {enabled: true, enabledOnSeries: [0], offsetY: -8, style: {fontSize: '10px', colors: [css('--crit')]}, background: {enabled: false}, formatter: v => v == null ? '' : v},
+      dataLabels: {enabled: false},
+      /* red line: sites below the threshold, labelled on the first and the last month only */
+      annotations: {points: [0, n].map(i => lo[i] == null ? null : {x: L[i], y: lo[i], yAxisIndex: 0, marker: {size: 0}, label: {text: fmt(lo[i]), borderWidth: 0, textAnchor: i ? 'end' : 'start', offsetY: -2, style: {background: 'transparent', color: css('--crit'), fontSize: '11px', fontWeight: 700, padding: {left: 0, right: 0, top: 0, bottom: 0}}}}).filter(Boolean)},
       xaxis: {categories: L, axisBorder: {show: false}, axisTicks: {show: false}, labels: {rotate: -45, rotateAlways: false, hideOverlappingLabels: true, style: {fontSize: '10px'}}},
       yaxis: [
         {seriesName: 'Below ' + t + ' GB', min: 0, labels: {formatter: v => v == null ? '' : Math.round(v), style: {colors: css('--crit')}}, title: {text: 'Sites below ' + t + ' GB', style: {color: css('--crit'), fontSize: '11px', fontWeight: 500}}},
@@ -1310,111 +1318,99 @@ body{background-image:
         +'<div class="rc"><span>Grid</span><span>'+BASE+'</span><span>'+META.now+'</span></div>'+body+'</article>';    }).join('') : '<div class="empty" style="grid-column:1/-1">No grids match</div>';
   }
 
-  /* Draw grid names cleanly ABOVE each bubble ("oper oper") on Score vs availability */
+  /* Grid names on Score vs availability: a name is shown only where it fits right next to its bubble,
+     never on top of another name or bubble; bubbles in the crowded middle keep no name (hover shows it) */
   function renderBubbleGridLabels(el, ser){
     if (!el) return;
-    const svg = el.querySelector('.apexcharts-svg');
-    if (!svg) return;
-    const old = svg.querySelector('.grid-above-labels');
-    if (old) old.remove();
-
-    const ns = 'http://www.w3.org/2000/svg';
-    const gLayer = document.createElementNS(ns, 'g');
-    gLayer.setAttribute('class', 'grid-above-labels');
-    gLayer.style.pointerEvents = 'none';
-
-    const placed = [];
-    const fg = css('--fg');
-    const bgChip = isDark() ? 'rgba(17,26,46,0.88)' : 'rgba(255,255,255,0.92)';
-    const brdChip = css('--line');
-
-    // Collect rendered bubble circles across visible series
-    const items = [];
-    ser.forEach((sObj, sIdx) => {
-      const seriesGroup = svg.querySelector('.apexcharts-series[data\\:realIndex="' + sIdx + '"], .apexcharts-series[seriesName="' + CSS.escape(sObj.name) + '"]')
-        || svg.querySelectorAll('.apexcharts-series')[sIdx];
-      if (!seriesGroup) return;
-      const circles = seriesGroup.querySelectorAll('circle.apexcharts-marker, circle');
-      circles.forEach((cir, pIdx) => {
-        const ptData = sObj.data && sObj.data[pIdx];
-        if (!ptData || !ptData.g) return;
-        const cx = parseFloat(cir.getAttribute('cx'));
-        const cy = parseFloat(cir.getAttribute('cy'));
-        const r = parseFloat(cir.getAttribute('r')) || 6;
-        if (Number.isNaN(cx) || Number.isNaN(cy)) return;
-        items.push({ label: String(ptData.g), cx, cy, r });
-      });
+    const svg = el.querySelector('.apexcharts-svg'); if (!svg) return;
+    svg.querySelectorAll('.grid-above-labels').forEach(x => x.remove());
+    const ns = 'http://www.w3.org/2000/svg', items = [];
+    /* bubble positions come from the data (x = availability, y = score) and the plot area, not from the drawn circles:
+       Apex adds hidden helper circles, so counting circles can pair a name with the wrong bubble */
+    const inner = svg.querySelector('.apexcharts-inner') || svg, gEl = svg.querySelector('.apexcharts-grid');
+    const bb = gEl ? gEl.getBBox() : {x: 0, y: 0, width: svg.clientWidth, height: svg.clientHeight};
+    const AX = BUBAX, px = x => bb.x + (x - AX.x0) / (AX.x1 - AX.x0) * bb.width, py = y => bb.y + (AX.y1 - y) / (AX.y1 - AX.y0) * bb.height;
+    const circles = [...inner.querySelectorAll('.apexcharts-series-bubble circle.apexcharts-marker')].map(c => ({x: +c.getAttribute('cx'), y: +c.getAttribute('cy'), r: +c.getAttribute('r') || 0, f: c.getAttribute('fill')}));
+    ser.forEach(sObj => (sObj.data || []).forEach(p => {
+      if (!p || !p.g) return;
+      const cx = px(p.x), cy = py(p.y);
+      let best = null, bd = 6;      /* the drawn bubble at that spot gives the radius and colour */
+      circles.forEach(c => { const d = Math.hypot(c.x - cx, c.y - cy); if (c.r > 1 && d < bd) { bd = d; best = c; } });
+      items.push({label: String(p.g), cx, cy, r: best ? best.r : 9, col: (best && best.f) || css(BAND[bandOf(p.y)].c)});
+    }));
+    if (!items.length) return;
+    const host = inner;
+    const X0 = bb.x + 2, X1 = bb.x + bb.width - 2, Y0 = bb.y + 2, Y1 = bb.y + bb.height - 2;
+    const layer = document.createElementNS(ns, 'g'); layer.setAttribute('class', 'grid-above-labels'); layer.style.pointerEvents = 'none';
+    host.appendChild(layer);
+    const H = 15, placed = [];
+    const hitsBox = b => placed.some(q => b.x1 < q.x2 + 1.5 && b.x2 > q.x1 - 1.5 && b.y1 < q.y2 + 1 && b.y2 > q.y1 - 1);
+    const hitsBubble = (b, self) => items.some(o => {
+      const nx = Math.max(b.x1, Math.min(o.cx, b.x2)), ny = Math.max(b.y1, Math.min(o.cy, b.y2));
+      return (nx - o.cx) ** 2 + (ny - o.cy) ** 2 < (o.r + (o === self ? 1 : 1.5)) ** 2;
     });
-
-    // Draw higher points (smaller cy) first so upper grid labels stay crisp and unclipped
-    items.sort((a, b) => a.cy - b.cy);
-
+    const inside = b => b.x1 >= X0 && b.x2 <= X1 && b.y1 >= Y0 && b.y2 <= Y1;
+    /* open bubbles first, so as many names as possible fit */
+    items.forEach(a => a.nb = items.filter(b => b !== a && Math.hypot(a.cx - b.cx, a.cy - b.cy) < 45).length);
+    items.sort((a, b) => a.nb - b.nb || a.cy - b.cy);
+    const ANG = [-90, 90, 0, 180, -45, -135, 45, 135, -67, -113, 67, 113, -22, -158, 22, 158, -80, -100, 80, 100, -10, -170, 10, 170];
     items.forEach(it => {
-      const estW = it.label.length * 6.4 + 8;
-      const h = 14;
-      let lx = it.cx;
-      // Place cleanly ABOVE the bubble
-      let ly = it.cy - it.r - 4;
-      if (ly - h < 6) ly = it.cy + it.r + h + 2;
-
-      const box = {
-        x1: lx - estW / 2,
-        x2: lx + estW / 2,
-        y1: ly - h,
-        y2: ly + 2
-      };
-
-      const overlaps = placed.some(
-        b => box.x1 < b.x2 + 2 && box.x2 > b.x1 - 2 && box.y1 < b.y2 + 1 && box.y2 > b.y1 - 1
-      );
-      if (overlaps) return;
-
-      const rect = document.createElementNS(ns, 'rect');
-      rect.setAttribute('x', box.x1.toFixed(1));
-      rect.setAttribute('y', box.y1.toFixed(1));
-      rect.setAttribute('width', estW.toFixed(1));
-      rect.setAttribute('height', h);
-      rect.setAttribute('rx', '4');
-      rect.setAttribute('fill', bgChip);
-      rect.setAttribute('stroke', brdChip);
-      rect.setAttribute('stroke-width', '0.7');
-
-      const txt = document.createElementNS(ns, 'text');
-      txt.setAttribute('x', lx.toFixed(1));
-      txt.setAttribute('y', (ly - 2.5).toFixed(1));
-      txt.setAttribute('text-anchor', 'middle');
-      txt.setAttribute('fill', fg);
-      txt.setAttribute('font-size', '11.5');
-      txt.setAttribute('font-weight', '700');
-      txt.setAttribute('font-family', 'Calibri, Carlito, Segoe UI, sans-serif');
-      txt.textContent = it.label;
-
-      gLayer.appendChild(rect);
-      gLayer.appendChild(txt);
-      placed.push(box);
+      const t = document.createElementNS(ns, 'text');
+      t.setAttribute('font-size', '11'); t.setAttribute('font-weight', '700');
+      t.setAttribute('font-family', 'Calibri, Carlito, Segoe UI, sans-serif'); t.textContent = it.label;
+      layer.appendChild(t);
+      const W = (t.getComputedTextLength ? t.getComputedTextLength() : it.label.length * 6) + 8;
+      let spot = null;
+      for (const gap of [2, 6]) {   /* only right next to its bubble; no free spot = no name (busy middle stays clean) */
+        for (const a of ANG) {
+          const rad = a * Math.PI / 180, dx = Math.cos(rad), dy = Math.sin(rad), d = it.r + gap;
+          /* box centre so its nearest edge sits d away from the bubble centre in that direction */
+          const cx = it.cx + dx * (d + W / 2 * Math.abs(dx)), cy = it.cy + dy * (d + H / 2 * Math.abs(dy));
+          const b = {x1: cx - W / 2, x2: cx + W / 2, y1: cy - H / 2, y2: cy + H / 2};
+          if (inside(b) && !hitsBox(b) && !hitsBubble(b, it)) { spot = {b, cx, cy, far: false}; break; }
+        }
+        if (spot) break;
+      }
+      if (!spot) { t.remove(); return; }
+      placed.push(spot.b);
+      if (spot.far) {
+        const ln = document.createElementNS(ns, 'line'), ang = Math.atan2(spot.cy - it.cy, spot.cx - it.cx);
+        ln.setAttribute('x1', (it.cx + Math.cos(ang) * it.r).toFixed(1)); ln.setAttribute('y1', (it.cy + Math.sin(ang) * it.r).toFixed(1));
+        ln.setAttribute('x2', Math.max(spot.b.x1, Math.min(it.cx, spot.b.x2)).toFixed(1)); ln.setAttribute('y2', Math.max(spot.b.y1, Math.min(it.cy, spot.b.y2)).toFixed(1));
+        ln.setAttribute('stroke', it.col); ln.setAttribute('stroke-width', '1'); ln.setAttribute('opacity', '.8');
+        layer.insertBefore(ln, layer.firstChild);
+      }
+      const rc = document.createElementNS(ns, 'rect');
+      rc.setAttribute('x', spot.b.x1.toFixed(1)); rc.setAttribute('y', spot.b.y1.toFixed(1));
+      rc.setAttribute('width', W.toFixed(1)); rc.setAttribute('height', H); rc.setAttribute('rx', '7.5');
+      rc.setAttribute('fill', isDark() ? 'rgba(17,26,46,0.92)' : 'rgba(255,255,255,0.95)');
+      rc.setAttribute('stroke', it.col); rc.setAttribute('stroke-width', '1.1');
+      layer.insertBefore(rc, t);
+      t.setAttribute('x', spot.cx.toFixed(1)); t.setAttribute('y', (spot.cy + 3.8).toFixed(1));
+      t.setAttribute('text-anchor', 'middle'); t.setAttribute('fill', css('--fg'));
     });
-
-    svg.appendChild(gLayer);
   }
 
+  const BUBAX = {x0: 98, x1: 100, y0: 85, y1: 120};   /* Score vs availability axes */
   function cBub(){
     const l = vis();
     if (!l.length) return noData('chBub');
     const ser = BANDKEYS.map(k=>({name:BAND[k].n,data:l.filter(g=>bandOf(g.score)===k).map(g=>({x:+g.avl.toFixed(2),y:+g.score.toFixed(1),z:g.sites,g:g.name}))})).filter(s=>s.data.length);
     const used = BANDKEYS.filter(k=>l.some(g=>bandOf(g.score)===k));
     const xs = l.map(g=>g.avl), mn = Math.floor((Math.min.apply(null,xs)-0.2)*5)/5, mx = Math.ceil((Math.max.apply(null,xs)+0.1)*5)/5;
-    draw('chBub',{chart:{type:'bubble',height:340,events:{
+    draw('chBub',{chart:{type:'bubble',height:460,events:{
       dataPointSelection:(e,c,cfg)=>openGrid(ser[cfg.seriesIndex].data[cfg.dataPointIndex].g),
-      updated:(ctx)=>setTimeout(()=>renderBubbleGridLabels($('chBub'), ser), 40)
+      updated:(ctx)=>setTimeout(()=>renderBubbleGridLabels($('chBub'), ser), 40),
+      animationEnd:(ctx)=>renderBubbleGridLabels($('chBub'), ser)
     }},
       series:ser,colors:used.map(k=>css(BAND[k].c)),fill:{opacity:.75},legend:{show:false},
-      plotOptions:{bubble:{minBubbleRadius:5,maxBubbleRadius:22}},
-      xaxis:{type:'numeric',min:97,max:100,tickAmount:6,title:{text:'Cell availability %',style:{fontSize:'11px',fontWeight:500}},labels:{formatter:v=>(+v).toFixed(1)}},
-      yaxis:{min:65,max:SMAX,tickAmount:5,title:{text:'Score %',style:{fontSize:'11px',fontWeight:500}},labels:{formatter:v=>(+v).toFixed(0)}},
+      plotOptions:{bubble:{minBubbleRadius:5,maxBubbleRadius:15}},
+      xaxis:{type:'numeric',min:BUBAX.x0,max:BUBAX.x1,tickAmount:8,title:{text:'Cell availability %',style:{fontSize:'11px',fontWeight:500}},labels:{formatter:v=>(+v).toFixed(2)}},
+      yaxis:{min:BUBAX.y0,max:BUBAX.y1,tickAmount:7,title:{text:'Score %',style:{fontSize:'11px',fontWeight:500}},labels:{formatter:v=>(+v).toFixed(0)}},
       annotations:{yaxis:[line90()]},
       tooltip:{custom:({seriesIndex,dataPointIndex,w})=>{ const p = w.config.series[seriesIndex].data[dataPointIndex]; return '<div style="padding:8px 10px;font-size:12px"><b class="mono">'+p.g+'</b><br>Score '+p.y+'% · AVL '+p.x+'%<br>'+int(p.z)+' sites</div>'; }}},
       'auto',
-      (_, el)=>setTimeout(()=>renderBubbleGridLabels(el, ser), 60));
+      (_, el)=>{ setTimeout(()=>renderBubbleGridLabels(el, ser), 60); setTimeout(()=>renderBubbleGridLabels(el, ser), 1000); });
   }
   /* ---------- Q3 average vs Oct score: scatter grouped by Last vs Now (clickable legend) ---------- */
   /* Grid-name labels for the Q3 scatter: each name goes where there is open space (above, below, beside), avoiding dots and other names */
@@ -1886,7 +1882,7 @@ body{background-image:
   /* ---------- render ---------- */
   function drawTab(){
     const t = state.tab;
-    if (t==='overview'){ cRegionalScore(); cGauge(); cRegion(); cDonuts(); cRank(); drawLists(); cAvl(); cQ3(); cBands('chBand50',50); cBands('chBand100',100); }
+    if (t==='overview'){ cRegionalScore(); cGauge(); cRegion(); cDonuts(); cRank(); drawLists(); cAvl(); cQ3(); cBands('chBand50',500); cBands('chBand100',1000); }
     else if (t==='grids'){ drawWall(); cBub(); cMovers(); drawHeat(); drawTable(); cGridMap(); }
     else if (t==='kpis'){ cRadar(); cKpiOpen(); cIssue(); cLoss(); cType(); cTopOpen(); }
     else { cPerf(); cYoy(); cLossSites(); cUnits(); cFuel(); cDG(); cLsBackup(); }

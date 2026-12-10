@@ -285,8 +285,8 @@ td.num,th.num{text-align:right}
       <div class="card c6"><h2>Electricity (Units) trend, month on month <em>target 3,425</em></h2><div id="chElecTrend"></div></div>
     </div>
     <div class="grid12">
-      <div class="card c6"><h2>Sites by data volume · 50 GB <em id="bN50"></em></h2><div id="chBand50"></div></div>
-      <div class="card c6"><h2>Sites by data volume · 100 GB <em id="bN100"></em></h2><div id="chBand100"></div></div>
+      <div class="card c6"><h2>Sites by data volume · 500 GB <em id="bN50"></em></h2><div id="chBand50"></div></div>
+      <div class="card c6"><h2>Sites by data volume · 1000 GB <em id="bN100"></em></h2><div id="chBand100"></div></div>
     </div>
   </section>
 
@@ -726,14 +726,16 @@ td.num,th.num{text-align:right}
     const lo = o['lt'+t], hi = o['ge'+t], L = DB.labels, n = L.length - 1;
     const fmt = v => v == null ? '' : Number(v).toLocaleString();
     const em = $(id === 'chBand50' ? 'bN50' : 'bN100');
-    if (em) em.textContent = L[n] + ': ' + fmt(lo[n]) + ' below · ' + fmt(hi[n]) + ' above';
+    if (em) em.textContent = L[n] + ' · Below ' + t + ' GB: ' + fmt(lo[n]) + ' sites · ' + t + ' GB & above: ' + fmt(hi[n]) + ' sites';
     draw(id, {
       chart: {type: 'line', height: 300},
       series: [{name: 'Below ' + t + ' GB', data: lo}, {name: t + ' GB & above', data: hi}],
       colors: [css('--crit'), css('--good')],
       stroke: {width: [3, 3], curve: 'smooth'},
       markers: {size: [3, 0], hover: {size: 5}},
-      dataLabels: {enabled: true, enabledOnSeries: [0], offsetY: -8, style: {fontSize: '10px', colors: [css('--crit')]}, background: {enabled: false}, formatter: v => v == null ? '' : v},
+      dataLabels: {enabled: false},
+      /* red line: sites below the threshold, labelled on the first and the last month only */
+      annotations: {points: [0, n].map(i => lo[i] == null ? null : {x: L[i], y: lo[i], yAxisIndex: 0, marker: {size: 0}, label: {text: fmt(lo[i]), borderWidth: 0, textAnchor: i ? 'end' : 'start', offsetY: -2, style: {background: 'transparent', color: css('--crit'), fontSize: '11px', fontWeight: 700, padding: {left: 0, right: 0, top: 0, bottom: 0}}}}).filter(Boolean)},
       xaxis: {categories: L, axisBorder: {show: false}, axisTicks: {show: false}, labels: {rotate: -45, rotateAlways: false, hideOverlappingLabels: true, style: {fontSize: '10px'}}},
       yaxis: [
         {seriesName: 'Below ' + t + ' GB', min: 0, labels: {formatter: v => v == null ? '' : Math.round(v), style: {colors: css('--crit')}}, title: {text: 'Sites below ' + t + ' GB', style: {color: css('--crit'), fontSize: '11px', fontWeight: 500}}},
@@ -1078,7 +1080,7 @@ td.num,th.num{text-align:right}
   /* ---------- render ---------- */
   function drawTab(){
     const t = state.tab;
-    if (t==='overview'){ cGauge(); cRegion(); cDonuts(); cRank(); drawLists(); cAvl(); cBands('chBand50',50); cBands('chBand100',100); }
+    if (t==='overview'){ cGauge(); cRegion(); cDonuts(); cRank(); drawLists(); cAvl(); cBands('chBand50',500); cBands('chBand100',1000); }
     else if (t==='grids'){ drawWall(); cBub(); cMovers(); drawHeat(); drawTable(); }
     else if (t==='kpis'){ cRadar(); cKpiOpen(); cIssue(); cLoss(); cType(); cTopOpen(); }
     else { cPerf(); cYoy(); cLossSites(); cUnits(); cFuel(); cDG(); }

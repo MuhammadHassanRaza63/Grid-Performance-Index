@@ -467,7 +467,7 @@ html{scroll-behavior:smooth}
       <div class="cmap-kpis" id="cmapKpis"></div>
       <div class="cmap">
         <div><div class="cmap-wrap" id="cmapWrap"></div>
-          <div class="cmap-leg" id="cmapLeg"><button type="button" class="cgl" data-k="bub" title="Click to hide / show"><i style="width:12px;height:12px;background:var(--accent);opacity:.55"></i>Oct complaints (bubble size)</button><button type="button" class="cgl" data-k="rep" title="Click to hide / show"><i style="width:9px;height:9px;background:var(--crit)"></i>Repeat sites &gt;5 complaints (red dot)</button><button type="button" class="cgl" data-k="pts" title="Click to hide / show"><i style="width:5px;height:5px;background:var(--faint);opacity:.6"></i>All sites</button><button type="button" class="cgl" data-k="lab" title="Click to hide / show"><i style="width:12px;height:2px;border-radius:0;background:var(--fg)"></i>District names</button><span class="cmap-note">click an item to hide / show</span></div></div>
+          <div class="cmap-leg" id="cmapLeg"><button type="button" class="cgl" data-k="bub" title="Click to hide / show"><i style="width:12px;height:12px;background:var(--accent);opacity:.55"></i><span data-cmm>Nov complaints (bubble size)</span></button><button type="button" class="cgl" data-k="rep" title="Click to hide / show"><i style="width:9px;height:9px;background:var(--crit)"></i>Repeat sites &gt;5 complaints (red dot)</button><button type="button" class="cgl" data-k="pts" title="Click to hide / show"><i style="width:5px;height:5px;background:var(--faint);opacity:.6"></i>All sites</button><button type="button" class="cgl" data-k="lab" title="Click to hide / show"><i style="width:12px;height:2px;border-radius:0;background:var(--fg)"></i>District names</button><span class="cmap-note">click an item to hide / show</span></div></div>
         <div><div class="cmap-h">Top districts by {{ cmap_data.month|default:"Oct-26"|slice:":3" }} complaints</div><div class="cmap-list" id="cmapList"></div>
           <div id="cmapFcBox" style="margin-top:18px"><div class="cmap-h">Top districts by {{ cmap_data.month|default:"Oct-26"|slice:":3" }} fiber cuts</div><div class="cmap-list" id="cmapFcList"></div></div></div>
       </div>
@@ -655,7 +655,7 @@ html{scroll-behavior:smooth}
 {{ y25_data|json_script:"y25-data" }}
 {{ cmap_data|json_script:"cmap-data" }}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/apexcharts/3.45.1/apexcharts.min.js"></script>
-<script src="{% static 'grid_report/js/grid_cards.js' %}?v=13"></script>
+<script src="{% static 'grid_report/js/grid_cards.js' %}?v=14"></script>
 <script src="{% static 'dashboard/js/d3.min.js' %}"></script>
 <script src="{% static 'site/js/donut.js' %}?v=2"></script>
 <script src="{% static 'grid_report/js/gdl.js' %}?v=3"></script>
@@ -901,12 +901,13 @@ html{scroll-behavior:smooth}
     one('chElecTrend', 'units', TGT_UNITS);
   }
 
-  /* Complaints map: districts placed by latitude / longitude, Oct complaints + repeat (>5x) sites */
+  /* Complaints map: districts placed by latitude / longitude, latest-month complaints + repeat (>5x) sites */
   function cComplaintsMap(){
     const wrap = document.getElementById('cmapWrap'); if (!wrap) return;
     let CM; try { CM = JSON.parse(document.getElementById('cmap-data').textContent); } catch(e){ CM = null; }
     if (!CM || !CM.rows || !CM.rows.length){ wrap.innerHTML = '<div class="empty">No map data</div>'; return; }
     const reg = state.region, CMM = String(CM.month || 'Oct').slice(0, 3);
+    document.querySelectorAll("[data-cmm]").forEach(e => e.textContent = CMM + " complaints (bubble size)");
     const rows = CM.rows.filter(r => reg === 'All' || r.r === reg);
     const by = {};
     rows.forEach(r => {
@@ -1044,8 +1045,8 @@ html{scroll-behavior:smooth}
     draw('chBub',{chart:{type:'bubble',height:340,events:{dataPointSelection:(e,c,cfg)=>openGrid(ser[cfg.seriesIndex].data[cfg.dataPointIndex].g)}},
       series:ser,colors:used.map(k=>css(BAND[k].c)),fill:{opacity:.75},legend:{show:false},
       plotOptions:{bubble:{minBubbleRadius:5,maxBubbleRadius:22}},
-      xaxis:{type:'numeric',min:97,max:100,tickAmount:6,title:{text:'Cell availability %',style:{fontSize:'11px',fontWeight:500}},labels:{formatter:v=>(+v).toFixed(1)}},
-      yaxis:{min:65,max:SMAX,tickAmount:5,title:{text:'Score %',style:{fontSize:'11px',fontWeight:500}},labels:{formatter:v=>(+v).toFixed(0)}},
+      xaxis:{type:'numeric',min:98,max:100,tickAmount:8,title:{text:'Cell availability %',style:{fontSize:'11px',fontWeight:500}},labels:{formatter:v=>(+v).toFixed(2)}},
+      yaxis:{min:85,max:120,tickAmount:7,title:{text:'Score %',style:{fontSize:'11px',fontWeight:500}},labels:{formatter:v=>(+v).toFixed(0)}},
       annotations:{yaxis:[line90()]},
       tooltip:{custom:({seriesIndex,dataPointIndex,w})=>{ const p = w.config.series[seriesIndex].data[dataPointIndex]; return '<div style="padding:8px 10px;font-size:12px"><b class="mono">'+p.g+'</b><br>Score '+p.y+'% · AVL '+p.x+'%<br>'+int(p.z)+' sites</div>'; }}});
   }

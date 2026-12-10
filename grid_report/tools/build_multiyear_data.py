@@ -157,6 +157,22 @@ def build(src, out):
         sys.exit(f"Tracker has site classes this script does not know: {unknown}")
 
     arr = {m: df.iloc[:, blocks[m]].apply(pd.to_numeric, errors="coerce").to_numpy(dtype=float) for m in METRICS}
+    # a block can start on another month than availability (units run one month behind: Oct-24 .. Oct-26);
+    # shift it so column i is the same calendar month for every KPI, months not in the sheet stay empty
+    fm, fy = _first_month(cols[blocks["avl"][0]])
+    for m in METRICS:
+        c0 = cols[blocks[m][0]]
+        if not isinstance(c0, (int, float)):
+            continue
+        bm, by = _first_month(c0)
+        off = (by - fy) * 12 + (bm - fm)          # -1 = block starts one month earlier
+        if off:
+            a, sh = arr[m], np.full_like(arr[m], np.nan)
+            if off < 0:
+                sh[:, :N + off] = a[:, -off:]
+            else:
+                sh[:, off:] = a[:, :N - off]
+            arr[m] = sh
     # zero availability / revenue with no traffic are real zeros in the sheet; keep as is.
     region = df["Sub-Region"].astype(str).to_numpy()
     grid = df["Grid"].astype(str).to_numpy()

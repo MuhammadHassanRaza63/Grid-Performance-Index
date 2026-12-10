@@ -208,7 +208,7 @@
     const TG = K.score_target || 90, sc = K.scores || [], n90 = sc.filter(s => s >= TG).length, onT = sc.length ? n90 / sc.length * 100 : 0;
     const fe = K.fe || {};
     const YR = ((/(\d{4})\s*$/.exec((D.meta && D.meta.labels && D.meta.labels.all) || '') || [])[1] || '2026').slice(2);
-    const nowOf = ser => (lastIx(ser) >= GM.length ? MALL[lastIx(ser)] : NOW);
+    const nowOf = ser => (lastIx(ser) >= 0 && MALL[lastIx(ser)] ? MALL[lastIx(ser)] : NOW);   /* units run a month behind: their card names the month they have */
     const avgOf = ser => (lastIx(ser) >= GM.length ? mean_(ser) : ytdOf(ser));
     const mean_ = a => { const v = (a || []).map(n).filter(x => x != null); return v.length ? v.reduce((x, y) => x + y, 0) / v.length : null; };
     const row = (key, ser, label, unit, f, color, tone, lowerBetter, sparkF, yoy) => ({

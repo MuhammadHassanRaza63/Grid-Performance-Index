@@ -163,7 +163,7 @@ TR_LS = re.compile(r"^[A-Za-z]{3,4}-\d{2} LS$")
 def tracker_history(tr_rows, last_month):
     """Per-site monthly history from the Tracker (7 blocks of 25 months, the last one = the report month).
     Returns kpi_delta (sub-region / Central averages for the previous month, the report month and the same month last year)
-    and data_bands (sites below / at-or-above 50 and 100 GB a day, month by month)."""
+    and data_bands (sites below / at-or-above 500 and 1000 GB a day, month by month)."""
     th = tr_rows[3]
     idx = [i for i, c in enumerate(th) if to_date(c) or TR_LS.match(str(c or ""))]
     n = len(idx) // len(TR_METRICS)
@@ -179,13 +179,27 @@ def tracker_history(tr_rows, last_month):
     arr = {m: [[num(x[i]) if i < len(x) else float("nan") for i in b] for x in rows] for m, b in blocks.items()}
     import numpy as np
     arr = {m: np.array(a, dtype=float) for m, a in arr.items()}
+    # units run one month behind the other KPIs (Oct-24 .. Oct-26): shift so column k is the same month for every KPI
+    d0 = to_date(th[blocks["avl"][0]])
+    for m, b in blocks.items():
+        d = to_date(th[b[0]])
+        off = (d.year - d0.year) * 12 + (d.month - d0.month) if d and d0 else 0
+        if off:
+            a, out = arr[m], np.full_like(arr[m], np.nan)
+            if off < 0:
+                out[:, :n + off] = a[:, -off:]
+            else:
+                out[:, off:] = a[:, :n - off]
+            arr[m] = out
     reg = np.array(reg)
     groups = {"Central": np.ones(len(rows), bool), **{r: reg == r for r in sorted(set(reg)) if r.startswith("Central-")}}
     lm = last_month.lower()
     mn = lambda a: round(float(np.nanmean(a)), 4) if np.isfinite(a).any() else None
     kd = {}
+    # latest month that has data, per KPI (units have no report-month column yet)
+    li = {m: max(k for k in range(n) if np.isfinite(a[:, k]).any()) for m, a in arr.items()}
     for gname, msk in groups.items():
-        kd[gname] = {m: {"prev": mn(a[msk, n - 2]), "now": mn(a[msk, n - 1]), "py": mn(a[msk, n - 13])} for m, a in arr.items()}
+        kd[gname] = {m: {"prev": mn(a[msk, li[m] - 1]), "now": mn(a[msk, li[m]]), "py": mn(a[msk, li[m] - 12])} for m, a in arr.items()}
     first = to_date(th[blocks["avl"][0]])
     labels = []
     for k in range(n):
@@ -196,7 +210,7 @@ def tracker_history(tr_rows, last_month):
     for gname, msk in groups.items():
         x = d[msk]
         bands[gname] = {f"{op}{t}": [int(((x[:, k] < t) if op == "lt" else (x[:, k] >= t)).sum()) for k in range(n)]
-                        for t in (50, 100) for op in ("lt", "ge")}
+                        for t in (500, 1000) for op in ("lt", "ge")}
     return kd, bands
 
 
