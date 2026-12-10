@@ -199,9 +199,9 @@ def portal():
          'li': ['Text-to-SQL assistant', '16 data tables', 'CSV export'],
          'tag': 'AI', 'm': None},
         {'k': 'cross', 'n': '04', 'c': 'var(--m-cuts)', 'icon': 'cross', 'img': 'site/img/card-fops.svg', 'url': 'cross_analysis:index',
-         't': 'Cross Analysis', 'p': 'Repeat complaints and repeat fiber cuts across H1, Q3 and October, with grid and FOPs ranking.',
+         't': 'Cross Analysis', 'p': 'Repeat complaints and repeat fiber cuts across H1, Q3 and November, with grid and FOPs ranking.',
          'li': ['5 views', 'Repeat sites & sections', 'Grid and FOPs ranking'],
-         'tag': 'Jan–Oct 2026', 'm': None},
+         'tag': 'Jan–Nov 2026', 'm': None},
     ]
 
     def _there(m):                  # a module card only shows when its app is installed in this project
