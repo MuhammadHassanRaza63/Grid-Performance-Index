@@ -42,11 +42,12 @@
   const absTxt = (K, d) => (d == null ? '–' : (d > 0 ? '+' : d < 0 ? '−' : '') + (K.dec ? Math.abs(d).toFixed(K.dec) : Math.round(Math.abs(d)).toLocaleString('en-US')) + (K.k === 'avl' ? '%' : K.k === 'ls' ? ' hrs' : ''));
   const q3 = s => mean((s || []).slice(6, 9));                 /* Jul, Aug, Sep */
   const q3c = (K, s) => chg(K, q3(s), (s || [])[9]);           /* Q3 average -> Oct */
-  /* Q4 = Oct + Nov only (fiber cuts run to Nov): q4 = monthly average of Oct and Nov, q4t = their total */
+  /* Q4 = Oct + Nov only (complaints and fiber cuts run to Nov): q4 = monthly average of Oct and Nov */
   const hasQ4 = s => num((s || [])[10]) != null;
   const q4 = s => (hasQ4(s) ? mean([s[9], s[10]]) : null);
-  const q4t = s => (hasQ4(s) ? num(s[9]) + num(s[10]) : null);
-  const q3q4 = (K, s) => (hasQ4(s) ? chg(K, q3(s), q4(s)) : null);   /* Q3 average -> Q4 average */
+  /* tables that show Oct: the added month is Nov on its own (not the Q4 average) */
+  const novv = s => (hasQ4(s) ? num(s[10]) : null);
+  const q3nov = (K, s) => (hasQ4(s) ? chg(K, q3(s), num(s[10])) : null);   /* Q3 average -> Nov */
   const cls = c => (!c || c.good == null ? 'nt' : c.good ? 'g' : 'b');
   const chip = (lab, c, title) => `<span class="kc-chip ${cls(c)}"${title ? ` title="${esc(title)}"` : ''}><i>${lab}</i>${c ? c.txt : 'n/a'}</span>`;
 
@@ -92,13 +93,13 @@
     const s = o.s26 || [], oct = num(s[9]), nov = num(s[10]), sep = num(s[8]), q3 = mean(s.slice(6, 9)), q4v = q4(s);
     const oct25 = o.s25 ? num(o.s25[9]) : null;
     let yoyC = chg(K, oct25, oct), yoyNote = '';
-    let yoyN = null, yoyV = null;
-    if (K.k === 'fc' && o.reg26 && o.reg25) { yoyC = chg(K, o.reg25[9], o.reg26[9]); yoyN = hasQ4(o.reg26) ? chg(K, mean([o.reg25[9], o.reg25[10]]), q4(o.reg26)) : null;
+    let yoyV = null;
+    if (K.k === 'fc' && o.reg26 && o.reg25) { yoyC = chg(K, o.reg25[9], o.reg26[9]);
       yoyV = hasQ4(o.reg26) ? chg(K, num(o.reg25[10]), num(o.reg26[10])) : null; yoyNote = `OFC cuts: Oct-25 ${fv(K, o.reg25[9])} → Oct-26 ${fv(K, o.reg26[9])}`; }
     const n = lastI(s) + 1;   /* Jan .. last month with data, same months for 2025 */
     const ytd = mean(s), ytd25 = o.s25 ? mean(o.s25.slice(0, n)) : (K.k === 'fc' && o.reg25 ? mean(o.reg25.slice(0, n)) : null);
     const ytdBase = K.k === 'fc' && o.reg26 ? mean(o.reg26.slice(0, n)) : ytd;
-    return { oct, nov, q4: q4v, sep, q3, oct25, ytd, ytd25, span: span(s), mom: chg(K, sep, oct), yoy: yoyC, yoyN, yoyNote, q3c: chg(K, q3, oct), q3n: q4v == null ? null : chg(K, q3, q4v),
+    return { oct, nov, q4: q4v, sep, q3, oct25, ytd, ytd25, span: span(s), mom: chg(K, sep, oct), yoy: yoyC, yoyNote, q3c: chg(K, q3, oct), q3n: q4v == null ? null : chg(K, q3, q4v),
       /* cards: the latest month (Nov) when the series runs past Oct */
       nv: q4v == null ? null : nov, q3v: q4v == null ? null : chg(K, q3, nov), yoyV, ytdc: chg(K, ytd25, ytdBase) };
   }
@@ -185,8 +186,8 @@
         o[K.k + 'q'] = q3(s26);                                 /* Q3-26 average */
         o[K.k + 'p'] = rate ? null : (r.sites && o[K.k] != null ? o[K.k] / r.sites * 100 : null);
         o[K.k + 'm'] = q3c(K, s26);                             /* Q3 -> Oct */
-        o[K.k + 'n'] = q4(s26);                                 /* Q4-26 average (Oct–Nov, fiber cuts) */
-        o[K.k + 'nm'] = q3q4(K, s26);
+        o[K.k + 'n'] = novv(s26);                               /* Nov-26 (complaints, fiber cuts) */
+        o[K.k + 'nm'] = q3nov(K, s26);
       });
       return o;
     });
@@ -198,7 +199,7 @@
     const cell = (K, o) => `<td class="num${mark(K, o)}"><b>${fu(K, o[K.k])}</b>${K.dec ? ''
         : `<span class="cellsub">${o[K.k + 'p'] == null ? '' : o[K.k + 'p'].toFixed(1) + ' per 100 sites'}</span>`}
         <span class="cellsub">Q3 ${fu(K, o[K.k + 'q'])}</span><span class="kc-chip sm ${cls(o[K.k + 'm'])}" title="Q3-26 average vs Oct-26">Q3→Oct ${o[K.k + 'm'] ? o[K.k + 'm'].txt : '–'}</span>${novCell(K, o[K.k + 'n'], o[K.k + 'nm'])}</td>`;
-    function novCell(K, v, m) { return v == null ? '' : `<span class="cellsub kc-nov">Q4 avg <b>${fu(K, v)}</b></span><span class="kc-chip sm ${cls(m)}" title="Q3-26 average vs Q4-26 average (Oct–Nov)">Q3→Q4 ${m ? m.txt : '–'}</span>`; }
+    function novCell(K, v, m) { return v == null ? '' : `<span class="cellsub kc-nov">Nov <b>${fu(K, v)}</b></span><span class="kc-chip sm ${cls(m)}" title="Q3-26 average vs Nov-26">Q3→Nov ${m ? m.txt : '–'}</span>`; }
     /* repeat complaints (sites with 2+, Jan–Oct) and repeat fiber cuts (sections with 2+, Jan–Nov), per sub-region */
     const RB = [['cp', (D.complaints || {}).by_sub, 'sites', 'CRR complaints', (D.complaints || {}).site],
                 ['fc', (D.ofc || {}).by_sub, 'sections', 'cuts', (D.ofc || {}).section]].filter(x => x[1]);
@@ -220,14 +221,14 @@
       const sh = shr(x), mk = tot ? '' : sh === rext[k][0] ? ' kc-best' : sh === rext[k][1] ? ' kc-worst' : '';
       return `<td class="num${mk}"><b>${int(x[RK])}</b> <small class="kc-mut">${what}</small><span class="cellsub">${sh == null ? '–' : sh.toFixed(0) + '%'} of ${noun} · ${int(x[CK])} in every period</span></td>`;
     };
-    const head = '<thead><tr><th>Sub-region</th><th class="num">Sites</th>' + DEF.map(K => `<th class="num">${K.k === 'fc' ? 'OFC · fiber cuts' : K.n}<span class="cellsub">${(K.k === 'fc' || K.k === 'cp') && lastI(X.cen[K.k].s26) >= 10 ? 'Oct-26 · Q4-26' : 'Oct-26'} · vs Q3 avg</span></th>`).join('')
+    const head = '<thead><tr><th>Sub-region</th><th class="num">Sites</th>' + DEF.map(K => `<th class="num">${K.k === 'fc' ? 'OFC · fiber cuts' : K.n}<span class="cellsub">${(K.k === 'fc' || K.k === 'cp') && lastI(X.cen[K.k].s26) >= 10 ? 'Oct-26 · Nov-26' : 'Oct-26'} · vs Q3 avg</span></th>`).join('')
       + (CB ? '<th class="num kc-rh">Total complaints (CRR)<span class="cellsub">Jan–' + (lastI(X.cen.cp.s26) >= 10 ? 'Nov' : 'Oct') + ' 2026</span></th>' : '')
       + RB.map(([k, , what, noun]) => `<th class="num kc-rh">Repeat ${noun}<span class="cellsub">${what} with ${TH}+</span></th>`).join('') + '</tr></thead><tbody>';
     const body = rows.map((o, i) => `<tr><td><span class="kc-dot" style="background:${subColor(o.r.name, i)}"></span><b>${esc(o.r.name)}</b></td><td class="num">${(o.r.sites || 0).toLocaleString('en-US')}</td>${DEF.map(K => cell(K, o)).join('')}${tcCell(o.r.name)}${RB.map(b => rcell(b, o.r.name)).join('')}</tr>`).join('');
     /* Central total row */
     const tSites = rows.reduce((a, o) => a + (o.r.sites || 0), 0);
     const tCell = K => { const s26 = X.cen[K.k].s26 || []; const v = num(s26[9]); const m = q3c(K, s26), nv = num(s26[10]);
-      return `<td class="num"><b>${fu(K, v)}</b>${K.dec ? '' : `<span class="cellsub">${tSites && v != null ? (v / tSites * 100).toFixed(1) + ' per 100 sites' : ''}</span>`}<span class="cellsub">Q3 ${fu(K, q3(s26))}</span><span class="kc-chip sm ${cls(m)}" title="Q3-26 average vs Oct-26">Q3→Oct ${m ? m.txt : '–'}</span>${novCell(K, q4(s26), q3q4(K, s26))}</td>`; };
+      return `<td class="num"><b>${fu(K, v)}</b>${K.dec ? '' : `<span class="cellsub">${tSites && v != null ? (v / tSites * 100).toFixed(1) + ' per 100 sites' : ''}</span>`}<span class="cellsub">Q3 ${fu(K, q3(s26))}</span><span class="kc-chip sm ${cls(m)}" title="Q3-26 average vs Oct-26">Q3→Oct ${m ? m.txt : '–'}</span>${novCell(K, novv(s26), q3nov(K, s26))}</td>`; };
     /* Central = sum of the sub-regions */
     const addUp = by => Object.values(by).reduce((a, x) => { Object.keys(x).forEach(k => { a[k] = (a[k] || 0) + (x[k] || 0); }); return a; }, {});
     const tot = RB.map(b => rcell(b, null, addUp(b[1]))).join('');
@@ -247,7 +248,7 @@
       g.append('text').attr('x', x(7)).attr('y', 12).attr('text-anchor', 'middle').style('fill', AX).style('font', '700 12px var(--font)').text('Q3');
       if (n >= 11) {   /* Q4 = Oct + Nov */
         g.append('rect').attr('x', x(9) - half).attr('width', x.step() * 2).attr('y', 0).attr('height', h).attr('rx', 8).style('fill', '#0E7490').attr('opacity', 0.1);
-        g.append('text').attr('x', (x(9) + x(10)) / 2).attr('y', 12).attr('text-anchor', 'middle').style('fill', '#0E7490').style('font', '700 12px var(--font)').text('Q4');
+        g.append('text').attr('x', (x(9) + x(10)) / 2).attr('y', 12).attr('text-anchor', 'middle').style('fill', '#0E7490').style('font', '700 12px var(--font)').text(n >= 12 ? 'Q4' : 'Q4 Oct–Nov');
       }
       y.ticks(5).forEach(t => {
         g.append('line').attr('x1', 0).attr('x2', w).attr('y1', y(t)).attr('y2', y(t)).style('stroke', 'var(--line)').attr('stroke-dasharray', '2 5');
@@ -398,10 +399,10 @@
   function scorecard(S, X) {
     const cell = c => `<td class="num"><span class="kc-chip ${cls(c)}">${c ? c.txt : 'n/a'}</span></td>`;
     const dash = '<td class="num kc-mut">–</td>';
-    return '<thead><tr><th>KPI</th><th class="num">Q3-26 avg</th><th class="num">Oct-26</th><th class="num">Q4-26 avg</th><th class="num">Q3 → Oct</th><th class="num">Q3 → Q4</th><th class="num">YoY · Oct</th><th class="num">YoY · Q4</th><th>Trend · 2026</th></tr></thead><tbody>' +
-      DEF.map(K => { const s = S[K.k], nv = s.q4 != null;
+    return '<thead><tr><th>KPI</th><th class="num">Q3-26 avg</th><th class="num">Oct-26</th><th class="num">Nov-26</th><th class="num">Q3 → Oct</th><th class="num">Q3 → Nov</th><th class="num">YoY · Oct</th><th class="num">YoY · Nov</th><th>Trend · 2026</th></tr></thead><tbody>' +
+      DEF.map(K => { const s = S[K.k], nv = s.nv != null;
         return `<tr><td><span class="kc-dot" style="background:${K.color}"></span><b>${K.n}</b><span class="cellsub">${s.span}</span></td>
-          <td class="num">${fu(K, s.q3)}</td><td class="num"><b>${fu(K, s.oct)}</b></td>${nv ? `<td class="num"><b>${fu(K, s.q4)}</b></td>` : dash}${cell(s.q3c)}${nv ? cell(s.q3n) : dash}${cell(s.yoy)}${nv ? cell(s.yoyN) : dash}<td class="kc-trend">${spark(trim(X.cen[K.k].s26), K.color, 160, 30)}</td></tr>`; }).join('') + '</tbody>';
+          <td class="num">${fu(K, s.q3)}</td><td class="num"><b>${fu(K, s.oct)}</b></td>${nv ? `<td class="num"><b>${fu(K, s.nv)}</b></td>` : dash}${cell(s.q3c)}${nv ? cell(s.q3v) : dash}${cell(s.yoy)}${nv ? cell(s.yoyV) : dash}<td class="kc-trend">${spark(trim(X.cen[K.k].s26), K.color, 160, 30)}</td></tr>`; }).join('') + '</tbody>';
   }
 
   /* ---------- 3 · link charts: bars = one KPI, line = the KPI it is linked to ---------- */
@@ -422,7 +423,7 @@
       }
       if (n >= 11) {   /* Q4 = Oct + Nov */
         g.append('rect').attr('x', x(9) - half).attr('width', x.step() * 2).attr('y', -22).attr('height', h + 22).attr('rx', 8).style('fill', '#0E7490').attr('opacity', 0.1);
-        g.append('text').attr('x', x(9) - half + x.step()).attr('y', -9).attr('text-anchor', 'middle').style('fill', '#0E7490').style('font', '700 12px var(--font)').text('Q4');
+        g.append('text').attr('x', x(9) - half + x.step()).attr('y', -9).attr('text-anchor', 'middle').style('fill', '#0E7490').style('font', '700 12px var(--font)').text(n >= 12 ? 'Q4' : 'Q4 Oct–Nov');
       }
       yb.ticks(4).forEach(t => {
         g.append('line').attr('x1', 0).attr('x2', w).attr('y1', yb(t)).attr('y2', yb(t)).style('stroke', 'var(--line)').attr('stroke-dasharray', '2 5');
@@ -503,16 +504,16 @@
   function driverRows(grids) {
     return grids.map(g => {
       const r = { g };
-      DEF.forEach(K => { const s = g[K.k].s26 || []; r[K.k] = q3c(K, s); r[K.k + 'v'] = num(s[9]); r[K.k + 'n'] = q4(s); r[K.k + 'nm'] = q3q4(K, s); });
+      DEF.forEach(K => { const s = g[K.k].s26 || []; r[K.k] = q3c(K, s); r[K.k + 'v'] = num(s[9]); r[K.k + 'n'] = novv(s); r[K.k + 'nm'] = q3nov(K, s); });
       r.drv = driverOf(r);
       return r;
     }).sort((a, b) => (b.cpv || 0) - (a.cpv || 0));
   }
   function driverTable(rows) {
     const shown = st.driver === 'all' ? rows : rows.filter(r => r.drv === st.driver);
-    const td = (K, r) => `<td class="num">${fu(K, r[K.k + 'v'])}<span class="kc-chip sm ${cls(r[K.k])}">${r[K.k] ? r[K.k].txt : '–'}</span>${r[K.k + 'n'] == null ? '' : `<span class="cellsub kc-nov">Q4 avg <b>${fu(K, r[K.k + 'n'])}</b></span><span class="kc-chip sm ${cls(r[K.k + 'nm'])}" title="Q3-26 average vs Q4-26 average (Oct–Nov)">${r[K.k + 'nm'] ? r[K.k + 'nm'].txt : '–'}</span>`}</td>`;
+    const td = (K, r) => `<td class="num">${fu(K, r[K.k + 'v'])}<span class="kc-chip sm ${cls(r[K.k])}">${r[K.k] ? r[K.k].txt : '–'}</span>${r[K.k + 'n'] == null ? '' : `<span class="cellsub kc-nov">Nov <b>${fu(K, r[K.k + 'n'])}</b></span><span class="kc-chip sm ${cls(r[K.k + 'nm'])}" title="Q3-26 average vs Nov-26">${r[K.k + 'nm'] ? r[K.k + 'nm'].txt : '–'}</span>`}</td>`;
     const D_ = Object.fromEntries(DRV.map(d => [d[0], d]));
-    return '<thead><tr><th>#</th><th>Grid</th><th>Sub-region</th><th class="num">Sites</th><th class="num">Load shedding</th><th class="num">Availability</th><th class="num">Fiber cuts<span class="cellsub">Oct · Q4</span></th><th class="num">Complaints (CRR)</th><th>Likely driver of CRR complaints</th></tr></thead><tbody>' +
+    return '<thead><tr><th>#</th><th>Grid</th><th>Sub-region</th><th class="num">Sites</th><th class="num">Load shedding</th><th class="num">Availability</th><th class="num">Fiber cuts<span class="cellsub">Oct · Nov</span></th><th class="num">Complaints (CRR)</th><th>Likely driver of CRR complaints</th></tr></thead><tbody>' +
       (shown.length ? shown.map((r, i) => `<tr><td>${i + 1}</td><td class="cellname"><b>${esc(r.g.grid)}</b></td><td>${esc(r.g.sub)}</td><td class="num">${r.g.sites || '–'}</td>
         ${td(BY.ls, r)}${td(BY.avl, r)}${td(BY.fc, r)}${td(BY.cp, r)}<td><span class="kc-tag" style="--c:${D_[r.drv][2]}">${D_[r.drv][1]}</span></td></tr>`).join('')
         : '<tr><td colspan="9" class="kc-mut">No grids in this group.</td></tr>') + '</tbody>';
@@ -564,16 +565,16 @@
       </section>
       ${sec('rank', 'grids per KPI', `<div class="xtool kc-stool" id="kc-rmode">${RANK_MODES.map(m => `<button type="button" class="vchip${st.rank === m[0] ? ' on' : ''}" data-kcrank="${m[0]}">${m[1]}</button>`).join('')}</div>`)}
       <section class="grid" id="kc-ranks"></section>
-      ${sec('sub', 'Oct-26 vs Q3-26 avg · complaints &amp; fiber cuts Q4-26')}
+      ${sec('sub', 'Oct-26 vs Q3-26 avg · complaints &amp; fiber cuts Nov-26')}
       <section class="grid">
-        <article class="card c12"><div class="head"><div><h2>Sub-regions · Oct-26 vs Q3-26 avg · complaints &amp; fiber cuts Q4-26</h2></div><span class="badge">${X.subs.length} sub-regions</span></div>
+        <article class="card c12"><div class="head"><div><h2>Sub-regions · Oct-26 vs Q3-26 avg · complaints &amp; fiber cuts Nov-26</h2></div><span class="badge">${X.subs.length} sub-regions</span></div>
           <div class="kc-full"><table class="tbl kc-subtbl" id="kc-subtbl"></table></div></article>
       </section>
       ${repBlocks(D).length ? `${sec('rep', 'sites and fiber sections with 2+')}<section class="grid">${repBlocks(D).map(repTable).join('')}</section>` : ''}
       ${OPS ? ofcTables(OPS) : ''}
       ${sec('score', 'Central')}
       <section class="grid">
-        <article class="card c12"><div class="head"><div><h2>Scorecard · Q3 vs Oct · Q4</h2></div><span class="badge">Central</span></div><div class="tscroll"><table class="tbl kc-score" id="kc-score"></table></div></article>
+        <article class="card c12"><div class="head"><div><h2>Scorecard · Q3 vs Oct · Nov</h2></div><span class="badge">Central</span></div><div class="tscroll"><table class="tbl kc-score" id="kc-score"></table></div></article>
       </section>
       ${sec('drv', 'Oct-26 vs Q3-26 avg')}
       <section class="grid">

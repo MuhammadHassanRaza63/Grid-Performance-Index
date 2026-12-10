@@ -82,7 +82,7 @@ function initCharts(P) {
         .attr('fill', '#0E7490').attr('opacity', 0.12);
       if (small) return;
       b.append('text').attr('class', 'lbl').attr('x', (cx(j) + cx(s)) / 2).attr('y', ly == null ? 10 : ly).attr('text-anchor', 'middle').style('fill', '#5B6B86').style('font-weight', 800).text('Q3');
-      b.append('text').attr('class', 'lbl').attr('x', (cx(k) + cx(nv)) / 2).attr('y', ly == null ? 10 : ly).attr('text-anchor', 'middle').style('fill', '#0E7490').style('font-weight', 800).text('Q4');
+      b.append('text').attr('class', 'lbl').attr('x', (cx(k) + cx(nv)) / 2).attr('y', ly == null ? 10 : ly).attr('text-anchor', 'middle').style('fill', '#0E7490').style('font-weight', 800).text(nv === k + 2 ? 'Q4' : 'Q4 Oct–' + lab[nv]);   /* full quarter: Q4, else the months it has */
       return;
     }
     b.append('line').attr('x1', cx(k)).attr('x2', cx(k)).attr('y1', 0).attr('y2', h).attr('stroke', '#12A15F').attr('stroke-width', small ? 1.4 : 2).attr('opacity', 0.75);
@@ -651,7 +651,7 @@ pages.complaints = function (C) {
     const MI = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
     const QS = [{ k: 'Q1', c: '#94A3B8' }, { k: 'Q2', c: '#8B5CF6' }, { k: 'Q3', c: '#F59E0B' }, { k: 'Q4', c: '#E11D48' }];
     pts.forEach(p => { p.q = QS[Math.floor(MI.indexOf(p.m) / 3)] || QS[3]; });
-    const qLab = q => ({ Q1: 'Q1 Jan–Mar', Q2: 'Q2 Apr–Jun', Q3: 'Q3 Jul–Sep', Q4: 'Q4 ' + (pts.some(p => p.m === 'Dec') ? 'Oct–Dec' : pts.some(p => p.m === 'Nov') ? 'Oct–Nov' : 'Oct') })[q];
+    const qLab = q => ({ Q1: 'Q1 Jan–Mar', Q2: 'Q2 Apr–Jun', Q3: 'Q3 Jul–Sep', Q4: pts.some(p => p.m === 'Dec') ? 'Q4' : 'Q4 ' + (pts.some(p => p.m === 'Nov') ? 'Oct–Nov' : 'Oct') })[q];
     /* least-squares trend over every month shown */
     const n = pts.length, mx = d3.mean(pts, p => p.cuts), my = d3.mean(pts, p => p.minutes);
     const sxx = d3.sum(pts, p => (p.cuts - mx) ** 2), slope = sxx ? d3.sum(pts, p => (p.cuts - mx) * (p.minutes - my)) / sxx : 0, icpt = my - slope * mx;

@@ -143,7 +143,7 @@
       if (MN) {   /* Q4 band over the Q4 months in the data */
         const x0 = x(L[q4[0]]), x1 = x(L[q4[q4.length - 1]]) + x.bandwidth();
         g.append('rect').attr('x', x0 - 4).attr('width', x1 - x0 + 8).attr('y', -18).attr('height', h + 18).attr('rx', 8).style('fill', 'rgba(180,240,60,.12)');
-        g.append('text').attr('x', (x0 + x1) / 2).attr('y', -6).attr('text-anchor', 'middle').style('fill', 'var(--ink)').style('font', '800 11px var(--font)').text('Q4');
+        g.append('text').attr('x', (x0 + x1) / 2).attr('y', -6).attr('text-anchor', 'middle').style('fill', 'var(--ink)').style('font', '800 11px var(--font)').text(L[q4[q4.length - 1]] === 'Dec' ? 'Q4' : 'Q4 Oct–' + L[q4[q4.length - 1]]);
       } else {
         g.append('rect').attr('x', x(M) - 4).attr('width', x.bandwidth() + 8).attr('y', -18).attr('height', h + 18).attr('rx', 8).style('fill', 'rgba(180,240,60,.12)');
         g.append('text').attr('x', x(M) + x.bandwidth() / 2).attr('y', -6).attr('text-anchor', 'middle').style('fill', 'var(--ink)').style('font', '800 11px var(--font)').text(M);
