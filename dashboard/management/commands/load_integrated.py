@@ -21,6 +21,7 @@ class Command(BaseCommand):
 
         self.stdout.write("Loading Jan 2025-Oct 2026 site availability and load shedding...")
         sites = ingest.load_availability(opts["availability"])
+        self.stdout.write(f"Months after the availability file, from the Grid Tracker: {ingest.extend_availability() or 'none'}")
         self.stdout.write("Loading merged 2025-2026 OFC events...")
         ofc25 = ingest.load_ofc(opts["ofc"], 2025)
         ofc26 = ingest.load_ofc(opts["ofc"], 2026)

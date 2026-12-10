@@ -55,7 +55,13 @@ function retitle() {
     /* complaints-only charts that run to the last complaint month (Nov) */
     const CXL = window.DATA && DATA.complaints && DATA.complaints.cx && DATA.complaints.cx.labels;
     if (['minis', 'donut', 'heat'].includes(id) && CXL && window.__rng && /^Jan–\w+ 2026$/.test(window.__rng) && CXL.length > (DATA.complaints.labels || []).length) { h.textContent = RETITLE[id] + ' · Jan–' + CXL[CXL.length - 1] + ' 2026'; return; }
-    const per = ((id === 'hourarea' || id === 'cities') && LAST ? LAST.trim() : '') || FIXED_RANGE[id] || (NEED_RANGE.includes(id) && window.__rng ? window.__rng + (SITE_MONTHS.includes(id) ? ' · site-months' : '') : '');
+    /* availability / load shedding 2025 vs 2026: to the last month with data; type mix per team: the latest month */
+    const NET = window.DATA && DATA.drivers && DATA.drivers.net, MI = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    const endOf = a => { a = a || []; for (let i = a.length - 1; i >= 0; i--) if (a[i] != null) return MI[i]; return null; };
+    const SF = sourceFor('fops'), TM = SF && SF.fops && SF.fops.team_mix_m;   /* the set on screen (CPM / CRR / CRS / TAT) */
+    const DYN = { availyoy: NET && endOf(NET.avail26) ? `Jan 2025 – ${endOf(NET.avail26)} 2026` : null, lsyoy: NET && endOf(NET.ls26) ? `Jan 2025 – ${endOf(NET.ls26)} 2026` : null,
+      cutscatter: LAST ? `2025 and Jan–${LAST.trim().slice(0, 3)} 2026, by month` : null, mixbar: TM && TM.labels.length ? `${TM.labels[TM.labels.length - 1]} 2026` : null };
+    const per = ((id === 'hourarea' || id === 'cities') && LAST ? LAST.trim() : '') || DYN[id] || FIXED_RANGE[id] || (NEED_RANGE.includes(id) && window.__rng ? window.__rng + (SITE_MONTHS.includes(id) ? ' · site-months' : '') : '');
     h.textContent = RETITLE[id] + (per ? ' · ' + per : '');
   });
 }

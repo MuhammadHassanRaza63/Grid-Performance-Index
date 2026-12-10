@@ -93,11 +93,9 @@
     const wall = [...R].sort((a, b) => (b.cO || 0) - (a.cO || 0)).map((r, i) => `
       <div class="rx-wcard" style="--c:${r.color}">
         <div class="rx-wtop"><span class="rx-rk">#${i + 1}</span><b>${r.name}</b><em>${M} 2026</em></div>
-        <div class="rx-wrow"><span>Complaints</span><strong>${C.fmt(r.cO)}</strong>${chip('MoM', r.cm)}${chip('Q3→' + M, r.cq)}</div>
-        ${r.cN != null ? `<div class="rx-wrow"><span>Complaints Q4 avg</span><strong>${C.fmt(Math.round(r.cN))}</strong>${chip('Q3→Q4', r.cnq)}</div>` : ''}
+        <div class="rx-wrow"><span>Complaints</span><strong>${C.fmt(r.cO)}</strong>${chip(P + '→' + M, r.cm)}</div>
         ${spark(r.c, T.complaints)}
-        <div class="rx-wrow"><span>OFC cuts</span><strong>${C.fmt(r.oO)}</strong>${chip('MoM', r.om)}${chip('Q3→' + M, r.oq)}</div>
-        ${r.oN != null ? `<div class="rx-wrow"><span>OFC cuts Q4 avg</span><strong>${C.fmt(Math.round(r.oN))}</strong>${chip('Q3→Q4', r.onq)}</div>` : ''}
+        <div class="rx-wrow"><span>OFC cuts</span><strong>${C.fmt(r.oO)}</strong>${chip(P + '→' + M, r.om)}</div>
         ${spark(r.o, T.cuts)}
         <div class="rx-wfoot"><span>Jan–${M}: <b>${C.fmt(r.cT)}</b> complaints · <b>${C.fmt(r.oT)}</b> cuts</span></div>
       </div>`).join('');
@@ -105,7 +103,7 @@
 
     // ---- biggest movers + KPI heatmap
     const s = section(card('c6', `Biggest movers · complaints &amp; OFC cuts by sub-region · ${P} → ${M}`, `% change per sub-region, ${P} 2026 to ${M} 2026`, '<div class="chart" id="rx-mov"></div><div class="legend static"><span><i style="background:' + GOOD + '"></i>Down</span><span><i style="background:' + BAD + '"></i>Up</span><span>Solid = complaints · light = cuts</span></div>')
-      + card('c6', `Central A vs Central B · complaints &amp; OFC cuts · Jan–${M} 2026`, `Big region · Q3 average vs ${MN ? 'Q4' : M}`, '<div class="chart" id="rx-big"></div><div id="rx-bigt"></div>'));
+      + card('c6', `Central A vs Central B · complaints &amp; OFC cuts · Jan–${M} 2026`, `Big region · ${P} vs ${M}`, '<div class="chart" id="rx-big"></div><div id="rx-bigt"></div>'));
     if (!s) return;
     movers(C, '#rx-mov', [...R].sort((a, b) => (a.cm ?? 0) - (b.cm ?? 0)),
       [{ k: 'cm', name: 'Complaints', short: 'C', from: P, to: M }, { k: 'om', name: 'OFC cuts', short: 'F', from: P, to: M }]);
@@ -114,19 +112,18 @@
 
 
   /* Central A vs Central B: the sub-regions grouped by the Big Region column of the complaint file (BIGMAP from the server).
-     Bars = complaints per month for each big region; table = latest month vs the Q3 average, share, OFC cuts, complaints per cut. */
+     Bars = complaints per month for each big region; table = previous month vs latest month, share, OFC cuts, complaints per cut. */
   function bigRegion(C, R, L, io, q3, MN, q4) {
     const host = document.getElementById('rx-big'); if (!host) return;
     const BM = window.BIGMAP;
     if (!BM || !Object.keys(BM).length) { host.innerHTML = '<p class="cap">Big region not loaded: run python manage.py load_integrated</p>'; return; }
-    const COL = ['#2F6BFF', '#F0558A', '#00B8A9', '#FFB020'], M = L[io];
+    const COL = ['#2F6BFF', '#F0558A', '#00B8A9', '#FFB020'], M = L[io], P = L[io - 1];
     const G = Object.keys(BM).map((name, gi) => {
       const rs = R.filter(r => BM[name].includes(+r.name.slice(1)));
       const add = k => L.map((_, i) => rs.reduce((t, r) => t + (num(r[k][i]) || 0), 0));
       const c = add('c'), o = add('o');
       return { name, color: COL[gi % COL.length], subs: rs.map(r => r.name), c, o,
-        cO: c[io], oO: o[io], cQ: mean(q3.map(i => c[i])), oQ: mean(q3.map(i => o[i])), cT: c.slice(0, io + 1).reduce((a, b) => a + b, 0),
-        cN: MN ? mean(q4.map(i => c[i])) : null, oN: MN ? mean(q4.map(i => o[i])) : null };
+        cO: c[io], oO: o[io], cP: io > 0 ? c[io - 1] : null, oP: io > 0 ? o[io - 1] : null, cT: c.slice(0, io + 1).reduce((a, b) => a + b, 0) };
     }).filter(g => g.subs.length);
     if (!G.length) return;
     const octAll = G.reduce((t, g) => t + g.cO, 0), totAll = G.reduce((t, g) => t + g.cT, 0);
@@ -135,19 +132,12 @@
       const x = d3.scaleBand().domain(L.slice(0, io + 1)).range([0, w]).padding(0.22);
       const xi = d3.scaleBand().domain(d3.range(G.length)).range([0, x.bandwidth()]).padding(0.08);
       const y = d3.scaleLinear().domain([0, d3.max(G, gg => d3.max(gg.c.slice(0, io + 1))) * 1.16]).nice().range([h, 0]);
-      if (q3.length) {   /* Q3 band and the latest month, as on the other Q3-vs-Oct charts */
-        const x0 = x(L[q3[0]]), x1 = x(L[q3[q3.length - 1]]) + x.bandwidth();
-        g.append('rect').attr('x', x0 - 4).attr('width', x1 - x0 + 8).attr('y', -18).attr('height', h + 18).attr('rx', 8).style('fill', 'rgba(148,163,184,.12)');
-        g.append('text').attr('x', (x0 + x1) / 2).attr('y', -6).attr('text-anchor', 'middle').style('fill', 'var(--muted)').style('font', '800 11px var(--font)').text('Q3');
-      }
-      if (MN) {   /* Q4 band over the Q4 months in the data */
-        const x0 = x(L[q4[0]]), x1 = x(L[q4[q4.length - 1]]) + x.bandwidth();
-        g.append('rect').attr('x', x0 - 4).attr('width', x1 - x0 + 8).attr('y', -18).attr('height', h + 18).attr('rx', 8).style('fill', 'rgba(180,240,60,.12)');
-        g.append('text').attr('x', (x0 + x1) / 2).attr('y', -6).attr('text-anchor', 'middle').style('fill', 'var(--ink)').style('font', '800 11px var(--font)').text(L[q4[q4.length - 1]] === 'Dec' ? 'Q4' : 'Q4 Oct–' + L[q4[q4.length - 1]]);
-      } else {
-        g.append('rect').attr('x', x(M) - 4).attr('width', x.bandwidth() + 8).attr('y', -18).attr('height', h + 18).attr('rx', 8).style('fill', 'rgba(180,240,60,.12)');
-        g.append('text').attr('x', x(M) + x.bandwidth() / 2).attr('y', -6).attr('text-anchor', 'middle').style('fill', 'var(--ink)').style('font', '800 11px var(--font)').text(M);
-      }
+      /* previous month (blue) and latest month (green) highlighted */
+      [[io - 1, '#2563EB', 'rgba(37,99,235,.10)'], [io, '#12A15F', 'rgba(18,161,95,.13)']].forEach(([i, tc, bg]) => {
+        if (i < 0) return;
+        g.append('rect').attr('x', x(L[i]) - 4).attr('width', x.bandwidth() + 8).attr('y', -18).attr('height', h + 18).attr('rx', 8).style('fill', bg);
+        g.append('text').attr('x', x(L[i]) + x.bandwidth() / 2).attr('y', -6).attr('text-anchor', 'middle').style('fill', tc).style('font', '800 11px var(--font)').text(L[i]);
+      });
       y.ticks(5).forEach(tk => {
         g.append('line').attr('x1', 0).attr('x2', w).attr('y1', y(tk)).attr('y2', y(tk)).style('stroke', 'var(--line)').attr('stroke-dasharray', '2 5');
         g.append('text').attr('x', -8).attr('y', y(tk) + 4).attr('text-anchor', 'end').style('fill', 'var(--muted)').style('font', '600 11px var(--font)').text(C.fmt(tk));
@@ -169,10 +159,10 @@
     });
     const ch = p => chip('', p).replace('<i></i>', '');
     document.getElementById('rx-bigt').innerHTML = `<div class="legend static">${G.map(g => `<span><i style="background:${g.color}"></i>${g.name} · ${g.subs.join(', ')}</span>`).join('')}</div>`
-      + `<div class="tscroll"><table class="tbl rx-bigtbl"><thead><tr><th>Big region</th><th class="num">Complaints ${M}</th><th class="num">Q3 avg</th><th class="num">Q3 → ${M}</th>${MN ? `<th class="num">Complaints Q4 avg</th><th class="num">Q3 → Q4</th>` : ''}`
-      + `<th class="num">Share ${M}</th><th class="num">OFC cuts ${M}</th><th class="num">Q3 → ${M}</th>${MN ? `<th class="num">OFC cuts Q4 avg</th><th class="num">Q3 → Q4</th>` : ''}<th class="num">Complaints per cut</th><th class="num">Complaints Jan–${M}</th></tr></thead><tbody>`
-      + G.map(g => `<tr><td><b style="color:${g.color}">${g.name}</b></td><td class="num"><b>${C.fmt(g.cO)}</b></td><td class="num">${C.fmt(Math.round(g.cQ))}</td><td class="num">${ch(pct(g.cQ, g.cO))}</td>${MN ? `<td class="num"><b>${C.fmt(Math.round(g.cN))}</b></td><td class="num">${ch(pct(g.cQ, g.cN))}</td>` : ''}`
-        + `<td class="num">${(100 * g.cO / octAll).toFixed(1)}%</td><td class="num"><b>${C.fmt(g.oO)}</b></td><td class="num">${ch(pct(g.oQ, g.oO))}</td>${MN ? `<td class="num"><b>${C.fmt(Math.round(g.oN))}</b></td><td class="num">${ch(pct(g.oQ, g.oN))}</td>` : ''}`
+      + `<div class="tscroll"><table class="tbl rx-bigtbl"><thead><tr><th>Big region</th><th class="num">Complaints ${P}</th><th class="num">Complaints ${M}</th><th class="num">${P} → ${M}</th>`
+      + `<th class="num">Share ${M}</th><th class="num">OFC cuts ${P}</th><th class="num">OFC cuts ${M}</th><th class="num">${P} → ${M}</th><th class="num">Complaints per cut</th><th class="num">Complaints Jan–${M}</th></tr></thead><tbody>`
+      + G.map(g => `<tr><td><b style="color:${g.color}">${g.name}</b></td><td class="num">${C.fmt(g.cP)}</td><td class="num"><b>${C.fmt(g.cO)}</b></td><td class="num">${ch(pct(g.cP, g.cO))}</td>`
+        + `<td class="num">${(100 * g.cO / octAll).toFixed(1)}%</td><td class="num">${C.fmt(g.oP)}</td><td class="num"><b>${C.fmt(g.oO)}</b></td><td class="num">${ch(pct(g.oP, g.oO))}</td>`
         + `<td class="num">${g.oO ? (g.cO / g.oO).toFixed(2) : '–'}</td><td class="num">${C.fmt(g.cT)} <span class="cap">(${(100 * g.cT / totAll).toFixed(1)}%)</span></td></tr>`).join('')
       + '</tbody></table></div>';
   }
@@ -208,7 +198,7 @@
       const s = X[i] || [], r = { name: 'C' + t, color: (T.teams || [])[i] || '#64748B', s,
         o: num(s[io]), p: num(s[is]), q: q3.length === 3 ? mean(q3.map(j => s[j])) : null, tot: d3.sum(s) };
       r.mom = pct(r.p, r.o); r.vq = pct(r.q, r.o); r.share = monthTot[io] ? r.o / monthTot[io] * 100 : null;
-      r.vqa = r.q; r.vqb = r.o;
+      r.vqa = r.q; r.vqb = r.o; r.moma = r.p; r.momb = r.o;
       r.n = Q4 ? mean(q4.map(j => s[j])) : null; r.vn = pct(r.q, r.n); r.vna = r.q; r.vnb = r.n;
       return r;
     });
@@ -217,20 +207,20 @@
     const rows = [...R].sort((a, b) => (b.o || 0) - (a.o || 0)).map((r, i) => `<tr style="--c:${r.color}">
         <td><span class="rx-rk">${i + 1}</span></td><td class="rx-tn"><i></i><b>${r.name}</b></td>
         <td class="num"><b>${C.fmt(r.o)}</b></td><td class="num">${r.share == null ? '–' : r.share.toFixed(1) + '%'}<span class="rx-sh"><i style="width:${Math.min(100, (r.share || 0) * 2.5)}%"></i></span></td>
-        <td class="num">${chip('', r.mom)}</td><td class="num">${C.fmt(Math.round(r.q || 0))}</td><td class="num">${chip('', r.vq)}</td>${Q4 ? `<td class="num"><b>${C.fmt(Math.round(r.n))}</b></td><td class="num">${chip('', r.vn)}</td>` : ''}
+        <td class="num">${C.fmt(r.p)}</td><td class="num">${chip('', r.mom)}</td>
         <td class="num">${C.fmt(r.tot)}</td><td class="rx-tr">${spark(r.s, r.color, 150, 30)}</td></tr>`).join('');
     section(card('c12', `FOPs scorecard · ${M} 2026`, 'Ranked by complaints this month',
-      `<div class="rx-hwrap"><table class="tbl rx-score"><thead><tr><th>#</th><th>Team</th><th class="num">${M}</th><th class="num">Share</th><th class="num">MoM</th><th class="num">Q3 avg</th><th class="num">vs Q3</th>${Q4 ? '<th class="num">Q4 avg</th><th class="num">Q3 → Q4</th>' : ''}<th class="num">Jan–${M}</th><th>Trend</th></tr></thead><tbody>${rows}</tbody></table></div>`, `${R.length} teams`));
+      `<div class="rx-hwrap"><table class="tbl rx-score"><thead><tr><th>#</th><th>Team</th><th class="num">${M}</th><th class="num">Share</th><th class="num">${P}</th><th class="num">${P} → ${M}</th><th class="num">Jan–${M}</th><th>Trend</th></tr></thead><tbody>${rows}</tbody></table></div>`, `${R.length} teams`));
 
-    // ---- rank month by month (Grid ranking trend) + movers vs Q3
+    // ---- rank month by month (Grid ranking trend) + movers, previous month -> latest month
     const s = section(card('c7', 'Team rank, month by month', '1 = most complaints', '<div class="chart" id="rx-bump"></div>')
-      + card('c5', `Biggest movers · complaints per FOPs team · Q3 avg → ${Q4 ? 'Q4 avg' : M + '-26'} (% change)`, '', '<div class="chart" id="rx-mov2"></div>'));
+      + card('c5', `Biggest movers · complaints per FOPs team · ${P} → ${M} (% change)`, '', '<div class="chart" id="rx-mov2"></div>'));
     if (!s) return;
     const rank = L.map((_, i) => { const o = R.map((r, k) => ({ k, v: r.s[i] || 0 })).sort((a, b) => b.v - a.v); const rk = []; o.forEach((x, j) => { rk[x.k] = j + 1; }); return rk; });
     C.chart('#rx-bump', { h: 330, m: { t: 18, r: 54, b: 30, l: 44 } }, (g, w, h) => {
       const x = d3.scalePoint().domain(d3.range(L.length)).range([0, w]).padding(0.3);
       const y = d3.scaleLinear().domain([1, R.length]).range([0, h]);
-      if (C.q3oct) C.q3oct(g, L, i => x(i), x.step(), h, false, -6);   /* Q3 band and the Oct line */
+      if (C.q3oct) C.q3oct(g, L, i => x(i), x.step(), h, false, -6);   /* Oct and Nov highlighted */
       d3.range(1, R.length + 1).forEach(k => {
         g.append('line').attr('x1', 0).attr('x2', w).attr('y1', y(k)).attr('y2', y(k)).style('stroke', 'var(--line)').attr('stroke-dasharray', '2 5');
         g.append('text').attr('class', 'axis').attr('x', -14).attr('y', y(k) + 4).attr('text-anchor', 'end').style('fill', 'var(--muted)').style('font', '700 12px var(--font)').text('#' + k);
@@ -244,17 +234,16 @@
         g.append('text').attr('class', 'lbl').attr('x', x(L.length - 1) + 12).attr('y', y(rank[L.length - 1][k]) + 5).style('fill', r.color).style('font', '800 13px var(--font)').text(r.name);
       });
     });
-    if (Q4) movers(C, '#rx-mov2', [...R].sort((a, b) => (a.vn ?? 0) - (b.vn ?? 0)), [{ k: 'vn', name: 'Complaints', short: '', from: 'Q3 avg', to: 'Q4 avg' }]);
-    else movers(C, '#rx-mov2', [...R].sort((a, b) => (a.vq ?? 0) - (b.vq ?? 0)), [{ k: 'vq', name: 'Complaints', short: '', from: 'Q3 avg', to: M }]);
+    movers(C, '#rx-mov2', [...R].sort((a, b) => (a.mom ?? 0) - (b.mom ?? 0)), [{ k: 'mom', name: 'Complaints', short: '', from: P, to: M }]);
   }
 
-  /* ============ 01 · complaint type: share per month (pie) + Q3 avg vs Oct (bars) ============ */
+  /* ============ 01 · complaint type: share per month (pie) + previous month vs latest month (bars) ============ */
   function typeMix(C) {
     const D = C.D, host = document.getElementById('mix');
     if (!D.mix || !host || !D.monthly) return;
     const CX = D.cx && D.cx.labels && D.cx.labels.length > (D.labels || []).length && D.cx.mix ? D.cx : null;
     const L = CX ? CX.labels : D.labels || [], io = L.length - 1, q3 = ['Jul', 'Aug', 'Sep'].map(m => idx(L, m)).filter(i => i >= 0);
-    const q4 = ['Oct', 'Nov', 'Dec'].map(m => idx(L, m)).filter(i => i >= 0), Q4 = q4.length >= 2, LB = Q4 ? 'Q4 avg' : L[io];
+    const PM = L[io - 1], LB = L[io] + ' 2026';
     const BASE = ['Coverage', 'Data speed', 'Call quality'], KEYS = BASE.concat('Other');
     const COLS = ['#F0147F', '#3B5BDB', '#F9A8D4', '#94A3B8'];
     const tot = CX ? CX.complaints : D.monthly.complaints || [], MX = CX ? CX.mix : D.mix;
@@ -265,8 +254,8 @@
     const s = document.createElement('section'); s.className = 'grid';
     const chips = `<div class="rx-mchips" id="rx-pmon"><button type="button" class="on" data-m="all">Jan–${L[io]}</button>${L.map((l, i) => `<button type="button" data-m="${i}">${l}</button>`).join('')}</div>`;
     s.innerHTML = card('c5', 'Complaint type · share', '% of complaints by type', chips + '<div class="rx-pie"><div class="chart" id="rx-pie"></div><div class="rx-plist" id="rx-plist"></div></div>')
-      + card('c7', `Complaint type · Q3 vs ${Q4 ? 'Q4' : L[io]}`, `Q3 monthly average vs ${Q4 ? 'Q4 monthly average' : L[io]}`, '<div class="chart" id="rx-tq3"></div>'
-        + `<div class="legend static"><span><i style="background:#94A3B8"></i>Q3 avg / month</span><span><i style="background:#F0147F"></i>${Q4 ? 'Q4 avg / month' : L[io] + ' 2026'}</span></div>`);
+      + card('c7', `Complaint type · ${PM} vs ${L[io]}`, `${PM} 2026 vs ${L[io]} 2026`, '<div class="chart" id="rx-tq3"></div>'
+        + `<div class="legend static"><span><i style="background:#94A3B8"></i>${PM} 2026</span><span><i style="background:#F0147F"></i>${L[io]} 2026</span></div>`);
     host.closest('section').after(s);
 
     const drawPie = m => {
@@ -281,9 +270,9 @@
     };
     drawPie('all');
 
-    if (q3.length !== 3) return;
+    if (io < 1) return;
     const BK = KEYS.filter(k => d3.sum(data[k]) > 0);
-    const R = BK.map(k => { const q = mean(q3.map(j => data[k][j])), o = Q4 ? mean(q4.map(j => data[k][j])) : data[k][io]; return { k, c: COLS[KEYS.indexOf(k)], q, o, p: pct(q, o) }; });
+    const R = BK.map(k => { const q = data[k][io - 1], o = data[k][io]; return { k, c: COLS[KEYS.indexOf(k)], q, o, p: pct(q, o) }; });
     C.chart('#rx-tq3', { h: 290, m: { t: 34, r: 10, b: 30, l: 44 } }, (g, w, h, svg, anim) => {
       const x = d3.scaleBand().domain(BK).range([0, w]).padding(0.28), xi = d3.scaleBand().domain([0, 1]).range([0, x.bandwidth()]).padding(0.1);
       const y = d3.scaleLinear().domain([0, d3.max(R, r => Math.max(r.q, r.o)) * 1.15]).nice().range([h, 0]);
@@ -298,7 +287,7 @@
           g.append('rect').attr('x', x0 + xi(j)).attr('width', xi.bandwidth()).attr('rx', 5).attr('fill', j ? r.c : '#94A3B8').attr('opacity', j ? 1 : 0.75)
             .attr('y', anim ? h : y(v)).attr('height', anim ? 0 : h - y(v))
             .call(b => { if (anim) b.transition().delay(120 + j * 120).duration(600).ease(d3.easeCubicOut).attr('y', y(v)).attr('height', h - y(v)); })
-            .on('mousemove', ev => C.tip.show(`<b>${r.k}</b>` + C.row('#94A3B8', `Q3 avg / month: <b>${C.fmt(Math.round(r.q))}</b>`) + C.row(r.c, `${LB}: <b>${C.fmt(Math.round(r.o))}</b>`)
+            .on('mousemove', ev => C.tip.show(`<b>${r.k}</b>` + C.row('#94A3B8', `${PM} 2026: <b>${C.fmt(Math.round(r.q))}</b>`) + C.row(r.c, `${LB}: <b>${C.fmt(Math.round(r.o))}</b>`)
               + (r.p == null ? '' : C.row(col, `Change: <b>${r.p > 0 ? '+' : ''}${r.p.toFixed(1)}%</b>`)), ev))
             .on('mouseleave', C.tip.hide);
           const inn = h - y(v) >= 24;   /* value inside the bar when it fits */

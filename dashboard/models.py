@@ -30,7 +30,7 @@ class OfcBreak(models.Model):
 
 
 class SiteAvailability(models.Model):
-    """One row per site of 'Network Availability with LS' (Jan 2025 - Oct 2026)."""
+    """One row per site of 'Network Availability with LS' (Jan 2025 - Oct 2026), plus Nov-26 from the Grid Tracker (ingest.extend_availability)."""
     site_id = models.IntegerField(unique=True)
     sub_region = models.CharField(max_length=20)                     # 'Central-1' ...
     grid = models.CharField(max_length=20, blank=True)

@@ -217,6 +217,5 @@
   if (!reduce && io) { var co = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { run(e.target); co.unobserve(e.target); } }); }, { threshold: .6 }); els.forEach(function (el) { co.observe(el); }); }
 })();
 </script>
-<script src="{% static 'site/js/hd-export.js' %}?v=3"></script>
 </body>
 </html>

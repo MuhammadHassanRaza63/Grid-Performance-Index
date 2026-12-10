@@ -154,3 +154,30 @@ def load_availability(path):
                 SiteAvailability.objects.bulk_create(batch); batch = []
     SiteAvailability.objects.bulk_create(batch)
     return SiteAvailability.objects.count()
+
+
+def extend_availability():
+    """Months after the availability file (Jan-2025..Oct-2026, 22 values per site) taken from the Grid Excellence
+    Tracker, the same site values as the Grid dashboard: Nov-26 (and Dec-26 once the workbook has it) are appended
+    to each site's avail / ls list (positions 22, 23). The Tracker's Oct-26 matches the availability file site by
+    site, so the months join on. Sites missing in the Tracker get None. Returns {label: sites with a value}."""
+    from grid_report.tracker import _tracker, site_values, _sid
+    labels = _tracker()[2]
+    extra = []
+    for lab in ('Nov-26', 'Dec-26'):
+        if lab in labels and (site_values('avl', lab) or site_values('ls', lab)):
+            extra.append(lab)
+        else:
+            break
+    if not extra:
+        return {}
+    AV = {lab: site_values('avl', lab) for lab in extra}
+    LS = {lab: site_values('ls', lab) for lab in extra}
+    rows = list(SiteAvailability.objects.all())
+    for r in rows:
+        sid = _sid(r.site_id)
+        r.avail = list(r.avail[:22]) + [AV[lab].get(sid) for lab in extra]
+        r.ls = list(r.ls[:22]) + [LS[lab].get(sid) for lab in extra]
+    with transaction.atomic():
+        SiteAvailability.objects.bulk_update(rows, ['avail', 'ls'], batch_size=1000)
+    return {lab: sum(1 for r in rows if r.avail[22 + i] is not None) for i, lab in enumerate(extra)}

@@ -185,7 +185,7 @@
   }
 
   /* The Scorecard cards, shown on every Complaints & Fiber page: Complaints, OFC cuts, Outage and Cell availability.
-     big number = latest month with data, line under it = Q3 (Jul–Sep average) and the Jan–latest average,
+     big number = latest month with data, line under it = the month before and the Jan–latest average,
      top-right badge = MoM and YoY (no YoY for complaints: no 2025 complaints file is loaded). */
   function octCards(DATA) {
     const C = (DATA && DATA.complaints) || {}, M = C.monthly || {}, L = C.labels || [], N = (DATA.drivers || {}).net || {};
@@ -205,7 +205,8 @@
     const av = N.avail26 || [], av25 = N.avail25 || null;
     const mon = a => MALL[Math.max(0, lastIx(a))];
     const lab = a => MALL.slice(0, a.length);
-    const sub = (a, f, u) => `${lastIx(a) >= 9 ? `Q3 ${f(q3(a))}${u || ''} · ` : ''}Jan–${mon(a)} ${f(avg(a))}${u || ''}`;
+    /* line under the number: the month before (e.g. Oct under a Nov number) and the Jan–latest average */
+    const sub = (a, f, u) => { const li = lastIx(a); return `${li > 0 && okv(a[li - 1]) ? `${MALL[li - 1]} ${f(a[li - 1])}${u || ''} · ` : ''}Jan–${mon(a)} ${f(avg(a))}${u || ''}`; };
     const last = a => (lastIx(a) >= 0 ? a[lastIx(a)] : null);
     return [
       { l: `Complaints / ${mon(cp)}-26`, v: fmt(last(cp)), s: sub(cp, fmt), tr: momYoy(cp, null, 'down'), spark: cp, lab: lab(cp), c: 'var(--m-complaints)' },

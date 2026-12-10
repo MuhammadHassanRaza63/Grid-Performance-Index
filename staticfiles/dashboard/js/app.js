@@ -68,28 +68,19 @@ function initCharts(P) {
     if (o.color) ax.selectAll('text').style('fill', o.color);
     return ax;
   }
-  /* Q3 (Jul–Sep) grey band and an Oct line on any month chart. cx(i) = centre of month i, st = width of one month.
-     Drawn first, so bars and lines sit on top. small: no text (tiny charts). */
-  function q3oct(g, labels, cx, st, h, small, ly) {   /* ly: y of the Q3 / Oct text (default 10) */
-    const lab = (labels || []).map(l => String(l).slice(0, 3)), j = lab.indexOf('Jul'), s = lab.indexOf('Sep'), k = lab.indexOf('Oct');
-    if (j < 0 || s < j || k < 0) return;
+  /* Oct and Nov highlighted on any month chart (Oct blue, Nov green; Oct only when the chart has no Nov). cx(i) = centre of month i, st = width of one month.
+     The latest year's Oct / Nov is used on charts that run over two years. Drawn first, so bars and lines sit on top. small: no text (tiny charts). */
+  function q3oct(g, labels, cx, st, h, small, ly) {   /* ly: y of the Oct / Nov text (default 10) */
+    const lab = (labels || []).map(l => String(l).slice(0, 3)), k = lab.lastIndexOf('Oct'), nv = lab.lastIndexOf('Nov');
+    if (k < 0) return;
     const b = g.append('g').attr('class', 'q3oct').attr('pointer-events', 'none');
-    b.append('rect').attr('x', cx(j) - st / 2).attr('width', cx(s) - cx(j) + st).attr('y', small ? 0 : -2).attr('height', h + (small ? 0 : 2)).attr('rx', small ? 3 : 6)
-      .attr('fill', '#8795AF').attr('opacity', 0.14);
-    const nv = lab.indexOf('Dec') === k + 2 ? k + 2 : lab.indexOf('Nov');   /* Q4 band: Oct–Nov, or Oct–Dec on Jan–Dec charts */
-    if (nv > k) {
-      b.append('rect').attr('x', cx(k) - st / 2).attr('width', cx(nv) - cx(k) + st).attr('y', small ? 0 : -2).attr('height', h + (small ? 0 : 2)).attr('rx', small ? 3 : 6)
-        .attr('fill', '#0E7490').attr('opacity', 0.12);
-      if (small) return;
-      b.append('text').attr('class', 'lbl').attr('x', (cx(j) + cx(s)) / 2).attr('y', ly == null ? 10 : ly).attr('text-anchor', 'middle').style('fill', '#5B6B86').style('font-weight', 800).text('Q3');
-      b.append('text').attr('class', 'lbl').attr('x', (cx(k) + cx(nv)) / 2).attr('y', ly == null ? 10 : ly).attr('text-anchor', 'middle').style('fill', '#0E7490').style('font-weight', 800).text(nv === k + 2 ? 'Q4' : 'Q4 Oct–' + lab[nv]);   /* full quarter: Q4, else the months it has */
-      return;
-    }
-    b.append('line').attr('x1', cx(k)).attr('x2', cx(k)).attr('y1', 0).attr('y2', h).attr('stroke', '#12A15F').attr('stroke-width', small ? 1.4 : 2).attr('opacity', 0.75);
-    if (small) return;
-    b.append('text').attr('class', 'lbl').attr('x', (cx(j) + cx(s)) / 2).attr('y', ly == null ? 10 : ly).attr('text-anchor', 'middle').style('fill', '#5B6B86').style('font-weight', 800).text('Q3');
-    b.append('text').attr('class', 'lbl').attr('x', cx(k)).attr('y', ly == null ? 10 : ly).attr('text-anchor', 'middle').style('fill', '#12A15F').style('font-weight', 800)
-      .style('paint-order', 'stroke').style('stroke', 'var(--card)').style('stroke-width', 3).text('Oct');
+    const band = (i, fill, op, txt) => {
+      b.append('rect').attr('x', cx(i) - st / 2).attr('width', st).attr('y', small ? 0 : -2).attr('height', h + (small ? 0 : 2)).attr('rx', small ? 3 : 6).attr('fill', fill).attr('opacity', op);
+      if (!small) b.append('text').attr('class', 'lbl').attr('x', cx(i)).attr('y', ly == null ? 10 : ly).attr('text-anchor', 'middle').style('fill', fill).style('font-weight', 800)
+        .style('paint-order', 'stroke').style('stroke', 'var(--card)').style('stroke-width', 3).text(txt);
+    };
+    band(k, '#2563EB', 0.1, 'Oct');
+    if (nv === k + 1) band(nv, '#12A15F', 0.13, 'Nov');
   }
 
   function xAxisBand(g, x, h, labels, o = {}) {
@@ -815,28 +806,34 @@ pages.fops = function (C) {
   C.withLegend('#lines', ts.map(s => ({ key: s.name, label: s.name, color: s.color, type: 'ln' })), hd =>
     C.lines('#lines', { labels: D.labels, h: 320, endLabels: true, zero: true, series: ts.filter(s => !hd.has(s.name)) }));
 
-  // ---- complaint type mix per team (100% bars)
+  // ---- complaint type mix per team (100% bars): the latest month only (Nov); older data without it: Jan–latest total
   const cats = D.cats, cc = ['#F0147F', '#3B5BDB', '#F9A8D4'];
+  const TML = D.team_mix_m && D.team_mix_m.mix && D.team_mix_m.mix.length ? D.team_mix_m : null;
+  const MIXES = [TML ? TML.mix[TML.mix.length - 1] : D.team_mix], MLAB = [TML ? TML.labels[TML.labels.length - 1] : ''], TMM = false;
   const drawMix = hd => C.chart('#mixbar', { h: 300, m: { t: 6, r: 8, b: 26, l: 34 } }, (g, w, h, svg, anim) => {
     const y = d3.scaleBand().domain(d3.range(6)).range([0, h]).padding(0.28);
+    const yi = d3.scaleBand().domain(d3.range(MIXES.length)).range([0, y.bandwidth()]).padding(0.12);
     const x = d3.scaleLinear().domain([0, 1]).range([0, w]);
     g.append('g').attr('class', 'axis').attr('transform', `translate(0,${h + 4})`)
       .call(d3.axisBottom(x).tickValues([0, .25, .5, .75, 1]).tickFormat(d3.format('.0%')).tickSize(0).tickPadding(6)).select('.domain').remove();
-    g.append('g').selectAll('text').data(names).join('text').attr('class', 'lbl').attr('x', -8).attr('text-anchor', 'end')
+    g.append('g').selectAll('text').data(names).join('text').attr('class', 'lbl').attr('x', TMM ? -40 : -8).attr('text-anchor', 'end')
       .attr('y', (d, i) => y(i) + y.bandwidth() / 2 + 4).style('fill', (d, i) => teamCol[i]).text(d => d);
-    D.team_mix.forEach((m, i) => {
+    MIXES.forEach((MX, j) => MX.forEach((m, i) => {
+      const y0 = y(i) + yi(j), bh = yi.bandwidth();
+      if (TMM) g.append('text').attr('class', 'lbl').attr('x', -8).attr('y', y0 + bh / 2 + 4).attr('text-anchor', 'end')
+        .style('fill', j ? 'var(--ink)' : 'var(--muted)').style('font-weight', j ? 800 : 600).text(MLAB[j]);
       const total = d3.sum(cats.filter(k => !hd.has(k)), k => m[k]) || 1;
       let acc = 0;
       cats.forEach((k, ki) => {
         if (hd.has(k)) return;
         const v = m[k] / total, x0 = acc; acc += v;
-        g.append('rect').attr('x', x(x0)).attr('width', Math.max(0, x(v) - 2)).attr('y', y(i)).attr('height', y.bandwidth()).attr('rx', 6)
-          .attr('fill', cc[ki])
-          .on('mousemove', ev => tip.show(`<b>${names[i]} · ${k}</b><br>${fmt(m[k])} (${f1(v * 100)}%)`, ev)).on('mouseleave', tip.hide);
-        if (v > 0.12) g.append('text').attr('class', 'lbl').attr('pointer-events', 'none').attr('x', x(x0) + x(v) / 2 - 1).attr('y', y(i) + y.bandwidth() / 2 + 4)
+        g.append('rect').attr('x', x(x0)).attr('width', Math.max(0, x(v) - 2)).attr('y', y0).attr('height', bh).attr('rx', 5)
+          .attr('fill', cc[ki]).attr('opacity', TMM && !j ? 0.6 : 1)
+          .on('mousemove', ev => tip.show(`<b>${names[i]} · ${k}${MLAB[j] ? ' · ' + MLAB[j] + ' 2026' : ''}</b><br>${fmt(m[k])} (${f1(v * 100)}%)`, ev)).on('mouseleave', tip.hide);
+        if (v > 0.12) g.append('text').attr('class', 'lbl').attr('pointer-events', 'none').attr('x', x(x0) + x(v) / 2 - 1).attr('y', y0 + bh / 2 + 4)
           .attr('text-anchor', 'middle').style('fill', ki === 2 ? T.ink : '#fff').text(Math.round(v * 100) + '%');
       });
-    });
+    }));
   });
   C.withLegend('#mixbar', cats.map((k, i) => ({ key: k, label: k, color: cc[i] })), drawMix);
 
@@ -912,7 +909,10 @@ pages.drivers = function (C) {
   const oi = D.labels.indexOf('Oct'), q3m = a => { const v = [6, 7, 8].map(i => (a || [])[i]).filter(x => x != null); return v.length ? v.reduce((t, x) => t + x, 0) / v.length : null; };
   C.kpis([
     ...KPI.octCards(DATA),   /* the Scorecard cards + load shedding */
-    { l: 'Load shedding / Oct-26', v: f2(NET.ls26[oi]), unit: ' hrs/day', s: `Q3 ${f2(q3m(NET.ls26))} · Jan–Oct ${f2(ytdm(NET.ls26))}`, tr: KPI.momYoy(NET.ls26, NET.ls25, 'down', 1), spark: NET.ls26, lab: D.labels, c: 'var(--m-ls)', good: 'down' },
+    (() => { const MI = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'], ls = NET.ls26 || [];
+      let li = ls.length - 1; while (li > 0 && ls[li] == null) li--;
+      const avg = ls.slice(0, li + 1).filter(x => x != null), ym = avg.length ? avg.reduce((t, x) => t + x, 0) / avg.length : null;
+      return { l: `Load shedding / ${MI[li]}-26`, v: f2(ls[li]), unit: ' hrs/day', s: `${MI[li - 1]} ${f2(ls[li - 1])} · Jan–${MI[li]} ${f2(ym)}`, tr: KPI.momYoy(ls, NET.ls25, 'down', 1), spark: ls, lab: MI.slice(0, ls.length), c: 'var(--m-ls)', good: 'down' }; })(),
   ]);
   function renderStory() {
     const c = cur().central;

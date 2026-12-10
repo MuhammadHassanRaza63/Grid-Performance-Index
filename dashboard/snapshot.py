@@ -35,8 +35,10 @@ def _sites():
     num = lambda col, i: pd.to_numeric(pd.Series([r[col][i] for r in rows]), errors='coerce')
     for i in range(12):                       # 2025: Jan..Dec
         df[f'av25_{i}'] = num('avail', i); df[f'ls25_{i}'] = num('ls', i)
-    for i in range(10):                       # 2026: Jan..Oct
-        df[f'av{i}'] = num('avail', 12 + i); df[f'ls{i}'] = num('ls', 12 + i)
+    n26 = max(len(r['avail']) for r in rows) - 12 if rows else 10   # 2026: Jan..Oct from the availability file, Nov (Dec) from the Grid Tracker
+    for i in range(n26):
+        df[f'av{i}'] = pd.to_numeric(pd.Series([(r['avail'][12 + i] if len(r['avail']) > 12 + i else None) for r in rows]), errors='coerce')
+        df[f'ls{i}'] = pd.to_numeric(pd.Series([(r['ls'][12 + i] if len(r['ls']) > 12 + i else None) for r in rows]), errors='coerce')
     return df
 
 

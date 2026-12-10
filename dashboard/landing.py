@@ -120,7 +120,7 @@ def build():
             {'n': 'Customer complaints', 'd': 'CPM · NOMC-E2E-REGIONS, routed to FOPs C1–C6', 'rows': _fmt(Complaint.objects.count())},
             {'n': 'OFC break logs, 2026', 'd': 'Region, link type, sections, restoration time', 'rows': _fmt(OfcBreak.objects.filter(year=2026).count())},
             {'n': 'OFC break logs, 2025', 'd': 'Year-on-year comparison', 'rows': _fmt(OfcBreak.objects.filter(year=2025).count())},
-            {'n': 'Network availability & load shedding', 'd': 'Per site, monthly, January 2025 – October 2026', 'rows': _fmt(SiteAvailability.objects.count()) + ' sites'},
+            {'n': 'Network availability & load shedding', 'd': 'Per site, monthly, January 2025 – November 2026', 'rows': _fmt(SiteAvailability.objects.count()) + ' sites'},
         ],
         'dashboards': [
             {'k': 'complaints', 'n': '01', 'c': 'var(--m-complaints)', 'icon': 'bars', 't': 'Complaints & Fiber Cuts',

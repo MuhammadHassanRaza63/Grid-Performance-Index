@@ -179,6 +179,9 @@ def compute(c, a, o26, o25, cuts_target, cuts_target_source):
     team_total = [sum(fops_comp[t]) for t in range(1, 7)]
     matrix = [fops_comp[t] for t in range(1, 7)]
     team_mix = [{k: int(((c['fops'] == t) & (c['cat'] == k)).sum()) for k in CAT_ORDER} for t in range(1, 7)]
+    # the same mix for the last two months on their own (e.g. Oct vs Nov), per FOPs team
+    team_mix_m = {'labels': labels[-2:], 'mix': [[{k: int(((c['m'] == mm) & (c['fops'] == t) & (c['cat'] == k)).sum()) for k in CAT_ORDER}
+                                                  for t in range(1, 7)] for mm in range(max(1, N - 1), N + 1)]}
     city = c[c['city'] != ''].groupby('city').size().sort_values(ascending=False, kind='stable')
     cities = []
     for ct, n in city.head(12).items():
@@ -296,7 +299,7 @@ def compute(c, a, o26, o25, cuts_target, cuts_target_source):
             'cx': cx,
         },
         'fops': {'labels': labels, 'teams': [1, 2, 3, 4, 5, 6], 'kpis': fkp, 'team_total': team_total, 'matrix': matrix,
-                 'team_mix': team_mix, 'cats': CAT_ORDER, 'monthly_total': comp, 'cities': cities, 'classes': classes,
+                 'team_mix': team_mix, 'team_mix_m': team_mix_m, 'cats': CAT_ORDER, 'monthly_total': comp, 'cities': cities, 'classes': classes,
                  'weekday_hour': wh.tolist(), 'weekdays': WEEKDAYS,
                  'weekday_hour_last': wh_last.tolist(), 'last_label': labels[-1], 'cities_last': cities_last},
         'scorecard': scorecard(c, a, comp_site, N, labels, comp, cuts, fops_b, f26, cuts_target, f25, ok_m, ok_s, c_all=c_all),
