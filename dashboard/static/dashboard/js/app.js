@@ -855,8 +855,8 @@ pages.drivers = function (C) {
   const oi = D.labels.indexOf('Oct'), q3m = a => { const v = [6, 7, 8].map(i => (a || [])[i]).filter(x => x != null); return v.length ? v.reduce((t, x) => t + x, 0) / v.length : null; };
   C.kpis([
     ...KPI.octCards(DATA),
-    { l: 'Cell availability / Oct-26', v: f2(NET.avail26[oi]), unit: '%', s: `Jan–Oct ${f2(ytdm(NET.avail26))}%`, spark: NET.avail26, lab: D.labels, c: 'var(--m-avail)' },
-    { l: 'Load shedding / Oct-26', v: f2(NET.ls26[oi]), unit: ' hrs/day', s: `Jan–Oct ${f2(ytdm(NET.ls26))}`, spark: NET.ls26, lab: D.labels, c: 'var(--m-ls)', good: 'down' },
+    { l: 'Cell availability Oct-26', v: f2(NET.avail26[oi]), unit: '%', s: `Jan–Oct ${f2(ytdm(NET.avail26))}%`, spark: NET.avail26, lab: D.labels, c: 'var(--m-avail)' },
+    { l: 'Load shedding Oct-26', v: f2(NET.ls26[oi]), unit: ' hrs/day', s: `Jan–Oct ${f2(ytdm(NET.ls26))}`, spark: NET.ls26, lab: D.labels, c: 'var(--m-ls)', good: 'down' },
   ]);
   function renderStory() {
     const c = cur().central;
