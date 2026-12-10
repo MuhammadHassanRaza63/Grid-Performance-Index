@@ -163,43 +163,57 @@
     const host = document.getElementById('hero-kpis');
     if (host) host.innerHTML = html(list);
   }
-  /* The three Oct-based cards shown on every Complaints & Fiber page, in the Grid-report style:
-     big number = latest month (Oct), line under it = Q3 (Jul–Sep average), top-right badge = Q3 → Oct and YoY (Oct-25 → Oct-26). */
+  /* Top-right badge like the Grid KPI cards: MoM = latest month vs the month before, YoY = latest month vs the same month of 2025.
+     good 'down' (complaints, cuts, outage, load shedding) or 'up' (availability): the good direction is green, the other red. */
+  const MALL = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  const okv = x => x != null && isFinite(x);
+  const lastIx = a => { a = a || []; for (let i = a.length - 1; i >= 0; i--) if (okv(a[i])) return i; return -1; };
+  function momYoy(ser, py, good, dp) {
+    const li = lastIx(ser); if (li < 0) return null;
+    dp = dp == null ? 1 : dp;
+    const pc = (a, b) => (!okv(a) || !okv(b) || !a ? null : 100 * (b - a) / Math.abs(a));
+    const chip = (lab, p) => {
+      if (p == null) return '';
+      const flat = Math.abs(p) < Math.pow(10, -dp) / 2, up = p > 0;
+      const col = flat ? 'inherit' : (up ? 'up' : 'down') === good ? '#12A15F' : '#E0245E';
+      return `<i class="trq">${lab}</i> <span style="color:${col}">${flat ? '' : up ? '▲' : '▼'}</span> ${Math.abs(p).toFixed(dp)}%`;
+    };
+    const a = li > 0 ? chip('MoM', pc(ser[li - 1], ser[li])) : '', b = py ? chip('YoY', pc((py || [])[li], ser[li])) : '';
+    if (!a && !b) return null;
+    const m = MALL[li], pm = MALL[li - 1] || '';
+    return { t: [a, b].filter(Boolean).join('<br>'), tone: 'ink', title: (a ? `MoM: ${pm}-26 vs ${m}-26` : '') + (a && b ? ' · ' : '') + (b ? `YoY: ${m}-25 vs ${m}-26` : '') };
+  }
+
+  /* The Scorecard cards, shown on every Complaints & Fiber page: Complaints, OFC cuts, Outage and Cell availability.
+     big number = latest month with data, line under it = Q3 (Jul–Sep average) and the Jan–latest average,
+     top-right badge = MoM and YoY (no YoY for complaints: no 2025 complaints file is loaded). */
   function octCards(DATA) {
     const C = (DATA && DATA.complaints) || {}, M = C.monthly || {}, L = C.labels || [], N = (DATA.drivers || {}).net || {};
-    const io = L.indexOf('Oct') >= 0 ? L.indexOf('Oct') : L.length - 1, now = L[io] || 'Oct';
-    const q3i = ['Jul', 'Aug', 'Sep'].map(m => L.indexOf(m)).filter(i => i >= 0);
-    const q3 = a => { const v = q3i.map(i => (a || [])[i]).filter(x => x != null && isFinite(x)); return v.length ? v.reduce((t, x) => t + x, 0) / v.length : null; };
+    const q3i = ['Jul', 'Aug', 'Sep'].map(m => MALL.indexOf(m));
+    const q3 = a => { const v = q3i.map(i => (a || [])[i]).filter(okv); return v.length ? v.reduce((t, x) => t + x, 0) / v.length : null; };
+    const avg = a => { const v = (a || []).slice(0, lastIx(a) + 1).filter(okv); return v.length ? v.reduce((t, x) => t + x, 0) / v.length : null; };
     const fmt = v => (v == null ? '–' : Math.round(v).toLocaleString('en-US'));
-    /* line under the Oct number: Jan–Oct 2026 monthly average */
-    const ytd = a => { const v = (a || []).slice(0, io + 1).filter(x => x != null && isFinite(x)); return v.length ? v.reduce((t, x) => t + x, 0) / v.length : null; };
-    const pc = (a, b) => (a == null || b == null || !a ? null : 100 * (b - a) / Math.abs(a));
-    /* lower is better for all three: a fall is green */
-    const chip = (lab, p) => p == null ? '' : `<i class="trq">${lab}</i> <span style="color:${Math.abs(p) < 0.05 ? 'inherit' : p < 0 ? '#12A15F' : '#E0245E'}">${p < 0 ? '▼' : '▲'}</span> ${Math.abs(p).toFixed(1)}%`;
-    const badge = (ser, py) => { const a = chip('Q3', pc(q3(ser), ser[io])), b = py == null ? '' : chip('YoY', pc(py, ser[io]));
-      return { t: a + (b ? '<br>' + b : ''), tone: 'ink', title: `Q3: Jul–Sep 2026 average vs ${now}-26` + (b ? ` · YoY: ${now}-25 vs ${now}-26` : '') }; };
-    const cp = M.complaints || [], cu = M.cuts || [], out = N.outage26 || ((C.scatter && C.scatter.points) || []).map(p => p.minutes);
-    /* fiber cuts and outage run one month past the complaints (OFC log to Nov): latest month big, Oct under it, Q3 -> Oct and Q3 -> Nov */
-    const O = C.ofc || null, LO = (O && O.labels) || L, ino = LO.length - 1, nowO = LO[ino];
-    const avgO = a => { const v = (a || []).slice(0, ino + 1).filter(x => x != null && isFinite(x)); return v.length ? v.reduce((t, x) => t + x, 0) / v.length : null; };
-    /* latest month (Nov): its value against the Q3 average and against the same month of 2025 */
-    const lastO = a => { const v = (a || [])[ino]; return v != null && isFinite(v) ? v : null; };
-    const badgeO = (ser, py) => { const a = chip('Q3→' + nowO, pc(q3(ser), lastO(ser))), b = py == null ? '' : chip('YoY', pc(py, lastO(ser)));
-      return { t: a + (b ? '<br>' + b : ''), tone: 'ink', title: `Q3: Jul–Sep 2026 average vs ${nowO}-26` + (b ? ` · YoY: ${nowO}-25 vs ${nowO}-26` : '') }; };
-    const ext = O && ino > io;
-    const cuO = ext ? O.cuts : cu, outO = ext ? (O.outage || out) : out;
-    /* complaints can also run to Nov (block cx): then the same Nov card as the fiber cuts */
-    const X = C.cx || null, LX = (X && X.labels) || L, extC = X && LX.length - 1 > io && LX.length - 1 === ino;
-    const cpX = extC ? X.complaints : cp, nowX = LX[LX.length - 1];
+    const f2 = v => (v == null ? '–' : (+v).toFixed(2));
+    const O = C.ofc || null, X = C.cx || null;
+    /* the longest series of each KPI (complaints and OFC run to Nov when the build has it) */
+    const cp = (X && X.complaints && X.complaints.length > (M.complaints || []).length) ? X.complaints : (M.complaints || []);
+    const cu = (O && O.cuts && O.cuts.length > (M.cuts || []).length) ? O.cuts : (M.cuts || []);
+    const cu25 = (O && O.cuts25 && cu === O.cuts) ? O.cuts25 : (M.cuts25 || null);
+    const out0 = N.outage26 || ((C.scatter && C.scatter.points) || []).map(p => p.minutes);
+    const out = (O && O.outage && O.outage.length > out0.length) ? O.outage : out0;
+    const out25 = (O && O.outage25) || N.outage25 || null;
+    const av = N.avail26 || [], av25 = N.avail25 || null;
+    const mon = a => MALL[Math.max(0, lastIx(a))];
+    const lab = a => MALL.slice(0, a.length);
+    const sub = (a, f, u) => `${lastIx(a) >= 9 ? `Q3 ${f(q3(a))}${u || ''} · ` : ''}Jan–${mon(a)} ${f(avg(a))}${u || ''}`;
+    const last = a => (lastIx(a) >= 0 ? a[lastIx(a)] : null);
     return [
-      extC ? { l: `Complaints / ${nowX}-26`, v: fmt(lastO(cpX)), s: `Q3 ${fmt(q3(cpX))} · Jan–${nowX} ${fmt(avgO(cpX))}`, tr: badgeO(cpX, null), spark: cpX, lab: LX, c: 'var(--m-complaints)' }
-        : { l: `Complaints / ${now}-26`, v: fmt(cp[io]), s: `Jan–${now} ${fmt(ytd(cp))}`, tr: badge(cp, null), spark: cp, lab: L, c: 'var(--m-complaints)' },
-      ext ? { l: `OFC cuts / ${nowO}-26`, v: fmt(lastO(cuO)), s: `Q3 ${fmt(q3(cuO))} · Jan–${nowO} ${fmt(avgO(cuO))}`, tr: badgeO(cuO, lastO(O.cuts25)), spark: cuO, lab: LO, c: 'var(--m-cuts)' }
-        : { l: `OFC cuts / ${now}-26`, v: fmt(cu[io]), s: `Jan–${now} ${fmt(ytd(cu))}`, tr: badge(cu, (M.cuts25 || [])[io]), spark: cu, lab: L, c: 'var(--m-cuts)' },
-      ext ? { l: `Outage / ${nowO}`, v: fmt(lastO(outO)), unit: ' min', s: `Q3 ${fmt(q3(outO))} · Jan–${nowO} ${fmt(avgO(outO))}`, tr: badgeO(outO, lastO(O.outage25 || N.outage25)), spark: outO.slice(0, LO.length), lab: LO, u: ' min', c: '#7B61FF' }
-        : { l: `Outage / ${now}-26`, v: fmt(out[io]), unit: ' min', s: `Jan–${now} ${fmt(ytd(out))} min`, tr: badge(out, (N.outage25 || [])[io]), spark: out.slice(0, L.length), lab: L, u: ' min', c: '#7B61FF' },
+      { l: `Complaints / ${mon(cp)}-26`, v: fmt(last(cp)), s: sub(cp, fmt), tr: momYoy(cp, null, 'down'), spark: cp, lab: lab(cp), c: 'var(--m-complaints)' },
+      { l: `OFC cuts / ${mon(cu)}-26`, v: fmt(last(cu)), s: sub(cu, fmt), tr: momYoy(cu, cu25, 'down'), spark: cu, lab: lab(cu), c: 'var(--m-cuts)' },
+      { l: `Outage / ${mon(out)}-26`, v: fmt(last(out)), unit: ' min', s: sub(out, fmt), tr: momYoy(out, out25, 'down'), spark: out.slice(0, 12), lab: lab(out.slice(0, 12)), u: ' min', c: '#7B61FF' },
+      ...(av.length ? [{ l: `Cell availability / ${mon(av)}-26`, v: f2(last(av)), unit: '%', s: sub(av, f2, '%'), tr: momYoy(av, av25, 'up', 2), spark: av, lab: lab(av), u: '%', c: 'var(--m-avail)' }] : []),
     ];
   }
 
-  window.KPI = { render, html, delta, PALETTE, octCards };
+  window.KPI = { render, html, delta, PALETTE, octCards, momYoy };
 })();

@@ -911,9 +911,8 @@ pages.drivers = function (C) {
   const ytdm = a => { const v = (a || []).slice(0, D.labels.indexOf('Oct') + 1).filter(x => x != null); return v.length ? v.reduce((t, x) => t + x, 0) / v.length : null; };
   const oi = D.labels.indexOf('Oct'), q3m = a => { const v = [6, 7, 8].map(i => (a || [])[i]).filter(x => x != null); return v.length ? v.reduce((t, x) => t + x, 0) / v.length : null; };
   C.kpis([
-    ...KPI.octCards(DATA).slice(1),   /* no complaints card on this page */
-    { l: 'Cell availability Oct-26', v: f2(NET.avail26[oi]), unit: '%', s: `Jan–Oct ${f2(ytdm(NET.avail26))}%`, spark: NET.avail26, lab: D.labels, c: 'var(--m-avail)' },
-    { l: 'Load shedding<br>Oct-26', v: f2(NET.ls26[oi]), unit: ' hrs/day', s: `Jan–Oct ${f2(ytdm(NET.ls26))}`, spark: NET.ls26, lab: D.labels, c: 'var(--m-ls)', good: 'down' },
+    ...KPI.octCards(DATA),   /* the Scorecard cards + load shedding */
+    { l: 'Load shedding / Oct-26', v: f2(NET.ls26[oi]), unit: ' hrs/day', s: `Q3 ${f2(q3m(NET.ls26))} · Jan–Oct ${f2(ytdm(NET.ls26))}`, tr: KPI.momYoy(NET.ls26, NET.ls25, 'down', 1), spark: NET.ls26, lab: D.labels, c: 'var(--m-ls)', good: 'down' },
   ]);
   function renderStory() {
     const c = cur().central;
