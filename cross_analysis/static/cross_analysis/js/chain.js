@@ -92,26 +92,29 @@
     const s = o.s26 || [], oct = num(s[9]), nov = num(s[10]), sep = num(s[8]), q3 = mean(s.slice(6, 9)), q4v = q4(s);
     const oct25 = o.s25 ? num(o.s25[9]) : null;
     let yoyC = chg(K, oct25, oct), yoyNote = '';
-    let yoyN = null;
-    if (K.k === 'fc' && o.reg26 && o.reg25) { yoyC = chg(K, o.reg25[9], o.reg26[9]); yoyN = hasQ4(o.reg26) ? chg(K, mean([o.reg25[9], o.reg25[10]]), q4(o.reg26)) : null; yoyNote = `OFC cuts: Oct-25 ${fv(K, o.reg25[9])} → Oct-26 ${fv(K, o.reg26[9])}`; }
+    let yoyN = null, yoyV = null;
+    if (K.k === 'fc' && o.reg26 && o.reg25) { yoyC = chg(K, o.reg25[9], o.reg26[9]); yoyN = hasQ4(o.reg26) ? chg(K, mean([o.reg25[9], o.reg25[10]]), q4(o.reg26)) : null;
+      yoyV = hasQ4(o.reg26) ? chg(K, num(o.reg25[10]), num(o.reg26[10])) : null; yoyNote = `OFC cuts: Oct-25 ${fv(K, o.reg25[9])} → Oct-26 ${fv(K, o.reg26[9])}`; }
     const n = lastI(s) + 1;   /* Jan .. last month with data, same months for 2025 */
     const ytd = mean(s), ytd25 = o.s25 ? mean(o.s25.slice(0, n)) : (K.k === 'fc' && o.reg25 ? mean(o.reg25.slice(0, n)) : null);
     const ytdBase = K.k === 'fc' && o.reg26 ? mean(o.reg26.slice(0, n)) : ytd;
-    return { oct, nov, q4: q4v, sep, q3, oct25, ytd, ytd25, span: span(s), mom: chg(K, sep, oct), yoy: yoyC, yoyN, yoyNote, q3c: chg(K, q3, oct), q3n: q4v == null ? null : chg(K, q3, q4v), ytdc: chg(K, ytd25, ytdBase) };
+    return { oct, nov, q4: q4v, sep, q3, oct25, ytd, ytd25, span: span(s), mom: chg(K, sep, oct), yoy: yoyC, yoyN, yoyNote, q3c: chg(K, q3, oct), q3n: q4v == null ? null : chg(K, q3, q4v),
+      /* cards: the latest month (Nov) when the series runs past Oct */
+      nv: q4v == null ? null : nov, q3v: q4v == null ? null : chg(K, q3, nov), yoyV, ytdc: chg(K, ytd25, ytdBase) };
   }
 
   /* ---------- hero cards (same card system as Insights) ---------- */
   function badge(S) {
     const one = (lab, c) => `<span class="${cls(c) === 'nt' ? '' : cls(c)}"><i>${lab}</i>${c ? c.txt : '–'}</span>`;
-    if (S.q4 != null) return `<div class="k-dl" title="Q3: Jul–Sep 26 average vs Q4: Oct–Nov 26 average · YoY: Q4-25 vs Q4-26 (Oct–Nov)">${one('Q3→Q4', S.q3n)}${S.yoyN ? one('YoY', S.yoyN) : ''}</div>`;
+    if (S.nv != null) return `<div class="k-dl" title="Q3: Jul–Sep 26 average vs Nov-26 · YoY: Nov-25 vs Nov-26">${one('Q3→Nov', S.q3v)}${S.yoyV ? one('YoY', S.yoyV) : ''}</div>`;
     return `<div class="k-dl" title="Q3: Jul–Sep 26 average vs Oct-26 · YoY: Oct-25 vs Oct-26">${one('Q3', S.q3c)}${S.yoy ? one('YoY', S.yoy) : ''}</div>`;
   }
   /* hero cards: Oct-26 value, Q3 (Jul–Sep) average under it, badge = Q3 -> Oct change and YoY */
   function cards(X) {
     return DEF.map(K => {
       const o = X.cen[K.k], s = o.s26 || [], S = stat(K, o);
-      const nv = S.q4 != null;   /* fiber cuts: Q4 (Oct–Nov average) against Q3 */
-      return { v: fv(K, nv ? S.q4 : S.oct), unit: K.unit.trim() || undefined, l: `${K.k === 'fc' ? 'OFC · fiber cuts' : K.n} · ${nv ? 'Q4-26 avg' : 'Oct-26'}`, tone: K.tone, sparkColor: K.color, delta: badge(S),
+      const nv = S.nv != null;   /* complaints and fiber cuts: Nov against Q3 */
+      return { v: fv(K, nv ? S.nv : S.oct), unit: K.unit.trim() || undefined, l: `${K.k === 'fc' ? 'OFC · fiber cuts' : K.n} · ${nv ? 'Nov-26' : 'Oct-26'}`, tone: K.tone, sparkColor: K.color, delta: badge(S),
         sub: `${nv ? `Q3 ${fu(K, S.q3)} · ` : ''}${S.span} ${fu(K, S.ytd)}`, spark: trim(s), sparkLabels: MON.slice(0, trim(s).length), sparkFmt: v => fu(K, v), sparkName: `${K.n} 2026` };
     });
   }
@@ -134,27 +137,27 @@
 
   /* ---------- 1 · impact chain diagram ---------- */
   function node(K, S, area, series) {
-    const L = S.q4 != null ? S.q3n : S.q3c;   /* verdict: Q4 vs Q3 when there is a Q4 */
+    const L = S.nv != null ? S.q3v : S.q3c;   /* verdict: Nov vs Q3 when there is a Nov */
     const verdict = L && L.good != null ? (L.good ? 'Better than Q3' : 'Worse than Q3') : 'Same as Q3';
     return `<div class="kc-node${area === 'fc' ? ' wide' : ''}" style="--c:${K.color};grid-area:${area}">
       <span class="kc-role">${K.role}</span>
       <h3>${K.n}</h3>
-      ${S.q4 != null ? `<div class="kc-val">${fv(K, S.q4)}<small>${esc(K.unit.trim())}</small><em>Q4-26 avg · Oct–Nov</em></div>`
+      ${S.nv != null ? `<div class="kc-val">${fv(K, S.nv)}<small>${esc(K.unit.trim())}</small><em>Nov-26</em></div>`
         : `<div class="kc-val">${fv(K, S.oct)}<small>${esc(K.unit.trim())}</small><em>Oct-26</em></div>`}
-      <div class="kc-chips"><span class="kc-chip nt"><i>${S.span} avg</i>${fu(K, S.ytd)}</span>${S.q4 != null ? chip('Q3→Q4', S.q3n) : chip('Q3→Oct', S.q3c)}</div>
+      <div class="kc-chips"><span class="kc-chip nt"><i>${S.span} avg</i>${fu(K, S.ytd)}</span>${S.nv != null ? chip('Q3→Nov', S.q3v) : chip('Q3→Oct', S.q3c)}</div>
       <div class="kc-verdict ${cls(L)}">${verdict}</div>
       ${series ? `<div class="kc-nspark">${spark(trim(series), K.color, 220, 44)}<span>Jan</span><span>${MON[lastI(series)]}</span></div>` : ''}
     </div>`;
   }
   function narrative(S) {
     const w = (K, c, upWord, dnWord) => (!c ? 'had no comparison' : c.flat ? 'held flat' : `${c.up ? upWord : dnWord} ${c.txt.replace(/^[▲▼◆] /, '')}`);
-    const ls = S.ls.q3c, av = S.avl.q3c, cp = S.cp.q4 != null ? S.cp.q3n : S.cp.q3c, fc = S.fc.q4 != null ? S.fc.q3n : S.fc.q3c;
+    const ls = S.ls.q3c, av = S.avl.q3c, cp = S.cp.nv != null ? S.cp.q3v : S.cp.q3c, fc = S.fc.nv != null ? S.fc.q3v : S.fc.q3c;
     const lines = [
       `<i style="background:${BY.ls.color}"></i><b>Power:</b> load shedding ${w(BY.ls, ls, 'rose', 'fell')} vs Q3 to <b>${fu(BY.ls, S.ls.oct)}</b>.`,
       `<i style="background:${BY.avl.color}"></i><b>Network:</b> cell availability ${w(BY.avl, av, 'rose', 'fell')} to <b>${fu(BY.avl, S.avl.oct)}</b>.`,
-      S.cp.q4 != null ? `<i style="background:${BY.cp.color}"></i><b>Customers:</b> CRR complaints ${w(BY.cp, cp, 'rose', 'fell')} vs Q3 to <b>${fu(BY.cp, S.cp.q4)}</b> a month in Q4 (Oct–Nov).`
+      S.cp.nv != null ? `<i style="background:${BY.cp.color}"></i><b>Customers:</b> CRR complaints ${w(BY.cp, cp, 'rose', 'fell')} vs Q3 to <b>${fu(BY.cp, S.cp.nv)}</b> in Nov.`
         : `<i style="background:${BY.cp.color}"></i><b>Customers:</b> CRR complaints ${w(BY.cp, cp, 'rose', 'fell')} to <b>${fu(BY.cp, S.cp.oct)}</b>.`,
-      S.fc.q4 != null ? `<i style="background:${BY.fc.color}"></i><b>Fiber:</b> cuts ${w(BY.fc, S.fc.q3n, 'rose', 'fell')} vs Q3 to <b>${fu(BY.fc, S.fc.q4)}</b> a month in Q4 (Oct–Nov).`
+      S.fc.nv != null ? `<i style="background:${BY.fc.color}"></i><b>Fiber:</b> cuts ${w(BY.fc, S.fc.q3v, 'rose', 'fell')} vs Q3 to <b>${fu(BY.fc, S.fc.nv)}</b> in Nov.`
         : `<i style="background:${BY.fc.color}"></i><b>Fiber:</b> cuts ${w(BY.fc, fc, 'rose', 'fell')} to <b>${fu(BY.fc, S.fc.oct)}</b>.`
     ];
     let read;
@@ -533,7 +536,7 @@
 
     view.innerHTML = `
       <nav class="kc-nav" id="kc-nav" aria-label="Sections">${SECS.map(x => `<button type="button" data-kcgo="${x[0]}">${x[1]}</button>`).join('')}</nav>
-      ${sec('chain', 'Central · Oct-26 vs Q3-26 avg · complaints &amp; fiber cuts Q4-26')}
+      ${sec('chain', 'Central · Oct-26 vs Q3-26 avg · complaints &amp; fiber cuts Nov-26')}
       <section class="grid">
         <article class="card c12"><div class="head"><div><h2>KPI impact chain · how power, network, fiber and customers connect</h2></div><span class="badge">Central · Oct-26</span></div>
           <div class="kc-flow">

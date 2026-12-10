@@ -195,25 +195,24 @@
         const p = (b - a) / Math.abs(a) * 100, up = p >= 0, good = lowerBetter ? !up : up;
         return `<span class="${Math.abs(p) < 0.005 ? '' : good ? 'g' : 'b'}"><i>${lab}</i>${up ? '▲' : '▼'} ${Math.abs(p).toFixed(key === 'avl' ? 2 : 1)}%</span>`;
       };
-      if (lastIx(ser) >= 10)   /* fiber cuts run to Nov: Q3 vs Q4 (Oct–Nov average) */
-        return `<div class="k-dl" title="Q3: Jul–Sep 26 average vs Q4: Oct–Nov 26 average · YoY: Q4-25 vs Q4-26 (Oct–Nov)">${one('Q3→Q4', q3of(ser), q4of(ser))}${o.oct26 != null ? one('YoY', o.oct25, o.oct26) : ''}</div>`;
+      if (lastIx(ser) >= 10)   /* complaints and fiber cuts run to Nov: Q3 average vs Nov */
+        return `<div class="k-dl" title="Q3: Jul–Sep 26 average vs ${MALL[lastIx(ser)]}-26 · YoY: ${MALL[lastIx(ser)]}-25 vs ${MALL[lastIx(ser)]}-26">${one('Q3→' + MALL[lastIx(ser)], q3of(ser), lastOf(ser))}${o.oct26 != null ? one('YoY', o.oct25, o.oct26) : ''}</div>`;
       return `<div class="k-dl" title="Q3: Jul–Sep 26 average vs ${NOW}-26 · YoY: ${NOW}-25 vs ${NOW}-26">${one('Q3', q3of(ser), lastOf(ser))}${o.oct26 != null ? one('YoY', o.oct25, o.oct26) : ''}</div>`;
     };
     const sc = K.scores || [], n90 = sc.filter(s => s >= 90).length, onT = sc.length ? n90 / sc.length * 100 : 0;
     const fe = K.fe || {};
     const YR = ((/(\d{4})\s*$/.exec((D.meta && D.meta.labels && D.meta.labels.all) || '') || [])[1] || '2026').slice(2);
-    const q4of = a => mean_([(a || [])[9], (a || [])[10]]);   /* Q4 = Oct + Nov only */
     const nowOf = ser => (lastIx(ser) >= GM.length ? MALL[lastIx(ser)] : NOW);
     const avgOf = ser => (lastIx(ser) >= GM.length ? mean_(ser) : ytdOf(ser));
     const mean_ = a => { const v = (a || []).map(n).filter(x => x != null); return v.length ? v.reduce((x, y) => x + y, 0) / v.length : null; };
     const row = (key, ser, label, unit, f, color, tone, lowerBetter, sparkF, yoy) => ({
-      v: f(lastIx(ser) >= 10 ? q4of(ser) : lastOf(ser)), unit, l: lastIx(ser) >= 10 ? `${label} Q4-${YR} avg` : `${label} ${nowOf(ser)}-${YR}`, sub: `${lastIx(ser) >= 10 ? `Q3 ${f(q3of(ser))} · ` : ''}Jan–${nowOf(ser)} ${f(avgOf(ser))}`, delta: badge(key, ser, lowerBetter, yoy), ...sp(ser, label, color, tone, sparkF || f, key) });
+      v: f(lastOf(ser)), unit, l: `${label} ${nowOf(ser)}-${YR}`, sub: `${lastIx(ser) >= 10 ? `Q3 ${f(q3of(ser))} · ` : ''}Jan–${nowOf(ser)} ${f(avgOf(ser))}`, delta: badge(key, ser, lowerBetter, yoy), ...sp(ser, label, color, tone, sparkF || f, key) });
     const cpS = (D.complaints && (D.complaints.monthly_all || D.complaints.monthly)) || [],   /* every complaint, with or without a site ID */
     cuS = (D.ofc && D.ofc.monthly) || [];
     /* fiber-cut YoY on the same basis as the card (OFC cuts only); no YoY when the build has no OFC-only 2025 series */
     const c25 = ((((D.executive || {}).ofc_yoy) || []).find(y => y.year === 2025) || {}).ofc_monthly || [];
     if (c25.length) Y25.cuts = c25;   /* OFC cuts per month, 2025: the 2025 line on the Fiber Cuts card */
-    const cutYoY = !c25.length ? null : cuS.length >= 11 ? { oct25: (n(c25[9]) + n(c25[10])) / 2, oct26: (n(cuS[9]) + n(cuS[10])) / 2 }   /* Q4-25 vs Q4-26 */
+    const cutYoY = !c25.length ? null : cuS.length >= 11 ? { oct25: n(c25[10]), oct26: n(cuS[10]) }   /* Nov-25 vs Nov-26 */
       : { oct25: n(c25[cuS.length - 1]), oct26: lastOf(cuS) };
     const k1 = v => (v == null ? '–' : f1(v / 1000));
     return [

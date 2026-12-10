@@ -182,21 +182,21 @@
     /* fiber cuts and outage run one month past the complaints (OFC log to Nov): latest month big, Oct under it, Q3 -> Oct and Q3 -> Nov */
     const O = C.ofc || null, LO = (O && O.labels) || L, ino = LO.length - 1, nowO = LO[ino];
     const avgO = a => { const v = (a || []).slice(0, ino + 1).filter(x => x != null && isFinite(x)); return v.length ? v.reduce((t, x) => t + x, 0) / v.length : null; };
-    /* Q4 = Oct + Nov only: monthly average of the two, against the Q3 average and against Q4-25 */
-    const q4 = a => { const v = [(a || [])[io], (a || [])[ino]].filter(x => x != null && isFinite(x)); return v.length === 2 ? (v[0] + v[1]) / 2 : null; };
-    const badgeO = (ser, py) => { const a = chip('Q3→Q4', pc(q3(ser), q4(ser))), b = py == null ? '' : chip('YoY', pc(py, q4(ser)));
-      return { t: a + (b ? '<br>' + b : ''), tone: 'ink', title: 'Q3: Jul–Sep 2026 average vs Q4: Oct–Nov 2026 average' + (b ? ' · YoY: Q4-25 vs Q4-26 (Oct–Nov)' : '') }; };
+    /* latest month (Nov): its value against the Q3 average and against the same month of 2025 */
+    const lastO = a => { const v = (a || [])[ino]; return v != null && isFinite(v) ? v : null; };
+    const badgeO = (ser, py) => { const a = chip('Q3→' + nowO, pc(q3(ser), lastO(ser))), b = py == null ? '' : chip('YoY', pc(py, lastO(ser)));
+      return { t: a + (b ? '<br>' + b : ''), tone: 'ink', title: `Q3: Jul–Sep 2026 average vs ${nowO}-26` + (b ? ` · YoY: ${nowO}-25 vs ${nowO}-26` : '') }; };
     const ext = O && ino > io;
     const cuO = ext ? O.cuts : cu, outO = ext ? (O.outage || out) : out;
-    /* complaints can also run to Nov (block cx): then the same Q4 card as the fiber cuts */
+    /* complaints can also run to Nov (block cx): then the same Nov card as the fiber cuts */
     const X = C.cx || null, LX = (X && X.labels) || L, extC = X && LX.length - 1 > io && LX.length - 1 === ino;
     const cpX = extC ? X.complaints : cp, nowX = LX[LX.length - 1];
     return [
-      extC ? { l: 'Complaints / Q4-26 avg', v: fmt(q4(cpX)), s: `Q3 ${fmt(q3(cpX))} · Jan–${nowX} ${fmt(avgO(cpX))}`, tr: badgeO(cpX, null), spark: cpX, lab: LX, c: 'var(--m-complaints)' }
+      extC ? { l: `Complaints / ${nowX}-26`, v: fmt(lastO(cpX)), s: `Q3 ${fmt(q3(cpX))} · Jan–${nowX} ${fmt(avgO(cpX))}`, tr: badgeO(cpX, null), spark: cpX, lab: LX, c: 'var(--m-complaints)' }
         : { l: `Complaints / ${now}-26`, v: fmt(cp[io]), s: `Jan–${now} ${fmt(ytd(cp))}`, tr: badge(cp, null), spark: cp, lab: L, c: 'var(--m-complaints)' },
-      ext ? { l: 'OFC cuts / Q4-26 avg', v: fmt(q4(cuO)), s: `Q3 ${fmt(q3(cuO))} · Jan–${nowO} ${fmt(avgO(cuO))}`, tr: badgeO(cuO, q4(O.cuts25)), spark: cuO, lab: LO, c: 'var(--m-cuts)' }
+      ext ? { l: `OFC cuts / ${nowO}-26`, v: fmt(lastO(cuO)), s: `Q3 ${fmt(q3(cuO))} · Jan–${nowO} ${fmt(avgO(cuO))}`, tr: badgeO(cuO, lastO(O.cuts25)), spark: cuO, lab: LO, c: 'var(--m-cuts)' }
         : { l: `OFC cuts / ${now}-26`, v: fmt(cu[io]), s: `Jan–${now} ${fmt(ytd(cu))}`, tr: badge(cu, (M.cuts25 || [])[io]), spark: cu, lab: L, c: 'var(--m-cuts)' },
-      ext ? { l: 'Outage / Q4 avg', v: fmt(q4(outO)), unit: ' min', s: `Q3 ${fmt(q3(outO))} · Jan–${nowO} ${fmt(avgO(outO))}`, tr: badgeO(outO, q4(O.outage25 || N.outage25)), spark: outO.slice(0, LO.length), lab: LO, u: ' min', c: '#7B61FF' }
+      ext ? { l: `Outage / ${nowO}`, v: fmt(lastO(outO)), unit: ' min', s: `Q3 ${fmt(q3(outO))} · Jan–${nowO} ${fmt(avgO(outO))}`, tr: badgeO(outO, lastO(O.outage25 || N.outage25)), spark: outO.slice(0, LO.length), lab: LO, u: ' min', c: '#7B61FF' }
         : { l: `Outage / ${now}-26`, v: fmt(out[io]), unit: ' min', s: `Jan–${now} ${fmt(ytd(out))} min`, tr: badge(out, (N.outage25 || [])[io]), spark: out.slice(0, L.length), lab: L, u: ' min', c: '#7B61FF' },
     ];
   }
