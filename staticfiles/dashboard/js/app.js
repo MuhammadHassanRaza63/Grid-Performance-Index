@@ -638,18 +638,63 @@ pages.complaints = function (C) {
       line2: OM.cuts25, line2Color: '#8896B8', line2Name: 'OFC cuts 2025', hideLine2: hd.has('p'), target: TG, hideTarget: hd.has('t'),
       barColor: T.complaints, lineColor: T.cuts, barName: 'Complaints 2026', lineName: 'OFC cuts 2026', h: 350 }));
 
-  // ---- scatter
-  C.withLegend('#scatter', [{ key: 'p', label: 'Months (light = early, dark = late)', color: T.complaints, type: 'dot' }, { key: 'f', label: 'Trend line', color: T.cuts, type: 'ln' },
-    ...(HAS_T ? [{ key: 'g', label: `Cuts target ≤ ${D.target.cuts}`, color: '#0F9D8A', type: 'ln', title: D.target.source }] : [])], hd =>
-    D.scatter.points.every(p => p.minutes == null)
-      ? (document.getElementById('scatter').innerHTML = '<p class="cap">Outage minutes are not in this saved data yet. Run the data load again to refresh it.</p>')
-      : C.scatter('#scatter', {
-      h: 330, r: 9, outLabel: true, meanLines: true, fitColor: T.cuts, yTitle: 'Outage minutes in the month', color: T.complaints, xTitle: 'OFC cuts in the month (2026)', meanYLabel: 'average outage minutes', hidePts: hd.has('p'), hideFit: hd.has('f'), hideV: hd.has('g'),
-      vline: HAS_T ? { x: D.target.cuts, color: '#0F9D8A', label: `≤ ${D.target.cuts}` } : null,
-      points: D.scatter.points.map((p, i, a) => ({ x: p.cuts, y: p.minutes, label: p.m, ...p, color: d3.interpolateRgb('#F9A8D4', T.complaints)(a.length > 1 ? i / (a.length - 1) : 1) })),
-      fit: { m: D.scatter.slope_min, b: D.scatter.intercept_min },
-      tip: d => `<b>${d.m} 2026</b>` + row(T.cuts, `OFC cuts: <b>${fmt(d.cuts)}</b>`) + row(T.complaints, `Outage minutes: <b>${fmt(d.minutes)}</b>`) + (d.timed < d.cuts ? row('#8896B8', `Duration recorded for ${fmt(d.timed)} of ${fmt(d.cuts)} cuts`) : ''),
+  // ---- scatter: OFC cuts vs outage minutes, one dot per month, coloured by quarter
+  (() => {
+    const host = document.getElementById('scatter'); if (!host || !D.scatter) return;
+    if (D.scatter.points.every(p => p.minutes == null)) { host.innerHTML = '<p class="cap">Outage minutes are not in this saved data yet. Run the data load again to refresh it.</p>'; return; }
+    const pts = D.scatter.points.filter(p => p.minutes != null).map(p => ({ m: p.m, cuts: p.cuts, minutes: p.minutes, timed: p.timed }));
+    /* the OFC log runs past the complaints months (Nov): add those months */
+    if (D.ofc && D.ofc.labels) D.ofc.labels.forEach((m, i) => { if (!pts.some(p => p.m === m) && D.ofc.cuts[i] != null && D.ofc.outage && D.ofc.outage[i] != null) pts.push({ m, cuts: D.ofc.cuts[i], minutes: D.ofc.outage[i] }); });
+    const MI = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    const QS = [{ k: 'Q1', c: '#94A3B8' }, { k: 'Q2', c: '#8B5CF6' }, { k: 'Q3', c: '#F59E0B' }, { k: 'Q4', c: '#E11D48' }];
+    pts.forEach(p => { p.q = QS[Math.floor(MI.indexOf(p.m) / 3)] || QS[3]; });
+    const qLab = q => ({ Q1: 'Q1 Jan–Mar', Q2: 'Q2 Apr–Jun', Q3: 'Q3 Jul–Sep', Q4: 'Q4 ' + (pts.some(p => p.m === 'Dec') ? 'Oct–Dec' : pts.some(p => p.m === 'Nov') ? 'Oct–Nov' : 'Oct') })[q];
+    /* least-squares trend over every month shown */
+    const n = pts.length, mx = d3.mean(pts, p => p.cuts), my = d3.mean(pts, p => p.minutes);
+    const sxx = d3.sum(pts, p => (p.cuts - mx) ** 2), slope = sxx ? d3.sum(pts, p => (p.cuts - mx) * (p.minutes - my)) / sxx : 0, icpt = my - slope * mx;
+    const kf = v => (v >= 1000 ? Math.round(v / 1000) + 'K' : String(v));
+    const items = QS.filter(q => pts.some(p => p.q === q)).map(q => ({ key: q.k, label: qLab(q.k), color: q.c, type: 'dot' }))
+      .concat([{ key: 'f', label: 'Trend', color: '#64748B', type: 'ln' }], HAS_T ? [{ key: 'g', label: `Cuts target ≤ ${D.target.cuts}`, color: '#0F9D8A', type: 'ln', title: D.target.source }] : []);
+    C.withLegend('#scatter', items, hd => C.chart('#scatter', { h: 340, m: { t: 18, r: 22, b: 46, l: 58 } }, (g, w, h, svg, anim) => {
+      const vis = pts.filter(p => !hd.has(p.q.k));
+      const xs = pts.map(p => p.cuts).concat(HAS_T ? [D.target.cuts] : []), ys = pts.map(p => p.minutes);
+      const x = d3.scaleLinear().domain([d3.min(xs) * 0.93, d3.max(xs) * 1.05]).nice().range([0, w]);
+      const y = d3.scaleLinear().domain([0, d3.max(ys) * 1.1]).nice().range([h, 0]);
+      y.ticks(5).forEach(t => {
+        g.append('line').attr('x1', 0).attr('x2', w).attr('y1', y(t)).attr('y2', y(t)).style('stroke', 'var(--line)').attr('stroke-dasharray', '3 4');
+        g.append('text').attr('class', 'axis').attr('x', -8).attr('y', y(t) + 4).attr('text-anchor', 'end').style('font-size', '12px').text(kf(t));
+      });
+      x.ticks(6).forEach(t => g.append('text').attr('class', 'axis').attr('x', x(t)).attr('y', h + 18).attr('text-anchor', 'middle').style('font-size', '12px').text(fmt(t)));
+      g.append('text').attr('class', 'axis').style('font-size', '12px').style('font-weight', 600).attr('x', w / 2).attr('y', h + 40).attr('text-anchor', 'middle').text('OFC cuts in the month');
+      g.append('text').attr('class', 'axis').style('font-size', '12px').style('font-weight', 600).attr('transform', `translate(-46,${h / 2}) rotate(-90)`).attr('text-anchor', 'middle').text('Outage minutes');
+      if (HAS_T && !hd.has('g')) {
+        g.append('line').attr('x1', x(D.target.cuts)).attr('x2', x(D.target.cuts)).attr('y1', 0).attr('y2', h).style('stroke', '#0F9D8A').attr('stroke-width', 2).attr('stroke-dasharray', '2 6').attr('stroke-linecap', 'round');
+        g.append('text').attr('class', 'lbl').style('fill', '#0F9D8A').style('font-weight', 700).attr('x', x(D.target.cuts) + 6).attr('y', 12).text(`≤ ${D.target.cuts}`);
+      }
+      if (!hd.has('f')) {
+        const [x0, x1] = x.domain(), cy = v => Math.max(0, Math.min(h, y(icpt + slope * v)));
+        g.append('line').attr('x1', x(x0)).attr('x2', x(x1)).attr('y1', cy(x0)).attr('y2', cy(x1)).style('stroke', '#64748B').attr('stroke-width', 2.2).attr('stroke-dasharray', '7 6').attr('opacity', 0.8);
+      }
+      /* month labels: right of the dot, else left / above / below, whichever is free */
+      const R = 9, boxes = vis.map(p => ({ x0: x(p.cuts) - R, x1: x(p.cuts) + R, y0: y(p.minutes) - R, y1: y(p.minutes) + R }));
+      const hit = (b, c) => b.x0 < c.x1 && b.x1 > c.x0 && b.y0 < c.y1 && b.y1 > c.y0;
+      const place = p => { const cx = x(p.cuts), cy = y(p.minutes), tw = p.m.length * 7.2 + 2, th = 13;
+        const opts = [[cx + R + 4, cy + 4, 'start'], [cx - R - 4, cy + 4, 'end'], [cx, cy - R - 5, 'middle'], [cx, cy + R + 14, 'middle']];
+        for (const [lx, ly, an] of opts) { const x0 = an === 'start' ? lx : an === 'end' ? lx - tw : lx - tw / 2, b = { x0, x1: x0 + tw, y0: ly - th + 2, y1: ly + 2 };
+          if (b.x0 >= -4 && b.x1 <= w + 4 && b.y0 >= -6 && b.y1 <= h && !boxes.some(o => hit(b, o))) { boxes.push(b); return [lx, ly, an]; } }
+        return opts[0]; };
+      const P = g.selectAll('g.sp').data(vis).join('g').attr('class', 'sp').attr('transform', p => `translate(${x(p.cuts)},${y(p.minutes)})`).style('cursor', 'pointer');
+      P.append('circle').attr('r', anim ? 0 : R).attr('fill', p => p.q.c).style('stroke', 'var(--card)').attr('stroke-width', 2)
+        .call(s => { if (anim) s.transition().delay((d, i) => 150 + i * 50).duration(450).attr('r', R); });
+      vis.forEach(p => { p.lp = place(p); });
+      g.selectAll('text.sl').data(vis).join('text').attr('class', 'sl').attr('x', p => p.lp[0]).attr('y', p => p.lp[1]).attr('text-anchor', p => p.lp[2])
+        .style('font', '700 12px var(--body)').style('fill', p => p.q.c).style('paint-order', 'stroke').style('stroke', 'var(--card)').style('stroke-width', 3).attr('pointer-events', 'none').text(p => p.m);
+      P.on('mouseenter', function () { d3.select(this).select('circle').attr('r', R + 3); })
+        .on('mousemove', (ev, d) => tip.show(`<b>${d.m} 2026</b> · ${d.q.k}` + row(T.cuts, `OFC cuts: <b>${fmt(d.cuts)}</b>`) + row(d.q.c, `Outage minutes: <b>${fmt(d.minutes)}</b>`)
+          + row('#8896B8', `Per cut: <b>${fmt(Math.round(d.minutes / d.cuts))}</b> min`) + (d.timed != null && d.timed < d.cuts ? row('#8896B8', `Duration recorded for ${fmt(d.timed)} of ${fmt(d.cuts)} cuts`) : ''), ev))
+        .on('mouseleave', function () { d3.select(this).select('circle').attr('r', R); tip.hide(); });
     }));
+  })();
 
   // ---- NEW card: outage minutes per month (sum of all OFC-cut durations), month on month
   (() => {
@@ -704,7 +749,7 @@ pages.complaints = function (C) {
   C.barsLegend('#sitelink', { h: 260, inside: true, labels: ['No cut', 'On a cut section'], values: sl.map(d => d.per100),
     colors: ['#CBD5EA', T.cuts], yfmt: d3.format('.0f'), vfmt: d3.format('.1f'),
     tip: i => `<b>${sl[i].label}</b><br>${f2(sl[i].per100)} per 100 site-months<br>${fmt(sl[i].n)} site-months` });
-  [['#combo', '2025 · 2026'], ['#scatter', '2026'], ['#minis', '2026'], ['#linkr', '2026'], ['#yoy', '2025 · 2026'], ['#mix', '2026'], ['#sitelink', '2026']].forEach(([s, t]) => C.year(s, t));
+  [['#combo', '2025 · 2026'], ['#scatter', `Jan–${OL[OL.length - 1]} 2026`], ['#minis', '2026'], ['#linkr', '2026'], ['#yoy', '2025 · 2026'], ['#mix', '2026'], ['#sitelink', '2026']].forEach(([s, t]) => C.year(s, t));
 })();
 
 };
