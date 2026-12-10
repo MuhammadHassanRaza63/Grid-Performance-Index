@@ -139,7 +139,7 @@
 
   function card(k, i) {
     const c = k.c || PALETTE[i % PALETTE.length];
-    const viz = k.meter != null ? meter(k.meter) : k.bar != null ? prog(k.bar, k.tick) : k.spark ? spark(k.spark, k.lab, k.u, k.bu, k.l) : '';
+    const viz = k.meter != null ? meter(k.meter) : k.bar != null ? prog(k.bar, k.tick) : k.spark ? spark(k.spark, k.lab, k.u, k.bu, String(k.l).replace(/<br\s*\/?>/g, ' ')) : '';
     /* every card with a monthly series shows its period under the number (e.g. "Jan–Oct") when no context line is given */
     let per = '';
     if (!k.s && k.spark && !k.bu) {

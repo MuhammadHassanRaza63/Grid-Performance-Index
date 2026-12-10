@@ -856,7 +856,7 @@ pages.drivers = function (C) {
   C.kpis([
     ...KPI.octCards(DATA),
     { l: 'Cell availability Oct-26', v: f2(NET.avail26[oi]), unit: '%', s: `Jan–Oct ${f2(ytdm(NET.avail26))}%`, spark: NET.avail26, lab: D.labels, c: 'var(--m-avail)' },
-    { l: 'Load shedding Oct-26', v: f2(NET.ls26[oi]), unit: ' hrs/day', s: `Jan–Oct ${f2(ytdm(NET.ls26))}`, spark: NET.ls26, lab: D.labels, c: 'var(--m-ls)', good: 'down' },
+    { l: 'Load shedding<br>Oct-26', v: f2(NET.ls26[oi]), unit: ' hrs/day', s: `Jan–Oct ${f2(ytdm(NET.ls26))}`, spark: NET.ls26, lab: D.labels, c: 'var(--m-ls)', good: 'down' },
   ]);
   function renderStory() {
     const c = cur().central;
