@@ -1,4 +1,6 @@
-"""Builds data/complaints_map.json (district map of Oct complaints) from the Tracker sheet.
+"""Builds data/complaints_map.json (district map of the report month's complaints) from the Tracker sheet.
+
+Tracker source: the workbook report.json was built from (xlsb), else the older JSON export.
 
 Run:  python grid_report/tools/build_complaints_map.py
 """
@@ -13,14 +15,14 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 DATA = os.path.join(HERE, "..", "data")
 SRC = os.path.join(DATA, "Network_KPI_Grid_Excellence.json")
 OUT = os.path.join(DATA, "complaints_map.json")
-OCT = "Complaints (CPM) Oct-26"
-OFC_FILE = os.path.join(DATA, "OFC_Breaks_Detail_2025_2026_Merged.xlsx")   # fiber cut log (Year, Month, OFC Sections, OFC / Non OFC ...)
-OFC_YEAR, OFC_MONTH = 2026, "October"
+OFC_FILE = next((f for f in (os.path.join(HERE, "..", "..", "chat_agent", "data", "OFC_Breaks_Detail_2025_2026_Merged_Updated_Nov2026.xlsx"),
+                             os.path.join(DATA, "OFC_Breaks_Detail_2025_2026_Merged.xlsx")) if os.path.exists(f)), "")   # fiber cut log (Year, Month, OFC Sections, OFC / Non OFC ...)
+MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]
 OFC_REPEAT_MIN = 2          # an OFC section cut this many times (or more) in the month = repeat cuts
 
 
-def oct_fiber_cuts(df):
-    """OFC cuts of Oct-26 per (district, sub-region).
+def oct_fiber_cuts(df, year, month):
+    """OFC cuts of the month per (district, sub-region).
     The log has no district column: every cut has an 'OFC Sections' text such as '7908 --- 42450' (two site IDs), so each
     site ID found in it is looked up in the Tracker (Site -> District / Sub-Region). A cut that touches two districts counts
     once in each. Returns ({(district, sub-region): cuts}, total OFC cuts of the month, cuts matched to a Tracker site)."""
@@ -28,7 +30,7 @@ def oct_fiber_cuts(df):
         return {}, 0, 0
     o = pd.read_excel(OFC_FILE)
     flag = next((c for c in ("OFC / Non OFC Corrected", "OFC / Non OFC") if c in o.columns), None)
-    o = o[(pd.to_numeric(o["Year"], errors="coerce") == OFC_YEAR) & (o["Month"].astype(str).str.strip().str.lower() == OFC_MONTH.lower())]
+    o = o[(pd.to_numeric(o["Year"], errors="coerce") == year) & (o["Month"].astype(str).str.strip().str.lower() == month.lower())]
     if flag:
         o = o[o[flag].astype(str).str.strip().str.upper() == "OFC"]          # real fiber cuts only (same as the RCTO dashboards)
     site = {int(r.Site): (str(r.District), str(r["Sub-Region"])) for _, r in df.iterrows()}
@@ -48,9 +50,25 @@ def oct_fiber_cuts(df):
 
 
 def main():
-    sh = json.load(open(SRC, encoding="utf-8"))["sheets"]["Tracker"]
-    cols = [str(c) for c in sh["columns"]]
-    df = pd.DataFrame(sh["data"], columns=cols)
+    import sys
+    sys.path.insert(0, os.path.join(HERE, "..", ".."))
+    from grid_report.tracker import _workbook, _load_tracker_only
+    wb = str(_workbook())
+    if wb.lower().endswith(".json"):
+        sh = json.load(open(wb, encoding="utf-8"))["sheets"]["Tracker"]
+        cols, recs = [str(c) for c in sh["columns"]], [[r.get(c) for c in sh["columns"]] for r in sh["data"]]
+    else:
+        cols, recs, _ = _load_tracker_only(wb)
+        cols = [str(c) for c in cols]
+    # latest complaints column: 'Complaints (CPM) Oct-26' (old layout) or 'Nov-26 Complaints (CPM)'
+    cc = [c for c in cols if "complaints (cpm)" in c.lower() and re.search(r"[A-Z][a-z]{2}-\d{2}", c)]
+    when = lambda c: pd.to_datetime("01-" + re.search(r"([A-Z][a-z]{2}-\d{2})", c).group(1), format="%d-%b-%y")
+    OCT = max(cc, key=when)
+    mon = when(OCT)
+    label = mon.strftime("%b-%y")
+    df = pd.DataFrame(recs)
+    df.columns = cols
+    df = df.loc[:, ~df.columns.duplicated()]
     df = df[df["Site"].notna() & df["Classification"].notna()].copy()
     df["lat"] = pd.to_numeric(df["Latitude"], errors="coerce")
     df["lon"] = pd.to_numeric(df["Longitude"], errors="coerce")
@@ -59,7 +77,7 @@ def main():
     df["rep"] = (df["c"] > 5).astype(int)          # same rule as the report's "Complaints CPM (>5x)"
     df["has"] = (df["c"] > 0).astype(int)
     df["Site"] = pd.to_numeric(df["Site"], errors="coerce")
-    fc, fc_total, fc_hit = oct_fiber_cuts(df.dropna(subset=["Site"]))
+    fc, fc_total, fc_hit = oct_fiber_cuts(df.dropna(subset=["Site"]), mon.year, MONTHS[mon.month - 1])
     rows = []
     for (d, r), g in df.groupby(["District", "Sub-Region"]):
         rows.append({
@@ -69,8 +87,8 @@ def main():
             "repc": int(g.loc[g["rep"] == 1, "c"].sum()),            # complaints that came from the repeat sites
         })
     pts = sorted({(round(a, 2), round(b, 2)) for a, b in zip(df["lat"], df["lon"])})
-    json.dump({"month": "Oct-26", "rows": rows, "pts": [list(p) for p in pts], "fc_total": fc_total, "fc_mapped": fc_hit}, open(OUT, "w"), separators=(",", ":"))
-    print("fiber cuts:", fc_total, "OFC cuts in Oct-26,", fc_hit, "matched to a district")
+    json.dump({"month": label, "rows": rows, "pts": [list(p) for p in pts], "fc_total": fc_total, "fc_mapped": fc_hit}, open(OUT, "w"), separators=(",", ":"))
+    print("fiber cuts:", fc_total, "OFC cuts in", label + ",", OCT, ";", fc_hit, "matched to a district")
     print(len(rows), "district rows,", len(pts), "points,", int(df["c"].sum()), "complaints,", int(df["rep"].sum()), "repeat sites")
 
 

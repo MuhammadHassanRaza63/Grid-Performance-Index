@@ -63,6 +63,7 @@ def _grid_kpis():
             "months": rep.get("months") or [],
             "rev_months": (rep.get("meta") or {}).get("rev_months"),
             "targets": (rep.get("meta") or {}).get("targets") or {},
+            "score_target": ((rep.get("meta") or {}).get("score") or {}).get("target") or 90,
             "fe": fe,
             "y25": (_gr_y25() or {}).get("Central") or {},
         }

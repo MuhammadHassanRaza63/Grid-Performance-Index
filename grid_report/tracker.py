@@ -11,6 +11,20 @@ from pathlib import Path
 import pandas as pd
 
 SRC = Path(__file__).resolve().parent / "data" / "Network_KPI_Grid_Excellence.json"
+BASE = Path(__file__).resolve().parents[1]
+
+
+def _workbook():
+    """The workbook report.json was built from (meta.source), if it is on this machine; else the older JSON export."""
+    try:
+        meta = json.load(open(Path(__file__).resolve().parent / "data" / "report.json", encoding="utf-8"))["meta"]
+        for d in (BASE / "chat_agent" / "data", BASE / "grid_report" / "data", BASE):
+            f = d / meta["source"]
+            if f.exists():
+                return f
+    except Exception:
+        pass
+    return SRC
 
 # (Tracker month label, availability-file column): load shedding taken from the Grid Tracker
 GRID_LS_MONTHS = [("Aug-26", "ls_aug_2026")]
@@ -23,12 +37,24 @@ def _sid(v):
 
 @lru_cache(maxsize=None)
 def _tracker():
-    from grid_report.tools.build_multiyear_data import LABELS, month_blocks
-    sheets = json.load(open(SRC, encoding="utf-8"))["sheets"]
-    tr = sheets["Tracker"]
-    df = pd.DataFrame(tr["data"], columns=tr["columns"])
+    from grid_report.tools.build_multiyear_data import _load, _first_month, month_blocks, windows
+    cols, recs, _ = _load(_workbook()) if str(_workbook()).lower().endswith(".json") else _load_tracker_only(_workbook())
+    blocks = month_blocks(cols)
+    labels, _w = windows(*_first_month(cols[blocks["avl"][0]]))
+    df = pd.DataFrame(recs)
+    df.columns = cols
+    if "BB Aging" not in df.columns and "Battery Bank Aging" in df.columns:
+        df["BB Aging"] = df["Battery Bank Aging"]
     df = df[df["Site"].notna() & df["Classification"].notna()]
-    return df, month_blocks(tr["columns"]), LABELS
+    return df, blocks, labels
+
+
+def _load_tracker_only(path):
+    from grid_report.tools.build_report_data import Book
+    bk = Book(path)
+    rows = bk.rows(bk.resolve("Tracker"))
+    cols = list(rows[3])
+    return cols, [list(r) + [None] * (len(cols) - len(r)) for r in rows[4:] if r], {}
 
 
 @lru_cache(maxsize=None)
@@ -66,12 +92,12 @@ def apply_grid_ls(df, site_col="site_id"):
 
 
 @lru_cache(maxsize=None)
-def q3_oct_loss(q3=("Jul-26", "Aug-26", "Sep-26"), now="Oct-26"):
+def q3_oct_loss(q3=("Jul-26", "Aug-26", "Sep-26"), now=None):
     """Sites whose `now` value fell more than the threshold below their own Q3 average (Tracker, site by site):
     voice > 100 Erl/day, data > 100 GB/day, revenue > 100K. {region: {voice, data, rev, sites}}, plus 'Central'."""
     import numpy as np
     df, blocks, labels = _tracker()
-    qi, ni = [labels.index(x) for x in q3], labels.index(now)
+    qi, ni = [labels.index(x) for x in q3], (labels.index(now) if now else len(labels) - 1)
     reg = df["Sub-Region"].astype(str).to_numpy()
     out = {}
     for name in ["Central"] + sorted(set(reg)):
@@ -106,15 +132,16 @@ def _backup(dg, bb, age):
     return None   # dismantled / locked / no battery / core location
 
 
-JAN_OCT = tuple(f"{m}-26" for m in ("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct"))
-
-
 @lru_cache(maxsize=None)
-def ls_backup_availability(months=JAN_OCT, period="Jan–Oct 26"):
+def ls_backup_availability(months=None, period=None):
     """Average availability per load-shedding group (x) and backup class (lines), from the Tracker.
     Every site-month counts once: a site's month goes to the LS group of that month's LS ([lo, hi) hours a day,
     the last group includes 8). Returns labels, backups, avl[b][g], n[b][g] (site-months) and what was left out."""
-    df, _, _ = _tracker()
+    df, _, labels = _tracker()
+    if months is None:   # Jan of the report year .. report month
+        yy = labels[-1].split("-")[1]
+        months = tuple(l for l in labels if l.endswith("-" + yy))
+        period = f"{months[0].split('-')[0]}–{months[-1].split('-')[0]} {yy}"
     A = {m: site_values("avl", m) for m in months}
     L = {m: site_values("ls", m) for m in months}
     sums = {b: [0.0] * len(LS_GROUPS) for b in BACKUPS}

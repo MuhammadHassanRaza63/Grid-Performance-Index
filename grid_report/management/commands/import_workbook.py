@@ -31,15 +31,10 @@ class Command(BaseCommand):
             )
         )
 
-        if src.suffix.lower() == ".json":
-            my_out = data_dir / "multiyear.json"
-            my = build_multiyear(src, my_out)
-            self.stdout.write(
-                self.style.SUCCESS(
-                    f"OK: 3-year data, {my['total_sites']} sites, {my['labels'][0]} to {my['labels'][-1]} -> {my_out}"
-                )
+        my_out = data_dir / "multiyear.json"
+        my = build_multiyear(src, my_out)
+        self.stdout.write(
+            self.style.SUCCESS(
+                f"OK: 3-year data, {my['total_sites']} sites, {my['labels'][0]} to {my['labels'][-1]} -> {my_out}"
             )
-        else:
-            self.stdout.write(
-                self.style.WARNING("3-year data (multiyear.json) is built from the .json export only; it was not changed.")
-            )
+        )

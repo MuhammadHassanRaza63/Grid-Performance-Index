@@ -382,7 +382,7 @@ html{scroll-behavior:smooth}
 
 </style>
 <link rel="stylesheet" href="{% static 'grid_report/css/grid-theme.css' %}?v=4">
-<link rel="stylesheet" href="{% static 'grid_report/css/grid_cards.css' %}?v=8">
+<link rel="stylesheet" href="{% static 'grid_report/css/grid_cards.css' %}?v=9">
 <link rel="stylesheet" href="{% static 'site/css/white.css' %}?v=6">
 <link rel="stylesheet" href="{% static 'site/css/fit.css' %}?v=13"><script src="{% static 'site/js/fit.js' %}?v=9"></script>
 </head>
@@ -405,7 +405,7 @@ html{scroll-behavior:smooth}
 
   <h2 class="band" id="s-overview">Overview</h2>
   <section class="panel" id="p-overview">
-    <div class="card" id="q3Card"><h2>Grid wise Avg Q3 vs {{ report_data.meta.now|default:"Oct" }} score <em id="q3Note"></em></h2>
+    <div class="card" id="q3Card"><h2>Grid wise {{ report_data.meta.last|default:"Sep" }} vs {{ report_data.meta.now|default:"Oct" }} score <em id="q3Note"></em></h2>
       <div id="chQ3"></div></div>
     <div class="hero">
     <div class="grid12">
@@ -420,15 +420,15 @@ html{scroll-behavior:smooth}
     </div>
     </div>
     <div class="grid12">
-      <div class="card c6"><h2>Fuel: YTD baseline vs Oct <em>target {{ report_data.meta.targets.fuel|floatformat:"0g"|default:"182" }}</em> <em id="feNote"></em></h2><div id="chFuelYtd"></div></div>
-      <div class="card c6"><h2>Electricity (Units): YTD baseline vs Oct <em>target {{ report_data.meta.targets.units|floatformat:"0g"|default:"3,425" }}</em></h2><div id="chElecYtd"></div></div>
+      <div class="card c6"><h2>Fuel: YTD baseline vs {{ report_data.meta.now|default:"Oct" }} <em>target {{ report_data.meta.targets.fuel|floatformat:"0g"|default:"182" }}</em> <em id="feNote"></em></h2><div id="chFuelYtd"></div></div>
+      <div class="card c6"><h2>Electricity (Units): YTD baseline vs {{ report_data.meta.now|default:"Oct" }} <em>target {{ report_data.meta.targets.units|floatformat:"0g"|default:"3,425" }}</em></h2><div id="chElecYtd"></div></div>
     </div>
-    <div class="card"><h2>Grid ranking <em id="rankN"></em> <span class="legend"><span><i class="sw" style="background:var(--band-95)"></i>95%+</span><span><i class="sw" style="background:var(--band-90)"></i>90–95</span><span><i class="sw" style="background:var(--band-80)"></i>80–90</span><span><i class="sw" style="background:var(--band-0)"></i>&lt;80</span></span></h2><div id="chRank"></div></div>
+    <div class="card"><h2>Grid ranking <em id="rankN"></em> <span class="legend"><span><i class="sw" style="background:var(--band-95)"></i>{{ report_data.meta.score.bins.0|default:95 }}%+</span><span><i class="sw" style="background:var(--band-90)"></i>{{ report_data.meta.score.bins.1|default:90 }}–{{ report_data.meta.score.bins.0|default:95 }}</span><span><i class="sw" style="background:var(--band-80)"></i>{{ report_data.meta.score.bins.2|default:80 }}–{{ report_data.meta.score.bins.1|default:90 }}</span><span><i class="sw" style="background:var(--band-0)"></i>&lt;{{ report_data.meta.score.bins.2|default:80 }}</span></span></h2><div id="chRank"></div></div>
     <div class="grid12">
       {% comment %} <div class="card c6"><h2>Fuel trend, month on month <em>target {{ report_data.meta.targets.fuel|floatformat:"0g"|default:"182" }}</em></h2><div id="chFuelTrend"></div></div> {% endcomment %}
       {% comment %} <div class="card c6"><h2>Electricity (Units) trend, month on month <em>target {{ report_data.meta.targets.units|floatformat:"0g"|default:"3,425" }}</em></h2><div id="chElecTrend"></div></div> {% endcomment %}
     </div>
-    <div class="card" id="cmapCard"><h2>Complaints map by district <em id="cmapNote">Oct-26</em></h2>
+    <div class="card" id="cmapCard"><h2>Complaints map by district <em id="cmapNote">{{ cmap_data.month|default:"Oct-26" }}</em></h2>
       <style>
         .cmap{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:18px;align-items:start}
         @media (max-width:900px){.cmap{grid-template-columns:1fr}}
@@ -468,8 +468,8 @@ html{scroll-behavior:smooth}
       <div class="cmap">
         <div><div class="cmap-wrap" id="cmapWrap"></div>
           <div class="cmap-leg" id="cmapLeg"><button type="button" class="cgl" data-k="bub" title="Click to hide / show"><i style="width:12px;height:12px;background:var(--accent);opacity:.55"></i>Oct complaints (bubble size)</button><button type="button" class="cgl" data-k="rep" title="Click to hide / show"><i style="width:9px;height:9px;background:var(--crit)"></i>Repeat sites &gt;5 complaints (red dot)</button><button type="button" class="cgl" data-k="pts" title="Click to hide / show"><i style="width:5px;height:5px;background:var(--faint);opacity:.6"></i>All sites</button><button type="button" class="cgl" data-k="lab" title="Click to hide / show"><i style="width:12px;height:2px;border-radius:0;background:var(--fg)"></i>District names</button><span class="cmap-note">click an item to hide / show</span></div></div>
-        <div><div class="cmap-h">Top districts by Oct complaints</div><div class="cmap-list" id="cmapList"></div>
-          <div id="cmapFcBox" style="margin-top:18px"><div class="cmap-h">Top districts by Oct fiber cuts</div><div class="cmap-list" id="cmapFcList"></div></div></div>
+        <div><div class="cmap-h">Top districts by {{ cmap_data.month|default:"Oct-26"|slice:":3" }} complaints</div><div class="cmap-list" id="cmapList"></div>
+          <div id="cmapFcBox" style="margin-top:18px"><div class="cmap-h">Top districts by {{ cmap_data.month|default:"Oct-26"|slice:":3" }} fiber cuts</div><div class="cmap-list" id="cmapFcList"></div></div></div>
       </div>
     </div>
   </section>
@@ -655,7 +655,7 @@ html{scroll-behavior:smooth}
 {{ y25_data|json_script:"y25-data" }}
 {{ cmap_data|json_script:"cmap-data" }}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/apexcharts/3.45.1/apexcharts.min.js"></script>
-<script src="{% static 'grid_report/js/grid_cards.js' %}?v=11"></script>
+<script src="{% static 'grid_report/js/grid_cards.js' %}?v=13"></script>
 <script src="{% static 'dashboard/js/d3.min.js' %}"></script>
 <script src="{% static 'site/js/donut.js' %}?v=2"></script>
 <script src="{% static 'grid_report/js/gdl.js' %}?v=3"></script>
@@ -674,6 +674,13 @@ html{scroll-behavior:smooth}
   const $ = id => document.getElementById(id);
   $('periodLbl').textContent = META.period + ' · ' + META.title.replace(/.*\(/,'').replace(')','');
   document.querySelectorAll('.lastLbl').forEach(e=>e.textContent=META.last); document.querySelectorAll('.nowLbl').forEach(e=>e.textContent=META.now);
+  /* grid score scale and baseline: from Nov-26 the workbook scores out of 120 (target 100%) and has no Q3 score, so the
+     score baseline is the previous month; earlier files: out of 108, target 90%, baseline Q3 */
+  const SC = META.score || {target:90, max:108, bins:[95,90,80]}, TGT = SC.target, SMAX = SC.max, BIN = SC.bins;
+  const BASE = G.some(g => g.q3 != null) ? 'Q3' : META.last;
+  const BASEA = BASE === 'Q3' ? 'Q3 avg' : BASE;
+  G.forEach(g => { if (g.q3 == null) g.q3 = g.last; });
+  S.forEach(s => { if (s.q == null) s.q = s.last; });
   const nz = v => v==null ? null : Number(v);
   const _FB = {'--accent':'#3987e5','--rg6':'#5B5BD6','--accent-2':'#7C6CFF','--good':'#0ca30c','--warn':'#fab219','--serious':'#ec835a','--crit':'#d03b3b','--muted':'#93A3C2','--faint':'#62749B','--fg':'#E8EDF8','--surface':'#111A2E','--surface2':'#16213A','--line':'#243352','--band-95':'#0ca30c','--band-90':'#3987e5','--band-80':'#fab219','--band-0':'#d03b3b','--s1':'#3987e5','--s2':'#d95926','--s3':'#199e70','--s4':'#c98500','--s5':'#d55181','--s6':'#008300'};
   const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim() || _FB[n] || '#3987e5';
@@ -686,7 +693,7 @@ html{scroll-behavior:smooth}
   const sum = (a,f) => a.reduce((x,y)=>x+f(y),0);
   const avg = (a,f) => a.length? sum(a,f)/a.length : 0;
 
-  const MAXC = {s_avl:43, s_fuel:5, s_underu:5, s_units:5, s_basics:50};
+  const MAXC = {s_avl:SMAX-65, s_fuel:5, s_underu:5, s_units:5, s_basics:50};
   const COMP = [
     {k:'s_avl', n:'Availability', c:'--s1'}, {k:'s_fuel', n:'Fuel', c:'--s2'}, {k:'s_underu', n:'Under-used DGs', c:'--s3'},
     {k:'s_units', n:'Energy', c:'--s4'}, {k:'s_basics', n:'3 Basics + MW', c:'--s5'}
@@ -698,16 +705,18 @@ html{scroll-behavior:smooth}
     {s:'s_temp',k:'k_temp',n:'BB high temp',a:'High temp'},{s:'s_link',k:'k_link',n:'Hi-cap link',a:'Link avail'},
     {s:'s_rsl',k:'k_rsl',n:'RSL deviation',a:'RSL'},{s:'s_crit',k:'k_crit',n:'Critical alarms',a:'Crit alarms'}
   ];
-  const MOVE = {
-    'Last <90 | Now >90': {k:'imp', n:'Improved', i:'↑', c:'--good'},
-    'Last vs Now >90':    {k:'sus', n:'Sustained', i:'✓', c:'--accent'},
-    'Last >90 | Now <90': {k:'dec', n:'Declined', i:'✗', c:'--serious'},
-    'Last vs Now <90':    {k:'low', n:'Persistent low', i:'↓', c:'--crit'}
-  };
+  /* status rules as the workbook writes them ('Last <90 | Now >90' up to Oct-26, 'Last <100 | Now >=100' from Nov-26) */
+  const MOVEDEF = {imp:{k:'imp', n:'Improved', i:'↑', c:'--good'}, sus:{k:'sus', n:'Sustained', i:'✓', c:'--accent'},
+    dec:{k:'dec', n:'Declined', i:'✗', c:'--serious'}, low:{k:'low', n:'Persistent low', i:'↓', c:'--crit'}};
+  const mvKey = m => /^Last vs Now\s*>/.test(m) ? 'sus' : /^Last vs Now\s*</.test(m) ? 'low' : /^Last\s*</.test(m) ? 'imp' : /^Last\s*>/.test(m) ? 'dec' : null;
+  const MOVE = {};
+  G.forEach(g => { const k = mvKey(String(g.move || '')); if (k && !MOVE[g.move]) MOVE[g.move] = MOVEDEF[k]; });
+  [['imp','Last <'+TGT+' | Now >='+TGT],['sus','Last vs Now >='+TGT],['dec','Last >='+TGT+' | Now <'+TGT],['low','Last vs Now <'+TGT]]
+    .forEach(([k, r]) => { if (!Object.keys(MOVE).some(m => MOVE[m].k === k)) MOVE[r] = MOVEDEF[k]; });
   const MOVEKEYS = ['imp','sus','dec','low'];
   const MOVEBY = {}; Object.keys(MOVE).forEach(k=>{ MOVEBY[MOVE[k].k] = MOVE[k]; });
-  const bandOf = s => s>=95?'95':s>=90?'90':s>=80?'80':'0';
-  const BAND = {'95':{n:'95%+', c:'--band-95'}, '90':{n:'90–95', c:'--band-90'}, '80':{n:'80–90', c:'--band-80'}, '0':{n:'<80', c:'--band-0'}};
+  const bandOf = s => s>=BIN[0]?'95':s>=BIN[1]?'90':s>=BIN[2]?'80':'0';
+  const BAND = {'95':{n:BIN[0]+'–'+SMAX+'%', c:'--band-95'}, '90':{n:BIN[1]+'–'+BIN[0], c:'--band-90'}, '80':{n:BIN[2]+'–'+BIN[1], c:'--band-80'}, '0':{n:'<'+BIN[2], c:'--band-0'}};
   const BANDKEYS = ['95','90','80','0'];
   const delta = g => g.score - g.last;
   const openIssues = g => sum(KPIS, x=>g[x.k]||0);
@@ -772,14 +781,14 @@ html{scroll-behavior:smooth}
   /* donuts: same look as the RCTO FOPs donut (site/js/donut.js) */
   function nd(id, o){ if (charts[id]) { try{ charts[id].destroy(); }catch(e){} delete charts[id]; } const lb = document.getElementById('lg-'+id); if (lb) lb.remove(); const el = $(id); if (!el) return; if (!window.NiceDonut) { el.innerHTML = '<div class="empty">Charts could not load.</div>'; return; } NiceDonut(el, o); }
   const mono = {fontSize:'11px',fontFamily:'Calibri, Carlito, Arial, sans-serif'};
-  const line90 = (txt) => ({y:90,borderColor:css('--warn'),strokeDashArray:4,label:{text:txt||'90',position:'left',textAnchor:'start',offsetY:-4,style:{color:'#1a1200',background:css('--warn'),fontSize:'10px',fontWeight:600}}});
+  const line90 = (txt) => ({y:TGT,borderColor:css('--warn'),strokeDashArray:4,label:{text:txt||String(TGT),position:'left',textAnchor:'start',offsetY:-4,style:{color:'#1a1200',background:css('--warn'),fontSize:'10px',fontWeight:600}}});
   const regColors = () => ['--s1','--s2','--s3','--s4','--s5','--rg6'].map(css);
 
   /* ---------- KPI cards ---------- */
   function feSer(k){ try { const FE = JSON.parse(document.getElementById('fe-data').textContent); const o = state.region === 'All' ? FE.Central : FE.regions[state.region]; return o ? o[k] : null; } catch(e){ return null; } }
   function drawKpis(){
     const row = regionRow(), s = sRow(), grids = regionGrids();
-    const n90 = grids.filter(g=>g.score>=90).length, d = s.now - s.last;
+    const n90 = grids.filter(g=>g.score>=TGT).length, d = s.now - s.last;
     const open = sum(grids, openIssues);
     const topK = KPIS.map(x=>({n:x.a, v:sum(grids,g=>g[x.k]||0)})).sort((a,b)=>b.v-a.v)[0];
     /* the 8 cards are built by grid_cards.js (same cards as the Grid report and the Analysis page) */
@@ -804,7 +813,7 @@ html{scroll-behavior:smooth}
       plotOptions:{bar:{columnWidth:'64%',borderRadius:4,dataLabels:{position:'top'}}},stroke:{show:true,width:2,colors:['transparent']},
       dataLabels:{enabled:true,offsetY:-18,style:{fontSize:'10px',colors:[css('--muted')],fontFamily:'Calibri, Carlito, Arial, sans-serif'},formatter:v=>v.toFixed(1)},
       xaxis:{categories:REG.map(r=>r.name.replace('Central-','C-')),axisBorder:{show:false},axisTicks:{show:false}},
-      yaxis:{min:0,max:115,tickAmount:5,labels:{formatter:v=>v.toFixed(0)}},annotations:{yaxis:[line90()]},legend:{show:false}});
+      yaxis:{min:0,max:SMAX,tickAmount:6,labels:{formatter:v=>v.toFixed(0)}},annotations:{yaxis:[line90()]},legend:{show:false}});
   }
   function donut(id, labels, vals, cols, key, keys){
     nd(id, {labels, values:vals, colors:cols, h:200, inside:'pct', minShare:.05, centerLabel:'grids', legend:'bottom', legendLayout:'list',
@@ -823,12 +832,12 @@ html{scroll-behavior:smooth}
       series:[{name:'Score',data:list.map(g=>+g.score.toFixed(1))}],colors:list.map(g=>css(BAND[bandOf(g.score)].c)),
       plotOptions:{bar:{distributed:true,columnWidth:'74%',borderRadius:3}},legend:{show:false},
       xaxis:{categories:list.map(g=>g.name),labels:{rotate:-90,rotateAlways:true,style:{fontSize:'10px',fontFamily:'Calibri, Carlito, Arial, sans-serif'}},axisTicks:{show:false}},
-      yaxis:{min:0,max:115,tickAmount:5,labels:{formatter:v=>v.toFixed(0)}},annotations:{yaxis:[line90('90% target')]},
+      yaxis:{min:0,max:SMAX,tickAmount:6,labels:{formatter:v=>v.toFixed(0)}},annotations:{yaxis:[line90(TGT+'% target')]},
       tooltip:{y:{formatter:v=>v.toFixed(1)+'%'}}});
   }
   function lbRow(g,i){
     const d = delta(g), c = BAND[bandOf(g.score)].c;
-    return '<div class="lbr" tabindex="0" data-g="'+g.name+'"><span class="n">'+(i+1)+'</span><b class="mono">'+g.name+'</b><div class="track"><i style="width:'+Math.min(100,g.score/108*100)+'%;background:var('+c+')"></i><u style="left:'+(90/108*100)+'%"></u></div><span class="mono" style="text-align:right">'+f1(g.score)+'</span><span class="delta '+(d>=0?'up':'dn')+'" style="text-align:right">'+(d>=0?'▲':'▼')+Math.abs(d).toFixed(1)+'</span></div>';
+    return '<div class="lbr" tabindex="0" data-g="'+g.name+'"><span class="n">'+(i+1)+'</span><b class="mono">'+g.name+'</b><div class="track"><i style="width:'+Math.min(100,g.score/SMAX*100)+'%;background:var('+c+')"></i><u style="left:'+(TGT/SMAX*100)+'%"></u></div><span class="mono" style="text-align:right">'+f1(g.score)+'</span><span class="delta '+(d>=0?'up':'dn')+'" style="text-align:right">'+(d>=0?'▲':'▼')+Math.abs(d).toFixed(1)+'</span></div>';
   }
 
   /* Fuel & Electricity (Units): YTD-26 = baseline vs Oct. Lower is better. */
@@ -844,7 +853,7 @@ html{scroll-behavior:smooth}
       const b = ok.map(x => +Number(x.r[kb]).toFixed(dec)), o = ok.map(x => +Number(x.r[ko]).toFixed(dec));
       draw(id, {
         chart: { type: 'bar', height: 290 },
-        series: [{ name: 'YTD-26 (baseline)', data: b }, { name: 'Oct-26', data: o }],
+        series: [{ name: 'YTD-26 (baseline)', data: b }, { name: META.period, data: o }],
         colors: [css('--faint'), css('--accent')],
         plotOptions: { bar: { columnWidth: '62%', borderRadius: 4, dataLabels: { position: 'top' } } },
         dataLabels: { enabled: true, offsetY: -18, style: { fontSize: '10px', fontFamily: 'Calibri, Carlito, Segoe UI, sans-serif', colors: [css('--fg')] }, formatter: v => v == null ? '' : Math.round(v).toLocaleString() },
@@ -897,7 +906,7 @@ html{scroll-behavior:smooth}
     const wrap = document.getElementById('cmapWrap'); if (!wrap) return;
     let CM; try { CM = JSON.parse(document.getElementById('cmap-data').textContent); } catch(e){ CM = null; }
     if (!CM || !CM.rows || !CM.rows.length){ wrap.innerHTML = '<div class="empty">No map data</div>'; return; }
-    const reg = state.region;
+    const reg = state.region, CMM = String(CM.month || 'Oct').slice(0, 3);
     const rows = CM.rows.filter(r => reg === 'All' || r.r === reg);
     const by = {};
     rows.forEach(r => {
@@ -910,7 +919,7 @@ html{scroll-behavior:smooth}
     const seg = (v, w) => (w >= 7 && v > 0 ? fmt(v) : '');   // number inside the bar segment (skipped when the segment is too narrow)
     document.getElementById('cmapNote').textContent = (CM.month || 'Oct') + ' · ' + (reg === 'All' ? 'all sub-regions' : reg);
     document.getElementById('cmapKpis').innerHTML =
-      '<div class="cmap-kpi"><b>' + fmt(tot.oct) + '</b><span>Oct complaints</span></div>' +
+      '<div class="cmap-kpi"><b>' + fmt(tot.oct) + '</b><span>' + CMM + ' complaints</span></div>' +
       '<div class="cmap-kpi"><b>' + fmt(tot.has) + '</b><span>Sites with complaints</span></div>' +
       '<div class="cmap-kpi"><b style="color:var(--crit)">' + fmt(tot.rep) + '</b><span>Repeat sites (&gt;5x)</span></div>' +
       '<div class="cmap-kpi"><b>' + D.length + '</b><span>Districts</span></div>';
@@ -945,7 +954,7 @@ html{scroll-behavior:smooth}
 
     const tip = document.getElementById('cmapTip');
     const show = (a, ev) => {
-      tip.innerHTML = '<b>' + a.d + '</b><br>Oct complaints: <b>' + fmt(a.oct) + '</b><br>Sites with complaints: ' + fmt(a.has) + ' of ' + fmt(a.sites) +
+      tip.innerHTML = '<b>' + a.d + '</b><br>' + CMM + ' complaints: <b>' + fmt(a.oct) + '</b><br>Sites with complaints: ' + fmt(a.has) + ' of ' + fmt(a.sites) +
         '<br>Repeat sites (&gt;5x): <b style="color:var(--crit)">' + fmt(a.rep) + '</b><br>Lat ' + a.lat.toFixed(3) + ' · Lon ' + a.lon.toFixed(3);
       const b = wrap.getBoundingClientRect(); let x = ev.clientX - b.left + 14, y = ev.clientY - b.top + 14;
       tip.style.display = 'block'; if (x + tip.offsetWidth > b.width) x -= tip.offsetWidth + 28; if (y + tip.offsetHeight > b.height) y -= tip.offsetHeight + 28;
@@ -979,14 +988,14 @@ html{scroll-behavior:smooth}
     const hook = (id, list, html) => document.querySelectorAll('#' + id + ' .cmap-row').forEach((row, i) => { const a = list[i]; if (!a) return;
       row.querySelector('.nm').removeAttribute('title');
       row.onmousemove = ev => lshow(html(a, i), ev); row.onmouseleave = lhide; });
-    hook('cmapList', top, (a, i) => '<b>#' + (i + 1) + ' ' + a.d + '</b><br>Oct complaints: <b>' + fmt(a.oct) + '</b>'
+    hook('cmapList', top, (a, i) => '<b>#' + (i + 1) + ' ' + a.d + '</b><br>' + CMM + ' complaints: <b>' + fmt(a.oct) + '</b>'
       + '<br>' + sw('var(--crit)') + 'At repeat sites (&gt;5x): <b>' + fmt(a.repc) + '</b>' + pct(a.repc, a.oct) + ' · ' + fmt(a.rep) + ' sites'
       + '<br>' + sw('var(--accent)') + 'Other complaints: <b>' + fmt(a.oct - a.repc) + '</b>' + pct(a.oct - a.repc, a.oct)
       + '<br>Sites with complaints: ' + fmt(a.has) + ' of ' + fmt(a.sites));
-    hook('cmapFcList', fcTop, (a, i) => '<b>#' + (i + 1) + ' ' + a.d + '</b><br>Oct fiber cuts: <b>' + fmt(a.fc) + '</b>'
+    hook('cmapFcList', fcTop, (a, i) => '<b>#' + (i + 1) + ' ' + a.d + '</b><br>' + CMM + ' fiber cuts: <b>' + fmt(a.fc) + '</b>'
       + '<br>' + sw('var(--crit)') + 'Repeat cuts: <b>' + fmt(a.fr) + '</b>' + pct(a.fr, a.fc)
       + '<br>' + sw('var(--warn)') + 'Other cuts: <b>' + fmt(a.fc - a.fr) + '</b>' + pct(a.fc - a.fr, a.fc)
-      + '<br>Oct complaints: ' + fmt(a.oct));
+      + '<br>' + CMM + ' complaints: ' + fmt(a.oct));
   }
 
   function drawLists(){
@@ -1018,11 +1027,11 @@ html{scroll-behavior:smooth}
     const regs = REG.filter(r=>l.some(g=>g.region===r.name)), cols = regColors();
     $('wall').innerHTML = regs.length ? regs.map(r=>{
       const rows = l.filter(g=>g.region===r.name).sort((a,b)=>a.name.localeCompare(b.name));
-      const ok = rows.filter(g=>g.score>=90).length;
-      const body = rows.map(g=>'<button type="button" class="gr" data-g="'+esc(g.name)+'" style="--c:var('+BAND[bandOf(g.score)].c+')"><b>'+esc(g.name)+'</b><span class="pv" title="Q3 average">'+f1(g.q3)+'</span>'
-        +'<span class="gbar"><i style="width:'+Math.min(100,Math.max(0,g.score/110*100)).toFixed(1)+'%"></i><u></u></span><span class="nv '+(g.score>=90?'ok':'bad')+'">'+f1(g.score)+'</span></button>').join('');
-      return '<article class="reg" style="--rc:'+cols[REG.indexOf(r)]+'"><header class="rh"><i class="dot"></i><span class="rk">'+(r.rank?ord(r.rank):'')+'</span><b>'+esc(r.name)+'</b><span class="sc" title="'+META.now+' score · grids at 90% or more"><strong>'+f1(r.score)+'%</strong> · '+ok+'/'+rows.length+' ≥90</span></header>'
-        +'<div class="rc"><span>Grid</span><span>Q3</span><span>'+META.now+'</span></div>'+body+'</article>';
+      const ok = rows.filter(g=>g.score>=TGT).length;
+      const body = rows.map(g=>'<button type="button" class="gr" data-g="'+esc(g.name)+'" style="--c:var('+BAND[bandOf(g.score)].c+')"><b>'+esc(g.name)+'</b><span class="pv" title="'+BASEA+'">'+f1(g.q3)+'</span>'
+        +'<span class="gbar"><i style="width:'+Math.min(100,Math.max(0,g.score/SMAX*100)).toFixed(1)+'%"></i><u></u></span><span class="nv '+(g.score>=TGT?'ok':'bad')+'">'+f1(g.score)+'</span></button>').join('');
+      return '<article class="reg" style="--rc:'+cols[REG.indexOf(r)]+'"><header class="rh"><i class="dot"></i><span class="rk">'+(r.rank?ord(r.rank):'')+'</span><b>'+esc(r.name)+'</b><span class="sc" title="'+META.now+' score · grids at '+TGT+'% or more"><strong>'+f1(r.score)+'%</strong> · '+ok+'/'+rows.length+' ≥90</span></header>'
+        +'<div class="rc"><span>Grid</span><span>'+BASE+'</span><span>'+META.now+'</span></div>'+body+'</article>';
     }).join('') : '<div class="empty" style="grid-column:1/-1">No grids match</div>';
   }
   function cBub(){
@@ -1036,7 +1045,7 @@ html{scroll-behavior:smooth}
       series:ser,colors:used.map(k=>css(BAND[k].c)),fill:{opacity:.75},legend:{show:false},
       plotOptions:{bubble:{minBubbleRadius:5,maxBubbleRadius:22}},
       xaxis:{type:'numeric',min:97,max:100,tickAmount:6,title:{text:'Cell availability %',style:{fontSize:'11px',fontWeight:500}},labels:{formatter:v=>(+v).toFixed(1)}},
-      yaxis:{min:65,max:108,tickAmount:5,title:{text:'Score %',style:{fontSize:'11px',fontWeight:500}},labels:{formatter:v=>(+v).toFixed(0)}},
+      yaxis:{min:65,max:SMAX,tickAmount:5,title:{text:'Score %',style:{fontSize:'11px',fontWeight:500}},labels:{formatter:v=>(+v).toFixed(0)}},
       annotations:{yaxis:[line90()]},
       tooltip:{custom:({seriesIndex,dataPointIndex,w})=>{ const p = w.config.series[seriesIndex].data[dataPointIndex]; return '<div style="padding:8px 10px;font-size:12px"><b class="mono">'+p.g+'</b><br>Score '+p.y+'% · AVL '+p.x+'%<br>'+int(p.z)+' sites</div>'; }}});
   }
@@ -1127,11 +1136,11 @@ html{scroll-behavior:smooth}
       data:grp(k).map(g=>({x:+g.q3, y:+g.score, g:g.name, r:g.region, k:k}))}));
     const all = l.map(g=>g.q3).concat(l.map(g=>g.score));
     const lo = Math.floor((Math.min.apply(null,all)-2)/5)*5, hi = Math.ceil((Math.max.apply(null,all)+1)/5)*5;
-    series.push({name:'No change (Oct = Q3 avg)', type:'line', data:[{x:lo,y:lo},{x:hi,y:hi}]});
+    series.push({name:'No change ('+META.now+' = '+BASEA+')', type:'line', data:[{x:lo,y:lo},{x:hi,y:hi}]});
     const n = keys.length;
     const up = l.filter(g=>g.score>g.q3).length;
-    if (note) note.textContent = up+' of '+l.length+' grids scored higher in '+META.now+' than their Q3 average';
-    const xLine = {x:90, borderColor:css('--warn'), strokeDashArray:4};
+    if (note) note.textContent = up+' of '+l.length+' grids scored higher in '+META.now+' than '+(BASE==='Q3'?'their Q3 average':'in '+BASE);
+    const xLine = {x:TGT, borderColor:css('--warn'), strokeDashArray:4};
     draw('chQ3',{chart:{type:'line', height:500, events:{
         animationEnd:c=>q3Labels(c), mounted:c=>setTimeout(()=>q3Labels(c),60), updated:c=>setTimeout(()=>q3Labels(c),60), 
 dataPointSelection:(e,c,cfg)=>{ const s = cfg.w.config.series[cfg.seriesIndex]; if (s && s.type==='scatter' && s.data[cfg.dataPointIndex]) openGrid(s.data[cfg.dataPointIndex].g); }}},
@@ -1140,14 +1149,14 @@ dataPointSelection:(e,c,cfg)=>{ const s = cfg.w.config.series[cfg.seriesIndex]; 
       markers:{size:keys.map(k=>k==='imp'?11:8).concat([0]), strokeWidth:1.5, strokeColors:css('--surface'), fillOpacity:.92, hover:{sizeOffset:3}},
       legend:{show:true, position:'top', horizontalAlign:'left', fontSize:'13px', fontWeight:600, itemMargin:{horizontal:10, vertical:4},
         markers:{width:11, height:11, radius:3}, onItemClick:{toggleDataSeries:true}, onItemHover:{highlightDataSeries:true}},
-      xaxis:{type:'numeric', min:lo, max:hi, tickAmount:(hi-lo)/5, title:{text:'Q3 Avg Score %', style:{fontSize:'12px',fontWeight:600}}, labels:{formatter:v=>Math.round(v)}},
+      xaxis:{type:'numeric', min:lo, max:hi, tickAmount:(hi-lo)/5, title:{text:BASEA+' Score %', style:{fontSize:'12px',fontWeight:600}}, labels:{formatter:v=>Math.round(v)}},
       grid:{yaxis:{lines:{show:false}}},
-      yaxis:{min:65, max:108, tickAmount:43, title:{text:META.now+' Score %', style:{fontSize:'12px',fontWeight:600}}, labels:{formatter:v=>((Math.round(v)%5===0 || Math.round(v)===108) && Math.abs(v-Math.round(v))<1e-6)?Math.round(v):''}},
-      annotations:{yaxis:[line90('90')], xaxis:[xLine], points:[]},
+      yaxis:{min:Math.min(65, lo), max:SMAX, tickAmount:SMAX-Math.min(65, lo), title:{text:META.now+' Score %', style:{fontSize:'12px',fontWeight:600}}, labels:{formatter:v=>((Math.round(v)%5===0 || Math.round(v)===SMAX) && Math.abs(v-Math.round(v))<1e-6)?Math.round(v):''}},
+      annotations:{yaxis:[line90(String(TGT))], xaxis:[xLine], points:[]},
       tooltip:{shared:false, intersect:true, enabledOnSeries:keys.map((k,i)=>i),
         custom:({seriesIndex,dataPointIndex,w})=>{ const p = w.config.series[seriesIndex].data[dataPointIndex]; if (!p || !p.g) return '';
           const d = p.y - p.x, o = MOVEBY[p.k];
-          return '<div style="padding:9px 12px;font-size:12px;line-height:1.55"><b class="mono" style="font-size:13px">'+p.g+'</b> <span style="color:'+css('--muted')+'">· '+p.r+'</span><br>Q3 avg <b>'+p.x.toFixed(1)+'%</b> → '+META.now+' <b>'+p.y.toFixed(1)+'%</b><br><span style="color:'+css(d>=0?'--good':'--crit')+';font-weight:700">'+(d>=0?'▲ +':'▼ −')+Math.abs(d).toFixed(1)+' pts vs Q3</span><br>'+o.i+' '+o.n+'</div>'; }}});
+          return '<div style="padding:9px 12px;font-size:12px;line-height:1.55"><b class="mono" style="font-size:13px">'+p.g+'</b> <span style="color:'+css('--muted')+'">· '+p.r+'</span><br>'+BASEA+' <b>'+p.x.toFixed(1)+'%</b> → '+META.now+' <b>'+p.y.toFixed(1)+'%</b><br><span style="color:'+css(d>=0?'--good':'--crit')+';font-weight:700">'+(d>=0?'▲ +':'▼ −')+Math.abs(d).toFixed(1)+' pts vs '+BASE+'</span><br>'+o.i+' '+o.n+'</div>'; }}});
   }
   function cMovers(){
     const sc = vis().slice().sort((a,b)=>delta(b)-delta(a));
@@ -1175,7 +1184,7 @@ dataPointSelection:(e,c,cfg)=>{ const s = cfg.w.config.series[cfg.seriesIndex]; 
     $('tbl').querySelector('tbody').innerHTML = list.length ? list.map(g=>{
       const d = delta(g), c = BAND[bandOf(g.score)].c;
       return '<tr class="row" tabindex="0" data-g="'+g.name+'"><td class="num mono">'+g.rank+'</td><td><b class="mono">'+g.name+'</b></td><td>'+g.region+'</td>'+
-        '<td><div class="sbar"><div class="track"><i style="width:'+Math.min(100,g.score/108*100)+'%;background:var('+c+')"></i><u style="left:'+(90/108*100)+'%"></u></div><span class="n mono">'+f1(g.score)+'</span></div></td>'+
+        '<td><div class="sbar"><div class="track"><i style="width:'+Math.min(100,g.score/SMAX*100)+'%;background:var('+c+')"></i><u style="left:'+(TGT/SMAX*100)+'%"></u></div><span class="n mono">'+f1(g.score)+'</span></div></td>'+
         '<td class="num delta"><span class="'+(d>=0?'up':'dn')+'">'+(d>=0?'▲':'▼')+'</span> '+sgn(d)+'</td><td>'+pill(g.move)+'</td><td class="num mono">'+f2(g.avl)+'</td><td class="num mono">'+int(g.sites)+'</td><td class="num mono">'+openIssues(g)+'</td></tr>';
     }).join('') : '<tr><td colspan="9"><div class="empty">No grids match</div></td></tr>';
   }
@@ -1321,7 +1330,7 @@ dataPointSelection:(e,c,cfg)=>{ const s = cfg.w.config.series[cfg.seriesIndex]; 
     const rows = items.map(i=>{ const o = isOpen(i); return '<tr><td>'+esc(i.kind)+'</td><td class="mono">'+esc(i.site||'–')+'</td><td><span class="pill" style="--c:var('+(o?'--serious':'--good')+')"><b>'+(o?'●':'✓')+'</b>'+esc(i.status)+'</span></td></tr>'; }).join('');
     $('dbody').innerHTML =
       '<div class="stats"><div class="stat"><div class="v">'+f1(g.score)+'<small style="font-size:14px;color:var(--muted)">%</small></div><div class="l">'+META.period+'</div></div><div class="stat"><div class="v" style="color:var(--muted)">'+f1(g.last)+'</div><div class="l">'+META.last+'</div></div><div class="stat"><div class="v '+(d>=0?'up':'dn')+'">'+(d>=0?'▲':'▼')+' '+Math.abs(d).toFixed(1)+'</div><div class="l">Change</div></div></div>'+
-      '<section class="card"><h2>Score build-up <em>max 108</em></h2>'+comps+'</section>'+
+      '<section class="card"><h2>Score build-up <em>max '+SMAX+'</em></h2>'+comps+'</section>'+
       '<section class="card"><h2>10 network KPIs</h2><div class="k10">'+k10+'</div></section>'+
       '<section class="card"><h2>Trend '+M[0]+'–'+M[M.length-1]+' <span class="grp" id="mtabs">'+tabs+'</span></h2><div id="chTrend"></div></section>'+
       '<section class="card"><h2>Sites <em>'+(trk.below98||0)+' below 98% · '+(trk.chronic||0)+' chronic</em></h2>'+mix+'</section>'+
@@ -1396,7 +1405,9 @@ dataPointSelection:(e,c,cfg)=>{ const s = cfg.w.config.series[cfg.seriesIndex]; 
     {id:'avl_data', x:'avl',   y:'data',  t:'Availability vs Data'},
     {id:'avl_voice',x:'avl',   y:'voice', t:'Availability vs Voice'}
   ];
-  const GROUPS = [{k:'95-108%',n:'95%+'},{k:'90-95%',n:'90–95%'},{k:'80-90%',n:'80–90%'},{k:'<80%',n:'<80%'}];
+  /* score bins exactly as the workbook writes them in 'Grid Scoring' (e.g. '105-120%' from Nov-26, '95-108%' before) */
+  const _SC = META.score || {max:108, bins:[95,90,80]}, _B = _SC.bins;
+  const GROUPS = [{k:_B[0]+'-'+_SC.max+'%',n:_B[0]+'%+'},{k:_B[1]+'-'+_B[0]+'%',n:_B[1]+'–'+_B[0]+'%'},{k:_B[2]+'-'+_B[1]+'%',n:_B[2]+'–'+_B[1]+'%'},{k:'<'+_B[2]+'%',n:'<'+_B[2]+'%'}];
   const TIERCOL = {'Platinum +':'#7C6CFF','Platinum':'#3987e5','Gold':'#c98500','Silver':'#93A3C2','Bronze':'#d95926','Strategic':'#199e70','LRS':'#d55181'};
   const state = {tab:'overview', region:'All', group:'all', gm:'rev', cx:'avl', cy:'rev', sm:'t_avl', q:'', sort:{k:'rev',d:-1}, rot:false};
 

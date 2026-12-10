@@ -156,6 +156,50 @@ def open_cases(bk):
     return {"labels": labels, "rows": out, "sheet": "3 Basics Graph"} if out else None
 
 
+TR_METRICS = ["avl", "ls", "voice", "data", "rev", "fuel", "units"]
+TR_LS = re.compile(r"^[A-Za-z]{3,4}-\d{2} LS$")
+
+
+def tracker_history(tr_rows, last_month):
+    """Per-site monthly history from the Tracker (7 blocks of 25 months, the last one = the report month).
+    Returns kpi_delta (sub-region / Central averages for the previous month, the report month and the same month last year)
+    and data_bands (sites below / at-or-above 50 and 100 GB a day, month by month)."""
+    th = tr_rows[3]
+    idx = [i for i, c in enumerate(th) if to_date(c) or TR_LS.match(str(c or ""))]
+    n = len(idx) // len(TR_METRICS)
+    if n < 13 or n * len(TR_METRICS) != len(idx):
+        return None, None
+    blocks = {m: idx[k * n:(k + 1) * n] for k, m in enumerate(TR_METRICS)}
+    hi = th.index("Sub-Region") if "Sub-Region" in th else None
+    if hi is None:
+        return None, None
+    rows = [x for x in tr_rows[4:] if x and x[0] is not None and x[1] is not None]
+    reg = [str(x[hi]) for x in rows]
+    num = lambda v: float(v) if isinstance(v, (int, float)) and not isinstance(v, bool) else float("nan")
+    arr = {m: [[num(x[i]) if i < len(x) else float("nan") for i in b] for x in rows] for m, b in blocks.items()}
+    import numpy as np
+    arr = {m: np.array(a, dtype=float) for m, a in arr.items()}
+    reg = np.array(reg)
+    groups = {"Central": np.ones(len(rows), bool), **{r: reg == r for r in sorted(set(reg)) if r.startswith("Central-")}}
+    lm = last_month.lower()
+    mn = lambda a: round(float(np.nanmean(a)), 4) if np.isfinite(a).any() else None
+    kd = {}
+    for gname, msk in groups.items():
+        kd[gname] = {m: {"prev": mn(a[msk, n - 2]), "now": mn(a[msk, n - 1]), "py": mn(a[msk, n - 13])} for m, a in arr.items()}
+    first = to_date(th[blocks["avl"][0]])
+    labels = []
+    for k in range(n):
+        mi = (first.month - 1 + k) % 12
+        labels.append(f"{MON[mi]}-{(first.year + (first.month - 1 + k) // 12) % 100:02d}")
+    d = arr["data"]
+    bands = {"labels": labels, "unit": "Avg Data GB / site / day (Tracker)"}
+    for gname, msk in groups.items():
+        x = d[msk]
+        bands[gname] = {f"{op}{t}": [int(((x[:, k] < t) if op == "lt" else (x[:, k] >= t)).sum()) for k in range(n)]
+                        for t in (50, 100) for op in ("lt", "ge")}
+    return kd, bands
+
+
 def build(src, out):
     bk = Book(src)
     rows = bk.rows(bk.resolve("Grid Performance Dash", "Grid Performance"))
@@ -196,6 +240,36 @@ def build(src, out):
         "s_vswr": ("CW", "vswr"), "s_temp": ("CX", "high temp"), "s_link": ("CY", "hi cap link"),
         "s_rsl": ("CZ", "rsl"), "s_crit": ("DA", "critical alarm"), "s_basics": ("DB", "3 basics"),
     }
+    # Nov-26 onwards: a 5G availability column sits in T and everything to its right moves one column over
+    new_layout = "5g" in hdr("T")
+    if new_layout:
+        F = {
+            "name": ("B", ""), "rank": ("C", "ranking"), "score": ("D", "score"), "sites": ("E", "total sites"),
+            "plat": ("F", "platinum"), "pgs": ("G", "pgs"), "sb": ("H", "sb"), "rollout": ("L", "rollout"),
+            "liion": ("M", "li-ion"), "dgops": ("N", "dg ops"),
+            "avl": ("O", "avl"), "avl_p": ("P", "platinum"), "avl_g": ("Q", "pgs"), "avl_s": ("R", "sb"), "avl_dg": ("S", "dg"),
+            "avl_5g": ("T", "5g"), "chronic": ("U", "chronic"), "avl_ytd": ("V", "ytd"),
+            "ls": ("AB", "ls mtd"), "ls_ytd": ("AC", "ls ytd-26"), "ls_py": ("AD", "ls ytd-25"), "ls_yoy": ("AE", "yoy ls"),
+            "voice": ("AG", "voice mtd"), "voice_ytd": ("AH", "voice ytd-26"), "voice_py": ("AI", "voice ytd-25"), "voice_yoy": ("AJ", "yoy voice"),
+            "voice_loss": ("AL", "voice loss"),
+            "data": ("AM", "data mtd"), "data_ytd": ("AN", "data ytd-26"), "data_py": ("AO", "data ytd-25"), "data_yoy": ("AP", "yoy data"),
+            "data_loss": ("AR", "data loss"),
+            "rev": ("AS", "rev"), "rev_ytd": ("AT", "rev ytd-26"), "rev_py": ("AU", "ytd-25"), "yoy": ("AV", "yoy rev"), "rev_loss": ("AX", "revenue loss"),
+            "fuel": ("AY", "fuel mtd"), "fuel_ytd": ("AZ", "fuel ytd"), "underu": ("BA", "underutil"),
+            "highfuel": ("BB", "high fuel"), "notop": ("BC", "not operational"),
+            "units": ("BD", "units mtd"), "units_ytd": ("BE", "units ytd"), "units_py": ("BF", "units ytd-25"), "units_yoy": ("BG", "yoy units"),
+            "chron_exc": ("BH", "chronic excessive"),
+            "k_phase": ("BI", "2 phase"), "k_fluct": ("BJ", "fluctuation"), "k_down": ("BK", "down cells"),
+            "k_zero": ("BL", "zero traffic"), "k_vswr": ("BM", "vswr"), "k_temp": ("BN", "ht"),
+            "k_compl": ("BO", "complaints"), "k_tprime": ("BP", "t prime"), "k_link": ("BQ", "hi cap link"),
+            "k_rsl": ("BR", "rsl"), "k_crit": ("BS", "critical alarm"),
+            "s_plat": ("CD", "plat"), "s_pgs": ("CG", "pgs"), "s_sb": ("CJ", "sb"), "s_dg": ("CM", "dg"), "s_5g": ("CP", "5g"),
+            "s_avl": ("CS", "avl score"), "s_fuel": ("CT", "fuel score"), "s_underu": ("CU", "underu"),
+            "s_units": ("CV", "units score"), "s_phase": ("CW", "phase missing"), "s_fluct": ("CX", "fluctuation"),
+            "s_down": ("CY", "down cells"), "s_zero": ("CZ", "zero traffic"), "s_vswr": ("DA", "vswr"),
+            "s_temp": ("DB", "high temp"), "s_compl": ("DC", "complaints"), "s_link": ("DD", "hi cap link"),
+            "s_rsl": ("DE", "rsl"), "s_crit": ("DF", "critical alarm"), "s_basics": ("DG", "3 basics"),
+        }
     bad = [f"{k}: column {c} reads '{hdr(c).strip()}' (expected '{want}')" for k, (c, want) in F.items() if want and want not in hdr(c)]
     if bad:
         sys.exit("The 'Grid Performance Dash' layout differs from what this script expects:\n  " + "\n  ".join(bad)
@@ -244,32 +318,50 @@ def build(src, out):
             districts.append({"name": rows[i][1], "sites": rows[i][4]})
 
     # targets / thresholds printed in row 5 of the sheet (fuel, underutilised DGs, units) - the dashboards draw their target lines from these
-    targets = dict(fuel=g(rows[4], "AX"), underu=g(rows[4], "AZ"), units=g(rows[4], "BD"),
+    targets = dict(fuel=g(rows[4], F["fuel"][0]), underu=g(rows[4], F["underu"][0]), units=g(rows[4], F["units_ytd"][0]),
                    avl_p=g(rows[4], "P"), avl_g=g(rows[4], "Q"), avl_s=g(rows[4], "R"), avl_dg=g(rows[4], "S"))
 
     # Executive summary (period labels come from the sheet itself)
     ex = bk.rows(bk.resolve("Executive Summ", "Ex Summ"))
     title = str(ex[0][0] or "")
-    hdr_ex = [str(x or "") for x in ex[2]]
-    assert "score" in hdr_ex[3].lower() and "score" in hdr_ex[5].lower() and hdr_ex[6].strip().lower() == "rank", hdr_ex
-    last_lbl = hdr_ex[3].split()[0]   # e.g. "Sep"
-    now_lbl = hdr_ex[5].split()[0]    # e.g. "Oct"
+    hi = next(i for i, r in enumerate(ex[:6]) if r and str(r[0] or "").strip().lower() == "region")
+    hdr_ex = [str(x or "") for x in ex[hi]]
     summ = []
-    for r in ex[3:]:
-        if not (isinstance(r[0], str) and r[0].strip().startswith("Central")):
-            continue
-        summ.append(dict(region=r[0], last=r[3], now=r[5], rank=r[6], grids=r[7], improved=r[8] or 0,
-                         sustained=r[9] or 0, declined=r[10] or 0, low=r[11] or 0, remark=r[12],
-                         m1=r[1], m2=r[2], q=r[4]))
-    summ_hdr = dict(m1=hdr_ex[1].split()[0], m2=hdr_ex[2].split()[0], q=hdr_ex[4].split()[0])
+    if "score" in hdr_ex[2].lower() and hdr_ex[3].strip().lower() == "rank":
+        # Nov-26 layout: Region | last score | now score | Rank | Grids | Improved | Sustained | Declined | Persistent Low | Remarks
+        last_lbl, now_lbl = hdr_ex[1].split()[0], hdr_ex[2].split()[0]
+        for r in ex[hi + 1:]:
+            if isinstance(r[0], str) and r[0].strip().startswith("Central"):
+                r = list(r) + [None] * 12
+                summ.append(dict(region=r[0].strip(), last=r[1], now=r[2], rank=r[3], grids=r[4], improved=r[5] or 0,
+                                 sustained=r[6] or 0, declined=r[7] or 0, low=r[8] or 0, remark=r[9], m1=None, m2=None, q=None))
+        summ_hdr = None
+    else:
+        assert "score" in hdr_ex[3].lower() and "score" in hdr_ex[5].lower() and hdr_ex[6].strip().lower() == "rank", hdr_ex
+        last_lbl = hdr_ex[3].split()[0]   # e.g. "Sep"
+        now_lbl = hdr_ex[5].split()[0]    # e.g. "Oct"
+        for r in ex[hi + 1:]:
+            if not (isinstance(r[0], str) and r[0].strip().startswith("Central")):
+                continue
+            summ.append(dict(region=r[0], last=r[3], now=r[5], rank=r[6], grids=r[7], improved=r[8] or 0,
+                             sustained=r[9] or 0, declined=r[10] or 0, low=r[11] or 0, remark=r[12],
+                             m1=r[1], m2=r[2], q=r[4]))
+        summ_hdr = dict(m1=hdr_ex[1].split()[0], m2=hdr_ex[2].split()[0], q=hdr_ex[4].split()[0])
 
     gs = bk.rows(bk.resolve("Grid Scoring pre vs post", "Grid Scoring"))
-    gsh = [str(x or "") for x in gs[2]]
-    assert gsh[3].strip() == "Grid" and "now score bins" in gsh[1].lower() and gsh[8].lower().startswith(now_lbl.lower()) and gsh[7].lower().startswith("q3"), gsh
+    gi = next(i for i, r in enumerate(gs[:6]) if r and any(str(c or "").strip() == "Grid" for c in r))
+    gsh = [str(x or "") for x in gs[gi]]
     status = {}
-    for r in gs[3:]:
+    if gsh[5].lower().startswith((now_lbl.lower(), "now score")):
+        # Nov-26 layout: bin | Region | Grid | last score | now score | move
+        assert gsh[3].strip() == "Grid" and "now score bins" in gsh[1].lower() and gsh[4].lower().startswith((last_lbl.lower(), "last score")), gsh
+        cols = dict(last=4, now=5, move=6, bin=1, q3=None)
+    else:
+        assert gsh[3].strip() == "Grid" and "now score bins" in gsh[1].lower() and gsh[8].lower().startswith(now_lbl.lower()) and gsh[7].lower().startswith("q3"), gsh
+        cols = dict(last=6, now=8, move=9, bin=1, q3=7)
+    for r in gs[gi + 1:]:
         if r[3] and str(r[3])[0] == "C" and str(r[3])[1:].isdigit():
-            status[r[3]] = dict(last=r[6], now=r[8], move=r[9], bin=r[1], q3=r[7])
+            status[r[3]] = {k: (r[i] if i is not None and i < len(r) else None) for k, i in cols.items()}
     for d in grids:
         s = status[d["name"]]
         d["last"], d["move"], d["bin"], d["q3"] = s["last"], s["move"], s["bin"], s["q3"]
@@ -299,6 +391,7 @@ def build(src, out):
             below98=int((df["now_avl"] < 98).sum()), chronic=int(df["Chronic"].notna().sum()))
     for d in grids:
         d["trk"] = tg.get(d["name"], {})
+    kpi_delta, data_bands = tracker_history(tr_rows, now_lbl)
 
     # Issue lists behind the "3 basics + MW" KPIs
     items = {}
@@ -336,8 +429,16 @@ def build(src, out):
     def whole(x):   # .xlsb returns counts as floats (43.0): show them as 43
         return int(x) if isinstance(x, float) and not pd.isna(x) and x == int(x) else x
 
-    feed("Fluctuated Sites", "High fluctuation", ["Site"], ["Current Status", "Status"], None,
-         extra=lambda r: f"{whole(r.get('Wk44 Sum of Fluct (25x)'))} fluctuations (25x) in latest week, {whole(r.get('>10 Days'))} days >10" if not isna(r.get("Wk44 Sum of Fluct (25x)")) else None)
+    fl_cols = list(bk.frame(bk.resolve("Fluctuated Sites")).columns)
+    wk = next((c for c in fl_cols if "sum of fluct" in c.lower()), None)   # e.g. "Wk48 Sum of Fluct (25x)" - the week number changes every report
+
+    def fl_note(r):
+        if not wk or isna(r.get(wk)):
+            return None
+        days = r.get(">10 Days")
+        return f"{whole(r.get(wk))} fluctuations (25x) in {wk.split()[0]}" + ("" if isna(days) else f", {whole(days)} days >10")
+
+    feed("Fluctuated Sites", "High fluctuation", ["Site"], ["Current Status", "Status"], None, extra=fl_note)
     feed("Down Cells", "Down cell", ["Site ID"], ["Status"], ["Fault Type"])
     feed("Zero Traffic", "Zero traffic", ["SID"], ["Status"], None,
          extra=lambda r: f"{r.get('Zero Traffic cell')} ({r.get('Technology')})" if not isna(r.get("Zero Traffic cell")) else None)
@@ -362,6 +463,14 @@ def build(src, out):
                 source=Path(str(src)).name, generated=dt.datetime.now().strftime("%Y-%m-%d %H:%M"),
                 months_n=n_months, rev_months=pos["t_rev"][1] - pos["t_rev"][0] + 1, targets=targets, summary_cols=summ_hdr)
     payload = dict(regions=region_rows, grids=grids, summary=summ, districts=districts, months=months, meta=meta)
+    # score scale: from Nov-26 the workbook scores out of 120 with a 100% target (bins 105-120 / 100-105 / 95-100 / <95)
+    meta["score"] = (dict(target=100, max=120, bins=[105, 100, 95]) if new_layout
+                     else dict(target=90, max=108, bins=[95, 90, 80]))
+    if kpi_delta:
+        payload["kpi_delta"] = kpi_delta
+        meta["delta_cols"] = dict(prev=f"{last_lbl}-{year % 100:02d}", now=f"{now_lbl}-{year % 100:02d}", py=f"{now_lbl}-{(year - 1) % 100:02d}")
+    if data_bands:
+        payload["data_bands"] = data_bands
     oc = open_cases(bk)
     if oc:
         payload["open_cases"] = oc

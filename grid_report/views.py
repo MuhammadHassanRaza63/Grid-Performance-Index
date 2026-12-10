@@ -100,7 +100,7 @@ _my_cache = {"mtime": None, "data": None}
 
 
 def _load_multiyear():
-    """3-year (Oct-24 .. Oct-26) data for the Analysis > 3-Year tab, rebuilt by `manage.py import_workbook <json>`."""
+    """3-year (25 months up to the report month) data for the Analysis > 3-Year tab, rebuilt by `manage.py import_workbook <json>`."""
     mtime = MY_FILE.stat().st_mtime
     if _my_cache["mtime"] != mtime:
         with MY_FILE.open(encoding="utf-8") as fh:
@@ -110,12 +110,13 @@ def _load_multiyear():
 
 
 def _y25():
-    """Jan-25 .. Oct-25 monthly values of every card KPI (avl, ls, voice, data, rev, fuel, units) for Central,
+    """Jan-25 .. <report month>-25 monthly values of every card KPI (avl, ls, voice, data, rev, fuel, units) for Central,
     each sub-region and each grid, from multiyear.json (Grid Tracker). Drawn as the 2025 line on the card plots."""
     try:
         my = _load_multiyear()
         labs = my["labels"]
-        ix = [labs.index(f"{m}-25") for m in ("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct")]
+        n = _months_this_year(labs)
+        ix = [labs.index(f"{m}-25") for m in MON[:n]]
         pick = lambda kpi: {k: [((kpi.get(k) or {}).get("series") or [None] * len(labs))[i] for i in ix]
                             for k in ("avl", "ls", "voice", "data", "rev", "fuel", "units")}
         return {"Central": pick(my["network"]), "regions": {r["name"]: pick(r["kpi"]) for r in my["regions"]},
@@ -124,10 +125,18 @@ def _y25():
         return None
 
 
+MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
+
+
+def _months_this_year(labs):
+    """Number of months of the last year in the labels (Nov-26 -> 11)."""
+    return MON.index(labs[-1].split("-")[0]) + 1
+
+
 def _fe_trend():
-    """Monthly Fuel & Electricity (units) per site: Jan-26..Oct-26, per sub-region and grid (from multiyear.json)."""
+    """Monthly Fuel & Electricity (units) per site: Jan-26 .. report month, per sub-region and grid (from multiyear.json)."""
     my = _load_multiyear()
-    n = 10
+    n = _months_this_year(my["labels"])
     pick = lambda k: {"fuel": (k["kpi"]["fuel"]["series"] or [])[-n:], "units": (k["kpi"]["units"]["series"] or [])[-n:]}
     out = {"labels": my["labels"][-n:], "Central": pick({"kpi": my["network"]})}
     out["regions"] = {r["name"]: pick(r) for r in my["regions"]}

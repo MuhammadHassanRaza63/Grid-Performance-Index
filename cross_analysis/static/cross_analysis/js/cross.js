@@ -189,7 +189,8 @@
     /* line under the Oct number: Jan–Oct 2026 monthly average */
     const ytdOf = a => { const v = (a || []).slice(0, GM.length).map(n).filter(x => x != null); return v.length ? v.reduce((x, y) => x + y, 0) / v.length : null; };
     const badge = (key, ser, lowerBetter, yoy) => {
-      const o = yoy || dl[key] || {};
+      const o0 = yoy || dl[key] || {};
+      const o = { oct25: o0.py !== undefined ? o0.py : o0.oct25, oct26: o0.now !== undefined ? o0.now : o0.oct26 };   /* Grid report: py / now (same month last year / this year) */
       const one = (lab, a, b) => {
         if (a == null || b == null || !a) return `<span><i>${lab}</i>–</span>`;
         const p = (b - a) / Math.abs(a) * 100, up = p >= 0, good = lowerBetter ? !up : up;
@@ -199,7 +200,7 @@
         return `<div class="k-dl" title="Q3: Jul–Sep 26 average vs ${MALL[lastIx(ser)]}-26 · YoY: ${MALL[lastIx(ser)]}-25 vs ${MALL[lastIx(ser)]}-26">${one('Q3→' + MALL[lastIx(ser)], q3of(ser), lastOf(ser))}${o.oct26 != null ? one('YoY', o.oct25, o.oct26) : ''}</div>`;
       return `<div class="k-dl" title="Q3: Jul–Sep 26 average vs ${NOW}-26 · YoY: ${NOW}-25 vs ${NOW}-26">${one('Q3', q3of(ser), lastOf(ser))}${o.oct26 != null ? one('YoY', o.oct25, o.oct26) : ''}</div>`;
     };
-    const sc = K.scores || [], n90 = sc.filter(s => s >= 90).length, onT = sc.length ? n90 / sc.length * 100 : 0;
+    const TG = K.score_target || 90, sc = K.scores || [], n90 = sc.filter(s => s >= TG).length, onT = sc.length ? n90 / sc.length * 100 : 0;
     const fe = K.fe || {};
     const YR = ((/(\d{4})\s*$/.exec((D.meta && D.meta.labels && D.meta.labels.all) || '') || [])[1] || '2026').slice(2);
     const nowOf = ser => (lastIx(ser) >= GM.length ? MALL[lastIx(ser)] : NOW);
@@ -216,7 +217,7 @@
       : { oct25: n(c25[cuS.length - 1]), oct26: lastOf(cuS) };
     const k1 = v => (v == null ? '–' : f1(v / 1000));
     return [
-      { v: `${n90}`, unit: `/ ${sc.length}`, l: 'Grids ≥ 90%', sub: `${Math.round(onT)}% on target`, progress: onT, marker: 90, tone: 't-green', sparkColor: '#16A34A' },
+      { v: `${n90}`, unit: `/ ${sc.length}`, l: `Grids ≥ ${TG}%`, sub: `${Math.round(onT)}% on target`, progress: onT, marker: 90, tone: 't-green', sparkColor: '#16A34A' },
       row('avl', c.t_avl, 'Cell Availability%', '%', f2, '#2563EB', 't-blue', 0, v => f2(v) + '%'),
       row('ls', c.t_ls, 'Load Shedding (h)', ' hrs/day', f2, '#CA8A04', 't-gold', 1, v => f2(v) + ' hrs/day'),
       row('fuel', fe.fuel, 'Fuel Ltrs /site', ' Liter', int, '#16A34A', 't-green', 1, v => int(v) + ' Liter'),

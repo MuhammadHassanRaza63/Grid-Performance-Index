@@ -42,3 +42,6 @@
 .gc .kpi:first-child{--t:var(--s1)}
 .gc .kpi .val{color:var(--fg)}
 .gc .kpi .lab{color:color-mix(in srgb,var(--fg) 82%,transparent)}
+/* MoM and YoY rows of the card badge: same label width and tabular digits, so both lines are the same size */
+.gc .kpi .dl > span{display:inline-flex;align-items:baseline;justify-content:flex-end;min-width:6.2em;font-variant-numeric:tabular-nums}
+.gc .kpi .dl > span > i{display:inline-block;width:2.3em;text-align:left;margin-right:2px}

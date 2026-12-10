@@ -4,7 +4,9 @@
     python manage.py build_cross_data --map      # same, and rebuild the 3D Network Map data (geo3d_data.js)
     python manage.py build_cross_data --full     # rebuild every block from the Excel files (see note below)
 
-Note on --full: the blocks network.league / network.grid_metrics, gridlink (lag1_r, r0, subs[].r), cluster360 and
+network.league / network.grid_metrics are taken from grid_report/data/report.json on every run (same workbook as the Grid pages).
+
+Note on --full: the blocks gridlink (lag1_r, r0, subs[].r), cluster360 and
 traffic_revenue in the live cross.json were produced with inputs / steps that this command does not reproduce
 (checked 2026-11-26: a full rebuild empties the league table and gives 80 clusters instead of 24). The default run
 therefore keeps those blocks exactly as they are and only rewrites the blocks that rebuild identically.
@@ -75,6 +77,10 @@ class Command(BaseCommand):
                 gl.setdefault("repeat_monthly", {})["cuts"] = fresh["repeat_monthly"]["cuts"]
                 gl["repeat_monthly"]["complaints"] = fresh["repeat_monthly"]["complaints"]
             self.stdout.write(f"Kept as is: {', '.join(k for k in KEPT if k in old)}")
+        # league + grid correlations follow the Grid report (report.json, rebuilt by `manage.py import_workbook`)
+        if payload.get("network"):
+            from cross_analysis.network import grid_blocks_from_report
+            payload["network"].update(grid_blocks_from_report())
 
         if out.exists():
             shutil.copyfile(out, out.with_suffix(".json.prev"))

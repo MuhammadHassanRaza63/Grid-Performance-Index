@@ -1,6 +1,7 @@
-"""Build data/multiyear.json (Oct-2024 .. Oct-2026, 25 months) for the "3-Year" tab of the Analysis page.
+"""Build data/multiyear.json (25 months ending in the report month, e.g. Nov-2024 .. Nov-2026) for the "3-Year" tab
+of the Analysis page.
 
-Source: the JSON export of the monthly workbook "Network KPI Reports - Grid Excellence"
+Source: the monthly workbook "Network KPI Reports - Grid Excellence" (.xlsb / .xlsx, or its JSON export)
 (sheet "Tracker" = one row per site, with a 25-month history for every KPI).
 Nothing is typed in by hand - every number is an average / count of the Tracker rows.
 
@@ -20,7 +21,6 @@ import pandas as pd
 MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
 N = 25
 MIN_GRID_SITES = 5
-LABELS = [f"{MON[(9 + i) % 12]}-{(24 + (9 + i) // 12):02d}" for i in range(N)]   # Oct-24 .. Oct-26
 DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}T")
 LS_RE = re.compile(r"^[A-Za-z]{3,4}-\d{2} LS$")
 CLS_ORDER = ["Platinum +", "Platinum", "Gold", "Silver", "Bronze", "Strategic", "LRS"]
@@ -28,16 +28,52 @@ CLS_ORDER = ["Platinum +", "Platinum", "Gold", "Silver", "Bronze", "Strategic", 
 METRICS = ["avl", "ls", "voice", "data", "rev", "fuel", "units"]
 REGION_COLS = ("Sub Region", "SubRegion", "Sub-Region", "Subregion", "Sub region", "Region")
 
-# windows (indices into the 25 months)
-W = dict(
-    oct24=(0, 0), q4_24=(0, 2), y25=(3, 14), jan_oct25=(3, 12), oct25=(12, 12), q4_25=(12, 14),
-    jan_oct26=(15, 24), oct26=(24, 24), last3_26=(22, 24), q3_25=(9, 11), q3_26=(21, 23),
-)
+
+
+def windows(first_month, first_year):
+    """Labels and comparison windows for 25 months starting at first_month/first_year (1-based month).
+    Keys use the report month name, e.g. nov24 / nov25 / nov26, jan_nov25 / jan_nov26."""
+    lab = [f"{MON[(first_month - 1 + i) % 12]}-{(first_year + (first_month - 1 + i) // 12) % 100:02d}" for i in range(N)]
+    ix = {l: i for i, l in enumerate(lab)}
+    end = lab[-1]
+    mo, yy = end.split("-")[0], int(end.split("-")[1])
+    k = mo.lower()
+    at = lambda m, y: ix.get(f"{m}-{y:02d}")
+    clamp = lambda a, b: (a if a is not None else 0, b)
+    w = {
+        f"{k}{yy - 2}": (0, 0),
+        f"q4_{yy - 2}": clamp(at("Oct", yy - 2), at("Dec", yy - 2)),
+        f"y{yy - 1}": (at("Jan", yy - 1), at("Dec", yy - 1)),
+        f"jan_{k}{yy - 1}": (at("Jan", yy - 1), at(mo, yy - 1)),
+        f"{k}{yy - 1}": (at(mo, yy - 1), at(mo, yy - 1)),
+        f"q4_{yy - 1}": (at("Oct", yy - 1), at("Dec", yy - 1)),
+        f"jan_{k}{yy}": (at("Jan", yy), N - 1),
+        f"{k}{yy}": (N - 1, N - 1),
+        f"last3_{yy}": (N - 3, N - 1),
+        f"q3_{yy - 1}": (at("Jul", yy - 1), at("Sep", yy - 1)),
+        f"q3_{yy}": (at("Jul", yy), at("Sep", yy)),
+    }
+    return lab, {a: b for a, b in w.items() if b[0] is not None and b[1] is not None}
+
+
+def _is_month(c):
+    if DATE_RE.match(str(c)) or LS_RE.match(str(c)):
+        return True
+    return isinstance(c, (int, float)) and not isinstance(c, bool) and 30000 < c < 80000   # .xlsb: dates are Excel serials
+
+
+def _first_month(c):
+    import datetime as dt
+    if isinstance(c, (int, float)):
+        d = dt.datetime(1899, 12, 30) + dt.timedelta(days=float(c))
+    else:
+        d = dt.datetime.fromisoformat(str(c)[:19])
+    return d.month, d.year
 
 
 def month_blocks(columns):
-    """Positions of the six 25-month blocks (avail, LS, voice, data, revenue, fuel)."""
-    idx = [i for i, c in enumerate(columns) if DATE_RE.match(str(c)) or LS_RE.match(str(c))]
+    """Positions of the seven 25-month blocks (avail, LS, voice, data, revenue, fuel, units)."""
+    idx = [i for i, c in enumerate(columns) if _is_month(c)]
     if len(idx) != N * len(METRICS):
         sys.exit(f"Expected {N * len(METRICS)} monthly columns in Tracker ({len(METRICS)} KPIs x {N} months), found {len(idx)}")
     blocks = [idx[k * N:(k + 1) * N] for k in range(len(METRICS))]
@@ -61,6 +97,9 @@ def series(arr2d):
     return [rnd(np.nanmean(arr2d[:, i])) if np.isfinite(arr2d[:, i]).any() else None for i in range(N)]
 
 
+W = {}
+
+
 def aggregate(sub):
     """sub: dict metric -> (sites x 25) array. Returns windows + 25-month series for each metric."""
     out = {}
@@ -69,12 +108,48 @@ def aggregate(sub):
     return out
 
 
+def _load(src):
+    """-> (Tracker columns, Tracker records as lists, {sheet: (columns, records)} for the other table sheets)."""
+    if str(src).lower().endswith(".json"):
+        data = json.load(open(src, encoding="utf-8"))["sheets"]
+        tr = data["Tracker"]
+        others = {n: (sh["columns"], [[r.get(c) for c in sh["columns"]] for r in sh["data"]])
+                  for n, sh in data.items() if sh.get("type") == "table" and n != "Tracker"}
+        return tr["columns"], [[r.get(c) for c in tr["columns"]] for r in tr["data"]], others
+    try:
+        from grid_report.tools.build_report_data import Book
+    except ImportError:   # run as a script from the project folder
+        sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+        from grid_report.tools.build_report_data import Book
+    bk = Book(src)
+    rows = bk.rows(bk.resolve("Tracker"))
+    cols = list(rows[3])
+    recs = [list(r) + [None] * (len(cols) - len(r)) for r in rows[4:] if r]
+    others = {}
+    for n in FAULT_SHEETS:
+        try:
+            df = bk.frame(bk.resolve(n))
+        except SystemExit:
+            continue
+        df = df.loc[:, [c for c in df.columns if c]]
+        recs_ = [[None if (isinstance(v, float) and np.isnan(v)) else v for v in r] for r in df.itertuples(index=False)]
+        recs_ = [r for r in recs_ if any(v not in (None, "") for v in r)]
+        others[n] = (list(df.columns), recs_)
+    return cols, recs, others
+
+
+FAULT_SHEETS = ["Not Operational DGs", "2 Phase Missing", "Fluctuated Sites", "Down Cells", "Zero Traffic", "VSWR",
+                "High TempAlm", "T Prime", "E-Band Availability", "RSL Deviation Link", "TXN Critical Alarms"]
+
+
 def build(src, out):
-    data = json.load(open(src, encoding="utf-8"))["sheets"]
-    tr = data["Tracker"]
-    cols = tr["columns"]
+    cols, recs, others = _load(src)
     blocks = month_blocks(cols)
-    df = pd.DataFrame(tr["data"], columns=cols)
+    labels, w = windows(*_first_month(cols[blocks["avl"][0]]))
+    W.clear(); W.update(w)
+    uniq = [f"{c}__{i}" for i, c in enumerate(cols)]
+    df = pd.DataFrame(recs, columns=uniq)
+    df.columns = cols
     df = df[df["Site"].notna() & df["Classification"].notna()].copy()
     df["Classification"] = df["Classification"].replace({"P+": "Platinum +", "Platinum+": "Platinum +"})
     unknown = set(df["Classification"].unique()) - set(CLS_ORDER)
@@ -88,8 +163,8 @@ def build(src, out):
     cls = df["Classification"].to_numpy()
 
     res = dict(
-        source=Path(str(src)).name, total_sites=int(len(df)), labels=LABELS,
-        windows={k: [LABELS[a], LABELS[b]] for k, (a, b) in W.items()},
+        source=Path(str(src)).name, total_sites=int(len(df)), labels=labels, now=labels[-1],
+        windows={k: [labels[a], labels[b]] for k, (a, b) in W.items()},
         network=aggregate(arr),
     )
 
@@ -118,7 +193,7 @@ def build(src, out):
             cl.append(dict(name=c, sites=int(m.sum()), kpi=aggregate({k: v[m] for k, v in arr.items()})))
     res["classes"] = cl
 
-    # ---- load-shedding bands (sites grouped by their Oct-26 LS hours), then followed back through the 3 Octobers
+    # ---- load-shedding bands (sites grouped by their report-month LS hours), then followed back through the same month of each year
     ls_now = arr["ls"][:, 24]
     bands = [("<=2.0h LS", -np.inf, 2.0), ("2.0-3.5h LS", 2.0, 3.5), ("3.5-5.0h LS", 3.5, 5.0), (">5.0h LS", 5.0, np.inf)]
     bl = []
@@ -134,18 +209,17 @@ def build(src, out):
 
     # ---- fault / operational sheets
     fs = []
-    for name, sh in data.items():
-        if sh.get("type") != "table" or name == "Tracker":
-            continue
-        rc = next((c for c in REGION_COLS if c in sh["columns"]), None)
+    for name, (scols, srecs) in others.items():
+        rc = next((c for c in REGION_COLS if c in scols), None)
         by = {}
         if rc:
-            for rec in sh["data"]:
-                k = rec.get(rc)
+            j = scols.index(rc)
+            for rec in srecs:
+                k = rec[j]
                 if k not in (None, ""):
                     by[str(k)] = by.get(str(k), 0) + 1
-        recs = [{k: v for k, v in r.items() if v not in (None, "")} for r in sh["data"][:25]]
-        fs.append(dict(sheet=name, row_count=sh["row_count"], columns=sh["columns"], region_col=rc, by_region=by, sample_records=recs))
+        recs_ = [{c: v for c, v in zip(scols, r) if v not in (None, "")} for r in srecs[:25]]
+        fs.append(dict(sheet=name, row_count=len(srecs), columns=scols, region_col=rc, by_region=by, sample_records=recs_))
     res["fault_sheets"] = fs
 
     Path(out).parent.mkdir(parents=True, exist_ok=True)

@@ -5,12 +5,12 @@
   const POS = '#06B6D4', NEG = '#E11D48', AX = '#66739A';
   const M = [
     { k: 'score', l: 'Leadership score', s: 'Score', u: '%', d: 1 },
-    { k: 'avail_mtd', l: 'Cell availability · Oct (MTD)', s: 'Avail MTD', u: '%', d: 2 },
+    { k: 'avail_mtd', l: 'Cell availability · MTD', s: 'Avail MTD', u: '%', d: 2 },
     { k: 'avail_ytd', l: 'Cell availability · YTD-26', s: 'Avail YTD', u: '%', d: 2 },
-    { k: 'ls_mtd', l: 'Load shedding · Oct (MTD)', s: 'LS MTD', u: ' hrs', d: 2 },
+    { k: 'ls_mtd', l: 'Load shedding · MTD', s: 'LS MTD', u: ' hrs', d: 2 },
     { k: 'voice_mtd', l: 'Voice traffic · Erl/site/day', s: 'Voice', u: '', d: 0 },
     { k: 'data_mtd', l: 'Data traffic · GB/site/day', s: 'Data', u: '', d: 0 },
-    { k: 'rev_mtd', l: 'Revenue/site · Oct (K)', s: 'Revenue', u: 'K', d: 0 },
+    { k: 'rev_mtd', l: 'Revenue/site · MTD (K)', s: 'Revenue', u: 'K', d: 0 },
     { k: 'rev_yoy', l: 'Revenue growth · YoY', s: 'Rev YoY', u: '%', d: 1 },
     { k: 'fuel_mtd', l: 'Fuel · MTD', s: 'Fuel MTD', u: '', d: 0 },
     { k: 'units_ytd', l: 'Energy units/site/month · YTD', s: 'Units YTD', u: '', d: 0 },
@@ -21,7 +21,14 @@
     { k: 'crit', l: 'TXN critical alarms', s: 'Crit. alarms', u: '', d: 0 }
   ];
   const BY = Object.fromEntries(M.map(m => [m.k, m]));
-  const TIER = [['Platinum', 95, '#06B6D4'], ['Gold', 90, '#F59E0B'], ['Silver', 80, '#94A3B8'], ['Critical', -1e9, '#E11D48']];
+  let TIER = [['Platinum', 95, '#06B6D4'], ['Gold', 90, '#F59E0B'], ['Silver', 80, '#94A3B8'], ['Critical', -1e9, '#E11D48']];
+  /* tier cut-offs and the month in the labels follow the Grid report (D.network.league_meta) */
+  function setup(D) {
+    const LM = (D && D.network && D.network.league_meta) || {}, b = (LM.score || {}).bins;
+    if (b) TIER = [['Platinum', b[0], '#06B6D4'], ['Gold', b[1], '#F59E0B'], ['Silver', b[2], '#94A3B8'], ['Critical', -1e9, '#E11D48']];
+    const now = LM.months && LM.months.length ? LM.months[LM.months.length - 1][1].slice(0, 3) : 'Oct';
+    M.forEach(m => { if (/MTD/.test(m.l)) m.l = m.l.replace(/· (\w{3} )?MTD/, `· ${now} MTD`); });
+  }
   const tierOf = s => TIER.find(t => s >= t[1]);
   const f2 = d3.format('.2f'), f1 = d3.format('.1f');
   const sgn = r => (r > 0 ? '+' : r < 0 ? '−' : '') + f2(Math.abs(r));
@@ -42,7 +49,8 @@
 
   function ok(D) { return rowsOf(D).length >= 10; }
 
-  function html() {
+  function html(D) {
+    setup(D);
     const opts = sel => M.map(m => `<option value="${m.k}"${m.k === sel ? ' selected' : ''}>${esc(m.l)}</option>`).join('');
     return `<section class="grid gl-first">
         ${card('c12', 'Explore any two KPIs · one dot per grid',
@@ -142,6 +150,7 @@
   }
 
   function draw(C, D) {
+    setup(D);
     const R = rowsOf(D); if (R.length < 10) return;
     drawScatter(C, R);
     ['cr-x', 'cr-y'].forEach(id => { document.getElementById(id).onchange = () => drawScatter(C, R); });

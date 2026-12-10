@@ -172,3 +172,33 @@ def build_network(xlsb_path):
         "down_cells": down,
         "zero_traffic": zero,
     }
+
+
+def grid_blocks_from_report(path=None):
+    """network.league and network.grid_metrics from the Grid report (grid_report/data/report.json), so the Leadership
+    Scorecard and the grid correlations follow the same workbook as the Grid pages.
+    league: previous and latest month score per grid (keys = month names, e.g. 'oct' / 'nov'), plus the workbook's status.
+    grid_metrics: one row per grid (latest month), basics = open issues over the 11 '3 Basics + MW' KPIs."""
+    import json
+    from pathlib import Path
+    p = Path(path) if path else Path(__file__).resolve().parents[1] / "grid_report" / "data" / "report.json"
+    rep = json.loads(p.read_text(encoding="utf-8"))
+    meta = rep["meta"]
+    last, now = meta["last"].lower()[:3], meta["now"].lower()[:3]
+    K = ["k_phase", "k_fluct", "k_down", "k_zero", "k_compl", "k_vswr", "k_temp", "k_tprime", "k_link", "k_rsl", "k_crit"]
+    r4 = lambda v: None if v is None else round(float(v), 4)
+    league, gm = [], []
+    for g in rep["grids"]:
+        league.append({"grid": g["name"], "sub": g["region"], last: r4(g.get("last")), now: r4(g.get("score")),
+                       "q3": r4(g.get("q3")), "move": g.get("move")})
+        sites = g.get("sites") or 0
+        gm.append({"grid": g["name"], "sub": g["region"], "score": r4(g.get("score")), "sites": sites,
+                   "avail_mtd": r4(g.get("avl")), "avail_ytd": r4(g.get("avl_ytd")), "ls_mtd": r4(g.get("ls")),
+                   "voice_mtd": r4(g.get("voice")), "data_mtd": r4(g.get("data")),
+                   "rev_mtd": r4((g.get("rev") or 0) / 1000) if g.get("rev") is not None else None,
+                   "rev_yoy": r4((g.get("yoy") or 0) * 100) if g.get("yoy") is not None else None,
+                   "fuel_mtd": r4(g.get("fuel")), "units_ytd": r4(g.get("units_ytd")),
+                   "liion": r4(100 * (g.get("liion") or 0) / sites) if sites else None,
+                   "basics": float(sum(g.get(k) or 0 for k in K)), "cpm": float(g.get("k_compl") or 0), "crit": float(g.get("k_crit") or 0)})
+    return {"league": league, "grid_metrics": gm,
+            "league_meta": {"months": [[last, f"{meta['last']}-{meta['period'][-2:]}"], [now, meta["period"]]], "score": meta.get("score")}}

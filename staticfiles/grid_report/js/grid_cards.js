@@ -1,6 +1,6 @@
 /* Grid KPI cards: one builder for the Grid report and the Analysis page, so both show the same 8 cards.
-   Each card: big number = latest month (Oct), line under it = YTD (Jan–Oct 2026 average),
-   badge = Q3 (Jul–Sep average) -> Oct change and YoY (Oct-25 -> Oct-26). */
+   Each card: big number = latest month (e.g. Nov), line under it = YTD (Jan to latest month 2026 average),
+   badge = MoM (previous month -> latest month) and YoY (same month 2025 -> 2026). */
 (function () {
   const f1 = n => (n == null || isNaN(n)) ? '–' : Number(n).toFixed(1);
   const f2 = n => (n == null || isNaN(n)) ? '–' : Number(n).toFixed(2);
@@ -16,9 +16,10 @@
     const Q3I = ['Jul', 'Aug', 'Sep'].map(m => M.indexOf(m)).filter(i => i >= 0);
     const q3of = a => { if (!a) return null; const v = Q3I.map(i => a[i]).filter(x => x != null && !isNaN(x)); return v.length ? v.reduce((x, y) => x + Number(y), 0) / v.length : null; };
     const oct = (a, fb) => { const v = lastOf(a); return v != null ? v : fb; };
-    const n90 = grids.filter(g => g.score >= 90).length, ng = grids.length || 1;
+    const TGT = (META.score || {}).target || 90;
+    const n90 = grids.filter(g => g.score >= TGT).length, ng = grids.length || 1;
     const tiles = [
-      {c:'--good', l:'Grids ≥ 90%', v:n90+'<small> / '+grids.length+'</small>', s:Math.round(100*n90/ng)+'% on target', mini:[100*n90/ng, 90]},
+      {c:'--good', l:'Grids ≥ '+TGT+'%', v:n90+'<small> / '+grids.length+'</small>', s:Math.round(100*n90/ng)+'% on target', mini:[100*n90/ng, 90]},
       {c:'--s1', dk:'avl', ser:row.t_avl, l:'Cell availability - '+NOW, v:f2(oct(row.t_avl, row.avl))+'<small>%</small>', s:'YTD '+f2(ytdOf(row.t_avl)), sp:'t_avl', fmt:v=>v.toFixed(2)+'%'},
       {c:'--s4', dk:'ls', lo:1, ser:row.t_ls, l:'Load shedding - '+NOW, v:f2(oct(row.t_ls, row.ls))+'<small> hrs</small>', s:'YTD '+f2(ytdOf(row.t_ls)), sp:'t_ls', fmt:v=>v.toFixed(2)},
       {c:'--s6', dk:'fuel', lo:1, ser:sF, l:'Fuel / site - '+NOW, v:int(oct(sF, row.fuel))+'<small> Liter</small>', s:'YTD '+int(ytdOf(sF))+' · target '+int(o.TGT_FUEL), sp:'t_fuel', series:sF, fmt:v=>Math.round(v).toLocaleString()},
@@ -35,7 +36,12 @@
         const p = (b - a) / Math.abs(a) * 100, up = p >= 0, good = t.lo ? !up : up, dg = t.dk === 'avl' ? 2 : 1;
         return '<span class="' + (Math.abs(p) < 0.005 ? '' : good ? 'g' : 'b') + '"><i>' + lab + '</i>' + (up ? '▲' : '▼') + ' ' + Math.abs(p).toFixed(dg) + '%</span>';
       };
-      return '<div class="dl" title="Q3: Jul–Sep 26 average vs ' + NOW + '-26 · YoY: ' + NOW + '-25 vs ' + NOW + '-26">' + one('Q3', q3of(t.ser), lastOf(t.ser)) + one('YoY', y.oct25, y.oct26) + '</div>';
+      const py = y.py !== undefined ? y.py : y.oct25, nw = y.now !== undefined ? y.now : y.oct26;
+      /* MoM: previous month vs latest month of the card's own series (fallback: Tracker previous month) */
+      const sr = (t.ser || []).map(nz), li = sr.reduce((a, v, j) => v == null || isNaN(v) ? a : j, -1);
+      const pv = li > 0 && sr[li - 1] != null ? sr[li - 1] : (y.prev !== undefined ? y.prev : null), cv = li >= 0 ? sr[li] : null;
+      const PREV = li > 0 ? M[li - 1] : (META.last || '');
+      return '<div class="dl" title="MoM: ' + PREV + '-26 vs ' + NOW + '-26 · YoY: ' + NOW + '-25 vs ' + NOW + '-26">' + one('MoM', pv, cv) + one('YoY', py, nw) + '</div>';
     };
     o.el.classList.add('gc');
     o.el.innerHTML = tiles.map((t, i) => {

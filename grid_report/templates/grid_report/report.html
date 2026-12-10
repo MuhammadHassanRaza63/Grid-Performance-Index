@@ -134,21 +134,27 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .reg{--rc:var(--accent);border:1px solid color-mix(in srgb,var(--rc) 38%,var(--line));border-radius:16px;background:var(--surface);overflow:hidden;box-shadow:var(--shadow)}
 .rh{display:flex;align-items:baseline;gap:9px;padding:10px 14px;color:#fff;background:linear-gradient(135deg,color-mix(in srgb,var(--rc) 82%,#0b1220),color-mix(in srgb,var(--rc) 55%,#0b1220))}
 .rh .rk{font-family:var(--mono);font-size:12px;font-weight:600;opacity:.85}
-.rh b{font-size:15px;font-weight:700;letter-spacing:.01em}
+.rh b{font-size:23px;font-weight:800;letter-spacing:.01em}
+/* Top 5 / bottom 5 grids of Central (by rank) on Grid ranking and Grid wall */
+.gr.top5{background:color-mix(in srgb,var(--good) 16%,transparent);box-shadow:inset 4px 0 0 var(--good)}
+.gr.bot5{background:color-mix(in srgb,var(--crit) 14%,transparent);box-shadow:inset 4px 0 0 var(--crit)}
+.gr.top5 b{color:var(--good)}.gr.bot5 b{color:var(--crit)}
+.tb-lg{display:inline-flex;gap:12px;margin-left:10px;font-size:12px;font-weight:700}
+.tb-lg span{display:inline-flex;align-items:center;gap:5px}.tb-lg i{width:12px;height:12px;border-radius:3px;display:inline-block}
 .rs{display:grid;grid-template-columns:1fr 1fr;border-bottom:1px solid var(--line)}
 .rs>div{padding:9px 14px;display:flex;flex-direction:column;gap:1px}
 .rs>div+div{border-left:1px solid var(--line)}
 .rs span{font-size:10.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);font-weight:600}
 .rs b{font-family:var(--mono);font-size:26px;font-weight:700;line-height:1.1}
 .rs b small{font-size:.55em;font-weight:600;margin-left:1px;color:var(--muted)}
-.rc,.gr{display:grid;grid-template-columns:76px 36px 1fr 42px;align-items:center;gap:6px;padding:0 12px}
+.rc,.gr{display:grid;grid-template-columns:104px 38px 1fr 46px;align-items:center;gap:6px;padding:0 12px}
 .rc{height:26px;background:color-mix(in srgb,var(--rc) 9%,var(--bg));font-size:11px;font-weight:700;color:var(--muted)}
 .rc span:nth-child(2){text-align:right}.rc span:nth-child(3){grid-column:3 / 5;text-align:left;padding-left:3ch}
 .rc span{color:#000}
 :root[data-theme="dark"] .rc span{color:var(--fg)}
-.gr{width:100%;height:31px;background:none;border:0;border-bottom:1px dashed var(--line);cursor:pointer;text-align:left;font:inherit;color:inherit}
+.gr{width:100%;height:36px;background:none;border:0;border-bottom:1px dashed var(--line);cursor:pointer;text-align:left;font:inherit;color:inherit}
 .gr:hover,.gr:focus-visible{background:color-mix(in srgb,var(--rc) 10%,transparent);outline:none}
-.gr b{font-family:var(--mono);font-size:12.5px;font-weight:700;white-space:nowrap}
+.gr b{font-family:var(--mono);font-size:16.5px;font-weight:800;white-space:nowrap}
 .gr .pv{font-family:var(--mono);font-size:12.5px;color:var(--muted);text-align:right;white-space:nowrap}
 .gr .gbar{position:relative;height:12px;border-radius:6px;background:color-mix(in srgb,var(--fg) 7%,transparent)}
 .gr .gbar i{position:absolute;inset:0 auto 0 0;border-radius:6px;background:linear-gradient(90deg,color-mix(in srgb,var(--c) 45%,transparent),var(--c))}
@@ -291,7 +297,7 @@ body{background-image:
 
 
 <link rel="stylesheet" href="{% static 'grid_report/css/grid-theme.css' %}?v=4">
-<link rel="stylesheet" href="{% static 'grid_report/css/grid_cards.css' %}?v=8">
+<link rel="stylesheet" href="{% static 'grid_report/css/grid_cards.css' %}?v=9">
 <link rel="stylesheet" href="{% static 'site/css/white.css' %}?v=6">
 <link rel="stylesheet" href="{% static 'site/css/fit.css' %}?v=13"><script src="{% static 'site/js/fit.js' %}?v=9"></script>
 </head>
@@ -321,38 +327,38 @@ body{background-image:
   <section class="kpis" id="kpis" aria-label="Headline KPIs"></section>
 
   <section class="panel" id="p-overview">
-    <div class="card" id="q3Card"><h2 class="q3h"><span class="q3t">Q3 AVG vs {{ report_data.meta.now|default:"Oct"|upper }} Score <small style="font-weight:600;color:var(--muted);font-size:12px;letter-spacing:.3px">· Quadrant view</small></span><span class="q3mid"><b id="q3Cnt">15</b> Grid having uplifted through strategic intervention</span><em id="q3Note"></em></h2>
+    <div class="card" id="q3Card"><h2 class="q3h"><span class="q3t">{{ report_data.meta.last|default:"Sep"|upper }} vs {{ report_data.meta.now|default:"Oct"|upper }} Score <small style="font-weight:600;color:var(--muted);font-size:12px;letter-spacing:.3px">· Quadrant view</small></span><span class="q3mid"><b id="q3Cnt">15</b> Grid having uplifted through strategic intervention</span><em id="q3Note"></em></h2>
       <div id="chQ3"></div></div>
     <div class="grid12">
-      <div class="card c5"><h2>Regional ranking vs scoring <em>out of 108%</em></h2><div id="rgRank" class="rg-wrap"></div></div>
+      <div class="card c5"><h2>Regional ranking vs scoring <em>out of {{ report_data.meta.score.max|default:108 }}%</em></h2><div id="rgRank" class="rg-wrap"></div></div>
       <div class="card c7"><h2>Score by component <em>points per sub-region</em></h2><div id="rgComp" class="rg-tblwrap"></div></div>
     </div>
     <div class="hero">
     <div class="grid12">
       <div class="card c3"><h2>Central score <em>{{ report_data.meta.period|default:"Oct-26" }}</em></h2><div id="chGauge"></div></div>
-      <div class="card c5"><h2>Sub-region score <em>Q3 avg vs Oct</em></h2><div id="chRegion"></div></div>
+      <div class="card c5"><h2>Sub-region score <em>{{ report_data.meta.last|default:"Sep" }} vs {{ report_data.meta.now|default:"Oct" }}</em></h2><div id="chRegion"></div></div>
       <div class="card c4"><div class="duo"><div><h3>Movement</h3><div id="chMove"></div></div><div><h3>Score band</h3><div id="chBand"></div></div></div></div>
     </div>
     <div class="grid12">
       <div class="card c3 half"><h2>Top 5 <em>rank &amp; score · {{ report_data.meta.period|default:"Oct-26" }}</em></h2><div id="chTop5Rank"></div></div>
       <div class="card c3 half"><h2>Needs attention <em>rank &amp; score · {{ report_data.meta.period|default:"Oct-26" }}</em></h2><div id="chLow5Rank"></div></div>
-      <div class="card c6"><h2>Cell availability trend <em>Jan–Oct 2026</em></h2><div id="chAvl"></div></div>
+      <div class="card c6"><h2>Cell availability trend <em>Jan–{{ report_data.meta.now|default:"Oct" }} 2026</em></h2><div id="chAvl"></div></div>
     </div>
     </div>
     <div class="grid12">
-      <div class="card c6"><h2>Fuel: Q3 baseline vs Oct <em>target {{ report_data.meta.targets.fuel|floatformat:"0g"|default:"182" }}</em> <em id="feNote"></em></h2><div id="chFuelYtd"></div></div>
-      <div class="card c6"><h2>Electricity (Units): Q3 baseline vs Oct <em>target {{ report_data.meta.targets.units|floatformat:"0g"|default:"3,425" }}</em></h2><div id="chElecYtd"></div></div>
+      <div class="card c6"><h2>Fuel: Q3 baseline vs {{ report_data.meta.now|default:"Oct" }} <em>target {{ report_data.meta.targets.fuel|floatformat:"0g"|default:"182" }}</em> <em id="feNote"></em></h2><div id="chFuelYtd"></div></div>
+      <div class="card c6"><h2>Electricity (Units): Q3 baseline vs {{ report_data.meta.now|default:"Oct" }} <em>target {{ report_data.meta.targets.units|floatformat:"0g"|default:"3,425" }}</em></h2><div id="chElecYtd"></div></div>
     </div>
     <div class="card"><h2>Grid ranking <em id="rankN"></em></h2><div class="wall" id="chRankWall"></div></div>
     <div class="grid12">
-      <div class="card c6"><h2>Fuel trend, month on month <em>Jan–Oct 2026</em> <em>target {{ report_data.meta.targets.fuel|floatformat:"0g"|default:"182" }}</em></h2><div id="chFuelTrend"></div></div>
-      <div class="card c6"><h2>Electricity (Units) trend, month on month <em>Jan–Oct 2026</em> <em>target {{ report_data.meta.targets.units|floatformat:"0g"|default:"3,425" }}</em></h2><div id="chElecTrend"></div></div>
+      <div class="card c6"><h2>Fuel trend, month on month <em>Jan–{{ report_data.meta.now|default:"Oct" }} 2026</em> <em>target {{ report_data.meta.targets.fuel|floatformat:"0g"|default:"182" }}</em></h2><div id="chFuelTrend"></div></div>
+      <div class="card c6"><h2>Electricity (Units) trend, month on month <em>Jan–{{ report_data.meta.now|default:"Oct" }} 2026</em> <em>target {{ report_data.meta.targets.units|floatformat:"0g"|default:"3,425" }}</em></h2><div id="chElecTrend"></div></div>
     </div>
     <div class="grid12">
       <div class="card c6"><h2>Sites by data volume · 50 GB <em id="bN50"></em></h2><div id="chBand50"></div></div>
       <div class="card c6"><h2>Sites by data volume · 100 GB <em id="bN100"></em></h2><div id="chBand100"></div></div>
     </div>
-    <div class="card" id="cmapCard"><h2>Complaints map by district <em id="cmapNote">Oct-26</em></h2>
+    <div class="card" id="cmapCard"><h2>Complaints map by district <em id="cmapNote">{{ cmap_data.month|default:"Oct-26" }}</em></h2>
       <style>
         .cmap{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:18px;align-items:start}
         @media (max-width:900px){.cmap{grid-template-columns:1fr}}
@@ -392,21 +398,21 @@ body{background-image:
       <div class="cmap">
         <div><div class="cmap-wrap" id="cmapWrap"></div>
           <div class="cmap-leg" id="cmapLeg"><button type="button" class="cgl" data-k="bub" title="Click to hide / show"><i style="width:12px;height:12px;background:var(--accent);opacity:.55"></i>Oct complaints (bubble size)</button><button type="button" class="cgl" data-k="rep" title="Click to hide / show"><i style="width:9px;height:9px;background:var(--crit)"></i>Repeat sites &gt;5 complaints (red dot)</button><button type="button" class="cgl" data-k="pts" title="Click to hide / show"><i style="width:5px;height:5px;background:var(--faint);opacity:.6"></i>All sites</button><button type="button" class="cgl" data-k="lab" title="Click to hide / show"><i style="width:12px;height:2px;border-radius:0;background:var(--fg)"></i>District names</button><span class="cmap-note">click an item to hide / show</span></div></div>
-        <div><div class="cmap-h">Top districts by Oct complaints</div><div class="cmap-list" id="cmapList"></div>
-          <div id="cmapFcBox" style="margin-top:18px"><div class="cmap-h">Top districts by Oct fiber cuts</div><div class="cmap-list" id="cmapFcList"></div></div></div>
+        <div><div class="cmap-h">Top districts by {{ cmap_data.month|default:"Oct-26"|slice:":3" }} complaints</div><div class="cmap-list" id="cmapList"></div>
+          <div id="cmapFcBox" style="margin-top:18px"><div class="cmap-h">Top districts by {{ cmap_data.month|default:"Oct-26"|slice:":3" }} fiber cuts</div><div class="cmap-list" id="cmapFcList"></div></div></div>
       </div>
     </div>
   </section>
 
   <section class="panel" id="p-grids" hidden>
-    <div class="card"><h2>Grid wall <em>Q3 avg vs Oct</em> <em id="wallN"></em></h2><div class="wall" id="wall"></div></div>
+    <div class="card"><h2>Grid wall <em>{{ report_data.meta.last|default:"Sep" }} vs {{ report_data.meta.now|default:"Oct" }}</em> <em id="wallN"></em></h2><div class="wall" id="wall"></div></div>
     <div class="grid12">
       <div class="card c7"><h2>Score vs availability <em>{{ report_data.meta.period|default:"Oct-26" }}</em></h2><div id="chBub"></div></div>
-      <div class="card c5"><h2>Biggest movers · grid score <em>Q3 avg → {{ report_data.meta.period|default:"Oct-26" }}, points</em></h2><div id="chMovers"></div></div>
+      <div class="card c5"><h2>Biggest movers · grid score <em>{{ report_data.meta.last|default:"Sep" }} → {{ report_data.meta.period|default:"Oct-26" }}, points</em></h2><div id="chMovers"></div></div>
     </div>
     <div class="card"><h2>KPI heatmap <em>{{ report_data.meta.period|default:"Oct-26" }}</em> <span class="legend"><span><i class="sw" style="background:var(--good)"></i>5</span><span><i class="sw" style="background:color-mix(in srgb,var(--good) 40%,var(--surface))"></i>4+</span><span><i class="sw" style="background:var(--warn)"></i>2.5+</span><span><i class="sw" style="background:var(--crit)"></i>&lt;2.5</span></span></h2><div class="tablewrap scroll"><table class="heat" id="heat"></table></div></div>
-    <div class="card"><h2>Scorecard <em>{{ report_data.meta.period|default:"Oct-26" }} · vs Q3 avg</em> <em id="rowCount"></em></h2><div class="tablewrap scroll"><table id="tbl"><thead></thead><tbody></tbody></table></div></div>
-    <div class="card" id="gmapCard"><h2>Grid score map <em>{{ report_data.meta.period|default:"Oct-26" }} · Q3 avg → Oct</em> <em id="gmapN"></em></h2>
+    <div class="card"><h2>Scorecard <em>{{ report_data.meta.period|default:"Oct-26" }} · vs {{ report_data.meta.last|default:"Sep" }}</em> <em id="rowCount"></em></h2><div class="tablewrap scroll"><table id="tbl"><thead></thead><tbody></tbody></table></div></div>
+    <div class="card" id="gmapCard"><h2>Grid score map <em>{{ report_data.meta.period|default:"Oct-26" }} · {{ report_data.meta.last|default:"Sep" }} → {{ report_data.meta.now|default:"Oct" }}</em> <em id="gmapN"></em></h2>
       <style>
         .gmap{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:22px;align-items:start}
         @media (max-width:1000px){.gmap{grid-template-columns:1fr}}
@@ -470,14 +476,14 @@ body{background-image:
       </style>
       <div class="gmap-bar">
         <span class="gmap-glab">Colour</span>
-        <span class="gmap-seg" id="gmapMode"><button type="button" data-m="band" aria-pressed="true">Oct score</button><button type="button" data-m="chg" aria-pressed="false">Q3 → Oct change</button><button type="button" data-m="reg" aria-pressed="false">Sub-region</button></span>
+        <span class="gmap-seg" id="gmapMode"><button type="button" data-m="band" aria-pressed="true">{{ report_data.meta.now|default:"Oct" }} score</button><button type="button" data-m="chg" aria-pressed="false">{{ report_data.meta.last|default:"Sep" }} → {{ report_data.meta.now|default:"Oct" }} change</button><button type="button" data-m="reg" aria-pressed="false">Sub-region</button></span>
         <span class="gmap-glab">Show</span>
         <span class="gmap-lay" id="gmapLay"><label><input type="checkbox" data-l="reg" checked>Sub-region borders</label><label><input type="checkbox" data-l="grid" checked>Grid borders</label><label><input type="checkbox" data-l="site" checked>Sites</label><label><input type="checkbox" data-l="lab" checked>Labels</label></span>
       </div>
       <div class="gmap">
         <div><div class="gmap-wrap" id="gmapWrap"></div><div class="gmap-leg" id="gmapLeg"></div></div>
-        <div><div class="gmap-h">Grids by Oct score · {{ report_data.meta.period|default:"Oct-26" }}</div><div class="gmap-kpis" id="gmapKpis"></div>
-          <div class="gmap-h">Sub-regions · {{ report_data.meta.period|default:"Oct-26" }} vs Q3 avg</div><table class="gmap-rt" id="gmapReg"></table>
+        <div><div class="gmap-h">Grids by {{ report_data.meta.now|default:"Oct" }} score · {{ report_data.meta.period|default:"Oct-26" }}</div><div class="gmap-kpis" id="gmapKpis"></div>
+          <div class="gmap-h">Sub-regions · {{ report_data.meta.period|default:"Oct-26" }} vs {{ report_data.meta.last|default:"Sep" }}</div><table class="gmap-rt" id="gmapReg"></table>
           <div class="gmap-h">Lowest grid scores · {{ report_data.meta.period|default:"Oct-26" }}</div><div id="gmapList"></div></div>
       </div>
     </div>
@@ -497,15 +503,15 @@ body{background-image:
   </section>
 
   <section class="panel" id="p-perf" hidden>
-    <div class="card"><h2>Trend by sub-region <em>Jan–Oct 2026 · Q3 vs Oct 2026 highlighted</em> <span class="grp" id="pmChips"></span></h2><div id="chPerf"></div></div>
+    <div class="card"><h2>Trend by sub-region <em>Jan–{{ report_data.meta.now|default:"Oct" }} 2026 · Q3 vs {{ report_data.meta.now|default:"Oct" }} 2026 highlighted</em> <span class="grp" id="pmChips"></span></h2><div id="chPerf"></div></div>
     <div class="grid12">
-      <div class="card c4"><h2>Revenue / site / month <em>Q3 vs Oct 2026</em></h2><div id="chYoy"></div></div>
-      <div class="card c4"><h2>Degradation loss sites <em>Q3 vs Oct 2026 · sites down &gt;100 from their Q3 avg</em></h2><div id="chLossSites"></div></div>
-      <div class="card c4"><h2>CP Units per site <em>Q3 vs Oct 2026</em> <em>target {{ report_data.meta.targets.units|floatformat:0|default:3425 }}</em></h2><div id="chUnits"></div></div>
+      <div class="card c4"><h2>Revenue / site / month <em>Q3 vs {{ report_data.meta.now|default:"Oct" }} 2026</em></h2><div id="chYoy"></div></div>
+      <div class="card c4"><h2>Degradation loss sites <em>Q3 vs {{ report_data.meta.now|default:"Oct" }} 2026 · sites down &gt;100 from their Q3 avg</em></h2><div id="chLossSites"></div></div>
+      <div class="card c4"><h2>CP Units per site <em>Q3 vs {{ report_data.meta.now|default:"Oct" }} 2026</em> <em>target {{ report_data.meta.targets.units|floatformat:0|default:3425 }}</em></h2><div id="chUnits"></div></div>
     </div>
     <div class="grid12">
-      <div class="card c6"><h2>Fuel per site <em>Q3 vs Oct 2026</em> <em>target {{ report_data.meta.targets.fuel|floatformat:0|default:182 }}</em></h2><div id="chFuel"></div></div>
-      <div class="card c6"><h2>Not-operational &amp; under-used DGs <em>Oct 2026</em></h2><div id="chDG"></div></div>
+      <div class="card c6"><h2>Fuel per site <em>Q3 vs {{ report_data.meta.now|default:"Oct" }} 2026</em> <em>target {{ report_data.meta.targets.fuel|floatformat:0|default:182 }}</em></h2><div id="chFuel"></div></div>
+      <div class="card c6"><h2>Not-operational &amp; under-used DGs <em>{{ report_data.meta.now|default:"Oct" }} 2026</em></h2><div id="chDG"></div></div>
     </div>
     <div class="grid12">
       <div class="card c8"><h2 id="lsbkH">As load shedding rises, AGM and new Li-ion sites lose the most availability</h2><div id="chLsBk"></div></div>
@@ -531,7 +537,7 @@ body{background-image:
 <script src="https://cdnjs.cloudflare.com/ajax/libs/apexcharts/3.45.1/apexcharts.min.js"></script>
 <script src="{% static 'dashboard/js/d3.min.js' %}"></script>
 <script src="{% static 'site/js/donut.js' %}?v=2"></script>
-<script src="{% static 'grid_report/js/grid_cards.js' %}?v=11"></script>
+<script src="{% static 'grid_report/js/grid_cards.js' %}?v=13"></script>
 <script>window.ApexCharts||document.write('<script src="https://cdn.jsdelivr.net/npm/apexcharts@3.45.1/dist/apexcharts.min.js"><\/script>');</script>
 <script>window.ApexCharts||document.write('<script src="{% static "grid_report/js/apexcharts.min.js" %}"><\/script>');</script>
 <script>
@@ -546,11 +552,21 @@ body{background-image:
 
   const $ = id => document.getElementById(id);
   $('periodLbl').textContent = META.period + ' · ' + META.title.replace(/.*\(/,'').replace(')','');
-  /* every comparison on this page is Q3 (Jul–Sep average) vs the latest month (Oct) */
-  const BASE = 'Q3';
+  /* KPI comparisons: Q3 (Jul–Sep average) vs the latest month. Grid score: previous month vs latest month when the
+     workbook has no Q3 score (from Nov-26), otherwise Q3 vs latest */
+  const SC = META.score || {target:90, max:108, bins:[95,90,80]}, TGT = SC.target, SMAX = SC.max, BIN = SC.bins;
+  const BASE = G.some(g => g.q3 != null) ? 'Q3' : META.last;
+  const BASEA = BASE === 'Q3' ? 'Q3 avg' : BASE;
+  G.forEach(g => { if (g.q3 == null) g.q3 = g.last; });
+  S.forEach(s => { if (s.q == null) s.q = s.last; });
   const Q3I = ['Jul','Aug','Sep'].map(m => M.indexOf(m)).filter(i => i >= 0);
   const q3of = a => { if (!a) return null; const v = Q3I.map(i => a[i]).filter(x => x != null && !isNaN(x)); return v.length ? v.reduce((x, y) => x + Number(y), 0) / v.length : null; };
   /* YTD = Jan–Oct 2026 average of the monthly values (card sub-line) */
+  /* Q4 band on month charts: 'Q4' once Dec is in, 'Q4 Oct–Nov' before that (same as the RCTO and Cross pages) */
+  const Q4BAND = () => { const a = M.indexOf('Oct'), b = M.length - 1; if (a < 0) return {x:META.now,borderColor:css('--good'),borderWidth:2,label:{text:META.now,position:'top',orientation:'horizontal',offsetY:-2,borderWidth:0,style:{background:'transparent',color:css('--good'),fontSize:'11px',fontWeight:800}}};
+    const t = M[b] === 'Dec' ? 'Q4' : a === b ? 'Oct' : 'Q4 Oct–' + M[b];
+    return a === b ? {x:'Oct',borderColor:css('--good'),borderWidth:2,label:{text:t,position:'top',orientation:'horizontal',offsetY:-2,borderWidth:0,style:{background:'transparent',color:css('--good'),fontSize:'11px',fontWeight:800}}}
+      : {x:'Oct',x2:M[b],fillColor:css('--good'),opacity:0.12,borderColor:'transparent',label:{text:t,position:'top',orientation:'horizontal',offsetY:-2,borderWidth:0,style:{background:'transparent',color:css('--good'),fontSize:'11px',fontWeight:800}}}; };
   const ytdOf = a => { if (!a) return null; const v = a.filter(x => x != null && !isNaN(x)); return v.length ? v.reduce((x, y) => x + Number(y), 0) / v.length : null; };
   const lastOf = a => { if (!a) return null; for (let i = a.length - 1; i >= 0; i--) if (a[i] != null && !isNaN(a[i])) return Number(a[i]); return null; };
   document.querySelectorAll('.lastLbl').forEach(e=>e.textContent=BASE); document.querySelectorAll('.nowLbl').forEach(e=>e.textContent=META.now);
@@ -566,7 +582,7 @@ body{background-image:
   const sum = (a,f) => a.reduce((x,y)=>x+f(y),0);
   const avg = (a,f) => a.length? sum(a,f)/a.length : 0;
 
-  const MAXC = {s_avl:43, s_fuel:5, s_underu:5, s_units:5, s_basics:50};
+  const MAXC = {s_avl:SMAX-65, s_fuel:5, s_underu:5, s_units:5, s_basics:50};
   const COMP = [
     {k:'s_avl', n:'Availability', c:'--s1'}, {k:'s_fuel', n:'Fuel', c:'--s2'}, {k:'s_underu', n:'Under-used DGs', c:'--s3'},
     {k:'s_units', n:'Energy', c:'--s4'}, {k:'s_basics', n:'3 Basics + MW', c:'--s5'}
@@ -578,18 +594,20 @@ body{background-image:
     {s:'s_temp',k:'k_temp',n:'BB high temp',a:'High temp'},{s:'s_link',k:'k_link',n:'Hi-cap link',a:'Link avail'},
     {s:'s_rsl',k:'k_rsl',n:'RSL deviation',a:'RSL'},{s:'s_crit',k:'k_crit',n:'Critical alarms',a:'Crit alarms'}
   ];
-  const MOVE = {
-    'Last <90 | Now >90': {k:'imp', n:'Improved', i:'↑', c:'--good'},
-    'Last vs Now >90':    {k:'sus', n:'Sustained', i:'✓', c:'--accent'},
-    'Last >90 | Now <90': {k:'dec', n:'Declined', i:'✗', c:'--serious'},
-    'Last vs Now <90':    {k:'low', n:'Persistent low', i:'↓', c:'--crit'}
-  };
+  /* status rules as the workbook writes them ('Last <90 | Now >90' up to Oct-26, 'Last <100 | Now >=100' from Nov-26) */
+  const MOVEDEF = {imp:{k:'imp', n:'Improved', i:'↑', c:'--good'}, sus:{k:'sus', n:'Sustained', i:'✓', c:'--accent'},
+    dec:{k:'dec', n:'Declined', i:'✗', c:'--serious'}, low:{k:'low', n:'Persistent low', i:'↓', c:'--crit'}};
+  const mvKey = m => /^Last vs Now\s*>/.test(m) ? 'sus' : /^Last vs Now\s*</.test(m) ? 'low' : /^Last\s*</.test(m) ? 'imp' : /^Last\s*>/.test(m) ? 'dec' : null;
+  const MOVE = {};
+  G.forEach(g => { const k = mvKey(String(g.move || '')); if (k && !MOVE[g.move]) MOVE[g.move] = MOVEDEF[k]; });
+  [['imp','Last <'+TGT+' | Now >='+TGT],['sus','Last vs Now >='+TGT],['dec','Last >='+TGT+' | Now <'+TGT],['low','Last vs Now <'+TGT]]
+    .forEach(([k, r]) => { if (!Object.keys(MOVE).some(m => MOVE[m].k === k)) MOVE[r] = MOVEDEF[k]; });
   const MOVEKEYS = ['imp','sus','dec','low'];
   const MOVEBY = {}; Object.keys(MOVE).forEach(k=>{ MOVEBY[MOVE[k].k] = MOVE[k]; });
-  const bandOf = s => s>=95?'95':s>=90?'90':s>=80?'80':'0';
-  const BAND = {'95':{n:'95%+', c:'--band-95'}, '90':{n:'90–95', c:'--band-90'}, '80':{n:'80–90', c:'--band-80'}, '0':{n:'<80', c:'--band-0'}};
+  const bandOf = s => s>=BIN[0]?'95':s>=BIN[1]?'90':s>=BIN[2]?'80':'0';
+  const BAND = {'95':{n:BIN[0]+'–'+SMAX+'%', c:'--band-95'}, '90':{n:BIN[1]+'–'+BIN[0], c:'--band-90'}, '80':{n:BIN[2]+'–'+BIN[1], c:'--band-80'}, '0':{n:'<'+BIN[2], c:'--band-0'}};
   const BANDKEYS = ['95','90','80','0'];
-  const delta = g => g.score - (g.q3 != null ? g.q3 : g.last);   /* change vs Q3 average */
+  const delta = g => g.score - (g.q3 != null ? g.q3 : g.last);   /* change vs the score baseline (BASE) */
   const openIssues = g => sum(KPIS, x=>g[x.k]||0);
   const pill = m => { const o = MOVE[m]||{n:m,i:'•',c:'--muted'}; return '<span class="pill" style="--c:var('+o.c+')"><b>'+o.i+'</b>'+o.n+'</span>'; };
   const isOpen = i => i.status.toLowerCase()!=='resolved';
@@ -662,13 +680,13 @@ body{background-image:
   /* donuts: same look as the RCTO FOPs donut (site/js/donut.js) */
   function nd(id, o){ if (charts[id]) { try{ charts[id].destroy(); }catch(e){} delete charts[id]; } const lb = document.getElementById('lg-'+id); if (lb) lb.remove(); const el = $(id); if (!el) return; if (!window.NiceDonut) { el.innerHTML = '<div class="empty">Charts could not load.</div>'; return; } NiceDonut(el, o); }
   const mono = {fontSize:'11px',fontFamily:'Calibri, Carlito, Segoe UI, sans-serif'};
-  const line90 = (txt) => ({y:90,borderColor:css('--warn'),strokeDashArray:4,label:{text:txt||'90',position:'left',textAnchor:'start',offsetY:-4,style:{color:'#1a1200',background:css('--warn'),fontSize:'10px',fontWeight:600}}});
+  const line90 = (txt) => ({y:TGT,borderColor:css('--warn'),strokeDashArray:4,label:{text:txt||String(TGT),position:'left',textAnchor:'start',offsetY:-4,style:{color:'#1a1200',background:css('--warn'),fontSize:'10px',fontWeight:600}}});
   const regColors = () => ['--s1','--s2','--s3','--s4','--s5','--s6'].map(css);
 
   function feSer(k){ try { const FE = JSON.parse(document.getElementById('fe-data').textContent); const o = state.region === 'All' ? FE.Central : FE.regions[state.region]; return o ? o[k] : null; } catch(e){ return null; } }
   function drawKpis(){
     const row = regionRow(), s = sRow(), grids = regionGrids();
-    const n90 = grids.filter(g=>g.score>=90).length, d = s.now - (s.q != null ? s.q : s.last);
+    const n90 = grids.filter(g=>g.score>=TGT).length, d = s.now - (s.q != null ? s.q : s.last);
     const open = sum(grids, openIssues);
     const topK = KPIS.map(x=>({n:x.a, v:sum(grids,g=>g[x.k]||0)})).sort((a,b)=>b.v-a.v)[0];
     /* the 8 cards are built by grid_cards.js (same builder as the Analysis page) */
@@ -678,12 +696,12 @@ body{background-image:
   }
 
   /* ---------- overview ---------- */
-  /* Regional ranking vs scoring (out of 108%) and score by component: the workbook's 'Grid Performance Dash' region rows
+  /* Regional ranking vs scoring (out of SMAX%) and score by component: the workbook's 'Grid Performance Dash' region rows
      (score and component points) and 'Executive Summ' (Q3 average). Max points: Cell AVL 43, Fuel 5, Under-used DGs 5, Units 5, 3 Basics + TXN 50 */
   function cRegionalScore(){
     const hostR = $('rgRank'), hostC = $('rgComp'); if (!hostR || !hostC) return;
     const subs = REG.slice().sort((a,b) => (a.rank||99) - (b.rank||99) || b.score - a.score);
-    const RK = ['#E8A317','#8A8F99','#C25A1E','#1E3A8A','#1F8FA6','#C0262D'], MAX = 108;
+    const RK = ['#E8A317','#8A8F99','#C25A1E','#1E3A8A','#1F8FA6','#C0262D'], MAX = SMAX;
     const cen = CEN, sc = (S.filter(x => x.region === 'Central')[0] || {}), dq = sc.q ? (cen.score - sc.q) / sc.q * 100 : null;
     const q3 = n => (S.filter(x => x.region === n)[0] || {}).q;
     const sel = state.region && state.region !== 'All' ? state.region : null;
@@ -694,8 +712,8 @@ body{background-image:
       + `<div class="rg-ring"><svg viewBox="0 0 150 150"><defs><linearGradient id="rgG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5FB04B"/><stop offset="1" stop-color="#3B8FD8"/></linearGradient></defs>`
       + `<circle cx="75" cy="75" r="62" fill="none" stroke="var(--line)" stroke-width="16"/><circle class="rg-arc" cx="75" cy="75" r="62" fill="none" stroke="url(#rgG)" stroke-width="16" stroke-linecap="round" stroke-dasharray="0 ${C.toFixed(1)}"/></svg>`
       + `<span>0%</span></div>`
-      + (dq == null ? '' : `<div class="rg-dq"><b>${dq >= 0 ? '' : '−'}${Math.round(Math.abs(dq))}%</b>vs Q3 avg</div>`) + `</div>`;
-    const COLS = [['s_avl','Cell AVL',43,'#2F6FE0','#1E3A8A'],['s_fuel','Fuel Efficiency',5,'#22B14C','#15803D'],['s_underu','UnderU DGs',5,'#F28C28','#C2410C'],
+      + (dq == null ? '' : `<div class="rg-dq"><b>${dq >= 0 ? '' : '−'}${Math.round(Math.abs(dq))}%</b>vs ${BASEA}</div>`) + `</div>`;
+    const COLS = [['s_avl','Cell AVL',SMAX-65,'#2F6FE0','#1E3A8A'],['s_fuel','Fuel Efficiency',5,'#22B14C','#15803D'],['s_underu','UnderU DGs',5,'#F28C28','#C2410C'],
                   ['s_units','Unit Efficiency',5,'#E5304A','#B91C1C'],['s_basics','3 Basics + TXN',50,'#7C4DDB','#4C1D95']];
     hostC.innerHTML = '<table class="rg-tbl"><thead><tr><th class="sr">Sub Region</th>' + COLS.map((c, j) => `<th data-c="${j}" style="background:${c[3]}">${c[1]}<small>(${c[2]}%)</small></th>`).join('') + '</tr></thead><tbody>'
       + subs.map((r, i) => `<tr data-i="${i}"${sel && sel !== r.name ? ' class="rg-dim"' : ''}><td class="sr">` + esc(r.name) + '</td>' + COLS.map((c, j) => { const v = +r[c[0]] || 0;
@@ -727,11 +745,11 @@ body{background-image:
     hostR.querySelectorAll('.rg-row').forEach(row => {
       const r = subs[+row.dataset.i], q = q3(r.name), d = q ? (r.score - q) / q * 100 : null;
       row.onmousemove = ev => show(`<b>${esc(r.name)}</b> · rank ${r.rank || +row.dataset.i + 1}<br>${dot('#3B8FD8')}${META.now}: <b>${f1(r.score)}%</b> of ${MAX}%`
-        + (q ? `<br>${dot('#94A3B8')}Q3 avg: <b>${f1(q)}%</b> · ${d >= 0 ? '▲' : '▼'} ${Math.abs(d).toFixed(1)}%` : ''), ev);
+        + (q ? `<br>${dot('#94A3B8')}${BASEA}: <b>${f1(q)}%</b> · ${d >= 0 ? '▲' : '▼'} ${Math.abs(d).toFixed(1)}%` : ''), ev);
       row.onmouseleave = hide; row.onclick = () => { hide(); pick(r); };
     });
     const ring = hostR.querySelector('.rg-ring');
-    if (ring) { ring.onmousemove = ev => show(`<b>Central</b><br>${dot('#3B8FD8')}${META.now}: <b>${f1(cen.score)}%</b> of ${MAX}%` + (sc.q ? `<br>${dot('#94A3B8')}Q3 avg: <b>${f1(sc.q)}%</b>` : ''), ev); ring.onmouseleave = hide; }
+    if (ring) { ring.onmousemove = ev => show(`<b>Central</b><br>${dot('#3B8FD8')}${META.now}: <b>${f1(cen.score)}%</b> of ${MAX}%` + (sc.q ? `<br>${dot('#94A3B8')}${BASEA}: <b>${f1(sc.q)}%</b>` : ''), ev); ring.onmouseleave = hide; }
     const tb = hostC.querySelector('tbody'), th = hostC.querySelectorAll('thead th[data-c]');
     const mark = (i, j) => { tb.querySelectorAll('tr').forEach(tr => tr.classList.toggle('rg-hr', i != null && +tr.dataset.i === i));
       tb.querySelectorAll('td[data-c]').forEach(td => td.classList.toggle('rg-hc', j != null && +td.dataset.c === j));
@@ -775,29 +793,34 @@ body{background-image:
 
   const ord = n => { const t = ['th','st','nd','rd'], v = n % 100; return n + (t[(v-20)%10] || t[v] || t[0]); };
 
+  /* Top 5 / bottom 5 of all Central grids by workbook rank: highlighted on Grid ranking and Grid wall */
+  const RANKED = G.slice().sort((a, b) => (a.rank || 999) - (b.rank || 999));
+  const TOP5 = new Set(RANKED.slice(0, 5).map(g => g.name)), BOT5 = new Set(RANKED.slice(-5).map(g => g.name));
+  const tbCls = g => TOP5.has(g.name) ? ' top5' : BOT5.has(g.name) ? ' bot5' : '';
+  const tbLg = '<span class="tb-lg"><span><i style="background:var(--good)"></i>Top 5</span><span><i style="background:var(--crit)"></i>Bottom 5</span></span>';
   /* Grid ranking in Grid wall sub-region card style */
   function cRank(){
     const l = vis();
     const wrap = $('chRankWall');
     if (!wrap) return;
-    $('rankN').textContent = l.length + ' grids · Baseline Q3 vs ' + META.now + ' · click a grid';
+    $('rankN').innerHTML = l.length + ' grids · Baseline ' + BASE + ' vs ' + META.now + ' · click a grid' + tbLg;
     const regs = REG.filter(r => l.some(g => g.region === r.name));
     const cols = regColors();
     wrap.innerHTML = regs.length ? regs.map(r => {
       const rows = l.filter(g => g.region === r.name).sort((a, b) => (b.score - a.score) || a.name.localeCompare(b.name));
-      const ok = rows.filter(g => g.score >= 90).length;
+      const ok = rows.filter(g => g.score >= TGT).length;
       const body = rows.map(g =>
-        '<button type="button" class="gr" data-g="' + esc(g.name) + '" style="--c:var(' + BAND[bandOf(g.score)].c + ')">'
+        '<button type="button" class="gr' + tbCls(g) + '" data-g="' + esc(g.name) + '" style="--c:var(' + BAND[bandOf(g.score)].c + ')">'
         + '<b>' + (Math.round(g.rank) === 1 ? '<span style="color:var(--good)">#1</span>' : '#' + Math.round(g.rank)) + ' ' + esc(g.name) + '</b>'
-        + '<span class="pv" title="Baseline Q3">' + f1(g.q3) + '</span>'
-        + '<span class="gbar"><i style="width:' + Math.min(100, Math.max(0, g.score / 110 * 100)).toFixed(1) + '%"></i><u></u></span>'
-        + '<span class="nv ' + (g.score >= 90 ? 'ok' : 'bad') + '">' + f1(g.score) + '</span>'
+        + '<span class="pv" title="Baseline ' + BASE + '">' + f1(g.q3) + '</span>'
+        + '<span class="gbar"><i style="width:' + Math.min(100, Math.max(0, g.score / SMAX * 100)).toFixed(1) + '%"></i><u style="left:' + (TGT / SMAX * 100).toFixed(1) + '%"></u></span>'
+        + '<span class="nv ' + (g.score >= TGT ? 'ok' : 'bad') + '">' + f1(g.score) + '</span>'
         + '</button>'
       ).join('');
       return '<article class="reg" style="--rc:' + cols[REG.indexOf(r)] + '">'
         + '<header class="rh"><span class="rk">' + (r.rank ? ord(r.rank) : '') + '</span><b>' + esc(r.name) + '</b></header>'
-        + '<div class="rs"><div><span>' + META.now + ' score</span><b>' + f1(r.score) + '<small>%</small></b></div><div><span>≥90% grids</span><b>' + ok + '</b></div></div>'
-        + '<div class="rc"><span>Rank/Grid</span><span title="Baseline Q3">Q3</span><span>' + META.now + '</span></div>'
+        + '<div class="rs"><div><span>' + META.now + ' score</span><b>' + f1(r.score) + '<small>%</small></b></div><div><span>≥' + TGT + '% grids</span><b>' + ok + '</b></div></div>'
+        + '<div class="rc"><span>Rank/Grid</span><span title="Baseline ' + BASE + '">' + BASE + '</span><span>' + META.now + '</span></div>'
         + body + '</article>';
     }).join('') : '<div class="empty" style="grid-column:1/-1">No grids match</div>';
   }
@@ -807,12 +830,12 @@ body{background-image:
     if (!list.length) return noData(id);
     /* x axis range: rng = [min, max, step]; default = 5-point steps around the scores, up to 100 */
     const lo0 = Math.min(...list.map(g => +g.score)), hi0 = Math.max(...list.map(g => +g.score));
-    const R = rng && lo0 >= rng[0] && hi0 <= rng[1] ? rng : [Math.max(0, Math.floor(lo0 / 5) * 5 - 5), Math.max(100, Math.ceil(hi0 / 5) * 5), 5];   /* a score outside rng: fall back so no bar is lost */
+    const R = rng && lo0 >= rng[0] && hi0 <= rng[1] ? rng : [Math.max(0, Math.floor(lo0 / 5) * 5 - 5), Math.max(TGT + 10, Math.ceil(hi0 / 5) * 5), 5];   /* a score outside rng: fall back so no bar is lost */
     const cats = list.map(g => '#' + Math.round(g.rank) + ' ' + g.name + ' (' + g.region.replace('Central-', 'C-') + ')');
     const vals = list.map(g => +Number(g.score).toFixed(2));
     draw(id, {
       chart: { type: 'bar', height: 270, events: { dataPointSelection: (e, c, cfg) => { const g = list[ix(id, cfg.dataPointIndex)]; if (g) openGrid(g.name); } } },
-      series: [{ name: 'Oct Score %', data: vals }],
+      series: [{ name: META.now + ' Score %', data: vals }],
       colors: [col],
       plotOptions: { bar: { horizontal: true, barHeight: '62%', borderRadius: 4 } },
       dataLabels: {
@@ -823,10 +846,10 @@ body{background-image:
       },
       xaxis: { categories: cats, min: R[0], max: R[1], tickAmount: Math.round((R[1] - R[0]) / R[2]), labels: { rotate: 0, hideOverlappingLabels: true, formatter: v => v == null ? '' : String(Math.round(v)) } },
       yaxis: { labels: { style: { fontSize: '11px', fontFamily: 'Calibri, Carlito, Segoe UI, sans-serif', colors: css('--fg') } } },
-      annotations: R[0] <= 90 && 90 <= R[1] ? { xaxis: [{ x: 90, borderColor: css('--warn'), strokeDashArray: 4 }] } : {},
+      annotations: R[0] <= TGT && TGT <= R[1] ? { xaxis: [{ x: TGT, borderColor: css('--warn'), strokeDashArray: 4 }] } : {},
       legend: { show: false },
       tooltip: { y: { formatter: (v, o) => { const g = list[ix(id, o.dataPointIndex)]; return Number(v).toFixed(2) + '% · Rank #' + Math.round(g.rank) + ' · ' + BASE + ' ' + f1(g.q3); } } }
-    }, { items: [{ key: tag, label: tag + ' (Rank + Score)', color: col, series: ['Oct Score %'] }], n: list.length, group: () => tag });
+    }, { items: [{ key: tag, label: tag + ' (Rank + Score)', color: col, series: [META.now + ' Score %'] }], n: list.length, group: () => tag });
   }
 
   /* 2026 Pre/Post Analysis: Pre = Q3 (summary.q), Base = Oct (score / now) */
@@ -848,9 +871,9 @@ body{background-image:
     draw('chPrePostQ3Oct', {
       chart: { type: 'bar', height: 290 },
       series: [
-        { name: 'Pre: Q3', data: q3Vals },
-        { name: 'Base: Oct', data: octBase },
-        { name: 'Oct − Q3 (pts)', data: diffVals }
+        { name: 'Pre: ' + BASE, data: q3Vals },
+        { name: 'Base: ' + META.now, data: octBase },
+        { name: META.now + ' − ' + BASE + ' (pts)', data: diffVals }
       ],
       colors: [css('--faint'), css('--accent'), css('--good')],
       plotOptions: { bar: { columnWidth: '62%', borderRadius: 4, dataLabels: { position: 'top' } } },
@@ -862,7 +885,7 @@ body{background-image:
       },
       xaxis: { categories: regs.map(r => r.name === 'Central' ? 'Central' : r.name.replace('Central-', 'C-')), axisBorder: { show: false }, axisTicks: { show: false } },
       yaxis: { labels: { formatter: v => v == null ? '' : v.toFixed(0) } },
-      annotations: { yaxis: [line90('90% target')] },
+      annotations: { yaxis: [line90(TGT + '% target')] },
       legend: { show: false },
       tooltip: { shared: true, intersect: false, y: { formatter: v => v == null ? '–' : v.toFixed(1) } }
     }, 'auto');
@@ -938,7 +961,7 @@ body{background-image:
     const wrap = document.getElementById('cmapWrap'); if (!wrap) return;
     let CM; try { CM = JSON.parse(document.getElementById('cmap-data').textContent); } catch(e){ CM = null; }
     if (!CM || !CM.rows || !CM.rows.length){ wrap.innerHTML = '<div class="empty">No map data</div>'; return; }
-    const reg = state.region;
+    const reg = state.region, CMM = String(CM.month || 'Oct').slice(0, 3);
     const rows = CM.rows.filter(r => reg === 'All' || r.r === reg);
     const by = {};
     rows.forEach(r => {
@@ -951,7 +974,7 @@ body{background-image:
     const seg = (v, w) => (w >= 7 && v > 0 ? fmt(v) : '');   // number inside the bar segment (skipped when the segment is too narrow)
     document.getElementById('cmapNote').textContent = (CM.month || 'Oct') + ' · ' + (reg === 'All' ? 'all sub-regions' : reg);
     document.getElementById('cmapKpis').innerHTML =
-      '<div class="cmap-kpi"><b>' + fmt(tot.oct) + '</b><span>Oct complaints</span></div>' +
+      '<div class="cmap-kpi"><b>' + fmt(tot.oct) + '</b><span>' + CMM + ' complaints</span></div>' +
       '<div class="cmap-kpi"><b>' + fmt(tot.has) + '</b><span>Sites with complaints</span></div>' +
       '<div class="cmap-kpi"><b style="color:var(--crit)">' + fmt(tot.rep) + '</b><span>Repeat sites (&gt;5x)</span></div>' +
       '<div class="cmap-kpi"><b>' + D.length + '</b><span>Districts</span></div>';
@@ -986,7 +1009,7 @@ body{background-image:
 
     const tip = document.getElementById('cmapTip');
     const show = (a, ev) => {
-      tip.innerHTML = '<b>' + a.d + '</b><br>Oct complaints: <b>' + fmt(a.oct) + '</b><br>Sites with complaints: ' + fmt(a.has) + ' of ' + fmt(a.sites) +
+      tip.innerHTML = '<b>' + a.d + '</b><br>' + CMM + ' complaints: <b>' + fmt(a.oct) + '</b><br>Sites with complaints: ' + fmt(a.has) + ' of ' + fmt(a.sites) +
         '<br>Repeat sites (&gt;5x): <b style="color:var(--crit)">' + fmt(a.rep) + '</b><br>Lat ' + a.lat.toFixed(3) + ' · Lon ' + a.lon.toFixed(3);
       const b = wrap.getBoundingClientRect(); let x = ev.clientX - b.left + 14, y = ev.clientY - b.top + 14;
       tip.style.display = 'block'; if (x + tip.offsetWidth > b.width) x -= tip.offsetWidth + 28; if (y + tip.offsetHeight > b.height) y -= tip.offsetHeight + 28;
@@ -1020,19 +1043,19 @@ body{background-image:
     const hook = (id, list, html) => document.querySelectorAll('#' + id + ' .cmap-row').forEach((row, i) => { const a = list[i]; if (!a) return;
       row.querySelector('.nm').removeAttribute('title');
       row.onmousemove = ev => lshow(html(a, i), ev); row.onmouseleave = lhide; });
-    hook('cmapList', top, (a, i) => '<b>#' + (i + 1) + ' ' + a.d + '</b><br>Oct complaints: <b>' + fmt(a.oct) + '</b>'
+    hook('cmapList', top, (a, i) => '<b>#' + (i + 1) + ' ' + a.d + '</b><br>' + CMM + ' complaints: <b>' + fmt(a.oct) + '</b>'
       + '<br>' + sw('var(--crit)') + 'At repeat sites (&gt;5x): <b>' + fmt(a.repc) + '</b>' + pct(a.repc, a.oct) + ' · ' + fmt(a.rep) + ' sites'
       + '<br>' + sw('var(--accent)') + 'Other complaints: <b>' + fmt(a.oct - a.repc) + '</b>' + pct(a.oct - a.repc, a.oct)
       + '<br>Sites with complaints: ' + fmt(a.has) + ' of ' + fmt(a.sites));
-    hook('cmapFcList', fcTop, (a, i) => '<b>#' + (i + 1) + ' ' + a.d + '</b><br>Oct fiber cuts: <b>' + fmt(a.fc) + '</b>'
+    hook('cmapFcList', fcTop, (a, i) => '<b>#' + (i + 1) + ' ' + a.d + '</b><br>' + CMM + ' fiber cuts: <b>' + fmt(a.fc) + '</b>'
       + '<br>' + sw('var(--crit)') + 'Repeat cuts: <b>' + fmt(a.fr) + '</b>' + pct(a.fr, a.fc)
       + '<br>' + sw('var(--warn)') + 'Other cuts: <b>' + fmt(a.fc - a.fr) + '</b>' + pct(a.fc - a.fr, a.fc)
-      + '<br>Oct complaints: ' + fmt(a.oct));
+      + '<br>' + CMM + ' complaints: ' + fmt(a.oct));
   }
 
   function drawLists(){
     const l = vis().slice().sort((a,b)=>b.score-a.score);
-    rankBar('chTop5Rank', l.slice(0, 5), css('--good'), 'Top 5', [100, 108, 1]);
+    rankBar('chTop5Rank', l.slice(0, 5), css('--good'), 'Top 5', [SMAX - 20, SMAX, 2]);
     rankBar('chLow5Rank', l.slice(-5).reverse(), css('--crit'), 'Needs attention');
     cPrePostQ3Oct();
     cFuelElecYtdOct();
@@ -1083,7 +1106,7 @@ body{background-image:
   }
 
   /* Grid score map: grid and sub-region areas from Tracker latitude / longitude (tools/build_grid_map.py).
-     Scores = report.json (Oct score, Q3 avg), the same numbers as the Grid wall. */
+     Scores = report.json (latest score and its baseline), the same numbers as the Grid wall. */
   const GMS = {mode: 'band', lay: {reg: true, grid: true, site: true, lab: true}, hide: {band: [], chg: [], reg: []}, hideFar: false, vb: null, key: null, hi: null, url: '{% url "grid_report:grid_map" %}'};
   function cGridMap(){
     const wrap = $('gmapWrap'); if (!wrap) return;
@@ -1211,9 +1234,9 @@ body{background-image:
       if (!g){ tip.innerHTML = '<b>' + esc(n) + '</b> · ' + esc(o.r) + '<br>' + o.n + ' site' + (o.n > 1 ? 's' : '') + ' · no grid score in the workbook (shown as dots only)'; }
       else { const d = chg(g);
         tip.innerHTML = '<b>' + esc(g.name) + '</b> · <span style="color:' + rcol(g.region) + ';font-weight:700">' + esc(g.region) + '</span>' +
-          '<br>Score Oct: <b style="color:' + css(BAND[bandOf(g.score)].c) + '">' + f1(g.score) + '%</b>' +
-          '<br>Q3 avg: ' + f1(g.q3) + '%' + (d != null ? ' · <b style="color:' + (d >= 0 ? 'var(--good)' : 'var(--crit)') + '">' + (d >= 0 ? '▲ ' : '▼ ') + Math.abs(d).toFixed(1) + ' pts</b>' : '') +
-          '<br>Cell availability Oct: ' + f2(g.avl) + '%' + '<br>Rank ' + (g.rank != null ? g.rank : '–') + ' of ' + G.length + ' · ' + Number(g.sites).toLocaleString() + ' sites'; }
+          '<br>Score ' + META.now + ': <b style="color:' + css(BAND[bandOf(g.score)].c) + '">' + f1(g.score) + '%</b>' +
+          '<br>' + BASEA + ': ' + f1(g.q3) + '%' + (d != null ? ' · <b style="color:' + (d >= 0 ? 'var(--good)' : 'var(--crit)') + '">' + (d >= 0 ? '▲ ' : '▼ ') + Math.abs(d).toFixed(1) + ' pts</b>' : '') +
+          '<br>Cell availability ' + META.now + ': ' + f2(g.avl) + '%' + '<br>Rank ' + (g.rank != null ? g.rank : '–') + ' of ' + G.length + ' · ' + Number(g.sites).toLocaleString() + ' sites'; }
       const b = wrap.getBoundingClientRect(); let x = e.clientX - b.left + 14, y = e.clientY - b.top + 14;
       tip.style.display = 'block'; if (x + tip.offsetWidth > b.width) x -= tip.offsetWidth + 28; if (y + tip.offsetHeight > b.height) y -= tip.offsetHeight + 28;
       tip.style.left = Math.max(0, x) + 'px'; tip.style.top = Math.max(0, y) + 'px';
@@ -1234,7 +1257,7 @@ body{background-image:
       const items = GMS.mode === 'reg' ? REG.map(r => [rcol(r.name), r.name]) : GMS.mode === 'chg' ? CHG.map(b => [b.c(), b.n]) : BANDKEYS.map(b => [css(BAND[b].c), BAND[b].n]);
       const H = GMS.hide[GMS.mode], nOf = k => L.filter(g => catOf(g) === k).length;
       const any = H.length || GMS.hideFar || !GMS.lay.reg;
-      $('gmapLeg').innerHTML = '<span class="gmap-glab">' + (GMS.mode === 'reg' ? 'Grids by sub-region' : GMS.mode === 'chg' ? 'Q3 avg → Oct, points' : 'Oct score') + '</span>' +
+      $('gmapLeg').innerHTML = '<span class="gmap-glab">' + (GMS.mode === 'reg' ? 'Grids by sub-region' : GMS.mode === 'chg' ? BASEA + ' → ' + META.now + ', points' : META.now + ' score') + '</span>' +
         items.map((a, i) => '<button type="button" class="gl' + (H.indexOf(keys[i]) >= 0 ? ' off' : '') + '" data-k="' + esc(keys[i]) + '" title="Click to hide / show"><i style="background:' + a[0] + ';opacity:.75"></i>' + a[1] + ' <b>' + nOf(keys[i]) + '</b></button>').join('') +
         '<button type="button" class="gl' + (GMS.lay.reg ? '' : ' off') + '" data-k="__reg" title="Click to hide / show"><i class="ln" style="border-color:var(--fg)"></i>sub-region borders</button>' +
         ((GM.far || []).length ? '<button type="button" class="gl' + (GMS.hideFar ? ' off' : '') + '" data-k="__far" title="Click to hide / show"><i style="width:10px;height:10px;border-radius:50%;border:2px solid var(--crit);background:none"></i>site far from the rest of its grid (' + GM.far.length + ')</button>' : '') +
@@ -1257,8 +1280,8 @@ body{background-image:
     const cnt = b => L.filter(g => bandOf(g.score) === b).length;
     $('gmapKpis').innerHTML = BANDKEYS.map(b => '<div class="gmap-kpi" style="--c:var(' + BAND[b].c + ')"><b>' + cnt(b) + '<small>/ ' + L.length + '</small></b><span>' + BAND[b].n + '</span></div>').join('');
     const arrow = d => d == null ? '–' : '<span style="color:' + (d >= 0 ? 'var(--good)' : 'var(--crit)') + '">' + (d >= 0 ? '▲ ' : '▼ ') + Math.abs(d).toFixed(1) + '</span>';
-    $('gmapReg').innerHTML = '<thead><tr><th>Sub-region</th><th>Q3 avg</th><th>Oct</th><th>Change</th><th>≥90%</th></tr></thead><tbody>' +
-      REG.map(r => { const s = S.filter(x => x.region === r.name)[0] || {}, gs = G.filter(g => g.region === r.name), ok = gs.filter(g => g.score >= 90).length;
+    $('gmapReg').innerHTML = '<thead><tr><th>Sub-region</th><th>' + BASEA + '</th><th>' + META.now + '</th><th>Change</th><th>≥' + TGT + '%</th></tr></thead><tbody>' +
+      REG.map(r => { const s = S.filter(x => x.region === r.name)[0] || {}, gs = G.filter(g => g.region === r.name), ok = gs.filter(g => g.score >= TGT).length;
         return '<tr class="rw' + (state.region === r.name ? ' on' : '') + '" data-r="' + esc(r.name) + '" style="--rc:' + rcol(r.name) + '"><td><span class="sw"></span>' + esc(r.name) + '</td><td>' + f1(s.q) + '</td><td><b>' + f1(s.now != null ? s.now : r.score) + '</b></td><td>' + arrow(s.now != null && s.q != null ? s.now - s.q : null) + '</td><td>' + ok + ' / ' + gs.length + '</td></tr>'; }).join('') + '</tbody>';
     $('gmapReg').querySelectorAll('tr.rw').forEach(tr => {
       tr.addEventListener('mouseenter', () => { GMS.hi = tr.dataset.r; paint(); });
@@ -1267,7 +1290,7 @@ body{background-image:
     });
     $('gmapList').innerHTML = L.slice().sort((a, b) => a.score - b.score).slice(0, 8).map(g => { const d = chg(g);
       return '<div class="gmap-row" data-g="' + esc(g.name) + '"><b>' + esc(g.name) + '</b><span class="rg" style="color:' + rcol(g.region) + ';font-weight:700">' + esc(g.region) + '</span>' +
-        '<span class="bar"><i style="width:' + Math.min(100, Math.max(0, g.score / 108 * 100)).toFixed(1) + '%;background:' + css(BAND[bandOf(g.score)].c) + '"></i></span>' +
+        '<span class="bar"><i style="width:' + Math.min(100, Math.max(0, g.score / SMAX * 100)).toFixed(1) + '%;background:' + css(BAND[bandOf(g.score)].c) + '"></i></span>' +
         '<span class="v">' + f1(g.q3) + ' → <b>' + f1(g.score) + '</b>' + (d != null ? ' <span style="color:' + (d >= 0 ? 'var(--good)' : 'var(--crit)') + '">' + (d >= 0 ? '▲' : '▼') + '</span>' : '') + '</span></div>'; }).join('');
     $('gmapList').querySelectorAll('.gmap-row').forEach(el => el.addEventListener('click', () => openGrid(el.dataset.g)));
   }
@@ -1275,15 +1298,15 @@ body{background-image:
   /* ---------- grids tab ---------- */
   function drawWall(){
     const l = vis();
-    $('wallN').textContent = l.length+' grids';
+    $('wallN').innerHTML = l.length+' grids'+tbLg;
     const regs = REG.filter(r=>l.some(g=>g.region===r.name)), cols = regColors();
     $('wall').innerHTML = regs.length ? regs.map(r=>{
       const rows = l.filter(g=>g.region===r.name).sort((a,b)=>a.name.localeCompare(b.name));
-      const ok = rows.filter(g=>g.score>=90).length;
-      const body = rows.map(g=>'<button type="button" class="gr" data-g="'+esc(g.name)+'" style="--c:var('+BAND[bandOf(g.score)].c+')"><b>'+esc(g.name)+'</b><span class="pv" title="Q3 average">'+f1(g.q3)+'</span>'
-        +'<span class="gbar"><i style="width:'+Math.min(100,Math.max(0,g.score/110*100)).toFixed(1)+'%"></i><u></u></span><span class="nv '+(g.score>=90?'ok':'bad')+'">'+f1(g.score)+'</span></button>').join('');
+      const ok = rows.filter(g=>g.score>=TGT).length;
+      const body = rows.map(g=>'<button type="button" class="gr'+tbCls(g)+'" data-g="'+esc(g.name)+'" style="--c:var('+BAND[bandOf(g.score)].c+')"><b>'+esc(g.name)+'</b><span class="pv" title="'+BASEA+'">'+f1(g.q3)+'</span>'
+        +'<span class="gbar"><i style="width:'+Math.min(100,Math.max(0,g.score/SMAX*100)).toFixed(1)+'%"></i><u style="left:'+(TGT/SMAX*100).toFixed(1)+'%"></u></span><span class="nv '+(g.score>=TGT?'ok':'bad')+'">'+f1(g.score)+'</span></button>').join('');
       return '<article class="reg" style="--rc:'+cols[REG.indexOf(r)]+'"><header class="rh"><span class="rk">'+(r.rank?ord(r.rank):'')+'</span><b>'+esc(r.name)+'</b></header>'
-        +'<div class="rs"><div><span>'+META.now+' score</span><b>'+f1(r.score)+'<small>%</small></b></div><div><span>≥90% grids</span><b>'+ok+'</b></div></div>'
+        +'<div class="rs"><div><span>'+META.now+' score</span><b>'+f1(r.score)+'<small>%</small></b></div><div><span>≥'+TGT+'% grids</span><b>'+ok+'</b></div></div>'
         +'<div class="rc"><span>Grid</span><span>'+BASE+'</span><span>'+META.now+'</span></div>'+body+'</article>';    }).join('') : '<div class="empty" style="grid-column:1/-1">No grids match</div>';
   }
 
@@ -1387,7 +1410,7 @@ body{background-image:
       series:ser,colors:used.map(k=>css(BAND[k].c)),fill:{opacity:.75},legend:{show:false},
       plotOptions:{bubble:{minBubbleRadius:5,maxBubbleRadius:22}},
       xaxis:{type:'numeric',min:97,max:100,tickAmount:6,title:{text:'Cell availability %',style:{fontSize:'11px',fontWeight:500}},labels:{formatter:v=>(+v).toFixed(1)}},
-      yaxis:{min:65,max:108,tickAmount:5,title:{text:'Score %',style:{fontSize:'11px',fontWeight:500}},labels:{formatter:v=>(+v).toFixed(0)}},
+      yaxis:{min:65,max:SMAX,tickAmount:5,title:{text:'Score %',style:{fontSize:'11px',fontWeight:500}},labels:{formatter:v=>(+v).toFixed(0)}},
       annotations:{yaxis:[line90()]},
       tooltip:{custom:({seriesIndex,dataPointIndex,w})=>{ const p = w.config.series[seriesIndex].data[dataPointIndex]; return '<div style="padding:8px 10px;font-size:12px"><b class="mono">'+p.g+'</b><br>Score '+p.y+'% · AVL '+p.x+'%<br>'+int(p.z)+' sites</div>'; }}},
       'auto',
@@ -1422,7 +1445,7 @@ body{background-image:
       });
     }catch(e){}
   }
-  /* Q3 AVG vs latest score as a quadrant chart: four coloured zones split at the 90% mark, each captioned with its grid count */
+  /* baseline vs latest score as a quadrant chart: four coloured zones split at the target, each captioned with its grid count */
   function q3Quads(ctx, svg){
     try{
       const NS='http://www.w3.org/2000/svg', mk=(t,at)=>{ const e=document.createElementNS(NS,t); Object.keys(at||{}).forEach(k=>e.setAttribute(k,at[k])); return e; };
@@ -1432,14 +1455,14 @@ body{background-image:
       const yMin=(W.minYArr&&isFinite(W.minYArr[0]))?W.minYArr[0]:ya.min, yMax=(W.maxYArr&&isFinite(W.maxYArr[0]))?W.maxYArr[0]:ya.max;
       const x0=W.translateX, y0=W.translateY, gw=W.gridWidth, gh=W.gridHeight, x1=x0+gw, y1=y0+gh;
       if (!(gw>40 && gh>40)) return;
-      const T=90, sx=Math.max(x0,Math.min(x1,x0+(T-xMin)/(xMax-xMin)*gw)), sy=Math.max(y0,Math.min(y1,y0+(1-(T-yMin)/(yMax-yMin))*gh));
+      const T=TGT, sx=Math.max(x0,Math.min(x1,x0+(T-xMin)/(xMax-xMin)*gw)), sy=Math.max(y0,Math.min(y1,y0+(1-(T-yMin)/(yMax-yMin))*gh));
       const light=document.documentElement.getAttribute('data-theme')==='light', a0=light?.20:.30, a1=light?.05:.07;
       const l=vis().filter(g=>g.q3!=null), cnt=k=>l.filter(g=>(MOVE[g.move]||{}).k===k).length, tot=l.length||1;
       const Q=[
-        {k:'imp', x:x0, y:y0, w:sx-x0, h:sy-y0, ax:'start', top:true,  g:[0,0,1,1], t:'IMPROVED',          d:'Crossed the 90% mark'},
-        {k:'sus', x:sx, y:y0, w:x1-sx, h:sy-y0, ax:'end',   top:true,  g:[1,0,0,1], t:'SUSTAINED LEADERS', d:'Above 90% in both periods'},
-        {k:'low', x:x0, y:sy, w:sx-x0, h:y1-sy, ax:'start', top:false, g:[0,1,1,0], t:'PERSISTENT LOW',    d:'Below 90% in both periods'},
-        {k:'dec', x:sx, y:sy, w:x1-sx, h:y1-sy, ax:'end',   top:false, g:[1,1,0,0], t:'DECLINED',          d:'Slipped below 90%'}
+        {k:'imp', x:x0, y:y0, w:sx-x0, h:sy-y0, ax:'start', top:true,  g:[0,0,1,1], t:'IMPROVED',          d:'Crossed the '+TGT+'% mark'},
+        {k:'sus', x:sx, y:y0, w:x1-sx, h:sy-y0, ax:'end',   top:true,  g:[1,0,0,1], t:'SUSTAINED LEADERS', d:'Above '+TGT+'% in both periods'},
+        {k:'low', x:x0, y:sy, w:sx-x0, h:y1-sy, ax:'start', top:false, g:[0,1,1,0], t:'PERSISTENT LOW',    d:'Below '+TGT+'% in both periods'},
+        {k:'dec', x:sx, y:sy, w:x1-sx, h:y1-sy, ax:'end',   top:false, g:[1,1,0,0], t:'DECLINED',          d:'Slipped below '+TGT+'%'}
       ];
       const grp=mk('g',{class:'q3-quads'}); grp.style.pointerEvents='none';
       const defs=mk('defs'); grp.appendChild(defs);
@@ -1530,11 +1553,11 @@ body{background-image:
     const lo = Math.floor((Math.min.apply(null,all)-2)/5)*5, hi = Math.ceil((Math.max.apply(null,all)+1)/5)*5;
     const up = l.filter(g=>g.score>g.q3).length;
     const cnt = $('q3Cnt'); if (cnt) cnt.textContent = grp('imp').length;
-    if (note) note.textContent = up+' of '+l.length+' grids scored higher in '+META.now+' than their Q3 average';
+    if (note) note.textContent = up+' of '+l.length+' grids scored higher in '+META.now+' than '+(BASE==='Q3'?'their Q3 average':'in '+BASE);
     const nameOf = k => MOVEBY[k].n+' · '+ruleOf(k).replace(/Last/g, BASE).replace(/Now/g, META.now)+' ('+grp(k).length+')';
-    const DIAG = 'No change (Oct = Q3 avg)';
+    const DIAG = 'No change ('+META.now+' = '+BASEA+')';
     const items = keys.map(k=>({key:k, label:nameOf(k), color:css(MOVEBY[k].c), shape:'dot'})).concat([{key:'diag', label:DIAG, color:css('--faint'), shape:'dash'}]);
-    const xLine = {x:90, borderColor:css('--warn'), strokeDashArray:4};
+    const xLine = {x:TGT, borderColor:css('--warn'), strokeDashArray:4};
     const build = hid => {
       const vk = keys.filter(k=>!hid[k]);
       const series = vk.map(k=>({name:nameOf(k), type:'scatter', data:grp(k).map(g=>({x:+g.q3, y:+g.score, g:g.name, r:g.region, k:k}))}));
@@ -1543,17 +1566,17 @@ body{background-image:
       return {series:series, colors:vk.map(k=>css(MOVEBY[k].c)).concat(showDiag?[css('--faint')]:[]),
         stroke:{width:vk.map(()=>0).concat(showDiag?[1.5]:[]), dashArray:vk.map(()=>0).concat(showDiag?[5]:[]), curve:'straight'},
         markers:{size:vk.map(k=>k==='imp'?11:8).concat(showDiag?[0]:[]), strokeWidth:1.5, strokeColors:css('--surface'), fillOpacity:.92, hover:{sizeOffset:3}},
-        annotations:{yaxis:[{y:90, borderColor:css('--warn'), strokeDashArray:4}], xaxis:[xLine], points:[]},
+        annotations:{yaxis:[{y:TGT, borderColor:css('--warn'), strokeDashArray:4}], xaxis:[xLine], points:[]},
         tooltip:{shared:false, intersect:true, enabledOnSeries:vk.map((k,i)=>i),
           custom:({seriesIndex,dataPointIndex,w})=>{ const p = w.config.series[seriesIndex].data[dataPointIndex]; if (!p || !p.g) return '';
             const d = p.y - p.x, o = MOVEBY[p.k];
-            return '<div style="padding:9px 12px;font-size:12px;line-height:1.55"><b class="mono" style="font-size:13px">'+p.g+'</b> <span style="color:'+css('--muted')+'">· '+p.r+'</span><br>Q3 avg <b>'+p.x.toFixed(1)+'%</b> → '+META.now+' <b>'+p.y.toFixed(1)+'%</b><br><span style="color:'+css(d>=0?'--good':'--crit')+';font-weight:700">'+(d>=0?'▲ +':'▼ −')+Math.abs(d).toFixed(1)+' pts vs Q3</span><br>'+o.i+' '+o.n+'</div>'; }}};
+            return '<div style="padding:9px 12px;font-size:12px;line-height:1.55"><b class="mono" style="font-size:13px">'+p.g+'</b> <span style="color:'+css('--muted')+'">· '+p.r+'</span><br>'+BASEA+' <b>'+p.x.toFixed(1)+'%</b> → '+META.now+' <b>'+p.y.toFixed(1)+'%</b><br><span style="color:'+css(d>=0?'--good':'--crit')+';font-weight:700">'+(d>=0?'▲ +':'▼ −')+Math.abs(d).toFixed(1)+' pts vs '+BASE+'</span><br>'+o.i+' '+o.n+'</div>'; }}};
     };
     const opts = Object.assign({chart:{type:'line', height:500, events:{animationEnd:c=>q3Labels(c), mounted:c=>setTimeout(()=>q3Labels(c),60), updated:c=>setTimeout(()=>q3Labels(c),60), dataPointSelection:(e,c,cfg)=>{ const s = cfg.w.config.series[cfg.seriesIndex]; if (s && s.type==='scatter' && s.data[cfg.dataPointIndex]) openGrid(s.data[cfg.dataPointIndex].g); }}},
       legend:{show:false},
-      xaxis:{type:'numeric', min:lo, max:hi, tickAmount:(hi-lo)/5, title:{text:'Q3 Avg Score %', style:{fontSize:'12px',fontWeight:600}}, labels:{formatter:v=>Math.round(v)}},
+      xaxis:{type:'numeric', min:lo, max:hi, tickAmount:(hi-lo)/5, title:{text:BASEA+' Score %', style:{fontSize:'12px',fontWeight:600}}, labels:{formatter:v=>Math.round(v)}},
       grid:{yaxis:{lines:{show:false}}},
-      yaxis:{min:65, max:108, tickAmount:43, title:{text:META.now+' Score %', style:{fontSize:'12px',fontWeight:600}}, labels:{formatter:v=>((Math.round(v)%5===0 || Math.round(v)===108) && Math.abs(v-Math.round(v))<1e-6)?Math.round(v):''}}}, build({}));
+      yaxis:{min:Math.min(65, lo), max:SMAX, tickAmount:SMAX-Math.min(65, lo), title:{text:META.now+' Score %', style:{fontSize:'12px',fontWeight:600}}, labels:{formatter:v=>((Math.round(v)%5===0 || Math.round(v)===SMAX) && Math.abs(v-Math.round(v))<1e-6)?Math.round(v):''}}}, build({}));
     draw('chQ3', opts, {items:items, transform:(o,hid)=>Object.assign({}, o, build(hid))});
   }
   function cMovers(){
@@ -1562,13 +1585,13 @@ body{background-image:
     const seen = {}; pick = pick.filter(g=>seen[g.name]?false:(seen[g.name]=1));
     if (!pick.length) return noData('chMovers');
     draw('chMovers',{chart:{type:'bar',height:Math.max(300,pick.length*25+40),events:{dataPointSelection:(e,c,cfg)=>openGrid(pick[ix('chMovers', cfg.dataPointIndex)].name)}},
-      /* grid score (0–108): Oct-26 score minus the grid's own Q3 (Jul–Sep) average; green = improved, red = declined */
-      series:[{name:'Score change vs Q3 avg',data:pick.map(g=>+delta(g).toFixed(1))}],colors:pick.map(g=>delta(g)>=0?css('--good'):css('--crit')),
+      /* grid score: latest score minus the baseline (BASE); green = improved, red = declined */
+      series:[{name:'Score change vs '+BASEA,data:pick.map(g=>+delta(g).toFixed(1))}],colors:pick.map(g=>delta(g)>=0?css('--good'):css('--crit')),
       plotOptions:{bar:{horizontal:true,distributed:true,barHeight:'68%',borderRadius:3}},
       dataLabels:{enabled:true,style:{fontSize:'11px',fontFamily:'Calibri, Carlito, Segoe UI, sans-serif',colors:[css('--fg')]},formatter:v=>v==null?'':(v>0?'+':'')+v.toFixed(1),offsetX:6},
-      xaxis:{categories:pick.map(g=>g.name),labels:{formatter:v=>Math.round(v)},title:{text:'Grid score change, Q3 avg → '+META.now+' (points)',style:{fontSize:'12px',fontWeight:600}}},yaxis:{labels:{style:mono}},legend:{show:false},
+      xaxis:{categories:pick.map(g=>g.name),labels:{formatter:v=>Math.round(v)},title:{text:'Grid score change, '+BASEA+' → '+META.now+' (points)',style:{fontSize:'12px',fontWeight:600}}},yaxis:{labels:{style:mono}},legend:{show:false},
       tooltip:{custom:({dataPointIndex:i})=>{ const g=pick[ix('chMovers', i)]; if(!g) return ''; const d=delta(g);
-        return '<div style="padding:8px 11px;font-size:12px;line-height:1.55"><b>'+esc(g.name)+'</b> · '+esc(g.region)+'<br>Grid score: Q3 avg <b>'+f1(g.q3)+'</b> → '+META.now+' <b>'+f1(g.score)+'</b><br><b style="color:'+(d>=0?css('--good'):css('--crit'))+'">'+(d>=0?'+':'')+d.toFixed(1)+' pts · '+(d>=0?'improved':'declined')+'</b></div>'; }}},
+        return '<div style="padding:8px 11px;font-size:12px;line-height:1.55"><b>'+esc(g.name)+'</b> · '+esc(g.region)+'<br>Grid score: '+BASEA+' <b>'+f1(g.q3)+'</b> → '+META.now+' <b>'+f1(g.score)+'</b><br><b style="color:'+(d>=0?css('--good'):css('--crit'))+'">'+(d>=0?'+':'')+d.toFixed(1)+' pts · '+(d>=0?'improved':'declined')+'</b></div>'; }}},
       {items:[{key:'up', label:'Improved', color:css('--good')},{key:'dn', label:'Declined', color:css('--crit')}], n:pick.length, group:i=>delta(pick[i])>=0?'up':'dn'});
   }
   const COLS = [
@@ -1585,7 +1608,7 @@ body{background-image:
     $('tbl').querySelector('tbody').innerHTML = list.length ? list.map(g=>{
       const d = delta(g), c = BAND[bandOf(g.score)].c;
       return '<tr class="row" tabindex="0" data-g="'+g.name+'"><td class="num mono">'+g.rank+'</td><td><b class="mono">'+g.name+'</b></td><td>'+g.region+'</td>'+
-        '<td><div class="sbar"><div class="track"><i style="width:'+Math.min(100,g.score/108*100)+'%;background:var('+c+')"></i><u style="left:'+(90/108*100)+'%"></u></div><span class="n mono">'+f1(g.score)+'</span></div></td>'+
+        '<td><div class="sbar"><div class="track"><i style="width:'+Math.min(100,g.score/SMAX*100)+'%;background:var('+c+')"></i><u style="left:'+(TGT/SMAX*100)+'%"></u></div><span class="n mono">'+f1(g.score)+'</span></div></td>'+
         '<td class="num delta"><span class="'+(d>=0?'up':'dn')+'">'+(d>=0?'▲':'▼')+'</span> '+sgn(d)+'</td><td>'+pill(g.move)+'</td><td class="num mono">'+f2(g.avl)+'</td><td class="num mono">'+int(g.sites)+'</td><td class="num mono">'+openIssues(g)+'</td></tr>';
     }).join('') : '<tr><td colspan="9"><div class="empty">No grids match</div></td></tr>';
   }
@@ -1690,17 +1713,17 @@ body{background-image:
     const cols = regColors();
     draw('chPerf',{chart:{type:'line',height:340},series:REG.map(r=>({name:r.name,data:r[state.pm].map(nz)})).concat([{name:'Central',data:CEN[state.pm].map(nz)}]),colors:cols.concat([css('--fg')]),
       stroke:{width:REG.map(r=>state.region===r.name?4.5:2.5).concat([2]),dashArray:REG.map(()=>0).concat([5]),curve:'smooth'},markers:{size:0,hover:{size:5}},
-      xaxis:{categories:M,axisBorder:{show:false},axisTicks:{show:false},labels:{style:{colors:M.map(x=>x==='Oct'?css('--good'):['Jul','Aug','Sep'].includes(x)?css('--muted'):css('--faint'))}}},yaxis:{labels:{formatter:PM[state.pm][1]}},legend:{position:'top',horizontalAlign:'left'},
+      xaxis:{categories:M,axisBorder:{show:false},axisTicks:{show:false},labels:{style:{colors:M.map(x=>x===META.now?css('--good'):['Jul','Aug','Sep'].includes(x)?css('--muted'):css('--faint'))}}},yaxis:{labels:{formatter:PM[state.pm][1]}},legend:{position:'top',horizontalAlign:'left'},
       /* Q3 (Jul–Sep) band and the Oct line, as on the other Q3-vs-Oct charts */
       annotations:{xaxis:[{x:'Jul',x2:'Sep',fillColor:'#8795AF',opacity:0.14,borderColor:'transparent',label:{text:'Q3',position:'top',orientation:'horizontal',offsetY:-2,borderWidth:0,style:{background:'transparent',color:css('--muted'),fontSize:'11px',fontWeight:800}}},
-        {x:'Oct',borderColor:css('--good'),strokeDashArray:0,borderWidth:2,label:{text:'Oct',position:'top',orientation:'horizontal',offsetY:-2,borderWidth:0,style:{background:'transparent',color:css('--good'),fontSize:'11px',fontWeight:800}}}]},
+        Q4BAND()]},
       tooltip:{shared:true,intersect:false,y:{formatter:v=>PM[state.pm][1](v)}}}, 'auto');
   }
   $('pmChips').addEventListener('click', e=>{ const b = e.target.closest('.chip'); if (b){ state.pm = b.dataset.m; cPerf(); } });
   /* Performance tab: every bar chart is Q3 (Jul–Sep average) vs Oct per sub-region, from the monthly series */
   const FE_ = () => JSON.parse(document.getElementById('fe-data').textContent);
   const q3v = a => { const v = ['Jul','Aug','Sep'].map(m => (a || [])[M.indexOf(m)]).filter(x => x != null && !isNaN(x)); return v.length ? v.reduce((t, x) => t + Number(x), 0) / v.length : null; };
-  const octv = a => { const v = (a || [])[M.indexOf(META.now || 'Oct')]; return v == null || isNaN(v) ? null : Number(v); };
+  const octv = a => { const v = (a || [])[M.indexOf(META.now)]; return v == null || isNaN(v) ? null : Number(v); };
   /* two bars per sub-region (Q3 avg, Oct) and the change in the tooltip; colour of the Oct bar = better / worse than Q3 */
   function q3Bars(id, ser, o){
     const cats = REG.map(r => r.name.replace('Central-','C-'));
@@ -1836,8 +1859,8 @@ body{background-image:
     const items = all.filter(i=>state.showRes||isOpen(i));
     const rows = items.map(i=>{ const o = isOpen(i); return '<tr><td>'+esc(i.kind)+'</td><td class="mono">'+esc(i.site||'–')+'</td><td><span class="pill" style="--c:var('+(o?'--serious':'--good')+')"><b>'+(o?'●':'✓')+'</b>'+esc(i.status)+'</span></td></tr>'; }).join('');
     $('dbody').innerHTML =
-      '<div class="stats"><div class="stat"><div class="v">'+f1(g.score)+'<small style="font-size:14px;color:var(--muted)">%</small></div><div class="l">'+META.period+'</div></div><div class="stat"><div class="v" style="color:var(--muted)">'+f1(g.q3)+'</div><div class="l">'+BASE+' avg</div></div><div class="stat"><div class="v '+(d>=0?'up':'dn')+'">'+(d>=0?'▲':'▼')+' '+Math.abs(d).toFixed(1)+'</div><div class="l">Change vs '+BASE+'</div></div></div>'+
-      '<section class="card"><h2>Score build-up <em>max 108</em></h2>'+comps+'</section>'+
+      '<div class="stats"><div class="stat"><div class="v">'+f1(g.score)+'<small style="font-size:14px;color:var(--muted)">%</small></div><div class="l">'+META.period+'</div></div><div class="stat"><div class="v" style="color:var(--muted)">'+f1(g.q3)+'</div><div class="l">'+BASEA+'</div></div><div class="stat"><div class="v '+(d>=0?'up':'dn')+'">'+(d>=0?'▲':'▼')+' '+Math.abs(d).toFixed(1)+'</div><div class="l">Change vs '+BASE+'</div></div></div>'+
+      '<section class="card"><h2>Score build-up <em>max '+SMAX+'</em></h2>'+comps+'</section>'+
       '<section class="card"><h2>10 network KPIs</h2><div class="k10">'+k10+'</div></section>'+
       '<section class="card"><h2>Trend '+M[0]+'–'+M[M.length-1]+' <span class="grp" id="mtabs">'+tabs+'</span></h2><div id="chTrend"></div></section>'+
       '<section class="card"><h2>Sites <em>'+(trk.below98||0)+' below 98% · '+(trk.chronic||0)+' chronic</em></h2>'+mix+'</section>'+
