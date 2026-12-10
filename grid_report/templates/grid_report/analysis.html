@@ -1095,9 +1095,9 @@ body{background-image:
       colors:[YC.y24, YC.y25, YC.y26],
       stroke:{ width:[3, 3, 3.5], curve:'smooth' },
       markers:{ size:[5, 4, 4], strokeWidth:0 },
-      xaxis:{ categories:MON, axisBorder:{ show:false }, labels:{ style:{ colors:MON.map(x => x === 'Nov' ? OCTC() : ['Jul','Aug','Sep'].includes(x) ? Q3C() : (dark() ? '#93A3C2' : '#4E5F7D')) } } },
+      xaxis:{ categories:MON, axisBorder:{ show:false }, labels:{ style:{ colors:monCol(MON), fontWeight:600 } } },
       yaxis:{ labels:{ formatter: v => vf(m, v) } },
-      annotations:{ xaxis: q3OctBands('Jul', 'Sep', 'Nov') },   /* Q3 band and the Oct line */
+      annotations:{ xaxis: octNovBands('Oct', 'Nov') },   /* Oct and Nov highlighted */
       tooltip:{ shared:true, y:{ formatter: v => v === null || v === undefined ? '–' : nfmt(v, cfg.d) } }
     });
   }
@@ -1136,13 +1136,12 @@ body{background-image:
     const up = rows.filter(r => tone(r.m, r.d) === 'up').length, dn = rows.filter(r => tone(r.m, r.d) === 'dn').length;
     $('y3YtdStrip').innerHTML = '<span style="--c:' + GOOD() + '"><b>' + up + '</b> KPIs better</span><span style="--c:' + BAD() + '"><b>' + dn + '</b> KPIs worse</span>';
   }
-  /* Q3 (soft band) and Oct (lime line) on a category x-axis, the same marking as the other Q3-vs-Oct charts */
-  const Q3C = () => (dark() ? '#A9B8C9' : '#475569'), OCTC = () => (document.documentElement.getAttribute('data-theme') === 'light' ? '#3F7A0C' : '#B4F03C');
-  const q3OctBands = (q1, q2, oct) => [
-    { x:q1, x2:q2, fillColor:'#8795AF', opacity:0.14, borderColor:'transparent',
-      label:{ text:'Q3', position:'top', orientation:'horizontal', offsetY:-2, borderWidth:0, style:{ background:'transparent', color:Q3C(), fontSize:'11px', fontWeight:800 } } },
-    { x:oct, borderColor:OCTC(), strokeDashArray:0, borderWidth:2,
-      label:{ text:'Nov', position:'top', orientation:'horizontal', offsetY:-2, borderWidth:0, style:{ background:'transparent', color:OCTC(), fontSize:'11px', fontWeight:800 } } } ];
+  const OCTC = () => (document.documentElement.getAttribute('data-theme') === 'light' ? '#3F7A0C' : '#B4F03C');
+  /* Oct (blue line) and Nov (green line) on a category x-axis; axis month names coloured the same */
+  const OCTB = () => (dark() ? '#5B9BFF' : '#2563EB');
+  const octNovBands = (oct, nov) => [[oct, OCTB()], [nov, OCTC()]].map(([x, c]) => ({ x, borderColor:c, strokeDashArray:0, borderWidth:2,
+      label:{ text:x.slice(0, 3), position:'top', orientation:'horizontal', offsetY:-2, borderWidth:0, style:{ background:'transparent', color:c, fontSize:'11px', fontWeight:800 } } }));
+  const monCol = cats => cats.map(x => x.startsWith('Nov') ? OCTC() : x.startsWith('Oct') ? OCTB() : (dark() ? '#93A3C2' : '#4E5F7D'));
   function drawMon(sc, m){
     const s = sc.kpi[m].series, d = MON.slice(0, 11).map((_, i) => delta(m, s[J25 + i], s[J26 + i]));
     const better = d.filter(v => tone(m, v) === 'up').length;
@@ -1154,9 +1153,9 @@ body{background-image:
       colors: d.map(v => tcol(m, v)),
       legend:{ show:false }, lgPts:{ items:BW(), keys:d.map(v => tone(m, v)) },
       dataLabels:{ enabled:false },
-      xaxis:{ categories:MON.slice(0, 11), axisBorder:{ show:false }, labels:{ style:{ colors:MON.slice(0, 11).map(x => x === 'Nov' ? OCTC() : ['Jul','Aug','Sep'].includes(x) ? Q3C() : (dark() ? '#93A3C2' : '#4E5F7D')) } } },
+      xaxis:{ categories:MON.slice(0, 11), axisBorder:{ show:false }, labels:{ style:{ colors:monCol(MON.slice(0, 11)), fontWeight:600 } } },
       yaxis:{ labels:{ formatter: v => (+v).toFixed(MET[m].dif ? 1 : 0) + '%' } },
-      annotations:{ xaxis: q3OctBands('Jul', 'Sep', 'Nov') },
+      annotations:{ xaxis: octNovBands('Oct', 'Nov') },
       tooltip:{ custom: ({ dataPointIndex:i }) => '<div class="tt"><b>' + MON[i] + '</b> · ' + esc(MET[m].s) + '<br><span>2025</span> ' + vf(m, s[J25 + i]) + '<br><span>2026</span> ' + vf(m, s[J26 + i]) + '<br>' + dtxt(m, d[i]) + '</div>' }
     });
   }
@@ -1230,24 +1229,26 @@ body{background-image:
 
   /* ---------- 04 impact ---------- */
   function drawPulse(sc){
-    const a = sc.kpi.avl.series, l = sc.kpi.ls.series;
+    /* 2026 only (Jan-26 .. latest month) */
+    const J = Math.max(0, LAB.indexOf('Jan-26')), LB = LAB.slice(J);
+    const a = sc.kpi.avl.series.slice(J), l = sc.kpi.ls.series.slice(J);
     const lows = a.map((v, i) => [v, i]).filter(p => p[0] !== null).sort((x, y) => x[0] - y[0]).slice(0, 2);
-    $('y3PulseSub').textContent = sc.name + ' · 25 months · Q3-26 and Nov-26 highlighted';
+    $('y3PulseSub').textContent = sc.name + ' · Jan–' + LB[LB.length - 1] + ' · Oct-26 and Nov-26 highlighted';
     const av = a.filter(v => v !== null), lv = l.filter(v => v !== null);
     const aLo = Math.floor(Math.min.apply(null, av) - 0.3), aHi = Math.ceil(Math.max.apply(null, av) + 0.1), lLo = Math.max(0, Math.floor(Math.min.apply(null, lv) - 0.5)), lHi = Math.ceil(Math.max.apply(null, lv) + 0.5);
-    /* MoM: a small strip under the chart for Q3-26 and Nov-26 (every month is in the tooltip), so the chart stays light */
+    /* MoM: a small strip under the chart for Jul-26 .. Nov-26 (every month is in the tooltip), so the chart stays light */
     const mom = (s, i) => i > 0 ? delta('x', s[i - 1], s[i]) : null;
     const pill = (m, s, i, yAx, up) => { const d = mom(s, i); if (d === null || s[i] === null) return null;
-      return { x:LAB[i], y:s[i], yAxisIndex:yAx, marker:{ size:3, fillColor:tcol(m, d), strokeColor:'#fff', strokeWidth:1 },
+      return { x:LB[i], y:s[i], yAxisIndex:yAx, marker:{ size:3, fillColor:tcol(m, d), strokeColor:'#fff', strokeWidth:1 },
         label:{ text:dtxt(m, d), offsetY:up ? -6 : 30, borderWidth:0, borderRadius:8, textAnchor:'middle',
           style:{ background:tcol(m, d), color:'#fff', fontSize:'10.5px', fontWeight:700, padding:{ left:5, right:5, top:1, bottom:2 } } } }; };
-    const momIdx = ['Jul-26', 'Aug-26', 'Sep-26', 'Oct-26', 'Nov-26'].map(x => LAB.indexOf(x)).filter(i => i > 0);
+    const momIdx = ['Jul-26', 'Aug-26', 'Sep-26', 'Oct-26', 'Nov-26'].map(x => LB.indexOf(x)).filter(i => i > 0);
     /* values every 3rd month back from Nov-26 (so Jul-26 and Nov-26 are labelled): availability above its line, LS below; months already marked as lows are skipped */
-    const lowI = lows.map(p => p[1]), every3 = LAB.map((_, i) => i).filter(i => (LAB.length - 1 - i) % 3 === 0);
-    const vlab = (s, i, yAx, col, dec, up) => s[i] === null || s[i] === undefined ? null : { x:LAB[i], y:s[i], yAxisIndex:yAx, marker:{ size:3, fillColor:col, strokeColor:'#fff', strokeWidth:1 },
+    const lowI = lows.map(p => p[1]), every3 = LB.map((_, i) => i).filter(i => (LB.length - 1 - i) % 3 === 0);
+    const vlab = (s, i, yAx, col, dec, up) => s[i] === null || s[i] === undefined ? null : { x:LB[i], y:s[i], yAxisIndex:yAx, marker:{ size:3, fillColor:col, strokeColor:'#fff', strokeWidth:1 },
       label:{ text:(+s[i]).toFixed(dec), offsetY:up ? -4 : 26, borderWidth:0, textAnchor:'middle', style:{ background:'transparent', color:col, fontSize:'10.5px', fontWeight:700 } } };
     const valPts = every3.filter(i => !lowI.includes(i)).map(i => vlab(a, i, 0, MET.avl.col, 2, true)).concat(every3.map(i => vlab(l, i, 1, MET.ls.col, 1, false))).filter(Boolean);
-    const chip = (m, s, i) => { const d = mom(s, i); return '<span style="--k:' + (d === null ? '#8795AF' : tcol(m, d)) + '"><em>' + LAB[i].slice(0, 3) + '</em>' + (d === null ? '–' : dtxt(m, d)) + '</span>'; };
+    const chip = (m, s, i) => { const d = mom(s, i); return '<span style="--k:' + (d === null ? '#8795AF' : tcol(m, d)) + '"><em>' + LB[i].slice(0, 3) + '</em>' + (d === null ? '–' : dtxt(m, d)) + '</span>'; };
     $('y3PulseMom').innerHTML = [['avl', a, 'Availability'], ['ls', l, 'Load shedding']].map(([m, s, n]) =>
       '<div><i style="background:' + MET[m].col + '"></i><b>' + n + '</b><small>MoM</small>' + momIdx.map(i => chip(m, s, i)).join('') + '</div>').join('');
     renderApex('y3Pulse', {
@@ -1256,13 +1257,13 @@ body{background-image:
       colors:[MET.avl.col, MET.ls.col],
       stroke:{ width:[3, 2.6], curve:'smooth', dashArray:[0, 4] },
       markers:{ size:0, hover:{ size:5 } },
-      xaxis:{ categories:LAB, tickAmount:12, axisBorder:{ show:false }, labels:{ rotate:-45, style:{ fontSize:'10.5px' } } },
+      xaxis:{ categories:LB, axisBorder:{ show:false }, labels:{ rotate:0, style:{ fontSize:'11px', fontWeight:600, colors:monCol(LB) } } },
       yaxis:[{ title:{ text:'Availability %' }, min:aLo, max:aHi, tickAmount:5, labels:{ formatter: v => (+v).toFixed(1) } }, { opposite:true, title:{ text:'LS hrs' }, min:lLo, max:lHi, tickAmount:5, labels:{ formatter: v => (+v).toFixed(1) } }],
-      annotations:{ xaxis: q3OctBands('Jul-26', 'Sep-26', 'Nov-26'), points: lows.map((p, k) => ({ x:LAB[p[1]], y:p[0], yAxisIndex:0, marker:{ size:5, fillColor:BAD(), strokeColor:'#fff' }, label:{ text:LAB[p[1]] + ' · ' + p[0].toFixed(2) + '%', offsetY:k ? 40 : -2, borderWidth:0, style:{ background:'transparent', color:BAD(), fontSize:'11px', fontWeight:700 } } })).concat(valPts) },
+      annotations:{ xaxis: octNovBands('Oct-26', 'Nov-26'), points: lows.map((p, k) => ({ x:LB[p[1]], y:p[0], yAxisIndex:0, marker:{ size:5, fillColor:BAD(), strokeColor:'#fff' }, label:{ text:LB[p[1]] + ' · ' + p[0].toFixed(2) + '%', offsetY:k ? 40 : -2, borderWidth:0, style:{ background:'transparent', color:BAD(), fontSize:'11px', fontWeight:700 } } })).concat(valPts) },
       tooltip:{ shared:true, y:{ formatter: (v, o) => { if (v === null || v === undefined) return '–'; const s = o.seriesIndex ? l : a, d = mom(s, o.dataPointIndex);
         return (+v).toFixed(2) + (d === null ? '' : '  <span style="color:' + tcol(o.seriesIndex ? 'ls' : 'avl', d) + ';font-weight:700">MoM ' + dtxt(o.seriesIndex ? 'ls' : 'avl', d) + '</span>'); } } }
     });
-    return lows;
+    return lows.map(p => [p[0], p[1] + J]);   /* index on the full 25-month series, as the insights use */
   }
   function drawLs(){
     const B = MY.ls_bands || [];

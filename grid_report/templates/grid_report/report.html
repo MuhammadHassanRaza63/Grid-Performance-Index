@@ -503,14 +503,14 @@ body{background-image:
   </section>
 
   <section class="panel" id="p-perf" hidden>
-    <div class="card"><h2>Trend by sub-region <em>Jan–{{ report_data.meta.now|default:"Oct" }} 2026 · Q3 vs {{ report_data.meta.now|default:"Oct" }} 2026 highlighted</em> <span class="grp" id="pmChips"></span></h2><div id="chPerf"></div></div>
+    <div class="card"><h2>Trend by sub-region <em>Jan–{{ report_data.meta.now|default:"Oct" }} 2026 · {{ report_data.meta.last|default:"Sep" }} and {{ report_data.meta.now|default:"Oct" }} highlighted</em> <span class="grp" id="pmChips"></span></h2><div id="chPerf"></div></div>
     <div class="grid12">
-      <div class="card c4"><h2>Revenue / site / month <em>Q3 vs {{ report_data.meta.now|default:"Oct" }} 2026</em></h2><div id="chYoy"></div></div>
+      <div class="card c4"><h2>Revenue / site / month <em>Q3 vs <span data-q3m="chYoy">{{ report_data.meta.now|default:"Oct" }}</span> 2026</em></h2><div id="chYoy"></div></div>
       <div class="card c4"><h2>Degradation loss sites <em>Q3 vs {{ report_data.meta.now|default:"Oct" }} 2026 · sites down &gt;100 from their Q3 avg</em></h2><div id="chLossSites"></div></div>
-      <div class="card c4"><h2>CP Units per site <em>Q3 vs {{ report_data.meta.now|default:"Oct" }} 2026</em> <em>target {{ report_data.meta.targets.units|floatformat:0|default:3425 }}</em></h2><div id="chUnits"></div></div>
+      <div class="card c4"><h2>CP Units per site <em>Q3 vs <span data-q3m="chUnits">{{ report_data.meta.now|default:"Oct" }}</span> 2026</em> <em>target {{ report_data.meta.targets.units|floatformat:0|default:3425 }}</em></h2><div id="chUnits"></div></div>
     </div>
     <div class="grid12">
-      <div class="card c6"><h2>Fuel per site <em>Q3 vs {{ report_data.meta.now|default:"Oct" }} 2026</em> <em>target {{ report_data.meta.targets.fuel|floatformat:0|default:182 }}</em></h2><div id="chFuel"></div></div>
+      <div class="card c6"><h2>Fuel per site <em>Q3 vs <span data-q3m="chFuel">{{ report_data.meta.now|default:"Oct" }}</span> 2026</em> <em>target {{ report_data.meta.targets.fuel|floatformat:0|default:182 }}</em></h2><div id="chFuel"></div></div>
       <div class="card c6"><h2>Not-operational &amp; under-used DGs <em>{{ report_data.meta.now|default:"Oct" }} 2026</em></h2><div id="chDG"></div></div>
     </div>
     <div class="grid12">
@@ -1709,10 +1709,10 @@ body{background-image:
     const cols = regColors();
     draw('chPerf',{chart:{type:'line',height:340},series:REG.map(r=>({name:r.name,data:r[state.pm].map(nz)})).concat([{name:'Central',data:CEN[state.pm].map(nz)}]),colors:cols.concat([css('--fg')]),
       stroke:{width:REG.map(r=>state.region===r.name?4.5:2.5).concat([2]),dashArray:REG.map(()=>0).concat([5]),curve:'smooth'},markers:{size:0,hover:{size:5}},
-      xaxis:{categories:M,axisBorder:{show:false},axisTicks:{show:false},labels:{style:{colors:M.map(x=>x===META.now?css('--good'):['Jul','Aug','Sep'].includes(x)?css('--muted'):css('--faint'))}}},yaxis:{labels:{formatter:PM[state.pm][1]}},legend:{position:'top',horizontalAlign:'left'},
-      /* Q3 (Jul–Sep) band and the Oct line, as on the other Q3-vs-Oct charts */
-      annotations:{xaxis:[{x:'Jul',x2:'Sep',fillColor:'#8795AF',opacity:0.14,borderColor:'transparent',label:{text:'Q3',position:'top',orientation:'horizontal',offsetY:-2,borderWidth:0,style:{background:'transparent',color:css('--muted'),fontSize:'11px',fontWeight:800}}},
-        Q4BAND()]},
+      xaxis:{categories:M,axisBorder:{show:false},axisTicks:{show:false},labels:{style:{colors:M.map((x,i)=>i===M.length-1?css('--good'):i===M.length-2?css('--accent'):css('--faint')),fontWeight:600}}},yaxis:{labels:{formatter:PM[state.pm][1]}},legend:{position:'top',horizontalAlign:'left'},
+      /* the last two months (Oct and Nov) highlighted, each with its own band */
+      annotations:{xaxis:[[M.length-2,css('--accent')],[M.length-1,css('--good')]].filter(([i])=>i>=0).map(([i,c])=>({x:M[i],borderColor:c,borderWidth:2,strokeDashArray:0,fillColor:c,opacity:0.12,
+        label:{text:M[i],position:'top',orientation:'horizontal',textAnchor:'middle',offsetX:i===M.length-1?-14:0,offsetY:-2,borderWidth:0,style:{background:'transparent',color:c,fontSize:'11px',fontWeight:800}}}))},
       tooltip:{shared:true,intersect:false,y:{formatter:v=>PM[state.pm][1](v)}}}, 'auto');
   }
   $('pmChips').addEventListener('click', e=>{ const b = e.target.closest('.chip'); if (b){ state.pm = b.dataset.m; cPerf(); } });
@@ -1724,14 +1724,18 @@ body{background-image:
   function q3Bars(id, ser, o){
     const cats = REG.map(r => r.name.replace('Central-','C-'));
     const q = REG.map(r => { const v = q3v(ser(r)); return v == null ? null : +(o.scale ? v / o.scale : v).toFixed(o.dec || 0); });
-    const n = REG.map(r => { const v = octv(ser(r)); return v == null ? null : +(o.scale ? v / o.scale : v).toFixed(o.dec || 0); });
+    /* latest month that has data for this KPI (units run a month behind the others) */
+    const li = Math.max(-1, ...REG.map(r => (ser(r) || []).reduce((p, v, j) => v == null || isNaN(v) ? p : j, -1)));
+    const LM = li >= 0 ? M[li] : (META.now || 'Oct');
+    const n = REG.map(r => { const a = ser(r) || [], v = li >= 0 ? a[li] : null; return v == null || isNaN(v) ? null : +(o.scale ? v / o.scale : v).toFixed(o.dec || 0); });
+    const hm = document.querySelector('[data-q3m="' + id + '"]'); if (hm) hm.textContent = LM;
     if (!q.some(v => v != null)) return noData(id);
     const better = i => n[i] == null || q[i] == null ? null : (o.lower ? n[i] <= q[i] : n[i] >= q[i]);
     const ymax = Math.max(...q.concat(n, o.tgt ? [o.tgt] : []).filter(v => v != null)) * 1.18;
     draw(id, {chart:{type:'bar',height:300},
       /* per-bar colour on the data point: Oct green when better than Q3, red when worse (Q3 bars stay neutral) */
       series:[{name:'Q3 avg',data:q.map((v,i)=>({x:cats[i],y:v,fillColor:css('--faint')}))},
-              {name:META.now||'Oct',data:n.map((v,i)=>({x:cats[i],y:v,fillColor:better(i)===false?css('--crit'):css('--good')}))}],
+              {name:LM,data:n.map((v,i)=>({x:cats[i],y:v,fillColor:better(i)===false?css('--crit'):css('--good')}))}],
       colors:[css('--faint'), css('--good')],
       /* o.inside: value written vertically inside each bar (Revenue, CP Units); otherwise above the bar */
       plotOptions:{bar:{columnWidth:'66%',borderRadius:4,dataLabels:o.inside ? {position:'center',orientation:'vertical'} : {position:'top'}}},stroke:{show:true,width:2,colors:['transparent']},
