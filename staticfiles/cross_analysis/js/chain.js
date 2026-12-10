@@ -146,11 +146,12 @@
   }
   function narrative(S) {
     const w = (K, c, upWord, dnWord) => (!c ? 'had no comparison' : c.flat ? 'held flat' : `${c.up ? upWord : dnWord} ${c.txt.replace(/^[▲▼◆] /, '')}`);
-    const ls = S.ls.q3c, av = S.avl.q3c, cp = S.cp.q3c, fc = S.fc.q4 != null ? S.fc.q3n : S.fc.q3c;
+    const ls = S.ls.q3c, av = S.avl.q3c, cp = S.cp.q4 != null ? S.cp.q3n : S.cp.q3c, fc = S.fc.q4 != null ? S.fc.q3n : S.fc.q3c;
     const lines = [
       `<i style="background:${BY.ls.color}"></i><b>Power:</b> load shedding ${w(BY.ls, ls, 'rose', 'fell')} vs Q3 to <b>${fu(BY.ls, S.ls.oct)}</b>.`,
       `<i style="background:${BY.avl.color}"></i><b>Network:</b> cell availability ${w(BY.avl, av, 'rose', 'fell')} to <b>${fu(BY.avl, S.avl.oct)}</b>.`,
-      `<i style="background:${BY.cp.color}"></i><b>Customers:</b> CRR complaints ${w(BY.cp, cp, 'rose', 'fell')} to <b>${fu(BY.cp, S.cp.oct)}</b>.`,
+      S.cp.q4 != null ? `<i style="background:${BY.cp.color}"></i><b>Customers:</b> CRR complaints ${w(BY.cp, cp, 'rose', 'fell')} vs Q3 to <b>${fu(BY.cp, S.cp.q4)}</b> a month in Q4 (Oct–Nov).`
+        : `<i style="background:${BY.cp.color}"></i><b>Customers:</b> CRR complaints ${w(BY.cp, cp, 'rose', 'fell')} to <b>${fu(BY.cp, S.cp.oct)}</b>.`,
       S.fc.q4 != null ? `<i style="background:${BY.fc.color}"></i><b>Fiber:</b> cuts ${w(BY.fc, S.fc.q3n, 'rose', 'fell')} vs Q3 to <b>${fu(BY.fc, S.fc.q4)}</b> a month in Q4 (Oct–Nov).`
         : `<i style="background:${BY.fc.color}"></i><b>Fiber:</b> cuts ${w(BY.fc, fc, 'rose', 'fell')} to <b>${fu(BY.fc, S.fc.oct)}</b>.`
     ];
@@ -214,8 +215,8 @@
       const sh = shr(x), mk = tot ? '' : sh === rext[k][0] ? ' kc-best' : sh === rext[k][1] ? ' kc-worst' : '';
       return `<td class="num${mk}"><b>${int(x[RK])}</b> <small class="kc-mut">${what}</small><span class="cellsub">${sh == null ? '–' : sh.toFixed(0) + '%'} of ${noun} · ${int(x[CK])} in every period</span></td>`;
     };
-    const head = '<thead><tr><th>Sub-region</th><th class="num">Sites</th>' + DEF.map(K => `<th class="num">${K.k === 'fc' ? 'OFC · fiber cuts' : K.n}<span class="cellsub">${K.k === 'fc' && lastI(X.cen.fc.s26) >= 10 ? 'Oct-26 · Q4-26' : 'Oct-26'} · vs Q3 avg</span></th>`).join('')
-      + (CB ? '<th class="num kc-rh">Total complaints (CRR)<span class="cellsub">Jan–Oct 2026</span></th>' : '')
+    const head = '<thead><tr><th>Sub-region</th><th class="num">Sites</th>' + DEF.map(K => `<th class="num">${K.k === 'fc' ? 'OFC · fiber cuts' : K.n}<span class="cellsub">${(K.k === 'fc' || K.k === 'cp') && lastI(X.cen[K.k].s26) >= 10 ? 'Oct-26 · Q4-26' : 'Oct-26'} · vs Q3 avg</span></th>`).join('')
+      + (CB ? '<th class="num kc-rh">Total complaints (CRR)<span class="cellsub">Jan–' + (lastI(X.cen.cp.s26) >= 10 ? 'Nov' : 'Oct') + ' 2026</span></th>' : '')
       + RB.map(([k, , what, noun]) => `<th class="num kc-rh">Repeat ${noun}<span class="cellsub">${what} with ${TH}+</span></th>`).join('') + '</tr></thead><tbody>';
     const body = rows.map((o, i) => `<tr><td><span class="kc-dot" style="background:${subColor(o.r.name, i)}"></span><b>${esc(o.r.name)}</b></td><td class="num">${(o.r.sites || 0).toLocaleString('en-US')}</td>${DEF.map(K => cell(K, o)).join('')}${tcCell(o.r.name)}${RB.map(b => rcell(b, o.r.name)).join('')}</tr>`).join('');
     /* Central total row */
@@ -290,7 +291,7 @@
   function repBlocks(D) {
     const C_ = D.complaints || {}, O_ = D.ofc || {}, RM = (D.gridlink && D.gridlink.repeat_monthly) || {};
     const out = [];
-    if (C_.site && C_.site.kpi) out.push({ id: 'cp', K: BY.cp, b: C_.site, what: 'sites', one: 'Site', title: 'Repeat complaints (CRR)', noun: 'complaints', rep: RM.complaints, tot: C_.monthly, span: span(C_.monthly) });
+    if (C_.site && C_.site.kpi) out.push({ id: 'cp', K: BY.cp, b: C_.site, what: 'sites', one: 'Site', title: 'Repeat complaints (CRR)', noun: 'complaints', rep: RM.complaints, tot: C_.monthly, span: span(C_.monthly), nov: lastI(C_.monthly) >= 10 });
     if (O_.section && O_.section.kpi) out.push({ id: 'fc', K: BY.fc, b: O_.section, what: 'fiber sections', one: 'Fiber section', title: 'Repeat fiber cuts', noun: 'cuts', rep: RM.cuts, tot: O_.monthly, span: span(O_.monthly), nov: lastI(O_.monthly) >= 10 });
     return out;
   }
@@ -525,7 +526,7 @@
 
     view.innerHTML = `
       <nav class="kc-nav" id="kc-nav" aria-label="Sections">${SECS.map(x => `<button type="button" data-kcgo="${x[0]}">${x[1]}</button>`).join('')}</nav>
-      ${sec('chain', 'Central · Oct-26 vs Q3-26 avg · fiber cuts Q4-26')}
+      ${sec('chain', 'Central · Oct-26 vs Q3-26 avg · complaints &amp; fiber cuts Q4-26')}
       <section class="grid">
         <article class="card c12"><div class="head"><div><h2>KPI impact chain · how power, network, fiber and customers connect</h2></div><span class="badge">Central · Oct-26</span></div>
           <div class="kc-flow">
@@ -540,9 +541,9 @@
           <div class="kc-foot"><span><b>${improvedAv}</b> of ${X.grids.length} grids improved availability vs Q3</span><span><b>${fewerCp}</b> of ${X.grids.length} grids reduced CRR complaints vs Q3</span><span><b>${cnt.ls}</b> grids: CRR complaints up with load shedding up and availability down</span><span><b>${cnt.fc}</b> grids: CRR complaints up with fiber cuts up</span></div>
         </article>
       </section>
-      ${sec('sub', 'Oct-26 vs Q3-26 avg · fiber cuts Q4-26')}
+      ${sec('sub', 'Oct-26 vs Q3-26 avg · complaints &amp; fiber cuts Q4-26')}
       <section class="grid">
-        <article class="card c12"><div class="head"><div><h2>Sub-regions · Oct-26 vs Q3-26 avg · fiber cuts Q4-26</h2></div><span class="badge">${X.subs.length} sub-regions</span></div>
+        <article class="card c12"><div class="head"><div><h2>Sub-regions · Oct-26 vs Q3-26 avg · complaints &amp; fiber cuts Q4-26</h2></div><span class="badge">${X.subs.length} sub-regions</span></div>
           <div class="kc-full"><table class="tbl kc-subtbl" id="kc-subtbl"></table></div></article>
       </section>
       <section class="grid">

@@ -8,7 +8,7 @@ class Command(BaseCommand):
     help = 'Load Central-RCTO.xlsx (CPM, CRR, CRS, L-3 TAT) and recompute every RCTO Central dashboard.'
 
     def add_arguments(self, p):
-        p.add_argument('path', nargs='?', default='chat_agent/data/Central-RCTO.xlsx', help='Central-RCTO.xlsx (6 tabs)')
+        p.add_argument('path', nargs='?', default='chat_agent/data/Central-RCTO (1) NOV-26.xlsx', help='Central-RCTO.xlsx (6 tabs)')
 
     def handle(self, *a, **o):
         path = o['path']

@@ -47,6 +47,13 @@ def cut_sites(ofc_cuts, n_months):
 
 
 def compute(c, a, o26, o25, cuts_target, cuts_target_source):
+    # complaints can run past availability / load shedding (complaints Jan-Nov, availability Jan-Oct):
+    # every availability-linked number stays on the shared months (N); the complaint-only series run to NC (block 'cx')
+    c_all = c
+    NC = int(c['m'].max())
+    NA = sum(1 for i in range(12) if f'av{i}' in a.columns and a[f'av{i}'].notna().any())
+    if NA and NC > NA:
+        c = c[c['m'] <= NA]
     N = int(c['m'].max())                      # months with complaint data (Jan..N)
     months = range(1, N + 1)
     labels = ALL_LABELS[:N]
@@ -256,6 +263,12 @@ def compute(c, a, o26, o25, cuts_target, cuts_target_source):
     team_cuts_o = {t: [int(((f26['m'] == m) & (f26['team'] == t)).sum()) for m in mo] for t in range(1, 7)}
     sub_cuts_o = {t: [int(((rmon == m) & (f26['team'] == t)).sum()) for m in mo] for t in range(1, 7)}
     y2026 = cuts_o
+    mc = range(1, NC + 1)
+    cx = {'labels': ALL_LABELS[:NC],
+          'complaints': [int((c_all['m'] == m).sum()) for m in mc],
+          'subs': {t: [int(((c_all['m'] == m) & (c_all['geo'] == t)).sum()) for m in mc] for t in range(1, 7)},
+          'fops': {t: [int(((c_all['m'] == m) & (c_all['fops'] == t)).sum()) for m in mc] for t in range(1, 7)},
+          'mix': {k: [int(((c_all['m'] == m) & (c_all['cat'] == k)).sum()) for m in mc] for k in CAT_ORDER}}
 
     return {
         'complaints': {
@@ -279,6 +292,8 @@ def compute(c, a, o26, o25, cuts_target, cuts_target_source):
             'link_r': link, 'mix': mix,
             'yoy': {'labels': ALL_LABELS, 'y2025': cuts25_12, 'y2026': y2026, 'partial_month': None},
             'site_link': site_link,
+            # complaints to the last complaint month (Nov), for the cards and charts that show complaints on their own
+            'cx': cx,
         },
         'fops': {'labels': labels, 'teams': [1, 2, 3, 4, 5, 6], 'kpis': fkp, 'team_total': team_total, 'matrix': matrix,
                  'team_mix': team_mix, 'cats': CAT_ORDER, 'monthly_total': comp, 'cities': cities, 'classes': classes,

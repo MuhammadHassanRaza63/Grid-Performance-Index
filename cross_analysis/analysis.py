@@ -43,7 +43,7 @@ def load_complaints(path, sheet, site_grid):
     df["cust"] = df["MSISDN"].map(_mask)
     fop = df["SkillName"].astype(str).str.findall(r"FOPs\s*C(\d)")
     df["fop"] = fop.map(lambda x: f"FOPs C{x[-1]}" if x else None)
-    return df[df.m.between(1, 10)]
+    return df[df.m.between(1, 11)]   # Jan..Nov (the complaint file runs to Nov)
 
 
 def load_ofc(path, site_grid):
@@ -160,9 +160,12 @@ def rank_table(rows, keys):
 
 
 def _monthly_all(path, sheet):
-    """Every complaint in the tab by month (Jan..Oct), with or without a site ID."""
+    """Every complaint in the tab by month (Jan..last month, at most Nov), with or without a site ID."""
     m = pd.read_excel(path, sheet_name=sheet, usecols=["Month#"])["Month#"]
-    return [int((m == i).sum()) for i in range(1, 11)]
+    v = [int((m == i).sum()) for i in range(1, 12)]
+    while v and not v[-1]:
+        v.pop()
+    return v
 
 
 def build(complaints_xlsx, ofc_xlsx, availability_xlsx, sheet="CRR - NOMC"):
@@ -179,7 +182,7 @@ def build(complaints_xlsx, ofc_xlsx, availability_xlsx, sheet="CRR - NOMC"):
         "g": d.groupby(k)["grid"].agg(_mode),
         "t": d.groupby(k).apply(lambda x: f"{_mode(x['Sub-Region'])} | {_mode(x['Network Type (LH/Metro/FTTS)'])} | {x['hrs'].sum():.0f} h down")})
 
-    monthly = lambda d: [int((d.m == i).sum()) for i in range(1, int(d.m.max()) + 1)]  # noqa: E731   complaints Jan-Oct, OFC Jan-Nov
+    monthly = lambda d: [int((d.m == i).sum()) for i in range(1, int(d.m.max()) + 1)]  # noqa: E731   complaints and OFC Jan-Nov
     out = {
         "meta": {"generated": datetime.now().strftime("%Y-%m-%d %H:%M"), "labels": LABELS,
                  "complaint_sheet": sheet, "complaints": int(len(c)), "ofc_cuts": int(len(o)),

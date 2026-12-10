@@ -52,6 +52,9 @@ function retitle() {
     const el = document.getElementById(id), h = el && el.closest('.card') && el.closest('.card').querySelector('h2');
     if (!h) return;
     const LAST = (window.__rng || '').split('–')[1];   /* e.g. 'Oct 2026' */
+    /* complaints-only charts that run to the last complaint month (Nov) */
+    const CXL = window.DATA && DATA.complaints && DATA.complaints.cx && DATA.complaints.cx.labels;
+    if (['minis', 'donut', 'heat'].includes(id) && CXL && window.__rng && /^Jan–\w+ 2026$/.test(window.__rng) && CXL.length > (DATA.complaints.labels || []).length) { h.textContent = RETITLE[id] + ' · Jan–' + CXL[CXL.length - 1] + ' 2026'; return; }
     const per = ((id === 'hourarea' || id === 'cities') && LAST ? LAST.trim() : '') || FIXED_RANGE[id] || (NEED_RANGE.includes(id) && window.__rng ? window.__rng + (SITE_MONTHS.includes(id) ? ' · site-months' : '') : '');
     h.textContent = RETITLE[id] + (per ? ' · ' + per : '');
   });

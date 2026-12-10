@@ -12,7 +12,8 @@ import pandas as pd
 
 OFC_FILE = "OFC_Breaks_Detail_2025_2026_Merged_Updated_Nov2026.xlsx"
 AVAIL_FILE = "Network_Availability_with_LS_Jan25_-_Oct26_LABELED.xlsx"
-RCTO_FILE = "Central-RCTO.xlsx"
+RCTO_FILE = "Central-RCTO (1) NOV-26.xlsx"
+RCTO_SHEET = "CPM - NOMC-E2E-REGIONS"   # chat_agent_rctocomplaint keeps the sheet's own column names
 GRID_CSV_DIRNAME = "grid chatbot data"
 
 # Normalized CSV stem -> SQL table name (preserves existing chatbot table names cleanly)
@@ -175,9 +176,7 @@ def load_all(target, data_dir, log=print):
     rcto_path = base_dir / RCTO_FILE
     if rcto_path.exists():
         log("RCTO complaints")
-        d = _clean_columns(
-            pd.read_excel(rcto_path, sheet_name="Sheet1", dtype={"SN": str, "MSISDN": str})
-        )
+        d = pd.read_excel(rcto_path, sheet_name=RCTO_SHEET, dtype={"SN": str, "MSISDN": str})
         put(d, "chat_agent_rctocomplaint")
 
     grid_csv_dir = base_dir / GRID_CSV_DIRNAME

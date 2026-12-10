@@ -44,9 +44,9 @@ def main():
     av = av.drop_duplicates("sid").set_index("sid")
     site_grid = av["grid"].to_dict()
 
-    c = A.load_complaints(DATA / "Central-RCTO.xlsx", "CRR - NOMC", site_grid)
+    c = A.load_complaints(DATA / "Central-RCTO (1) NOV-26.xlsx", "CRR - NOMC", site_grid)
     cp = c.groupby(["sid", "m"]).size()
-    CM = int(c.m.max())   # last month with complaints (Oct)
+    CM = int(c.m.max())   # last month with complaints (Nov)
 
     o = A.load_ofc(DATA / "OFC_Breaks_Detail_2025_2026_Merged_Updated_Nov2026.xlsx", site_grid)
 
@@ -108,8 +108,8 @@ def main():
            "sites": sites, "arcs": arc_rows,
            "register": {"cuts": [int((o.m == m).sum()) for m in range(1, N + 1)],
                         "cuts_type": {tp: [int(((o.m == m) & (o["Network Type (LH/Metro/FTTS)"].astype(str).str.strip() == tp)).sum()) for m in range(1, N + 1)]
-                                      for tp in sorted(o["Network Type (LH/Metro/FTTS)"].astype(str).str.strip().unique())}, "complaints": A._monthly_all(DATA / "Central-RCTO.xlsx", "CRR - NOMC")},   # every complaint, with or without a site ID
-           "meta": {"sites": len(sites), "complaints": int(c.m.between(1, 10).sum()), "complaints_on_map": int(sum(sum(v or 0 for v in s[6]) for s in sites)),
+                                      for tp in sorted(o["Network Type (LH/Metro/FTTS)"].astype(str).str.strip().unique())}, "complaints": A._monthly_all(DATA / "Central-RCTO (1) NOV-26.xlsx", "CRR - NOMC")},   # every complaint, with or without a site ID
+           "meta": {"sites": len(sites), "complaints": int(c.m.between(1, 11).sum()), "complaints_on_map": int(sum(sum(v or 0 for v in s[6]) for s in sites)),
                     "cuts": int(len(o)), "cuts_on_map": int(sum(sum(a[3]) for a in arc_rows)), "cuts_unplaced": int(miss),
                     "arcs": sum(1 for a in arc_rows if a[1]), "one_end": sum(1 for a in arc_rows if not a[1])}}
     dst = JS / "geo3d_data.js"

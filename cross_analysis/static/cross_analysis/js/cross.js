@@ -113,8 +113,9 @@
        <section class="grid">${card('c6', `Most repeated ${what} · ${PN[p]}`, list.length ? `<div class="chart" id="x-top-${kind}"></div>` : `<div class="empty-note">No ${one} has 2 or more ${noun} in this period.</div>`, [`${list.length} shown`, 'neutral'])}
        ${card('c6', `Chronic ${what}: detail`, `<div class="tscroll xtable"><table class="tbl" id="x-chtbl-${kind}"></table></div>`)}</section>`;
     const draw = () => {
-    C.bars('#x-mon-' + kind, { h: 240, labels: MON, values: monthly, colors: monthly.map((_, i) => (i < 6 ? PC.h1 : i < 9 ? PC.q3 : PC.oct)), vfmt: fmt, yfmt: fmt,
-      tip: i => `<b>${MON[i]}</b> · ${fmt(monthly[i])} ${noun}` });
+    const ML = MON.concat('Nov', 'Dec').slice(0, monthly.length);   /* complaints and fiber cuts run to Nov */
+    C.bars('#x-mon-' + kind, { h: 240, labels: ML, values: monthly, colors: monthly.map((_, i) => (i < 6 ? PC.h1 : i < 9 ? PC.q3 : PC.oct)), vfmt: fmt, yfmt: fmt,
+      tip: i => `<b>${ML[i]}</b> · ${fmt(monthly[i])} ${noun}` });
     const rest = k.total - k.repeat_events;
     C.donut('#x-donut-' + kind, { h: 210, labels: [`${what} with 2+`, `${what} with one`], values: [k.repeat_events, rest], colors: [col, '#A9B6CE'], center: noun });
     document.getElementById('x-donut-lg-' + kind).innerHTML = legendHtml([[`Repeat ${what} · ${fmt(k.repeat_events)}`, col], [`One-off ${what} · ${fmt(rest)}`, '#A9B6CE']]);

@@ -188,8 +188,12 @@
       return { t: a + (b ? '<br>' + b : ''), tone: 'ink', title: 'Q3: Jul–Sep 2026 average vs Q4: Oct–Nov 2026 average' + (b ? ' · YoY: Q4-25 vs Q4-26 (Oct–Nov)' : '') }; };
     const ext = O && ino > io;
     const cuO = ext ? O.cuts : cu, outO = ext ? (O.outage || out) : out;
+    /* complaints can also run to Nov (block cx): then the same Q4 card as the fiber cuts */
+    const X = C.cx || null, LX = (X && X.labels) || L, extC = X && LX.length - 1 > io && LX.length - 1 === ino;
+    const cpX = extC ? X.complaints : cp, nowX = LX[LX.length - 1];
     return [
-      { l: `Complaints / ${now}-26`, v: fmt(cp[io]), s: `Jan–${now} ${fmt(ytd(cp))}`, tr: badge(cp, null), spark: cp, lab: L, c: 'var(--m-complaints)' },
+      extC ? { l: 'Complaints / Q4-26 avg', v: fmt(q4(cpX)), s: `Q3 ${fmt(q3(cpX))} · Jan–${nowX} ${fmt(avgO(cpX))}`, tr: badgeO(cpX, null), spark: cpX, lab: LX, c: 'var(--m-complaints)' }
+        : { l: `Complaints / ${now}-26`, v: fmt(cp[io]), s: `Jan–${now} ${fmt(ytd(cp))}`, tr: badge(cp, null), spark: cp, lab: L, c: 'var(--m-complaints)' },
       ext ? { l: 'OFC cuts / Q4-26 avg', v: fmt(q4(cuO)), s: `Q3 ${fmt(q3(cuO))} · Jan–${nowO} ${fmt(avgO(cuO))}`, tr: badgeO(cuO, q4(O.cuts25)), spark: cuO, lab: LO, c: 'var(--m-cuts)' }
         : { l: `OFC cuts / ${now}-26`, v: fmt(cu[io]), s: `Jan–${now} ${fmt(ytd(cu))}`, tr: badge(cu, (M.cuts25 || [])[io]), spark: cu, lab: L, c: 'var(--m-cuts)' },
       ext ? { l: 'Outage / Q4 avg', v: fmt(q4(outO)), unit: ' min', s: `Q3 ${fmt(q3(outO))} · Jan–${nowO} ${fmt(avgO(outO))}`, tr: badgeO(outO, q4(O.outage25 || N.outage25)), spark: outO.slice(0, LO.length), lab: LO, u: ' min', c: '#7B61FF' }
