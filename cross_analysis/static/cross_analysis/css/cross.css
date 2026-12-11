@@ -281,3 +281,13 @@ html[data-theme="dark"] .kpi-ref.t-black { --accent: #94A3B8; box-shadow: inset 
 .kc-part.top { border-color: var(--c); box-shadow: inset 0 0 0 1px var(--c); }
 .kc-tod-sub { color: var(--muted); font-size: 13px; font-weight: 600; margin: 8px 0 0; }
 @media (max-width: 700px) { .kc-parts { grid-template-columns: repeat(2, 1fr); } }
+
+/* KPI card icons: a tile in the card colour, left of the sparkline (top-right on cards with no sparkline and no badge) */
+.kpi-ref .k-foot { margin-top: auto; display: flex; align-items: flex-end; gap: 10px; min-width: 0; }
+.kpi-ref .k-foot .k-spark { flex: 1 1 auto; min-width: 0; width: auto; margin-top: 0; }
+.kpi-ref .k-ico { flex: none; width: 34px; height: 34px; border-radius: 9px; background: var(--ic, var(--accent)); display: grid; place-items: center;
+  box-shadow: 0 4px 10px -5px var(--ic, var(--accent)); }
+.kpi-ref .k-ico svg { width: 19px; height: 19px; display: block; }
+.kpi-ref .k-ico.top { position: absolute; top: 12px; right: 14px; width: 38px; height: 38px; border-radius: 10px; }
+.kpi-ref .k-ico.top svg { width: 21px; height: 21px; }
+.kpi-ref:has(.k-ico.top) .k-head { padding-right: 46px; }

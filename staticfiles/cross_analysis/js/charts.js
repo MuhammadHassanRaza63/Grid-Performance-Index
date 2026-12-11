@@ -160,6 +160,26 @@ function initCharts(P) {
   const esc2 = s => String(s == null ? '' : s).replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
 
   /* ------------------------------------------------------------ hero KPIs + story chips */
+  /* card icon from the card label (white line icon on a tile in the card colour); no match = no icon */
+  const KICO = {
+    grids: '<rect x="3.5" y="3.5" width="7" height="7" rx="1.6"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.6"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.6"/><path d="M14 14h3v3h-3zM18 18h2.5v2.5H18z"/>',
+    avl: '<circle cx="12" cy="10" r="1.8"/><path d="M8.2 6.3a5.3 5.3 0 0 0 0 7.4M15.8 6.3a5.3 5.3 0 0 1 0 7.4M5.3 3.6a9.3 9.3 0 0 0 0 12.8M18.7 3.6a9.3 9.3 0 0 1 0 12.8M12 12v9"/>',
+    ls: '<path d="M13 2 4 14h7l-1 8 9-12h-7l1-8z"/>',
+    fuel: '<path d="M4 21V5a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v16M3 21h12M6.5 7h5v4h-5z"/><path d="M14 10h2a1.5 1.5 0 0 1 1.5 1.5V16a1.5 1.5 0 0 0 3 0V8.5L18 6"/>',
+    units: '<path d="M12 2 8 22M12 2l4 20M6 8h12M7.2 13.5h9.6M9.4 18h5.2M8 22h8"/>',
+    rev: '<rect x="2.5" y="6" width="19" height="12" rx="2"/><circle cx="12" cy="12" r="2.6"/><path d="M6 12h.01M18 12h.01"/>',
+    data: '<ellipse cx="12" cy="5.5" rx="7.5" ry="2.8"/><path d="M4.5 5.5v13c0 1.6 3.4 2.8 7.5 2.8s7.5-1.2 7.5-2.8v-13M4.5 12c0 1.6 3.4 2.8 7.5 2.8s7.5-1.2 7.5-2.8"/>',
+    voice: '<path d="M21.5 16.6v2.9a1.9 1.9 0 0 1-2.1 1.9 18.8 18.8 0 0 1-8.2-2.9 18.5 18.5 0 0 1-5.7-5.7A18.8 18.8 0 0 1 2.6 4.6 1.9 1.9 0 0 1 4.5 2.5h2.9a1.9 1.9 0 0 1 1.9 1.6c.1.9.4 1.8.7 2.6a1.9 1.9 0 0 1-.4 2L8.4 9.9a15.2 15.2 0 0 0 5.7 5.7l1.2-1.2a1.9 1.9 0 0 1 2-.4c.8.3 1.7.6 2.6.7a1.9 1.9 0 0 1 1.6 1.9z"/>',
+    cp: '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M12 7v4M12 14h.01"/>',
+    cuts: '<circle cx="12" cy="12" r="2.4"/><path d="M12 2.5v4M12 17.5v4M2.5 12h4M17.5 12h4M5.3 5.3l2.8 2.8M15.9 15.9l2.8 2.8M5.3 18.7l2.8-2.8M15.9 8.1l2.8-2.8"/>'
+  };
+  const icoKey = l => {
+    const t = String(l || '').replace(/<[^>]+>/g, '').toLowerCase();
+    return /^grids/.test(t) ? 'grids' : /availab/.test(t) ? 'avl' : /load shed/.test(t) ? 'ls' : /fuel/.test(t) ? 'fuel' : /units/.test(t) ? 'units'
+      : /revenue/.test(t) ? 'rev' : /data gb|^data /.test(t) ? 'data' : /voice/.test(t) ? 'voice' : /complaint/.test(t) ? 'cp' : /fiber cut|ofc cut|fiber cuts|^cuts/.test(t) ? 'cuts' : null;
+  };
+  const kIcon = (k, color, top) => { const key = icoKey(k.l); return key ? `<span class="k-ico${top ? ' top' : ''}" style="--ic:${color}" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${KICO[key]}</svg></span>` : ''; };
+
   function kpis(list) {
     const host = document.getElementById('hero-kpis');
     if (!host) return;
@@ -182,7 +202,7 @@ function initCharts(P) {
         <div class="k-val">${k.v}${k.unit ? `<small>${k.unit}</small>` : ''}</div>
         ${k.sub ? `<div class="k-sub">${k.sub}</div>` : ''}
         ${pct != null && !((Array.isArray(k.spark) && k.spark.length > 1) || (Array.isArray(k.bars) && k.bars.length)) ? `<div class="k-meter"><i style="width:${pct}%"></i>${markerPct != null ? `<b style="left:${markerPct}%"></b>` : ''}</div>` : ''}
-        ${Array.isArray(k.spark) && k.spark.length > 1 ? `<div class="k-spark" data-spark-idx="${i}"></div>` : (Array.isArray(k.bars) && k.bars.length ? `<div class="k-spark" data-bars-idx="${i}"></div>` : '')}
+        ${Array.isArray(k.spark) && k.spark.length > 1 ? `<div class="k-foot">${kIcon(k, spColor)}<div class="k-spark" data-spark-idx="${i}"></div></div>` : (Array.isArray(k.bars) && k.bars.length ? `<div class="k-foot">${kIcon(k, spColor)}<div class="k-spark" data-bars-idx="${i}"></div></div>` : (k.delta ? '' : kIcon(k, spColor, true)))}
       </div>`;
     }).join('');
 
