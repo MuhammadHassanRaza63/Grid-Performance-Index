@@ -1078,26 +1078,49 @@ pages.drivers = function (C) {
     if (host && !document.getElementById('ls-story-line')) host.insertAdjacentHTML('afterend', `<p class="ls-story" id="ls-story-line">Load shedding <b>${z.label}</b> (avg ${f1(z.ls)} h/day): availability <b>${f2(z.avail)}%</b>, <b>${f1(z.low_avail_pct)}%</b> of site-months below 95%, <b>${f1(z.per100)}</b> complaints per 100 site-months · <b>${a.label}</b>: ${f2(a.avail)}%, ${f1(a.low_avail_pct)}%, <b>${f1(a.per100)}</b>.</p>`);
   }
 
+  /* plain complaint counts: Jan..latest month total, or the latest month only (switch on each card); the site count is in the tooltip */
+  const AT = D.attr, shadeP = d3.interpolateRgb('#F9A8D4', T.complaints);
+  const ALAST = AT.last_label || 'Nov', AFIRST = AT.first_label || 'Jan', AM = window.__attrMode = window.__attrMode || {};
+  window.__attrPer = { last: `${ALAST} 2026`, ytd: `${AFIRST}–${ALAST} 2026` };
+  const aval = (r, id) => (AM[id] === 'last' ? (r.last || 0) : r.complaints);
+  const attrSeg = (sel, draw) => {
+    const host = document.querySelector(sel), card = host && host.closest('.card'), head = card && card.querySelector('.head');
+    if (!head) return;
+    const id = host.id; if (!AM[id]) AM[id] = 'ytd';
+    const cap = card.querySelector('.head .cap'), capTxt = () => (AM[id] === 'last' ? `Complaints in ${ALAST} 2026` : `Complaints, ${AFIRST}–${ALAST} 2026 total`);
+    if (cap) cap.textContent = capTxt();
+    let seg = head.querySelector('.seg.gt');
+    if (!seg) { seg = document.createElement('div'); seg.className = 'seg gt'; seg.setAttribute('role', 'group'); head.appendChild(seg); }
+    seg.innerHTML = [['ytd', `${AFIRST}–${ALAST}`], ['last', ALAST]].map(([k, l]) => `<button type="button" data-a="${k}"${AM[id] === k ? ' class="on"' : ''}>${l}</button>`).join('');
+    seg.onclick = e => { const bt = e.target.closest('button'); if (!bt || AM[id] === bt.dataset.a) return; AM[id] = bt.dataset.a;
+      seg.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === bt)); if (cap) cap.textContent = capTxt(); draw(); if (typeof retitle === 'function') retitle(); };
+    draw();
+  };
+
   /* ------------------------------------------------ site-level evidence */
   const ab = D.avail_buckets, lb = D.ls_buckets;
   const shade = (rgb, k, nn) => d3.interpolateRgb('#F9A8D4', rgb)(1 - k / Math.max(1, nn - 1));
   /* the 'x vs y per 100' badges under these two charts were removed */
   ['av-badge', 'ls-badge'].forEach(id => { const el = document.getElementById(id); if (el) el.remove(); });
-  C.barsLegend('#avbars', { h: 270, labels: ab.map(b => b.label + '%'), values: ab.map(b => b.per100),
-    colors: ab.map((b, i) => shade(T.complaints, i, ab.length)),
-    tip: i => `<b>${ab[i].label}% availability</b><br>${f1(ab[i].per100)} per 100 site-months<br>${fmt(ab[i].complaints)} complaints · ${fmt(ab[i].sites)} site-months` });
-  C.barsLegend('#lsbars', { h: 270, labels: lb.map(b => b.label), values: lb.map(b => b.per100),
-    colors: lb.map((b, i) => d3.interpolateRgb('#D9D0FF', T.ls)(i / (lb.length - 1))),
-    tip: i => `<b>${lb[i].label} load shedding</b><br>${f1(lb[i].per100)} per 100 site-months<br>${fmt(lb[i].complaints)} complaints · ${fmt(lb[i].sites)} site-months` });
+  /* plain complaint counts in each band (Jan..latest month total, or the latest month), switch on the card */
+  const bandBars = (sel, B, lab, colOf, what) => attrSeg(sel, () => {
+    const id = sel.slice(1), L = AM[id] === 'last';
+    C.barsLegend(sel, { h: 270, labels: B.map(lab), values: B.map(b => (L ? (b.last || 0) : b.complaints)), colors: B.map(colOf), yfmt: d3.format(',.0f'), vfmt: d3.format(',.0f'),
+      tip: i => `<b>${lab(B[i])} ${what}</b><br>${AFIRST}–${ALAST} 2026: <b>${fmt(B[i].complaints)}</b> complaints<br>${ALAST} 2026: <b>${fmt(B[i].last || 0)}</b> complaints · ${fmt(B[i].last_n || 0)} sites` });
+  });
+  bandBars('#avbars', ab, b => b.label + '%', (b, i) => shade(T.complaints, i, ab.length), 'availability');
+  bandBars('#lsbars', lb, b => b.label, (b, i) => d3.interpolateRgb('#D9D0FF', T.ls)(i / (lb.length - 1)), 'load shedding');
 
   const G = D.grid;
-  const gmax = d3.max(G.cells.flat().map(c => c.per100).filter(v => v != null));
-  C.heat('#grid2d', {
-    values: G.cells.map(r => r.map(c => c.per100)), rowLabels: G.rows.map(r => r + '%'), colLabels: G.cols, left: 52, topPad: 26, cellH: 54, rx: 8,
-    cellFmt: v => f1(v), scale: d3.scaleSequential(d3.interpolateRgb('#FFE9F4', T.complaints)).domain([0, gmax]),
-    tip: (r, c, v) => `<b>${G.rows[r]}% availability · ${G.cols[c]} LS</b><br>${v == null ? 'too few sites' : f1(v) + ' per 100 site-months'}<br>${fmt(G.cells[r][c].n)} site-months`,
+  attrSeg('#grid2d', () => {
+    const L = AM.grid2d === 'last', cv = c => (L ? (c.cl != null ? c.cl : null) : (c.c != null ? c.c : null));
+    const gmax = d3.max(G.cells.flat().map(cv).filter(v => v != null)) || 1;
+    C.heat('#grid2d', {
+      values: G.cells.map(r => r.map(cv)), rowLabels: G.rows.map(r => r + '%'), colLabels: G.cols, left: 52, topPad: 26, cellH: 54, rx: 8,
+      cellFmt: v => fmt(v), scale: d3.scaleSequential(d3.interpolateRgb('#FFE9F4', T.complaints)).domain([0, gmax]),
+      tip: (r, c, v) => { const x = G.cells[r][c]; return `<b>${G.rows[r]}% availability · ${G.cols[c]} LS</b><br>${AFIRST}–${ALAST} 2026: <b>${fmt(x.c || 0)}</b> complaints<br>${ALAST} 2026: <b>${fmt(x.cl || 0)}</b> complaints · ${fmt(x.nl || 0)} sites`; },
+    });
   });
-
   C.gradient('#grid2d', 'Fewer', 'More complaints', T.complaints);
 
   /* ------------------------------------------------ explorer: one measure, six teams */
@@ -1183,24 +1206,6 @@ pages.drivers = function (C) {
   drawNT();
 
   /* ------------------------------------------------ site attributes (2026 complaints, mapped by site ID) */
-  /* plain complaint counts: Jan..latest month total, or the latest month only (switch on each card); the site count is in the tooltip */
-  const AT = D.attr, shadeP = d3.interpolateRgb('#F9A8D4', T.complaints);
-  const ALAST = AT.last_label || 'Nov', AFIRST = AT.first_label || 'Jan', AM = window.__attrMode = window.__attrMode || {};
-  window.__attrPer = { last: `${ALAST} 2026`, ytd: `${AFIRST}–${ALAST} 2026` };
-  const aval = (r, id) => (AM[id] === 'last' ? (r.last || 0) : r.complaints);
-  const attrSeg = (sel, draw) => {
-    const host = document.querySelector(sel), card = host && host.closest('.card'), head = card && card.querySelector('.head');
-    if (!head) return;
-    const id = host.id; if (!AM[id]) AM[id] = 'ytd';
-    const cap = card.querySelector('.head .cap'), capTxt = () => (AM[id] === 'last' ? `Complaints in ${ALAST} 2026` : `Complaints, ${AFIRST}–${ALAST} 2026 total`);
-    if (cap) cap.textContent = capTxt();
-    let seg = head.querySelector('.seg.gt');
-    if (!seg) { seg = document.createElement('div'); seg.className = 'seg gt'; seg.setAttribute('role', 'group'); head.appendChild(seg); }
-    seg.innerHTML = [['ytd', `${AFIRST}–${ALAST}`], ['last', ALAST]].map(([k, l]) => `<button type="button" data-a="${k}"${AM[id] === k ? ' class="on"' : ''}>${l}</button>`).join('');
-    seg.onclick = e => { const bt = e.target.closest('button'); if (!bt || AM[id] === bt.dataset.a) return; AM[id] = bt.dataset.a;
-      seg.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === bt)); if (cap) cap.textContent = capTxt(); draw(); if (typeof retitle === 'function') retitle(); };
-    draw();
-  };
   const attrBars = (sel, rows0) => attrSeg(sel, () => {
     const id = sel.slice(1), rows = [...rows0].sort((x, y) => aval(y, id) - aval(x, id) || String(x.label).localeCompare(String(y.label)));
     const tot = d3.sum(rows, r => aval(r, id)) || 1;
@@ -1218,7 +1223,7 @@ pages.drivers = function (C) {
   });
   [['#availyoy', 'Jan 2025 – Oct 2026'], ['#lsyoy', 'Jan 2025 – Oct 2026'], ['#outyoy', 'Jan 2025 – Oct 2026'], ['#cutscatter', '2025 and Jan–Oct 2026, by month']].forEach(([s, t]) => C.year(s, t));
 
-  [['#matrix', 'Jan–Oct 2026'], ['#bubble', 'Jan–Oct 2026 · site-months'], ['#mline', 'Jan–Oct 2026'], ['#avbars', 'Jan–Oct 2026 · site-months'], ['#lsbars', 'Jan–Oct 2026 · site-months'], ['#grid2d', 'Jan–Oct 2026 · site-months']].forEach(([s, t]) => C.year(s, t));
+  [['#matrix', 'Jan–Oct 2026'], ['#bubble', 'Jan–Oct 2026 · site-months'], ['#mline', 'Jan–Oct 2026'], ].forEach(([s, t]) => C.year(s, t));
 })();
 
 };

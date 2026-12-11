@@ -129,11 +129,16 @@ def compute(c, a, o26, o25, cuts_target, cuts_target_source):
     L_EDGES = [(-INF, 2), (2, 3), (3, 4), (4, 6), (6, INF)]
     L_LABELS = ['< 2 h', '2 – 3 h', '3 – 4 h', '4 – 6 h', '6 h +']
 
+    LMS = max(ok_s) + 1 if ok_s else N   # latest month with site-mapped complaints (e.g. 11 = Nov)
+
     def bucket(col, edges, labs):
+        # complaints = Jan..latest month total (site-months in the band); last / last_n = the latest month only
         out = []
         for (lo, hi), lab in zip(edges, labs):
             s = sv[(sv[col] >= lo) & (sv[col] < hi)]
-            out.append({'label': lab, 'per100': per100(s), 'sites': int(len(s)), 'complaints': int(s['comp'].sum())})
+            sl = s[s['m'] == LMS]
+            out.append({'label': lab, 'per100': per100(s), 'sites': int(len(s)), 'complaints': int(s['comp'].sum()),
+                        'last': int(sl['comp'].sum()), 'last_n': int(len(sl))})
         return out
 
     ab = bucket('avail', A_EDGES, A_LABELS)
@@ -152,7 +157,9 @@ def compute(c, a, o26, o25, cuts_target, cuts_target_source):
         row = []
         for l2, h2 in L_EDGES:
             s = sv[(sv['avail'] >= lo) & (sv['avail'] < hi) & (sv['ls'] >= l2) & (sv['ls'] < h2)]
-            row.append({'per100': round(100 * s['comp'].sum() / len(s), 1) if len(s) >= MIN_CELL_SITES else None, 'n': int(len(s))})
+            sl = s[s['m'] == LMS]
+            row.append({'per100': round(100 * s['comp'].sum() / len(s), 1) if len(s) >= MIN_CELL_SITES else None, 'n': int(len(s)),
+                        'c': int(s['comp'].sum()), 'cl': int(sl['comp'].sum()), 'nl': int(len(sl))})
         cells.append(row)
 
     # ---------------- team series (two bases: routing team, site region) ----------------
@@ -396,7 +403,11 @@ def scorecard(c, a, comp_site, N, labels, comp, cuts, fops_b, f26, cuts_target, 
               'complaints': int(r.comp), 'avail': round(float(np.nanmean(getattr(r, 'avail_avg'))), 2),
               'ls': round(float(r.ls_avg), 2),
               'avail_last': None if pd.isna(getattr(r, AV[L])) else round(float(getattr(r, AV[L])), 2),
-              'ls_last': None if pd.isna(getattr(r, LS[L])) else round(float(getattr(r, LS[L])), 2)} for r in top.itertuples()]
+              'ls_last': None if pd.isna(getattr(r, LS[L])) else round(float(getattr(r, LS[L])), 2),
+              # previous month (e.g. Oct) and latest month (Nov): complaints, availability and load shedding of the site
+              'c_prev': int(comp_site.get((r.site, P + 1), 0)), 'c_last': int(comp_site.get((r.site, L + 1), 0)),
+              'avail_prev': None if pd.isna(getattr(r, AV[P])) else round(float(getattr(r, AV[P])), 2),
+              'ls_prev': None if pd.isna(getattr(r, LS[P])) else round(float(getattr(r, LS[P])), 2)} for r in top.itertuples()]
 
     # --- fiber restoration: median hours from fiber break to restoration (OFC cuts, Jan..latest)
     f = f26[f26['m'] <= N].copy()
@@ -429,6 +440,18 @@ def scorecard(c, a, comp_site, N, labels, comp, cuts, fops_b, f26, cuts_target, 
         'overall': {**mt(q26), **mt_py(q25)},
         'vendors': [{'vendor': v['vendor'], **mt(vk(q26, v)), **mt_py(vk(q25, v))} for v in vend],
         'links': [{'link': k, **mt(q26[q26['net'] == k]), **mt_py(q25[q25['net'] == k])} for k in ['FTTS', 'Metro', 'LH']],
+    }
+
+    # MTTR previous month vs latest month (e.g. Oct vs Nov 2026), same vendors and link types
+    pm_, lm_ = P + 1, L + 1
+    m26, p26 = f[f['m'] == lm_], f[f['m'] == pm_]
+    def mt_pv(df):
+        s_ = mt(df); return {'cuts_prev': s_['cuts'], 'mttr_h_prev': s_['mttr_h']}
+    fiber['mom'] = {
+        'prev': labels[P], 'now': labels[L],
+        'overall': {**mt(m26), **mt_pv(p26)},
+        'vendors': [{'vendor': v['vendor'], **mt(vk(m26, v)), **mt_pv(vk(p26, v))} for v in vend],
+        'links': [{'link': k, **mt(m26[m26['net'] == k]), **mt_pv(p26[p26['net'] == k])} for k in ['FTTS', 'Metro', 'LH']],
     }
 
     # --- complaints (and OFC cuts) past the availability months: the next month (Nov) on its own, per FOPs team, and city movers Oct -> Nov

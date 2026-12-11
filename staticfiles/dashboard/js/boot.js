@@ -46,9 +46,9 @@ const NEED_RANGE = ['minis', 'linkr', 'donut', 'mixbar', 'heat', 'weekbars',
   'matrix', 'mline', 'bubble', 'avbars', 'lsbars', 'grid2d', 'grpbars', 'bbbars', 'chrbars', 'dgbars', 'gridrank'];
 /* charts that compare 2025 with 2026: fixed period */
 const FIXED_RANGE = { availyoy: 'Jan 2025 – Oct 2026', lsyoy: 'Jan 2025 – Oct 2026', outyoy: 'Jan 2025 – Nov 2026', cutscatter: '2025 and Jan–Oct 2026, by month' };
-const SITE_MONTHS = ['bubble', 'avbars', 'lsbars', 'grid2d'];
+const SITE_MONTHS = ['bubble'];
 /* site-attribute charts show plain complaint counts: Jan..latest month or the latest month (switch on the card) */
-const ATTR_IDS = ['grpbars', 'bbbars', 'chrbars', 'dgbars', 'gridrank'];
+const ATTR_IDS = ['avbars', 'lsbars', 'grid2d', 'grpbars', 'bbbars', 'chrbars', 'dgbars', 'gridrank'];
 const RETITLE_GEO = { donut: 'Share of complaints in each sub-region', heat: 'Complaints per sub-region in each month' };
 function retitle() {
   Object.keys(RETITLE).forEach(id => {
