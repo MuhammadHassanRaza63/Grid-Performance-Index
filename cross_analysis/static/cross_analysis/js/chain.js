@@ -504,19 +504,26 @@
     if (up(BY.fc, r.fc)) return 'fc';
     return 'oth';
   }
+  /* latest month vs the month before (Nov vs Oct when every KPI has Nov, else Oct vs Q3 average) */
   function driverRows(grids) {
-    return grids.map(g => {
+    const nov = grids.some(g => DEF.every(K => hasQ4(g[K.k].s26)));
+    const rows = grids.map(g => {
       const r = { g };
-      DEF.forEach(K => { const s = g[K.k].s26 || []; r[K.k] = q3c(K, s); r[K.k + 'v'] = num(s[9]); r[K.k + 'n'] = novv(s); r[K.k + 'nm'] = q3nov(K, s); });
+      DEF.forEach(K => { const s = g[K.k].s26 || [];
+        if (nov) { r[K.k] = chg(K, s[9], s[10]); r[K.k + 'v'] = num(s[10]); r[K.k + 'p'] = num(s[9]); }
+        else { r[K.k] = q3c(K, s); r[K.k + 'v'] = num(s[9]); r[K.k + 'p'] = q3(s); } });
       r.drv = driverOf(r);
       return r;
     }).sort((a, b) => (b.cpv || 0) - (a.cpv || 0));
+    rows.M = nov ? 'Nov' : 'Oct'; rows.P = nov ? 'Oct' : 'Q3 avg';
+    return rows;
   }
   function driverTable(rows) {
     const shown = st.driver === 'all' ? rows : rows.filter(r => r.drv === st.driver);
-    const td = (K, r) => `<td class="num">${fu(K, r[K.k + 'v'])}<span class="kc-chip sm ${cls(r[K.k])}">${r[K.k] ? r[K.k].txt : '–'}</span>${r[K.k + 'n'] == null ? '' : `<span class="cellsub kc-nov">Nov <b>${fu(K, r[K.k + 'n'])}</b></span><span class="kc-chip sm ${cls(r[K.k + 'nm'])}" title="Q3-26 average vs Nov-26">${r[K.k + 'nm'] ? r[K.k + 'nm'].txt : '–'}</span>`}</td>`;
+    const td = (K, r) => `<td class="num"><b>${fu(K, r[K.k + 'v'])}</b><span class="kc-chip sm ${cls(r[K.k])}" title="${rows.P}-26 vs ${rows.M}-26">${r[K.k] ? r[K.k].txt : '–'}</span><span class="cellsub kc-nov">${rows.P} ${fu(K, r[K.k + 'p'])}</span></td>`;
     const D_ = Object.fromEntries(DRV.map(d => [d[0], d]));
-    return '<thead><tr><th>#</th><th>Grid</th><th>Sub-region</th><th class="num">Sites</th><th class="num">Load shedding</th><th class="num">Availability</th><th class="num">Fiber cuts<span class="cellsub">Oct · Nov</span></th><th class="num">Complaints (CRR)</th><th>Likely driver of CRR complaints</th></tr></thead><tbody>' +
+    const sub = `<span class="cellsub">${rows.M}-26 · vs ${rows.P}</span>`;
+    return `<thead><tr><th>#</th><th>Grid</th><th>Sub-region</th><th class="num">Sites</th><th class="num">Load shedding${sub}</th><th class="num">Availability${sub}</th><th class="num">Fiber cuts${sub}</th><th class="num">Complaints (CRR)${sub}</th><th>Likely driver of CRR complaints</th></tr></thead><tbody>` +
       (shown.length ? shown.map((r, i) => `<tr><td>${i + 1}</td><td class="cellname"><b>${esc(r.g.grid)}</b></td><td>${esc(r.g.sub)}</td><td class="num">${r.g.sites || '–'}</td>
         ${td(BY.ls, r)}${td(BY.avl, r)}${td(BY.fc, r)}${td(BY.cp, r)}<td><span class="kc-tag" style="--c:${D_[r.drv][2]}">${D_[r.drv][1]}</span></td></tr>`).join('')
         : '<tr><td colspan="9" class="kc-mut">No grids in this group.</td></tr>') + '</tbody>';
@@ -581,7 +588,7 @@
       </section>
       ${sec('drv', 'Oct-26 vs Q3-26 avg')}
       <section class="grid">
-        <article class="card c12"><div class="head"><div><h2>Grid driver check · Oct-26 vs Q3-26 avg</h2></div><span class="badge">${X.grids.length} grids · sorted by Oct CRR complaints</span></div>
+        <article class="card c12"><div class="head"><div><h2>Grid driver check · ${DR.M}-26 vs ${DR.P === 'Oct' ? 'Oct-26' : 'Q3-26 avg'}</h2></div><span class="badge">${X.grids.length} grids · sorted by ${DR.M} CRR complaints</span></div>
           <div class="xtool" id="kc-dmode"><button type="button" class="vchip${st.driver === 'all' ? ' on' : ''}" data-kcdrv="all">All · ${DR.length}</button>${DRV.map(d => `<button type="button" class="vchip kc-dchip${st.driver === d[0] ? ' on' : ''}" style="--c:${d[2]}" data-kcdrv="${d[0]}"><i></i>${d[1]} · ${cnt[d[0]]}</button>`).join('')}</div>
           <div class="tscroll xtable"><table class="tbl kc-drv" id="kc-drv"></table></div>
         </article>
