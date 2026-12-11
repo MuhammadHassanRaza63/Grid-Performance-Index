@@ -362,8 +362,20 @@
     return { A, R, cuts: sum(A.map(x => x.n)), rep: sum(R.map(x => x.n)), hours, kd, mtr: kd ? hours / kd : null };
   }
 
+  /* register totals (every cut, with or without a site location) for the period, Central or one sub-region; null for other focus kinds */
+  function reg(t) {
+    const R = GEO.R && GEO.R.cuts_sub; if (!R || (st.focus && st.focus.k !== 'sub')) return null;
+    const subs = st.focus ? [st.focus.v] : Object.keys(R), ts = t ? [t] : Object.keys(TYPE).filter(x => st.types[x] !== false);
+    const c = subs.flatMap(s => ts.map(x => (R[s] || {})[x]).filter(Boolean));
+    const n = sum(c.map(y => per(y[0], sum))), h = sum(c.map(y => per(y[1], sum))), k = sum(c.map(y => per(y[2], sum)));
+    return { cuts: n, hours: h, kd: k, mtr: k ? h / k : null };
+  }
+  /* fiber totals for cards and summary: sections from the map, cut counts and MTTR from the register */
+  const fibR = () => { const f = fiber(GEO.A), r = reg(); return r ? Object.assign(f, r) : f; };
+
   /* map totals, top-right of the map: same period, area and type filter as everything drawn */
   function totals(v, F, ov, outSum) {
+    const cnt = t => { const r = reg(t); return r ? r.cuts : fiber(GEO.A, t).cuts; };
     const el = document.getElementById('g3-tot'); if (!el) return;
     const av = mean(v.map(x => x.avl)), ls = mean(v.map(x => x.ls));
     const row = (l, val, c, k) => (k
@@ -391,7 +403,7 @@
       + row('Sites with complaints', noCp() ? '–' : fmt(v.filter(x => x.cp > 0).length))
       + row('Fiber cuts', fmt(F.cuts), COL.fc, 'arcs')
       + Object.keys(TYPE).map(t => `<button type="button" class="g3-tr2 g3-tg g3-ty${st.types[t] !== false ? ' on' : ''}" data-t="${t}" title="${st.types[t] !== false ? 'Hide' : 'Show'} ${t} cuts">`
-        + `<span><i style="--c:${TYPE[t]}"></i>${t}</span><b>${fmt(fiber(GEO.A, t).cuts)}</b></button>`).join('')
+        + `<span><i style="--c:${TYPE[t]}"></i>${t}</span><b>${fmt(cnt(t))}</b></button>`).join('')
       + row('Repeated fiber cuts', fmt(F.rep), COL.rfc)
       + row('Sections cut', fmt(F.A.length))
       + row('Sites with fiber cuts', fmt(v.filter(x => x.fc > 0).length))
@@ -435,7 +447,7 @@
       || '<li class="g3-none">No values in this period</li>';
 
     /* fiber KPIs count each cut once (per section), not once per end site */
-    const F = fiber(GEO.A), A = F.A, cuts = F.cuts, hours = F.hours, rep = F.R, cps = sum(v.map(x => x.cp));
+    const F = fibR(), A = F.A, cuts = F.cuts, hours = F.hours, rep = F.R, cps = sum(v.map(x => x.cp));
     const hotArc = rep.slice().sort((a, b) => b.n - a.n)[0];
     const ov = v.filter(x => x.out != null), outSum = sum(ov.map(x => x.out));
     totals(v, F, ov, outSum);
@@ -446,7 +458,7 @@
     /* line plot in every card: the same measure, month by month (Jan..Oct), for the same area and type filter */
     const S0 = GEO.S.filter(inFocus);
     const monthly = fn => { const keep = st.m; const out = GEO.M.map((_, i) => { st.m = i; return fn(i); }); st.m = keep; return out; };
-    const fm = monthly(() => fiber(GEO.A));
+    const fm = monthly(() => fibR());
     const low = grp.length ? grp[0][0] : null;
     const spark = (arr, name, color, f) => ({ spark: arr, sparkLabels: GEO.M, sparkName: name, sparkColor: color, sparkFmt: f });
     /* same intent as the Insights cards: "<name> Oct-26", the month's value, Q3 (Jul–Sep) average under it, badge = Q3 -> month */

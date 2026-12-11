@@ -48,6 +48,8 @@ def main():
     cp = c.groupby(["sid", "m"]).size()
     CM = int(c.m.max())   # last month with complaints (Nov)
 
+    # the 3D map counts each cut in the month of its Date (Nov 510), not the register's Month column
+    A.ofc_month = lambda df: pd.to_datetime(df["Date"], errors="coerce").dt.month
     o = A.load_ofc(DATA / "OFC_Breaks_Detail_2025_2026_Merged_Updated_Nov2026.xlsx", site_grid)
 
     ids = [s for s in S if s in av.index]
@@ -108,7 +110,13 @@ def main():
            "sites": sites, "arcs": arc_rows,
            "register": {"cuts": [int((o.m == m).sum()) for m in range(1, N + 1)],
                         "cuts_type": {tp: [int(((o.m == m) & (o["Network Type (LH/Metro/FTTS)"].astype(str).str.strip() == tp)).sum()) for m in range(1, N + 1)]
-                                      for tp in sorted(o["Network Type (LH/Metro/FTTS)"].astype(str).str.strip().unique())}, "complaints": A._monthly_all(DATA / "Central-RCTO (1) NOV-26.xlsx", "CRR - NOMC")},   # every complaint, with or without a site ID
+                                      for tp in sorted(o["Network Type (LH/Metro/FTTS)"].astype(str).str.strip().unique())},
+                        # every cut by sub-region and type, placed on the map or not, so the summary matches the register
+                        "cuts_sub": {sr: {tp: [[int(((g.m == m) & (g.t == tp)).sum()) for m in range(1, N + 1)],
+                                               [round(float(g.hrs[(g.m == m) & (g.t == tp)].fillna(0).sum()), 2) for m in range(1, N + 1)],
+                                               [int(g.hrs[(g.m == m) & (g.t == tp)].notna().sum()) for m in range(1, N + 1)]] for tp in sorted(g.t.unique())}
+                                     for sr, g in o.assign(t=o["Network Type (LH/Metro/FTTS)"].astype(str).str.strip(), sr=o["Sub-Region"].astype(str).str.strip()).groupby("sr")},
+                        "complaints": A._monthly_all(DATA / "Central-RCTO (1) NOV-26.xlsx", "CRR - NOMC")},   # every complaint, with or without a site ID
            "meta": {"sites": len(sites), "complaints": int(c.m.between(1, 11).sum()), "complaints_on_map": int(sum(sum(v or 0 for v in s[6]) for s in sites)),
                     "cuts": int(len(o)), "cuts_on_map": int(sum(sum(a[3]) for a in arc_rows)), "cuts_unplaced": int(miss),
                     "arcs": sum(1 for a in arc_rows if a[1]), "one_end": sum(1 for a in arc_rows if not a[1])}}
