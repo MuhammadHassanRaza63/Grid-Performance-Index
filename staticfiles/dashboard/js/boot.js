@@ -46,7 +46,9 @@ const NEED_RANGE = ['minis', 'linkr', 'donut', 'mixbar', 'heat', 'weekbars',
   'matrix', 'mline', 'bubble', 'avbars', 'lsbars', 'grid2d', 'grpbars', 'bbbars', 'chrbars', 'dgbars', 'gridrank'];
 /* charts that compare 2025 with 2026: fixed period */
 const FIXED_RANGE = { availyoy: 'Jan 2025 – Oct 2026', lsyoy: 'Jan 2025 – Oct 2026', outyoy: 'Jan 2025 – Nov 2026', cutscatter: '2025 and Jan–Oct 2026, by month' };
-const SITE_MONTHS = ['bubble', 'avbars', 'lsbars', 'grid2d', 'grpbars', 'bbbars', 'chrbars', 'dgbars'];
+const SITE_MONTHS = ['bubble', 'avbars', 'lsbars', 'grid2d'];
+/* site-attribute charts show plain complaint counts: Jan..latest month or the latest month (switch on the card) */
+const ATTR_IDS = ['grpbars', 'bbbars', 'chrbars', 'dgbars', 'gridrank'];
 const RETITLE_GEO = { donut: 'Share of complaints in each sub-region', heat: 'Complaints per sub-region in each month' };
 function retitle() {
   Object.keys(RETITLE).forEach(id => {
@@ -64,6 +66,7 @@ function retitle() {
     const SF = sourceFor('fops'), TM = SF && SF.fops && SF.fops.team_mix_m;   /* the set on screen (CPM / CRR / CRS / TAT) */
     const DYN = { availyoy: NET && endOf(NET.avail26) ? `Jan 2025 – ${endOf(NET.avail26)} 2026` : null, lsyoy: NET && endOf(NET.ls26) ? `Jan 2025 – ${endOf(NET.ls26)} 2026` : null,
       cutscatter: LAST ? `2025 and Jan–${LAST.trim().slice(0, 3)} 2026, by month` : null, mixbar: TM && TM.labels.length ? `${TM.labels[TM.labels.length - 1]} 2026` : null };
+    if (ATTR_IDS.includes(id) && window.__attrPer) { h.textContent = RETITLE[id] + ' · ' + window.__attrPer[((window.__attrMode || {})[id]) === 'last' ? 'last' : 'ytd']; return; }
     const per = ((id === 'hourarea' || id === 'cities') && LAST ? LAST.trim() : '') || DYN[id] || FIXED_RANGE[id] || (NEED_RANGE.includes(id) && window.__rng ? window.__rng + (SITE_MONTHS.includes(id) ? ' · site-months' : '') : '');
     h.textContent = RETITLE[id] + (per ? ' · ' + per : '');
   });

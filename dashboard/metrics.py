@@ -233,27 +233,32 @@ def compute(c, a, o26, o25, cuts_target, cuts_target_source):
                  'ls': {'y2025': pearson(ls25, cuts25_12), 'y2026': pearson(ls26, cuts)}},
            'teams': net_teams}
 
-    # ---------------- site attributes: complaints per 100 site-months ----------------
+    # ---------------- site attributes: complaint counts (Jan..latest month total and the latest month) ----------------
+    # per100 (complaints per 100 site-months) is kept in the payload for older pages; the charts show plain counts
     site_tot = comp_site.groupby(level=0).sum()
+    LMN = max(ok_s) + 1 if ok_s else N   # latest month with site-mapped complaints (e.g. 11 = Nov)
+    site_last = comp_site[comp_site.index.get_level_values(1) == LMN].groupby(level=0).sum()
     sa = a.copy(); sa['comp'] = sa['site'].map(site_tot).fillna(0).astype(int)
+    sa['last'] = sa['site'].map(site_last).fillna(0).astype(int)
     def by_attr(col, label_fn):
         out = []
         for lab, g_ in sa.groupby(sa[col].map(label_fn)):
             if len(g_) >= MIN_ATTR_SITES:
                 out.append({'label': lab, 'per100': round(100 * g_['comp'].sum() / (len(g_) * len(ok_s)), 2),
-                            'sites': int(len(g_)), 'complaints': int(g_['comp'].sum())})
-        return sorted(out, key=lambda x: (-x['per100'], x['label']))
+                            'sites': int(len(g_)), 'complaints': int(g_['comp'].sum()), 'last': int(g_['last'].sum())})
+        return sorted(out, key=lambda x: (-x['complaints'], x['label']))
+    _r2 = lambda v: None if v is None or pd.isna(v) else round(float(v), 2)   # a grid with no availability value -> None (JSON has no NaN)
     gr = []
     for gname, g_ in sa.groupby('grid'):
         gr.append({'grid': gname, 'per100': round(100 * g_['comp'].sum() / (len(g_) * len(ok_s)), 2), 'sites': int(len(g_)),
-                   'complaints': int(g_['comp'].sum()), 'avail': round(float(g_[AV].stack().mean()), 2),
-                   'ls': round(float(g_[LS].stack().mean()), 2), 'team': int(g_['team'].iloc[0])})
-    gr.sort(key=lambda x: (-x['per100'], x['grid']))
+                   'complaints': int(g_['comp'].sum()), 'last': int(g_['last'].sum()), 'avail': _r2(g_[AV].stack().mean()),
+                   'ls': _r2(g_[LS].stack().mean()), 'team': int(g_['team'].iloc[0])})
+    gr.sort(key=lambda x: (-x['complaints'], x['grid']))
     attr = {'group': by_attr('group', lambda v: v),
             'backup': by_attr('bb', lambda v: v),
             'dg': by_attr('dg', lambda v: v if v else 'Not filled'),
             'chronic': by_attr('chronic', lambda v: 'Chronic below target' if v else 'Other sites'),
-            'grids': gr[:10]}
+            'grids': gr, 'last_label': labels[LMN - 1], 'first_label': labels[0]}
 
     # the OFC log can run past the complaints (complaints Jan-Oct, OFC Jan-Nov): NO = last month of the OFC report
     # (its own 'Month' column; a few report-Nov cuts are dated 1 Dec and stay out, as everywhere else)
