@@ -131,15 +131,18 @@ def compute_payload():
     ofc_month = [0] * 11
     ofc_duration = [0.0] * 11
     ofc_sub = {s: [0] * 10 for s in SUBS}
-    # month = the register's own 'Month' column (report month), Date month when blank (Nov-26: 512 cuts, 149,469.9 min)
+    # cuts by the month of their Date (Nov-26: 510); outage minutes by the register's own 'Month' column (Nov-26: 149,469.9 min)
     from django.db.models.functions import Coalesce
-    ofc_qs = OfcBreak.objects.filter(year=2026, ofc_flag__iexact="OFC").annotate(rm=Coalesce("report_month", ExtractMonth("date")))
-    for r in ofc_qs.values("rm").annotate(n=Count("id"), duration=Sum("duration_min")):
+    ofc_base = OfcBreak.objects.filter(year=2026, ofc_flag__iexact="OFC")
+    ofc_qs = ofc_base.annotate(rm=ExtractMonth("date"))
+    for r in ofc_qs.values("rm").annotate(n=Count("id")):
         m = r["rm"]
         if m and 1 <= m <= 11:
             ofc_month[m - 1] = int(r["n"])
-            if r["duration"] is not None:
-                ofc_duration[m - 1] = round(float(r["duration"]), 1)
+    for r in ofc_base.annotate(rm=Coalesce("report_month", ExtractMonth("date"))).values("rm").annotate(duration=Sum("duration_min")):
+        m = r["rm"]
+        if m and 1 <= m <= 11 and r["duration"] is not None:
+            ofc_duration[m - 1] = round(float(r["duration"]), 1)
     for r in ofc_qs.values("sub_region", "rm").annotate(n=Count("id")):
         s, m = _sub(r["sub_region"]), r["rm"]
         if s and m and 1 <= m <= 10: ofc_sub[s][m - 1] = int(r["n"])

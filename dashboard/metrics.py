@@ -82,12 +82,13 @@ def compute(c, a, o26, o25, cuts_target, cuts_target_source):
     r = pr(comp, cuts)
     slope, intercept = np.polyfit([cuts[i] for i in ok_m], [comp[i] for i in ok_m], 1)
     # outage minutes = sum of the 'Duration' (break to restoration, minutes) of that month's OFC cuts
-    out_min = [int(round(float(f26.loc[f26['m'] == mm, 'dur'].sum()))) for mm in months]
-    out_timed = [int(f26.loc[f26['m'] == mm, 'dur'].notna().sum()) for mm in months]
+    RM26 = f26['rm'] if 'rm' in f26 else f26['m']   # outage minutes by the register's 'Month' column (Nov-26 = 149,469.88)
+    out_min = [int(round(float(f26.loc[RM26 == mm, 'dur'].sum()))) for mm in months]
+    out_timed = [int(f26.loc[RM26 == mm, 'dur'].notna().sum()) for mm in months]
     slope_min, intercept_min = np.polyfit([cuts[i] for i in ok_m], [out_min[i] for i in ok_m], 1)
     team_cuts = {t: [int(((f26['m'] == m) & (f26['team'] == t)).sum()) for m in months] for t in range(1, 7)}
-    # OFC cuts per sub-region by the file's 'Month' column (what the OFC report shows per month)
-    rmon = f26['rm'] if 'rm' in f26 else f26['m']
+    # OFC cuts per sub-region by Date month, like every other OFC count
+    rmon = f26['m']
     sub_cuts = {t: [int(((rmon == m) & (f26['team'] == t)).sum()) for m in months] for t in range(1, 7)}
     geo_comp = {t: by_month(c, 'geo', t) for t in range(1, 7)}
     fops_comp = {t: by_month(c, 'fops', t) for t in range(1, 7)}
@@ -268,13 +269,14 @@ def compute(c, a, o26, o25, cuts_target, cuts_target_source):
             'grids': gr, 'last_label': labels[LMN - 1], 'first_label': labels[0]}
 
     # the OFC log can run past the complaints (complaints Jan-Oct, OFC Jan-Nov): NO = last month of the OFC report
-    # (its own 'Month' column; a few report-Nov cuts are dated 1 Dec and stay out, as everywhere else)
+    # (its own 'Month' column, so the 2 Nov cuts dated 1 Dec do not open a Dec month)
     rm_ = o26['rm'] if 'rm' in o26 else o26['m']
     NO = max(N, int(rm_.max()) if len(rm_) else N)
     mo = range(1, NO + 1)
     cuts_o = [int((f26['m'] == m).sum()) for m in mo]
-    out_o = [int(round(float(f26.loc[f26['m'] == mm, 'dur'].sum()))) for mm in mo]
-    out25_o = [int(round(float(f25.loc[f25['m'] == mm, 'dur'].sum()))) for mm in mo]
+    RM25 = f25['rm'] if 'rm' in f25 else f25['m']
+    out_o = [int(round(float(f26.loc[RM26 == mm, 'dur'].sum()))) for mm in mo]
+    out25_o = [int(round(float(f25.loc[RM25 == mm, 'dur'].sum()))) for mm in mo]
     team_cuts_o = {t: [int(((f26['m'] == m) & (f26['team'] == t)).sum()) for m in mo] for t in range(1, 7)}
     sub_cuts_o = {t: [int(((rmon == m) & (f26['team'] == t)).sum()) for m in mo] for t in range(1, 7)}
     y2026 = cuts_o

@@ -51,7 +51,8 @@
   const row = cards => `<section class="grid">${cards.join('')}</section>`;
   const sec = (t, s) => `<div class="secbar"><h3>${t}</h3>${s ? `<span>${s}</span>` : ''}</div>`;
   function kpis(list) {
-    KPI.render(list);                                             // card markup lives in js/kpi.js
+    /* the same 5 cards on every page: availability, load shedding, OFC cuts, complaints, outage */
+    KPI.render(window.DATA && KPI.octCards ? KPI.octCards(window.DATA) : list);
     const s = document.getElementById('story'); if (s) s.innerHTML = '';
   }
 

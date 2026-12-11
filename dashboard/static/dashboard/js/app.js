@@ -789,10 +789,7 @@ pages.fops = function (C) {
   const q3ok = q3i.every(i => i >= 0) && oi >= 0;
   const q3avg = q3ok ? q3i.reduce((a, i) => a + mt[i], 0) / 3 : null;
   const vsQ3 = (x, what) => { if (!q3ok || !q3avg) return null; const d = 100 * (x - q3avg) / q3avg; return { t: `<i class="trq">Q3</i> <span style="color:${d < 0 ? GOOD : BAD}">${d < 0 ? '▼ -' : '▲'}</span> ${Math.abs(d).toFixed(1)}%`, tone: 'ink', title: `${what} vs Q3 (Jul–Sep) monthly average of ${fmt(q3avg)}` }; };
-  C.kpis([
-    ...KPI.octCards(DATA),
-    { l: 'Majority Complaints', v: 'C' + K.top_team, s: `<b>${f1(K.top_team_share)}%</b> of all FOPs complaints`, bar: K.top_team_share, c: teamCol[K.top_team - 1] },
-  ]);
+  C.kpis(KPI.octCards(DATA));
   const topCity = D.cities[0];
   C.story([
     { c: teamCol[K.top_team - 1], t: `<b>C${K.top_team}</b> handles <b>${f1(K.top_team_share)}%</b> of complaints` },
