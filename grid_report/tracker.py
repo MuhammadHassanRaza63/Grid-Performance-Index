@@ -92,12 +92,16 @@ def apply_grid_ls(df, site_col="site_id"):
 
 
 @lru_cache(maxsize=None)
-def q3_oct_loss(q3=("Jul-26", "Aug-26", "Sep-26"), now=None):
-    """Sites whose `now` value fell more than the threshold below their own Q3 average (Tracker, site by site):
-    voice > 100 Erl/day, data > 100 GB/day, revenue > 100K. {region: {voice, data, rev, sites}}, plus 'Central'."""
+def q3_oct_loss(q3=None, now=None):
+    """Sites whose `now` value fell more than the threshold below their own baseline (Tracker, site by site):
+    voice > 100 Erl/day, data > 100 GB/day, revenue > 100K. Baseline = the average of the `q3` months, or the month
+    before `now` when q3 is None (e.g. Oct-26 vs Nov-26). {region: {voice, data, rev, sites}}, plus 'Central',
+    'base' and 'now' (month labels, e.g. 'Oct' / 'Nov')."""
     import numpy as np
     df, blocks, labels = _tracker()
-    qi, ni = [labels.index(x) for x in q3], (labels.index(now) if now else len(labels) - 1)
+    ni = labels.index(now) if now else len(labels) - 1
+    q3 = tuple(q3) if q3 else (labels[ni - 1],)
+    qi = [labels.index(x) for x in q3]
     reg = df["Sub-Region"].astype(str).to_numpy()
     out = {}
     for name in ["Central"] + sorted(set(reg)):
@@ -109,6 +113,8 @@ def q3_oct_loss(q3=("Jul-26", "Aug-26", "Sep-26"), now=None):
                 q = np.nanmean(a[:, qi], axis=1)
             row[k] = int(np.sum((q - a[:, ni]) > th))
         out[name] = row
+    out["base"] = q3[0][:3] if len(q3) == 1 else "Q3"
+    out["now"] = labels[ni][:3]
     return out
 
 

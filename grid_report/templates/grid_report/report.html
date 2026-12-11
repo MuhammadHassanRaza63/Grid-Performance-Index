@@ -505,12 +505,12 @@ body{background-image:
   <section class="panel" id="p-perf" hidden>
     <div class="card"><h2>Trend by sub-region <em>Jan–{{ report_data.meta.now|default:"Oct" }} 2026 · {{ report_data.meta.last|default:"Sep" }} and {{ report_data.meta.now|default:"Oct" }} highlighted</em> <span class="grp" id="pmChips"></span></h2><div id="chPerf"></div></div>
     <div class="grid12">
-      <div class="card c4"><h2>Revenue / site / month <em>Q3 vs <span data-q3m="chYoy">{{ report_data.meta.now|default:"Oct" }}</span> 2026</em></h2><div id="chYoy"></div></div>
-      <div class="card c4"><h2>Degradation loss sites <em>Q3 vs {{ report_data.meta.now|default:"Oct" }} 2026 · sites down &gt;100 from their Q3 avg</em></h2><div id="chLossSites"></div></div>
-      <div class="card c4"><h2>CP Units per site <em>Q3 vs <span data-q3m="chUnits">{{ report_data.meta.now|default:"Oct" }}</span> 2026</em> <em>target {{ report_data.meta.targets.units|floatformat:0|default:3425 }}</em></h2><div id="chUnits"></div></div>
+      <div class="card c4"><h2>Revenue / site / month <em><span data-q3b="chYoy">{{ report_data.meta.last|default:"Sep" }}</span> vs <span data-q3m="chYoy">{{ report_data.meta.now|default:"Oct" }}</span> 2026</em></h2><div id="chYoy"></div></div>
+      <div class="card c4"><h2>Degradation loss sites <em>{{ report_data.meta.last|default:"Sep" }} vs {{ report_data.meta.now|default:"Oct" }} 2026 · sites down &gt;100 from their {{ report_data.meta.last|default:"Sep" }} value</em></h2><div id="chLossSites"></div></div>
+      <div class="card c4"><h2>CP Units per site <em><span data-q3b="chUnits">{{ report_data.meta.last|default:"Sep" }}</span> vs <span data-q3m="chUnits">{{ report_data.meta.now|default:"Oct" }}</span> 2026</em> <em>target {{ report_data.meta.targets.units|floatformat:0|default:3425 }}</em></h2><div id="chUnits"></div></div>
     </div>
     <div class="grid12">
-      <div class="card c6"><h2>Fuel per site <em>Q3 vs <span data-q3m="chFuel">{{ report_data.meta.now|default:"Oct" }}</span> 2026</em> <em>target {{ report_data.meta.targets.fuel|floatformat:0|default:182 }}</em></h2><div id="chFuel"></div></div>
+      <div class="card c6"><h2>Fuel per site <em><span data-q3b="chFuel">{{ report_data.meta.last|default:"Sep" }}</span> vs <span data-q3m="chFuel">{{ report_data.meta.now|default:"Oct" }}</span> 2026</em> <em>target {{ report_data.meta.targets.fuel|floatformat:0|default:182 }}</em></h2><div id="chFuel"></div></div>
       <div class="card c6"><h2>Not-operational &amp; under-used DGs <em>{{ report_data.meta.now|default:"Oct" }} 2026</em></h2><div id="chDG"></div></div>
     </div>
     <div class="grid12">
@@ -1716,25 +1716,27 @@ body{background-image:
       tooltip:{shared:true,intersect:false,y:{formatter:v=>PM[state.pm][1](v)}}}, 'auto');
   }
   $('pmChips').addEventListener('click', e=>{ const b = e.target.closest('.chip'); if (b){ state.pm = b.dataset.m; cPerf(); } });
-  /* Performance tab: every bar chart is Q3 (Jul–Sep average) vs Oct per sub-region, from the monthly series */
+  /* Performance tab: every bar chart is previous month vs latest month per sub-region (e.g. Oct vs Nov), from the monthly series */
   const FE_ = () => JSON.parse(document.getElementById('fe-data').textContent);
-  const q3v = a => { const v = ['Jul','Aug','Sep'].map(m => (a || [])[M.indexOf(m)]).filter(x => x != null && !isNaN(x)); return v.length ? v.reduce((t, x) => t + Number(x), 0) / v.length : null; };
-  const octv = a => { const v = (a || [])[M.indexOf(META.now)]; return v == null || isNaN(v) ? null : Number(v); };
-  /* two bars per sub-region (Q3 avg, Oct) and the change in the tooltip; colour of the Oct bar = better / worse than Q3 */
+  /* two bars per sub-region (previous month, latest month) and the change in the tooltip; colour of the latest bar = better / worse */
   function q3Bars(id, ser, o){
     const cats = REG.map(r => r.name.replace('Central-','C-'));
-    const q = REG.map(r => { const v = q3v(ser(r)); return v == null ? null : +(o.scale ? v / o.scale : v).toFixed(o.dec || 0); });
-    /* latest month that has data for this KPI (units run a month behind the others) */
+    const sc = v => v == null || isNaN(v) ? null : +(o.scale ? v / o.scale : v).toFixed(o.dec || 0);
+    /* latest month that has data for this KPI (units run a month behind the others) and the month before it */
     const li = Math.max(-1, ...REG.map(r => (ser(r) || []).reduce((p, v, j) => v == null || isNaN(v) ? p : j, -1)));
-    const LM = li >= 0 ? M[li] : (META.now || 'Oct');
-    const n = REG.map(r => { const a = ser(r) || [], v = li >= 0 ? a[li] : null; return v == null || isNaN(v) ? null : +(o.scale ? v / o.scale : v).toFixed(o.dec || 0); });
+    const LM = li >= 0 ? M[li] : (META.now || 'Oct'), BM = li > 0 ? M[li - 1] : (META.last || 'Sep');
+    /* o.nowRow: the latest month from the report's own row (same value as the Grid cards) when it is the report month */
+    const cur = r => { const a = ser(r) || []; if (o.nowRow && LM === META.now && r[o.nowRow] != null && !isNaN(r[o.nowRow])) return Number(r[o.nowRow]); return li >= 0 ? a[li] : null; };
+    const q = REG.map(r => sc(li > 0 ? (ser(r) || [])[li - 1] : null));
+    const n = REG.map(r => sc(cur(r)));
     const hm = document.querySelector('[data-q3m="' + id + '"]'); if (hm) hm.textContent = LM;
-    if (!q.some(v => v != null)) return noData(id);
+    const hb = document.querySelector('[data-q3b="' + id + '"]'); if (hb) hb.textContent = BM;
+    if (!q.some(v => v != null) && !n.some(v => v != null)) return noData(id);
     const better = i => n[i] == null || q[i] == null ? null : (o.lower ? n[i] <= q[i] : n[i] >= q[i]);
     const ymax = Math.max(...q.concat(n, o.tgt ? [o.tgt] : []).filter(v => v != null)) * 1.18;
     draw(id, {chart:{type:'bar',height:300},
-      /* per-bar colour on the data point: Oct green when better than Q3, red when worse (Q3 bars stay neutral) */
-      series:[{name:'Q3 avg',data:q.map((v,i)=>({x:cats[i],y:v,fillColor:css('--faint')}))},
+      /* per-bar colour on the data point: latest month green when better than the month before, red when worse (previous month bars stay neutral) */
+      series:[{name:BM,data:q.map((v,i)=>({x:cats[i],y:v,fillColor:css('--faint')}))},
               {name:LM,data:n.map((v,i)=>({x:cats[i],y:v,fillColor:better(i)===false?css('--crit'):css('--good')}))}],
       colors:[css('--faint'), css('--good')],
       /* o.inside: value written vertically inside each bar (Revenue, CP Units); otherwise above the bar */
@@ -1745,14 +1747,14 @@ body{background-image:
       legend:{show:true,position:'top',horizontalAlign:'left'},
       annotations: o.tgt ? {yaxis:[{y:o.tgt,borderColor:css('--warn'),strokeDashArray:4,label:{text:'Target '+o.fmt(o.tgt),position:'left',textAnchor:'start',style:{color:'#1a1200',background:css('--warn'),fontSize:'10px'}}}]} : {},
       tooltip:{shared:true,intersect:false,y:{formatter:(v,c)=>{ if(v==null) return '–'; if(c.seriesIndex!==1) return o.fmt(v)+(o.unit||'');
-        const a=q[c.dataPointIndex]; const d=a?((v-a)/Math.abs(a)*100):null; return o.fmt(v)+(o.unit||'')+(d==null?'':'  ('+(d>=0?'+':'')+d.toFixed(1)+'% vs Q3)'); }}}
+        const a=q[c.dataPointIndex]; const d=a?((v-a)/Math.abs(a)*100):null; return o.fmt(v)+(o.unit||'')+(d==null?'':'  ('+(d>=0?'+':'')+d.toFixed(1)+'% vs '+BM+')'); }}}
     }, 'auto');
   }
   function cYoy(){
     q3Bars('chYoy', r => r.t_rev, { scale: 1000, dec: 0, fmt: v => int(v) + 'K', unit: '', inside: true });
   }
   function cLossSites(){
-    /* sites whose Oct value fell more than 100 (Erl/day, GB/day, K revenue) below their own Q3 average, from the Grid Tracker */
+    /* sites whose latest-month value fell more than 100 (Erl/day, GB/day, K revenue) below their own previous-month value, from the Grid Tracker */
     let L = null; try { L = JSON.parse(document.getElementById('loss-data').textContent); } catch (e) { L = null; }
     if (!L) return noData('chLossSites');
     const defs = [['Voice >100 Erl/day','voice','--s1'],['Data >100 GB/day','data','--s2'],['Revenue >100K','rev','--s3']];
@@ -1761,7 +1763,7 @@ body{background-image:
       plotOptions:{bar:{columnWidth:'72%',borderRadius:3,dataLabels:{position:'center',orientation:'vertical',hideOverflowingLabels:false}}},stroke:{show:true,width:2,colors:['transparent']},
       dataLabels:{enabled:true,offsetY:0,style:{fontSize:'11px',fontWeight:700,fontFamily:'Calibri, Carlito, Segoe UI, sans-serif',colors:[css('--fg')]},dropShadow:{enabled:false}},
       xaxis:{categories:REG.map(r=>r.name.replace('Central-','C-'))},legend:{show:true,position:'top',horizontalAlign:'left'},
-      tooltip:{y:{formatter:v=>int(v)+' sites dropped vs Q3 avg'}}}, 'auto');
+      tooltip:{y:{formatter:v=>int(v)+' sites dropped vs '+(L.base||META.last)}}}, 'auto');
   }
   function cUnits(){
     const FE = FE_();
@@ -1769,7 +1771,7 @@ body{background-image:
   }
   function cFuel(){
     const FE = FE_();
-    q3Bars('chFuel', r => (FE.regions[r.name] || {}).fuel, { dec: 0, fmt: v => int(v), lower: true, tgt: TGT_FUEL, unit: ' Liter', inside: true });
+    q3Bars('chFuel', r => (FE.regions[r.name] || {}).fuel, { nowRow: 'fuel', dec: 0, fmt: v => int(v), lower: true, tgt: TGT_FUEL, unit: ' Liter', inside: true });
   }
 
   /* Availability vs load shedding, one line per backup type (Tracker, Oct-26): average site availability in each LS group */
