@@ -92,7 +92,7 @@
     // ---- sub-region wall (Grid report: sub-region score cards)
     const wall = [...R].sort((a, b) => (b.cO || 0) - (a.cO || 0)).map((r, i) => `
       <div class="rx-wcard" style="--c:${r.color}">
-        <div class="rx-wtop"><span class="rx-rk">#${i + 1}</span><b>${r.name}</b><em>${M} 2026</em></div>
+        <div class="rx-wtop"><b>${r.name}</b><em>${M} 2026</em></div>
         <div class="rx-wrow"><span>Complaints</span><strong>${C.fmt(r.cO)}</strong>${chip(P + '→' + M, r.cm)}</div>
         ${spark(r.c, T.complaints)}
         <div class="rx-wrow"><span>OFC cuts</span><strong>${C.fmt(r.oO)}</strong>${chip(P + '→' + M, r.om)}</div>
