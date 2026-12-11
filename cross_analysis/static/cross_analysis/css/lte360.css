@@ -141,3 +141,8 @@ html[data-theme="dark"] .lte-strip, html[data-theme="dark"] .lte-strip > div + d
 /* one-page dashboard: section headings like the other dashboards */
 .lte-sec { margin: 10px 0 0; padding-left: 10px; border-left: 4px solid #57C21D; font: 800 19px/1.2 var(--font); color: var(--ink); }
 .lte-body { display: flex; flex-direction: column; gap: 14px; }
+/* Oct-26 / Nov-26 switch in the header */
+.lte-chip.lte-mon { cursor: pointer; color: var(--muted); }
+.lte-chip.lte-mon.on { background: #1BAF7A; border-color: #1BAF7A; color: #fff; }
+.lte-months { display: inline-flex; gap: 6px; }
+.lte-months .lte-chip { padding: 6px 12px; font-size: 13px; }

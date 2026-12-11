@@ -1,9 +1,10 @@
 /* 360° Peer & Cluster = LTE Traffic Migration Analysis (impacted sites -> neighbour absorption).
-   Data comes from lte_data.js (generated from LTE_Traffic_Migration_Analysis.xlsx by tools/build_lte_data.py). */
+   Data comes from lte_data.js: Oct-26 (LTE_Traffic_Migration_Analysis.xlsx) and Nov-26 (LTE_Traffic_Migration_Analysis_Nov26.xlsx);
+   the month buttons in the header switch between them (default the latest). */
 (function () {
   'use strict';
   const COL = { loss: '#2A78D6', u1: '#7FB3F0', u2: '#1BAF7A', warn: '#F59E0B', violet: '#8B5CF6', red: '#EF4444' };
-  const ASSESS = [['No Observed Uplift', '#2563EB'], ['Low Observed Uplift', '#F59E0B'], ['High Observed Uplift', '#22A870'], ['Moderate Observed Uplift', '#8B5CF6']];
+  const ASSESS = [['No Observed Uplift', '#2563EB'], ['Low Observed Uplift', '#F59E0B'], ['High Observed Uplift', '#22A870'], ['Moderate Observed Uplift', '#8B5CF6'], ['No traffic loss', '#94A3B8']];
   const TERR = ['Urban', 'Rural', 'Highway', 'Sub urban'];
   const VIEWS = [['overview', 'Overview'], ['terrain', 'Terrain Analysis'], ['subregion', 'Sub-Region Analysis']];   /* Neighbor Detail and Methodology removed */
   const f0 = d3.format(',.0f'), f1 = v => d3.format(',.1f')(Math.round((v + 1e-7) * 10) / 10), f2 = v => d3.format(',.2f')(Math.round((v + 1e-9) * 100) / 100);
@@ -67,13 +68,15 @@
   function header() {
     return `<header class="lte-head"><span class="lte-sp"></span>
       <div class="lte-title"><span class="lte-logo">${IC.tower}</span><div><h1>LTE Traffic Migration Analysis</h1><p>${esc(window.LTE_DATA.region)} • ${esc(window.LTE_DATA.month)}</p></div></div>
-      <div class="lte-actions"><span class="lte-chip">${IC.cal}${esc(window.LTE_DATA.month)}</span><button type="button" class="lte-ib" data-act="reset" title="Reset filters">${IC.refresh}</button></div></header>
+      <div class="lte-actions">${Object.keys(window.LTE_DATA.months || {}).length > 1 ? Object.keys(window.LTE_DATA.months).map(m => `<button type="button" class="lte-chip lte-mon${m === window.LTE_DATA.month ? ' on' : ''}" data-month="${esc(m)}">${IC.cal}${esc(m)}</button>`).join('') : `<span class="lte-chip">${IC.cal}${esc(window.LTE_DATA.month)}</span>`}<button type="button" class="lte-ib" data-act="reset" title="Reset filters">${IC.refresh}</button></div></header>
       <nav class="lte-nav">${VIEWS.map(v => `<button type="button" data-v="${v[0]}" class="${st.view === v[0] ? 'on' : ''}">${v[1]}</button>`).join('')}</nav>`;
   }
   function filters() {
     if (st.view === 'method') return '';
     const terr = Array.from(new Set(SITES.map(s => s.terrain))).sort((a, b) => TERR.indexOf(a) - TERR.indexOf(b));
-    return `<div class="lte-filters">
+    const MS = Object.keys(window.LTE_DATA.months || {});
+    const mon = MS.length > 1 ? `<span class="lte-months">${MS.map(m => `<button type="button" class="lte-chip lte-mon${m === window.LTE_DATA.month ? ' on' : ''}" data-month="${esc(m)}">${esc(m)}</button>`).join('')}</span>` : '';
+    return `<div class="lte-filters">${mon}
       <label>Sub-Region:<select data-f="sub">${opts(subs(), st.sub)}</select></label>
       <label>Terrain:<select data-f="terrain">${opts(terr, st.terrain)}</select></label>
       <label>Assessment:<select data-f="assess">${opts(ASSESS.map(a => a[0]), st.assess)}</select></label>
@@ -94,7 +97,7 @@
     return `<div class="lte-kpis">
       ${kpi('k-blue', 'tower', 'Impacted Sites', a.sites, 0, '', '')}
       ${kpi('k-green', 'bars', 'Q1 Baseline Traffic', a.q1, 1, 'GB/day', '')}
-      ${kpi('k-violet', 'trend', 'Oct-26 Traffic', a.oct, 1, 'GB/day', '')}
+      ${kpi('k-violet', 'trend', window.LTE_DATA.month + ' Traffic', a.oct, 1, 'GB/day', '')}
       ${kpi('k-red', 'down', 'Traffic Loss', a.loss, 1, 'GB/day', `<span class="neg">${a.q1 ? (a.lossPct * 100).toFixed(1) : '0.0'}% vs Q1</span>`)}
       ${kpi('k-mint', 'up', 'Uplift • Initial Radius', a.u1, 1, 'GB/day', `${pc(a.a1)} absorption`, 'pos', st.radius === 'initial')}
       ${kpi('k-teal', 'up', 'Uplift • Extended Radius', a.u2, 1, 'GB/day', `${pc(a.a2)} absorption`, 'pos2', st.radius === 'extended')}</div>
@@ -227,7 +230,7 @@
     const cards = TERR.map(t => {
       const r = by.get(t) || agg([]), rad = R[t] || [0, 0], w = v => Math.min(100, v * 100).toFixed(1);
       return `<article class="lte-tcard${r.sites ? '' : ' off'}"><div class="th"><b>${t}</b><span>${rad[0]} → ${rad[1]} km</span></div>
-        <div class="tgrid"><div><small>Impacted sites</small><b>${f0(r.sites)}</b></div><div><small>Traffic loss</small><b>${f1(r.loss)}</b><em>GB/day</em></div><div><small>Q1 → Oct-26</small><b>${f0(r.q1)} → ${f0(r.oct)}</b></div><div><small>Change vs Q1</small><b class="neg">${(r.lossPct * 100).toFixed(1)}%</b></div></div>
+        <div class="tgrid"><div><small>Impacted sites</small><b>${f0(r.sites)}</b></div><div><small>Traffic loss</small><b>${f1(r.loss)}</b><em>GB/day</em></div><div><small>Q1 → ${esc(window.LTE_DATA.month)}</small><b>${f0(r.q1)} → ${f0(r.oct)}</b></div><div><small>Change vs Q1</small><b class="neg">${(r.lossPct * 100).toFixed(1)}%</b></div></div>
         <div class="bar"><label>Initial absorption <b>${pc(r.a1)}</b></label><i><u style="width:${w(r.a1)}%;background:${COL.u1}"></u></i></div>
         <div class="bar"><label>Extended absorption <b>${pc(r.a2)}</b></label><i><u style="width:${w(r.a2)}%;background:${COL.u2}"></u></i></div></article>`;
     }).join('');
@@ -250,9 +253,9 @@
     const top = rows.slice().sort((a, b) => b.loss - a.loss).slice(0, 10);
     const html = `<div class="lte-grid2">${card('', 'bars', 'Traffic Loss by Sub-Region (GB/day)', per.length ? `<div id="lte-s1"></div>${legend([['Loss', COL.loss]])}` : empty)}
       ${card('', 'growth', 'Absorption % by Sub-Region', per.length ? `<div id="lte-s2"></div>${legend([['Initial', COL.u1], ['Extended', COL.u2]])}` : empty)}</div>
-      ${card('', 'table', 'Sub-Region Summary', per.length ? `<div class="lte-scroll"><table class="lte-tbl"><thead><tr><th>Sub-Region</th><th>Sites</th><th>Q1 (GB/day)</th><th>Oct-26 (GB/day)</th><th>Loss (GB/day)</th><th>Change</th><th>Initial Uplift</th><th>Extended Uplift</th><th>Abs. Initial</th><th>Abs. Extended</th><th>Assessment mix</th></tr></thead><tbody>
+      ${card('', 'table', 'Sub-Region Summary', per.length ? `<div class="lte-scroll"><table class="lte-tbl"><thead><tr><th>Sub-Region</th><th>Sites</th><th>Q1 (GB/day)</th><th>${esc(window.LTE_DATA.month)} (GB/day)</th><th>Loss (GB/day)</th><th>Change</th><th>Initial Uplift</th><th>Extended Uplift</th><th>Abs. Initial</th><th>Abs. Extended</th><th>Assessment mix</th></tr></thead><tbody>
         ${per.map(r => `<tr><td>${r.sub}</td><td>${r.sites}</td><td>${f2(r.q1)}</td><td>${f2(r.oct)}</td><td>${f2(r.loss)}</td><td class="neg">${(r.lossPct * 100).toFixed(1)}%</td><td>${f2(r.u1)}</td><td>${f2(r.u2)}</td><td>${pc(r.a1)}</td><td>${pc(r.a2)}</td><td>${mixCell(r.sub)}</td></tr>`).join('')}</tbody></table></div>${legend(ASSESS.map(a => [a[0].replace(' Observed Uplift', ''), a[1]]))}` : empty)}
-      ${card('', 'list', 'Top 10 Impacted Sites by Traffic Loss', top.length ? `<div class="lte-scroll"><table class="lte-tbl"><thead><tr><th>Site</th><th>Sub-Region</th><th>Grid</th><th>Terrain</th><th>Q1</th><th>Oct-26</th><th>Loss (GB/day)</th><th>Abs. Initial</th><th>Abs. Extended</th><th>Assessment</th></tr></thead><tbody>
+      ${card('', 'list', 'Top 10 Impacted Sites by Traffic Loss', top.length ? `<div class="lte-scroll"><table class="lte-tbl"><thead><tr><th>Site</th><th>Sub-Region</th><th>Grid</th><th>Terrain</th><th>Q1</th><th>${esc(window.LTE_DATA.month)}</th><th>Loss (GB/day)</th><th>Abs. Initial</th><th>Abs. Extended</th><th>Assessment</th></tr></thead><tbody>
         ${top.map(s => `<tr><td>${s.id}</td><td>${s.sub}</td><td>${s.grid}</td><td>${s.terrain}</td><td>${f2(s.q1)}</td><td>${f2(s.oct)}</td><td>${f2(s.loss)}</td><td>${pc(s.a1)}</td><td>${pc(s.a2)}</td><td><span class="tag" style="--c:${(ASSESS.find(a => a[0] === s.assess) || [0, '#64748b'])[1]}">${s.assess.replace(' Observed Uplift', '')}</span></td></tr>`).join('')}</tbody></table></div>` : empty)}`;
     drawFns = [() => {
       if (!per.length) return;
@@ -272,7 +275,7 @@
   function neighborTable(rows) {
     const nr = neighborRows(rows), shown = nr.slice(0, 150), up = d3.sum(nr, n => n[11]);
     return `<div class="lte-nsum"><span><b>${f0(nr.length)}</b> neighbor rows</span><span>Allocated uplift <b>${f2(up)}</b> GB/day</span>${nr.length > 150 ? '<span class="muted">showing top 150 by allocated uplift</span>' : ''}</div>
-      ${shown.length ? `<div class="lte-scroll tall"><table class="lte-tbl"><thead><tr><th>Impacted Site</th><th>Impacted Terrain</th><th>Neighbor Site</th><th>Grid</th><th>Neighbor Terrain</th><th>Distance (km)</th><th>Zone</th><th>Q1 (GB/day)</th><th>Oct-26 (GB/day)</th><th>Uplift Raw</th><th>Share Weight</th><th>Uplift Allocated</th></tr></thead><tbody>
+      ${shown.length ? `<div class="lte-scroll tall"><table class="lte-tbl"><thead><tr><th>Impacted Site</th><th>Impacted Terrain</th><th>Neighbor Site</th><th>Grid</th><th>Neighbor Terrain</th><th>Distance (km)</th><th>Zone</th><th>Q1 (GB/day)</th><th>${esc(window.LTE_DATA.month)} (GB/day)</th><th>Uplift Raw</th><th>Share Weight</th><th>Uplift Allocated</th></tr></thead><tbody>
       ${shown.map(n => `<tr><td>${n[0]}</td><td>${n[1]}</td><td>${n[2]}</td><td>${n[3]}</td><td>${n[4]}</td><td>${n[5].toFixed(2)}</td><td><span class="tag" style="--c:${n[6] === 'Initial' ? COL.u1 : COL.u2}">${n[6]}</span></td><td>${f2(n[7])}</td><td>${f2(n[8])}</td><td>${f2(n[9])}</td><td>${n[10]}</td><td class="${n[11] > 0 ? 'pos' : ''}">${f2(n[11])}</td></tr>`).join('')}</tbody></table></div>` : empty}`;
   }
   function neighborsView(rows) {
@@ -330,6 +333,9 @@
     if (bound) return; bound = true;
     document.addEventListener('click', e => {
       if (!host || !host.contains(e.target) || !e.target.closest(".lte")) return;   /* #view is shared with other tabs (3D map uses data-v too) */
+      const mb = e.target.closest('[data-month]');
+      if (mb) { const D = window.LTE_DATA, m = D.months && D.months[mb.dataset.month]; if (!m || mb.dataset.month === D.month) return;   /* Oct-26 / Nov-26 switch */
+        D.month = mb.dataset.month; D.sites = m.sites; D.neighbors = m.neighbors; D.days = m.days; SITES = null; prep(); render(); return; }
       const v = e.target.closest('[data-v]'); if (v) { st.view = v.dataset.v; render(); return; }
       if (e.target.closest('[data-act="reset"]')) { Object.assign(st, { sub: 'All', terrain: 'All', assess: 'All', radius: 'initial', nSite: 'All', nZone: 'All', nQ: '' }); render(); }
     });
