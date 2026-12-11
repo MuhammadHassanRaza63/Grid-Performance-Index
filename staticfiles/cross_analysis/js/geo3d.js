@@ -401,6 +401,7 @@
       + row('Sites', fmt(v.length))
       + row('Complaints', noCp() ? '–' : fmt(sum(v.map(x => x.cp))), COL.cp, 'cp')
       + row('Sites with complaints', noCp() ? '–' : fmt(v.filter(x => x.cp > 0).length))
+      + row('Repeated complaints', noCp() ? '–' : fmt(sum(v.filter(x => x.cp >= 2).map(x => x.cp))), COL.rfc)
       + row('Fiber cuts', fmt(F.cuts), COL.fc, 'arcs')
       + Object.keys(TYPE).map(t => `<button type="button" class="g3-tr2 g3-tg g3-ty${st.types[t] !== false ? ' on' : ''}" data-t="${t}" title="${st.types[t] !== false ? 'Hide' : 'Show'} ${t} cuts">`
         + `<span><i style="--c:${TYPE[t]}"></i>${t}</span><b>${fmt(cnt(t))}</b></button>`).join('')
