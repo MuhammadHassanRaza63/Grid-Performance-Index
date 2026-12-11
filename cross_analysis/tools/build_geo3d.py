@@ -75,6 +75,17 @@ def main():
                 return k
         return None
 
+    # every register section (drawn or not) by type and sub-region: summary cuts, repeated cuts, sections and MTTR match the register
+    register_secs = []
+    for sec, g in o.groupby("sec"):
+        ts = {}
+        for (tp, sr, m), gt in g.groupby([g["Network Type (LH/Metro/FTTS)"].astype(str).str.strip(), g["Sub-Region"].astype(str).str.strip(), "m"]):
+            y = ts.setdefault(tp, {}).setdefault(sr, [[0] * N, [0.0] * N, [0] * N])
+            y[0][m - 1] += len(gt)
+            y[1][m - 1] = round(y[1][m - 1] + float(gt["hrs"].fillna(0).sum()), 2)
+            y[2][m - 1] += int(gt["hrs"].notna().sum())
+        register_secs.append([sec[:80], ts])
+
     # a section with both end sites known is drawn as an arc; with one end known it still counts for that site (b = "")
     arcs, miss = {}, 0
     for sec, g in o.groupby("sec"):
@@ -113,7 +124,7 @@ def main():
 
     out = {"months": [m.capitalize() for m in MON],
            "fields": {"site": ["id", "lat", "lon", "grid", "sub", "district", "cp", "avl", "ls"], "arc": ["a", "b", "type", "cuts", "hours", "section", "cuts_with_duration", "by_sub_region", "by_type_sub_region"]},
-           "sites": sites, "arcs": arc_rows,
+           "sites": sites, "arcs": arc_rows, "secs": register_secs,
            "register": {"cuts": [int((o.m == m).sum()) for m in range(1, N + 1)],
                         "cuts_type": {tp: [int(((o.m == m) & (o["Network Type (LH/Metro/FTTS)"].astype(str).str.strip() == tp)).sum()) for m in range(1, N + 1)]
                                       for tp in sorted(o["Network Type (LH/Metro/FTTS)"].astype(str).str.strip().unique())},

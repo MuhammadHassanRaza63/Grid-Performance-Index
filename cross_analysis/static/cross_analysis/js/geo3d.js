@@ -104,7 +104,9 @@
     S.forEach(s => { s.secs = []; });
     A.forEach(x => { x.a.secs.push(x); if (x.b) x.b.secs.push(x); });
     const uniq = k => [...new Set(S.map(s => s[k]).filter(Boolean))].sort();
-    return { S, A, M: G.months, R: G.register, at, dists: uniq('dist'), grids: uniq('grid'), subs: uniq('sub') };
+    /* every register section (drawn or not): fiber totals for Central / a sub-region */
+    const Q = (G.secs || []).map(r => ({ a: null, b: null, sec: r[0], ts: r[1] }));
+    return { S, A, Q, M: G.months, R: G.register, at, dists: uniq('dist'), grids: uniq('grid'), subs: uniq('sub') };
   }
   const inFocus = s => !st.focus || s[st.focus.k] === st.focus.v;
   const secIn = x => !st.focus || inFocus(x.a) || (x.b && inFocus(x.b));
@@ -371,7 +373,7 @@
     return { cuts: n, hours: h, kd: k, mtr: k ? h / k : null };
   }
   /* fiber totals for cards and summary: sections from the map, cut counts and MTTR from the register */
-  const fibR = () => { const f = fiber(GEO.A), r = reg(); return r ? Object.assign(f, r) : f; };
+  const fibR = () => (st.focus && st.focus.k !== 'sub') ? fiber(GEO.A) : fiber(GEO.Q.length ? GEO.Q : GEO.A);
 
   /* map totals, top-right of the map: same period, area and type filter as everything drawn */
   function totals(v, F, ov, outSum) {
