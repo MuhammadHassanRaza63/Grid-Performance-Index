@@ -219,11 +219,15 @@
     const cutYoY = !c25.length ? null : cuS.length >= 11 ? { oct25: n(c25[10]), oct26: n(cuS[10]) }   /* Nov-25 vs Nov-26 */
       : { oct25: n(c25[cuS.length - 1]), oct26: lastOf(cuS) };
     const k1 = v => (v == null ? '–' : f1(v / 1000));
+    /* fuel: latest month = the Grid report's own Central value (Nov 145), the trend sheet's other months as they are */
+    const fuelS = (fe.fuel || []).slice(), fLi = lastIx(fuelS);
+    if (fLi >= 0 && n(c.fuel) != null) fuelS[fLi] = n(c.fuel);
+    const fuelYoY = dl.fuel && fLi >= 0 ? { py: dl.fuel.py, now: fuelS[fLi] } : null;
     return [
       { v: `${n90}`, unit: `/ ${sc.length}`, l: `Grids ≥ ${TG}%`, sub: `${Math.round(onT)}% on target`, progress: onT, marker: 90, tone: 't-green', sparkColor: '#16A34A' },
       row('avl', c.t_avl, 'Cell Availability%', '%', f2, '#2563EB', 't-blue', 0, v => f2(v) + '%'),
       row('ls', c.t_ls, 'Load Shedding (h)', ' hrs/day', f2, '#CA8A04', 't-gold', 1, v => f2(v) + ' hrs/day'),
-      row('fuel', fe.fuel, 'Fuel Ltrs /site', ' Liter', int, '#16A34A', 't-green', 1, v => int(v) + ' Liter'),
+      row('fuel', fuelS, 'Fuel Ltrs /site', ' Liter', int, '#16A34A', 't-green', 1, v => int(v) + ' Liter', fuelYoY),
       row('units', fe.units, 'CP Units /site', ' units', int, '#2563EB', 't-blue', 1, v => int(v) + ' units'),
       row('rev', c.t_rev, 'Revenue /site', ' K', k1, '#059669', 't-mint', 0, v => Math.round(v / 1000) + ' K'),
       row('data', c.t_data, 'Data GB /site/d', ' GB', int, '#E11D48', 't-rose', 0, v => Math.round(v) + ' GB'),

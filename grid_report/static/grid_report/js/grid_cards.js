@@ -11,7 +11,10 @@
 
   /* o: { el, row, grids, KD, sF, sU, M, META, TGT_FUEL, TGT_UNITS, draw, css, y25 }   y25 = Jan–Oct 2025 series per KPI key */
   function render(o) {
-    const { row, grids, M, META, draw, css } = o, KD = o.KD || {}, sF = o.sF, sU = o.sU;
+    const { row, grids, M, META, draw, css } = o, KD = o.KD || {}, sU = o.sU;
+    /* fuel: latest month = the report's own value for this row (Central Nov 145), the trend sheet's other months as they are */
+    const sF = o.sF ? o.sF.slice() : o.sF, fLi = (sF || []).reduce((p, v, j) => v == null || isNaN(v) ? p : j, -1);
+    if (fLi >= 0 && row.fuel != null && !isNaN(row.fuel)) sF[fLi] = Number(row.fuel);
     const NOW = META.now || 'Oct';
     const Q3I = ['Jul', 'Aug', 'Sep'].map(m => M.indexOf(m)).filter(i => i >= 0);
     const q3of = a => { if (!a) return null; const v = Q3I.map(i => a[i]).filter(x => x != null && !isNaN(x)); return v.length ? v.reduce((x, y) => x + Number(y), 0) / v.length : null; };
@@ -40,12 +43,13 @@
         const p = (b - a) / Math.abs(a) * 100, up = p >= 0, good = t.lo ? !up : up, dg = t.dk === 'avl' ? 2 : 1;
         return '<span class="' + (Math.abs(p) < 0.005 ? '' : good ? 'g' : 'b') + '"><i>' + lab + '</i>' + (up ? '▲' : '▼') + ' ' + Math.abs(p).toFixed(dg) + '%</span>';
       };
-      const py = y.py !== undefined ? y.py : y.oct25, nw = y.now !== undefined ? y.now : y.oct26;
+      const py = y.py !== undefined ? y.py : y.oct25;
       /* MoM: previous month vs latest month of the card's own series (fallback: Tracker previous month) */
       const sr = (t.ser || []).map(nz), li = sr.reduce((a, v, j) => v == null || isNaN(v) ? a : j, -1);
       const pv = li > 0 && sr[li - 1] != null ? sr[li - 1] : (y.prev !== undefined ? y.prev : null), cv = li >= 0 ? sr[li] : null;
       const PREV = li > 0 ? M[li - 1] : (META.last || '');
       const CUR = li >= 0 && M[li] ? M[li] : NOW;
+      const nw = t.dk === 'fuel' && cv != null ? cv : (y.now !== undefined ? y.now : y.oct26);   /* fuel YoY: same Nov value as the card */
       return '<div class="dl" title="MoM: ' + PREV + '-26 vs ' + CUR + '-26 · YoY: ' + CUR + '-25 vs ' + CUR + '-26">' + one('MoM', pv, cv) + one('YoY', py, nw) + '</div>';
     };
     o.el.classList.add('gc');
