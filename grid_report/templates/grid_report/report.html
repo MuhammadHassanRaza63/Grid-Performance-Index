@@ -1678,9 +1678,9 @@ body{background-image:
   }
   function cLoss(){
     const rows = state.region==='All' ? R : R.filter(r=>r.name===state.region || r.name==='Central');
-    draw('chLoss',{chart:{type:'bar',height:320,stacked:true},series:COMP.map(c=>({name:c.n,data:rows.map(r=>+Math.max(0,MAXC[c.k]-r[c.k]).toFixed(2))})),colors:COMP.map(c=>css(c.c)),
-      plotOptions:{bar:{horizontal:true,barHeight:'62%',borderRadius:3}},stroke:{show:true,width:2,colors:[css('--surface')]},
-      dataLabels:{enabled:true,style:{fontSize:'10px',fontWeight:700,fontFamily:'Calibri, Carlito, Segoe UI, sans-serif',colors:['#fff']},dropShadow:{enabled:false},formatter:v=>v>0?v.toFixed(1):''},   /* every colored part shows its points */
+    draw('chLoss',{chart:{type:'bar',height:380,stacked:true},series:COMP.map(c=>({name:c.n,data:rows.map(r=>+Math.max(0,MAXC[c.k]-r[c.k]).toFixed(2))})),colors:COMP.map(c=>css(c.c)),
+      plotOptions:{bar:{horizontal:true,barHeight:'80%',borderRadius:3}},stroke:{show:true,width:2,colors:[css('--surface')]},
+      dataLabels:{enabled:true,style:{fontSize:'11.5px',fontWeight:700,fontFamily:'Calibri, Carlito, Segoe UI, sans-serif',colors:['#fff']},dropShadow:{enabled:false},formatter:v=>v>0?v.toFixed(1):''},   /* every colored part shows its points */
       xaxis:{categories:rows.map(r=>r.name),labels:{formatter:v=>Math.round(v)}},legend:{show:false},tooltip:{y:{formatter:v=>v==null?'':v.toFixed(2)+' pts'}}}, 'auto');
   }
   function cType(){

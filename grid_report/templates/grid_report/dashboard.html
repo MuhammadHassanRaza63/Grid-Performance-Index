@@ -1233,9 +1233,9 @@ dataPointSelection:(e,c,cfg)=>{ const s = cfg.w.config.series[cfg.seriesIndex]; 
   function cLoss(){
     const rows = state.region==='All' ? R : R.filter(r=>r.name===state.region || r.name==='Central');
     $('lossLegend').innerHTML = COMP.map(c=>'<span><i class="sw" style="background:var('+c.c+')"></i>'+c.n+'</span>').join('');
-    draw('chLoss',{chart:{type:'bar',height:320,stacked:true},series:COMP.map(c=>({name:c.n,data:rows.map(r=>+Math.max(0,MAXC[c.k]-r[c.k]).toFixed(2))})),colors:COMP.map(c=>css(c.c)),
-      plotOptions:{bar:{horizontal:true,barHeight:'62%',borderRadius:3}},stroke:{show:true,width:2,colors:[css('--surface')]},
-      dataLabels:{enabled:true,style:{fontSize:'10px',fontFamily:'Calibri, Carlito, Arial, sans-serif',colors:['#fff']},formatter:v=>v>=1.5?v.toFixed(1):''},
+    draw('chLoss',{chart:{type:'bar',height:380,stacked:true},series:COMP.map(c=>({name:c.n,data:rows.map(r=>+Math.max(0,MAXC[c.k]-r[c.k]).toFixed(2))})),colors:COMP.map(c=>css(c.c)),
+      plotOptions:{bar:{horizontal:true,barHeight:'80%',borderRadius:3}},stroke:{show:true,width:2,colors:[css('--surface')]},
+      dataLabels:{enabled:true,style:{fontSize:'11.5px',fontFamily:'Calibri, Carlito, Arial, sans-serif',colors:['#fff']},formatter:v=>v>=1.5?v.toFixed(1):''},
       xaxis:{categories:rows.map(r=>r.name),labels:{formatter:v=>Math.round(v)}},legend:{show:false},tooltip:{y:{formatter:v=>v.toFixed(2)+' pts'}}});
   }
   function cType(){
