@@ -33,6 +33,12 @@ def r1(v):
     return None if v is None or pd.isna(v) else round(float(v), 2)
 
 
+def dismantled_locked():
+    from grid_report import tracker as T
+    t = T._tracker()[0]
+    return sorted(set(t.loc[t["DG Status"].astype(str).str.strip() == "Dismantled/Locked", "Site"].map(T._sid)))
+
+
 def main():
     S = coords()
     av = pd.read_excel(DATA / "Network_Availability_with_LS_Jan25_-_Oct26_LABELED.xlsx",
@@ -116,6 +122,7 @@ def main():
                                                [round(float(g.hrs[(g.m == m) & (g.t == tp)].fillna(0).sum()), 2) for m in range(1, N + 1)],
                                                [int(g.hrs[(g.m == m) & (g.t == tp)].notna().sum()) for m in range(1, N + 1)]] for tp in sorted(g.t.unique())}
                                      for sr, g in o.assign(t=o["Network Type (LH/Metro/FTTS)"].astype(str).str.strip(), sr=o["Sub-Region"].astype(str).str.strip()).groupby("sr")},
+                        "dl": dismantled_locked(),   # Grid Tracker sites marked Dismantled/Locked: left out of repeated complaints
                         "complaints": A._monthly_all(DATA / "Central-RCTO (1) NOV-26.xlsx", "CRR - NOMC")},   # every complaint, with or without a site ID
            "meta": {"sites": len(sites), "complaints": int(c.m.between(1, 11).sum()), "complaints_on_map": int(sum(sum(v or 0 for v in s[6]) for s in sites)),
                     "cuts": int(len(o)), "cuts_on_map": int(sum(sum(a[3]) for a in arc_rows)), "cuts_unplaced": int(miss),

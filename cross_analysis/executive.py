@@ -29,7 +29,7 @@ def build_executive(rcto_xlsx, ofc_xlsx, availability_xlsx):
     av_overall = {y: round(float(np.mean([x["mean"] for x in availability[y]])),3) for y in ["2025","2026"]}
     ls_overall = {y: round(float(np.mean([x["mean"] for x in load_shedding[y]])),3) for y in ["2025","2026"]}
     from cross_analysis.analysis import ofc_month
-    ofc["month_num"] = ofc_month(ofc)   # register Month column (report month), Date month when blank
+    ofc["month_num"] = ofc_month(ofc)   # Date month
     ofc["duration_num"] = pd.to_numeric(ofc["Duration"],errors="coerce")
     ofc_yoy = []
     ofc_frames = {}

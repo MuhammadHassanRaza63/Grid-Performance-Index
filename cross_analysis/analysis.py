@@ -51,18 +51,15 @@ _MONTHS = {m: i for i, m in enumerate(["january", "february", "march", "april", 
 
 
 def ofc_month(df):
-    """Month number of each OFC register row: the register's own 'Month' column (report month), Date month when it is blank."""
-    d = pd.to_datetime(df["Date"], errors="coerce").dt.month
-    if "Month" not in df:
-        return d
-    return df["Month"].astype(str).str.strip().str.lower().map(_MONTHS).fillna(d)
+    """Month number of each OFC register row: the month of its Date (Nov 510), the same basis as the 3D map."""
+    return pd.to_datetime(df["Date"], errors="coerce").dt.month
 
 
 def load_ofc(path, site_grid):
     df = pd.read_excel(path)
     df = df[(df["Year"] == 2026) & (df["OFC / Non OFC"].astype(str).str.strip().str.upper() == "OFC")].copy()
     df["m"] = ofc_month(df)
-    df = df[df.m.between(1, 11)]   # Jan..Nov by the register's Month column (2 Nov cuts are dated 1 Dec, 10 Sep cuts are dated Oct)
+    df = df[df.m.between(1, 11)]   # Jan..Nov by Date month
     # A --- B and B --- A are the same section
     df["sec"] = df["OFC Sections"].astype(str).map(
         lambda v: " --- ".join(sorted(t.strip() for t in re.split(r"\s*-{3,}\s*", v) if t.strip())))

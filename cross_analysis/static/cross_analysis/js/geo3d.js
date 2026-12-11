@@ -375,6 +375,9 @@
 
   /* map totals, top-right of the map: same period, area and type filter as everything drawn */
   function totals(v, F, ov, outSum) {
+    const DL = new Set((GEO.R && GEO.R.dl) || []);   /* Dismantled/Locked sites (Grid Tracker): not counted as repeated */
+    /* repeated complaint sites: complaints in the month and in the month before (Jan–Nov: complaints in 2+ months), Dismantled/Locked left out */
+    const rep = v.filter(x => !DL.has(x.s.id) && (st.m === 'all' ? x.s.cp.filter(c => c > 0).length >= 2 : st.m > 0 && x.s.cp[st.m] > 0 && x.s.cp[st.m - 1] > 0)).length;
     const cnt = t => { const r = reg(t); return r ? r.cuts : fiber(GEO.A, t).cuts; };
     const el = document.getElementById('g3-tot'); if (!el) return;
     const av = mean(v.map(x => x.avl)), ls = mean(v.map(x => x.ls));
@@ -401,7 +404,7 @@
       + row('Sites', fmt(v.length))
       + row('Complaints', noCp() ? '–' : fmt(sum(v.map(x => x.cp))), COL.cp, 'cp')
       + row('Sites with complaints', noCp() ? '–' : fmt(v.filter(x => x.cp > 0).length))
-      + row('Repeated complaints', noCp() ? '–' : fmt(sum(v.filter(x => x.cp >= 2).map(x => x.cp))), COL.rfc)
+      + row(st.m === 'all' ? 'Repeated complaint sites' : st.m ? `Repeated complaint sites (${GEO.M[st.m - 1]} & ${GEO.M[st.m]})` : 'Repeated complaint sites', noCp() || st.m === 0 ? '–' : fmt(rep), COL.rfc)
       + row('Fiber cuts', fmt(F.cuts), COL.fc, 'arcs')
       + Object.keys(TYPE).map(t => `<button type="button" class="g3-tr2 g3-tg g3-ty${st.types[t] !== false ? ' on' : ''}" data-t="${t}" title="${st.types[t] !== false ? 'Hide' : 'Show'} ${t} cuts">`
         + `<span><i style="--c:${TYPE[t]}"></i>${t}</span><b>${fmt(cnt(t))}</b></button>`).join('')
