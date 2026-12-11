@@ -727,7 +727,7 @@
       <section class="grid">
         <article class="card c12"><div class="head"><div><h2>Scorecard · Q3 vs Oct · Nov</h2></div><span class="badge">Central</span></div><div class="tscroll"><table class="tbl kc-score" id="kc-score"></table></div></article>
       </section>
-      ${sec('drv', 'Oct-26 vs Q3-26 avg')}
+      ${sec('drv', `${DR.M}-26 vs ${DR.P === 'Oct' ? 'Oct-26' : 'Q3-26 avg'}`)}
       <section class="grid">
         <article class="card c12"><div class="head"><div><h2>Grid driver check · ${DR.M}-26 vs ${DR.P === 'Oct' ? 'Oct-26' : 'Q3-26 avg'}</h2></div><span class="badge">${X.grids.length} grids · sorted by ${DR.M} CRR complaints</span></div>
           <div class="xtool" id="kc-dmode"><button type="button" class="vchip${st.driver === 'all' ? ' on' : ''}" data-kcdrv="all">All · ${DR.length}</button>${DRV.map(d => `<button type="button" class="vchip kc-dchip${st.driver === d[0] ? ' on' : ''}" style="--c:${d[2]}" data-kcdrv="${d[0]}"><i></i>${d[1]} · ${cnt[d[0]]}</button>`).join('')}</div>
