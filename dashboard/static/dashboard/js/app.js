@@ -927,11 +927,7 @@ pages.drivers = function (C) {
   const ytdm = a => { const v = (a || []).slice(0, D.labels.indexOf('Oct') + 1).filter(x => x != null); return v.length ? v.reduce((t, x) => t + x, 0) / v.length : null; };
   const oi = D.labels.indexOf('Oct'), q3m = a => { const v = [6, 7, 8].map(i => (a || [])[i]).filter(x => x != null); return v.length ? v.reduce((t, x) => t + x, 0) / v.length : null; };
   C.kpis([
-    ...KPI.octCards(DATA),   /* the Scorecard cards + load shedding */
-    (() => { const MI = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'], ls = NET.ls26 || [];
-      let li = ls.length - 1; while (li > 0 && ls[li] == null) li--;
-      const avg = ls.slice(0, li + 1).filter(x => x != null), ym = avg.length ? avg.reduce((t, x) => t + x, 0) / avg.length : null;
-      return { l: `Load shedding / ${MI[li]}-26`, v: f2(ls[li]), unit: ' hrs/day', s: `${MI[li - 1]} ${f2(ls[li - 1])} · Jan–${MI[li]} ${f2(ym)}`, tr: KPI.momYoy(ls, NET.ls25, 'down', 1), spark: ls, lab: MI.slice(0, ls.length), c: 'var(--m-ls)', good: 'down' }; })(),
+    ...KPI.octCards(DATA),   /* the Scorecard cards (load shedding is one of them) */
   ]);
   function renderStory() {
     const c = cur().central;

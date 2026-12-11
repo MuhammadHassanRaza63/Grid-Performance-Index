@@ -184,8 +184,8 @@
     return { t: [a, b].filter(Boolean).join('<br>'), tone: 'ink', title: (a ? `MoM: ${pm}-26 vs ${m}-26` : '') + (a && b ? ' · ' : '') + (b ? `YoY: ${m}-25 vs ${m}-26` : '') };
   }
 
-  /* The Scorecard cards, shown on every Complaints & Fiber page: Complaints, OFC cuts, Outage and Cell availability.
-     big number = latest month with data, line under it = the month before and the Jan–latest average,
+  /* The Scorecard cards, shown on every Complaints & Fiber page: Cell availability, Load shedding, OFC cuts, Complaints, Outage.
+     big number = latest month with data, line under it = YTD (Jan–latest average),
      top-right badge = MoM and YoY (no YoY for complaints: no 2025 complaints file is loaded). */
   function octCards(DATA) {
     const C = (DATA && DATA.complaints) || {}, M = C.monthly || {}, L = C.labels || [], N = (DATA.drivers || {}).net || {};
@@ -205,14 +205,17 @@
     const av = N.avail26 || [], av25 = N.avail25 || null;
     const mon = a => MALL[Math.max(0, lastIx(a))];
     const lab = a => MALL.slice(0, a.length);
-    /* line under the number: the month before (e.g. Oct under a Nov number) and the Jan–latest average */
-    const sub = (a, f, u) => { const li = lastIx(a); return `${li > 0 && okv(a[li - 1]) ? `${MALL[li - 1]} ${f(a[li - 1])}${u || ''} · ` : ''}Jan–${mon(a)} ${f(avg(a))}${u || ''}`; };
+    /* line under the number: YTD (Jan to the latest month) */
+    const sub = (a, f, u) => `YTD ${f(avg(a))}${u || ''}`;   /* YTD = Jan to the latest month, monthly average */
     const last = a => (lastIx(a) >= 0 ? a[lastIx(a)] : null);
+    const ls = N.ls26 || [], ls25 = N.ls25 || null;
+    /* order: 01 availability · 02 load shedding · 03 fiber (OFC) cuts · 04 complaints · then outage minutes */
     return [
-      { l: `Complaints / ${mon(cp)}-26`, v: fmt(last(cp)), s: sub(cp, fmt), tr: momYoy(cp, null, 'down'), spark: cp, lab: lab(cp), c: 'var(--m-complaints)' },
-      { l: `OFC cuts / ${mon(cu)}-26`, v: fmt(last(cu)), s: sub(cu, fmt), tr: momYoy(cu, cu25, 'down'), spark: cu, lab: lab(cu), c: 'var(--m-cuts)' },
-      { l: `Outage / ${mon(out)}-26`, v: fmt(last(out)), unit: ' min', s: sub(out, fmt), tr: momYoy(out, out25, 'down'), spark: out.slice(0, 12), lab: lab(out.slice(0, 12)), u: ' min', c: '#7B61FF' },
       ...(av.length ? [{ l: `Cell availability / ${mon(av)}-26`, v: f2(last(av)), unit: '%', s: sub(av, f2, '%'), tr: momYoy(av, av25, 'up', 2), spark: av, lab: lab(av), u: '%', c: 'var(--m-avail)' }] : []),
+      ...(ls.length ? [{ l: `Load shedding / ${mon(ls)}-26`, v: f2(last(ls)), unit: ' hrs/day', s: sub(ls, f2), tr: momYoy(ls, ls25, 'down', 1), spark: ls, lab: lab(ls), u: ' h', c: 'var(--m-ls)', good: 'down' }] : []),
+      { l: `OFC cuts / ${mon(cu)}-26`, v: fmt(last(cu)), s: sub(cu, fmt), tr: momYoy(cu, cu25, 'down'), spark: cu, lab: lab(cu), c: 'var(--m-cuts)' },
+      { l: `Complaints / ${mon(cp)}-26`, v: fmt(last(cp)), s: sub(cp, fmt), tr: momYoy(cp, null, 'down'), spark: cp, lab: lab(cp), c: 'var(--m-complaints)' },
+      { l: `Outage / ${mon(out)}-26`, v: fmt(last(out)), unit: ' min', s: sub(out, fmt), tr: momYoy(out, out25, 'down'), spark: out.slice(0, 12), lab: lab(out.slice(0, 12)), u: ' min', c: '#7B61FF' },
     ];
   }
 
