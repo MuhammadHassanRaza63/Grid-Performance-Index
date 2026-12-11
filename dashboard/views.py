@@ -10,9 +10,9 @@ from .snapshot import KEY
 def _ofc_rows():
     """2026 OFC-cut rows (month, duration in minutes) straight from the loaded OFC log."""
     from .models import OfcBreak
-    for r in OfcBreak.objects.filter(year=2026).values('date', 'ofc_flag', 'duration_min').iterator():
+    for r in OfcBreak.objects.filter(year=2026).values('date', 'report_month', 'ofc_flag', 'duration_min').iterator():
         if r['date'] is not None and str(r['ofc_flag']).strip().upper() == 'OFC':
-            yield r['date'].month, r['duration_min']
+            yield r['report_month'] or r['date'].month, r['duration_min']   # register 'Month' column (report month)
 
 
 def _add_outage_minutes(payload):
@@ -48,11 +48,11 @@ def _monthly_outage_sums():
     """{2025: {month: minutes}, 2026: {...}} = sum of the 'Duration' of every OFC cut, per month (same rule as the scatter above)."""
     from .models import OfcBreak
     out = {2025: {}, 2026: {}}
-    for r in OfcBreak.objects.filter(year__in=(2025, 2026)).values('year', 'date', 'ofc_flag', 'duration_min').iterator():
+    for r in OfcBreak.objects.filter(year__in=(2025, 2026)).values('year', 'date', 'report_month', 'ofc_flag', 'duration_min').iterator():
         if r['date'] is None or r['duration_min'] is None or str(r['ofc_flag']).strip().upper() != 'OFC':
             continue
-        d = out[r['year']]
-        d[r['date'].month] = d.get(r['date'].month, 0) + r['duration_min']
+        d, m = out[r['year']], r['report_month'] or r['date'].month   # register 'Month' column (report month): Nov-26 = 149,469.88 min
+        d[m] = d.get(m, 0) + r['duration_min']
     return out
 
 

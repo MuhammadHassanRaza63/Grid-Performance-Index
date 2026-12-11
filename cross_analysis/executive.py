@@ -11,7 +11,7 @@ def build_executive(rcto_xlsx, ofc_xlsx, availability_xlsx):
     av = pd.read_excel(availability_xlsx, usecols=av_cols)
     from grid_report.tracker import apply_grid_ls   # Aug-26 load shedding from the Grid Tracker
     apply_grid_ls(av)
-    ofc_cols = ["Year","Date","Duration","OFC / Non OFC","RCA","Delay Reason","Sub-Region","OFC Vendor"]
+    ofc_cols = ["Year","Date","Month","Duration","OFC / Non OFC","RCA","Delay Reason","Sub-Region","OFC Vendor"]
     ofc = pd.read_excel(ofc_xlsx, usecols=ofc_cols)
     crr_cols = ["ACCEPTTIME","Routing Team","Resolution Status","Site ID","MSISDN","Closure State","SN","ServiceTitle"]
     crr = pd.read_excel(rcto_xlsx, sheet_name="CRR - E2E & REGIONS", usecols=crr_cols)
@@ -28,7 +28,8 @@ def build_executive(rcto_xlsx, ofc_xlsx, availability_xlsx):
             load_shedding[str(year)].append({"month":label,"mean":round(float(av[l].mean()),3),"sites":int(av[l].notna().sum())})
     av_overall = {y: round(float(np.mean([x["mean"] for x in availability[y]])),3) for y in ["2025","2026"]}
     ls_overall = {y: round(float(np.mean([x["mean"] for x in load_shedding[y]])),3) for y in ["2025","2026"]}
-    ofc["month_num"] = pd.to_datetime(ofc["Date"],errors="coerce").dt.month
+    from cross_analysis.analysis import ofc_month
+    ofc["month_num"] = ofc_month(ofc)   # register Month column (report month), Date month when blank
     ofc["duration_num"] = pd.to_numeric(ofc["Duration"],errors="coerce")
     ofc_yoy = []
     ofc_frames = {}
