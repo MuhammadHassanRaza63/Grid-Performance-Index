@@ -329,7 +329,7 @@
         <article class="card c12"><div class="head"><div><h2>OFC outage minutes per month by link type · ${P} 2026</h2></div><span class="badge">${MON[(O.out_min_type.FTTS || []).length - 1]}-26 · ${kmin(d3.sum(LT, t => (O.out_min_type[t[0]] || []).slice(-1)[0] || 0))} min</span></div><div class="chart" id="kc-ofc-min"></div></article>
       </section>` : ''}${O.sub_type ? `
       <section class="grid">
-        <article class="card c12"><div class="head"><div><h2>Sub-region ranking · OFC outage minutes by link type · ${MON[(O.out_min_type.FTTS || []).length - 1]}-26</h2></div><span class="badge">MoM ${MON[(O.out_min_type.FTTS || []).length - 2]} → ${MON[(O.out_min_type.FTTS || []).length - 1]}</span></div><div class="chart" id="kc-ofc-subrank"></div></article>
+        <article class="card c12"><div class="head"><div><h2>Sub-region ranking · OFC outage minutes by link type · ${MON[(O.out_min_type.FTTS || []).length - 1]}-26</h2></div></div><div class="chart" id="kc-ofc-subrank"></div></article>
       </section>` : ''}${O.tod && O.tod.length ? `
       <section class="grid">
         <article class="card c12"><div class="head"><div><h2 id="kc-tod-h">At what time of day fiber cuts happen</h2></div><span class="badge" id="kc-tod-peak"></span></div>
@@ -464,7 +464,7 @@
       const R = subs.map((sb, k) => { const v = on.map(t => ST[sb][t[0]].min[li] || 0), c = on.map(t => ST[sb][t[0]].cuts[li] || 0);
         return { sb, k, v, c, tot: d3.sum(v), cuts: d3.sum(c), prev: d3.sum(on, t => ST[sb][t[0]].min[li - 1] || 0) }; }).sort((a, b) => b.tot - a.tot);
       const mx = d3.max(R, r => r.tot) || 1;
-      C.chart('#kc-ofc-subrank', { h: R.length * 50 + 10, m: { t: 4, r: 230, b: 6, l: 140 } }, (g, w, h) => {
+      C.chart('#kc-ofc-subrank', { h: R.length * 50 + 10, m: { t: 4, r: 150, b: 6, l: 140 } }, (g, w, h) => {
         const y = d3.scaleBand().domain(d3.range(R.length)).range([0, h]).padding(0.24), x = d3.scaleLinear().domain([0, mx]).range([0, w]);
         R.forEach((r, i) => {
           const yy = y(i), bh = y.bandwidth(), cy = yy + bh / 2;
@@ -477,19 +477,12 @@
             const x0 = x(acc), ww = Math.max(2, x(acc + v) - x0); acc += v;
             g.append('rect').attr('x', x0).attr('y', yy).attr('width', ww).attr('height', bh).attr('fill', t[2]).style('stroke', 'var(--card)').style('stroke-width', 1.5)
               .on('mousemove', ev => C.tip.show(`<b>${esc(r.sb)} · ${LM}-26</b>` + on.map((q, n) => C.row(q[2], `${q[0]}: <b>${nf(r.v[n])}</b> min · ${nf(r.c[n])} cuts${r.c[n] ? ` · ${nf(r.v[n] / r.c[n])} min/cut` : ''}`)).join('')
-                + C.row('#64748B', `Total: <b>${nf(r.tot)}</b> min · ${(r.tot / (d3.sum(R, q => q.tot) || 1) * 100).toFixed(1)}% of Central`) + C.row('#64748B', `${PM}-26: ${nf(r.prev)} min`), ev)).on('mouseleave', C.tip.hide);
+                + C.row('#64748B', `Total: <b>${nf(r.tot)}</b> min · ${(r.tot / (d3.sum(R, q => q.tot) || 1) * 100).toFixed(1)}% of Central`), ev)).on('mouseleave', C.tip.hide);
             if (ww >= 46) g.append('text').attr('x', x0 + ww / 2).attr('y', cy + 4.5).attr('text-anchor', 'middle').attr('pointer-events', 'none').style('fill', '#fff').style('font', '800 12px var(--font)').text(kmin(v));
           });
           const tx = x(r.tot) + 10;
           const T = g.append('text').attr('x', tx).attr('y', cy + 5).style('fill', 'var(--ink)').style('font', '800 14px var(--font)').text(kmin(r.tot) + ' min');
           T.append('tspan').attr('dx', 6).style('fill', AX).style('font', '600 12px var(--font)').text(`${nf(r.cuts)} cuts`);
-          const d = r.prev ? (r.tot - r.prev) / r.prev * 100 : null, col = d == null || Math.abs(d) < 0.05 ? '#64748B' : d < 0 ? '#16A34A' : '#DC2626';
-          if (d != null) {
-            const lx = w + 150;
-            g.append('rect').attr('x', lx).attr('y', cy - 11).attr('width', 74).attr('height', 22).attr('rx', 11).attr('fill', col).attr('opacity', 0.13);
-            g.append('text').attr('x', lx + 37).attr('y', cy + 4.5).attr('text-anchor', 'middle').style('fill', col).style('font', '800 12px var(--font)')
-              .text(`${Math.abs(d) < 0.05 ? '◆' : d < 0 ? '▼' : '▲'} ${Math.abs(d).toFixed(1)}%`).append('title').text(`${PM}-26 ${nf(r.prev)} → ${LM}-26 ${nf(r.tot)} min`);
-          }
         });
       });
     });
