@@ -1,17 +1,18 @@
 /* Insights page · LTE Performance (moved from the old Availability & LS tab).
    Flow: Q3 baseline -> Oct traffic -> traffic loss -> neighbour uplift -> net gap, then where it happens
    (sub-region, terrain) and how well neighbours absorb it.
-   Data: CROSS.gpi_dash.lte when present, else the Oct-26 snapshot in GpiDash.DEFAULT.lte. */
+   Data: window.LTE_Q3 (Q3-26 avg vs Oct-26 and Nov-26, month switch top right; default the latest), else CROSS.gpi_dash.lte / GpiDash.DEFAULT.lte. */
 (function () {
   'use strict';
   const fmt = d3.format(','), f1 = d3.format(',.1f');
   const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const k1 = v => (Math.abs(v) >= 1000 ? f1(v / 1000) + 'k' : f1(v));
   const COL = { base: '#64748B', cur: '#2563EB', loss: '#E11D48', ini: '#38BDF8', ext: '#10B981', gap: '#F59E0B' };
-  const st = { r: 'ext' };
+  const st = { r: 'ext', m: null };   /* m = compared month ('Oct-26' / 'Nov-26'), null = the latest */
 
   /* Q3-26 avg vs Oct-26 (tools/build_lte_q3.py, same method as the migration workbook); Q1 snapshot only as fallback */
-  const data = D => window.LTE_Q3 || (D.gpi_dash && D.gpi_dash.lte) || (window.GpiDash && GpiDash.DEFAULT && GpiDash.DEFAULT.lte) || null;
+  const raw = D => window.LTE_Q3 || (D.gpi_dash && D.gpi_dash.lte) || (window.GpiDash && GpiDash.DEFAULT && GpiDash.DEFAULT.lte) || null;
+  const data = D => { const L = raw(D); return L && L.months && st.m && L.months[st.m] ? L.months[st.m] : L; };
   const B = () => { const L = data(window.CROSS || {}); return (L && L.base) || 'Q1'; };
   const ok = D => { const L = data(D); return !!(L && L.subs && L.terrain); };
 
@@ -21,10 +22,12 @@
     return { loss, ini, ext, up, abs: loss ? up / loss * 100 : 0, gap: Math.max(0, loss - up), drop: L.baseline ? (L.baseline - L.current) / L.baseline * 100 : 0 };
   }
 
-  function html(D) {
-    const L = data(D); if (!L) return '';
+  function html(D) { const L = data(D); return L ? `<div id="lp-wrap">${inner(D)}</div>` : ''; }
+  function inner(D) {
+    const L = data(D), MS = Object.keys((raw(D) || {}).months || {});
+    const mchips = MS.length > 1 ? `<div class="xtool kc-stool" id="lp-month">${MS.map(m => `<button type="button" class="vchip${m === L.period ? ' on' : ''}" data-m="${m}">${esc(m)}</button>`).join('')}</div>` : '';
     return `<div class="kc-sec lp-sec" id="lp-top"><span>LTE</span><h3>LTE Performance</h3><em>${B()} avg vs ${esc(L.period)} · GB/day</em><i></i>
-        <div class="xtool kc-stool" id="lp-radius"><button type="button" class="vchip" data-r="ini">Initial radius</button><button type="button" class="vchip" data-r="ext">Extended radius</button></div></div>
+        ${mchips}<div class="xtool kc-stool" id="lp-radius"><button type="button" class="vchip" data-r="ini">Initial radius</button><button type="button" class="vchip" data-r="ext">Extended radius</button></div></div>
       <section class="grid"><article class="card c12 lp-flowcard"><div class="head"><div><h2>Where the traffic went · ${B()} avg → ${esc(L.period)}</h2></div><span class="badge neutral">${fmt(L.impacted)} impacted sites</span></div><div class="lp-flow" id="lp-flow"></div><div class="lp-note" id="lp-note"></div></article></section>
       <section class="grid">
         <article class="card c7"><div class="head"><div><h2>Where the ${B()} traffic is in ${esc(L.period)}</h2></div><span class="badge neutral" id="lp-bridge-b"></span></div><div class="chart" id="lp-bridge"></div><div class="lp-bfoot" id="lp-bfoot"></div></article>
@@ -145,6 +148,9 @@
       flow(L, K); bridge(C, L, K); subs(C, L); terrain(L); table(L, K);
     };
     document.getElementById('lp-radius').onclick = e => { const b = e.target.closest('[data-r]'); if (!b || b.dataset.r === st.r) return; st.r = b.dataset.r; paint(); };
+    const mb = document.getElementById('lp-month');
+    if (mb) mb.onclick = e => { const b = e.target.closest('[data-m]'); if (!b || b.dataset.m === L.period) return; st.m = b.dataset.m;
+      const w = document.getElementById('lp-wrap'); if (!w) return; w.innerHTML = inner(D); draw(C, D); };
     donut(C, L); paint();
   }
 
