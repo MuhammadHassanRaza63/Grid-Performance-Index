@@ -49,6 +49,7 @@
   const novv = s => (hasQ4(s) ? num(s[10]) : null);
   const q3nov = (K, s) => (hasQ4(s) ? chg(K, q3(s), num(s[10])) : null);   /* Q3 average -> Nov */
   const cls = c => (!c || c.good == null ? 'nt' : c.good ? 'g' : 'b');
+  const onv = (K, s) => (hasQ4(s) ? chg(K, (s || [])[9], s[10]) : null);   /* Oct-26 -> Nov-26 */
   const chip = (lab, c, title) => `<span class="kc-chip ${cls(c)}"${title ? ` title="${esc(title)}"` : ''}><i>${lab}</i>${c ? c.txt : 'n/a'}</span>`;
 
   /* ---------- data assembly ---------- */
@@ -101,7 +102,8 @@
     const ytdBase = K.k === 'fc' && o.reg26 ? mean(o.reg26.slice(0, n)) : ytd;
     return { oct, nov, q4: q4v, sep, q3, oct25, ytd, ytd25, span: span(s), mom: chg(K, sep, oct), yoy: yoyC, yoyNote, q3c: chg(K, q3, oct), q3n: q4v == null ? null : chg(K, q3, q4v),
       /* cards: the latest month (Nov) when the series runs past Oct */
-      nv: q4v == null ? null : nov, q3v: q4v == null ? null : chg(K, q3, nov), yoyV, ytdc: chg(K, ytd25, ytdBase) };
+      nv: q4v == null ? null : nov, q3v: q4v == null ? null : chg(K, q3, nov), yoyV, ytdc: chg(K, ytd25, ytdBase),
+      om: nov == null ? null : chg(K, oct, nov) };   /* Oct-26 -> Nov-26 (impact chain and sub-region table) */
   }
 
   /* ---------- hero cards (same card system as Insights) ---------- */
@@ -138,36 +140,35 @@
 
   /* ---------- 1 · impact chain diagram ---------- */
   function node(K, S, area, series) {
-    const L = S.nv != null ? S.q3v : S.q3c;   /* verdict: Nov vs Q3 when there is a Nov */
-    const verdict = L && L.good != null ? (L.good ? 'Better than Q3' : 'Worse than Q3') : 'Same as Q3';
+    const L = S.om;   /* verdict: Nov-26 vs Oct-26 */
+    const verdict = L && L.good != null ? (L.good ? 'Better than Oct' : 'Worse than Oct') : 'Same as Oct';
     return `<div class="kc-node${area === 'fc' ? ' wide' : ''}" style="--c:${K.color};grid-area:${area}">
       <span class="kc-role">${K.role}</span>
       <h3>${K.n}</h3>
-      ${S.nv != null ? `<div class="kc-val">${fv(K, S.nv)}<small>${esc(K.unit.trim())}</small><em>Nov-26</em></div>`
+      ${S.nov != null ? `<div class="kc-val">${fv(K, S.nov)}<small>${esc(K.unit.trim())}</small><em>Nov-26</em></div>`
         : `<div class="kc-val">${fv(K, S.oct)}<small>${esc(K.unit.trim())}</small><em>Oct-26</em></div>`}
-      <div class="kc-chips"><span class="kc-chip nt"><i>${S.span} avg</i>${fu(K, S.ytd)}</span>${S.nv != null ? chip('Q3→Nov', S.q3v) : chip('Q3→Oct', S.q3c)}</div>
+      <div class="kc-chips"><span class="kc-chip nt"><i>${S.span} avg</i>${fu(K, S.ytd)}</span>${chip('Oct→Nov', S.om, 'Oct-26 vs Nov-26')}</div>
       <div class="kc-verdict ${cls(L)}">${verdict}</div>
       ${series ? `<div class="kc-nspark">${spark(trim(series), K.color, 220, 44)}<span>Jan</span><span>${MON[lastI(series)]}</span></div>` : ''}
     </div>`;
   }
   function narrative(S) {
     const w = (K, c, upWord, dnWord) => (!c ? 'had no comparison' : c.flat ? 'held flat' : `${c.up ? upWord : dnWord} ${c.txt.replace(/^[▲▼◆] /, '')}`);
-    const ls = S.ls.q3c, av = S.avl.q3c, cp = S.cp.nv != null ? S.cp.q3v : S.cp.q3c, fc = S.fc.nv != null ? S.fc.q3v : S.fc.q3c;
+    const ls = S.ls.om, av = S.avl.om, cp = S.cp.om, fc = S.fc.om;
+    const val = (K, x) => fu(K, x.nov != null ? x.nov : x.oct);
     const lines = [
-      `<i style="background:${BY.ls.color}"></i><b>Power:</b> load shedding ${w(BY.ls, ls, 'rose', 'fell')} vs Q3 to <b>${fu(BY.ls, S.ls.oct)}</b>.`,
-      `<i style="background:${BY.avl.color}"></i><b>Network:</b> cell availability ${w(BY.avl, av, 'rose', 'fell')} to <b>${fu(BY.avl, S.avl.oct)}</b>.`,
-      S.cp.nv != null ? `<i style="background:${BY.cp.color}"></i><b>Customers:</b> CRR complaints ${w(BY.cp, cp, 'rose', 'fell')} vs Q3 to <b>${fu(BY.cp, S.cp.nv)}</b> in Nov.`
-        : `<i style="background:${BY.cp.color}"></i><b>Customers:</b> CRR complaints ${w(BY.cp, cp, 'rose', 'fell')} to <b>${fu(BY.cp, S.cp.oct)}</b>.`,
-      S.fc.nv != null ? `<i style="background:${BY.fc.color}"></i><b>Fiber:</b> cuts ${w(BY.fc, S.fc.q3v, 'rose', 'fell')} vs Q3 to <b>${fu(BY.fc, S.fc.nv)}</b> in Nov.`
-        : `<i style="background:${BY.fc.color}"></i><b>Fiber:</b> cuts ${w(BY.fc, fc, 'rose', 'fell')} to <b>${fu(BY.fc, S.fc.oct)}</b>.`
+      `<i style="background:${BY.ls.color}"></i><b>Power:</b> load shedding ${w(BY.ls, ls, 'rose', 'fell')} vs Oct to <b>${val(BY.ls, S.ls)}</b>.`,
+      `<i style="background:${BY.avl.color}"></i><b>Network:</b> cell availability ${w(BY.avl, av, 'rose', 'fell')} vs Oct to <b>${val(BY.avl, S.avl)}</b>.`,
+      `<i style="background:${BY.cp.color}"></i><b>Customers:</b> CRR complaints ${w(BY.cp, cp, 'rose', 'fell')} vs Oct to <b>${val(BY.cp, S.cp)}</b>.`,
+      `<i style="background:${BY.fc.color}"></i><b>Fiber:</b> cuts ${w(BY.fc, fc, 'rose', 'fell')} vs Oct to <b>${val(BY.fc, S.fc)}</b>.`
     ];
     let read;
     if (av && cp && av.good && cp.good) read = ls && ls.good ? 'LS down, availability up, CRR complaints down.' : 'Availability up, CRR complaints down.';
     else if (av && cp && av.good === false && cp.good === false) read = ls && ls.good === false ? 'LS up, availability down, CRR complaints up.' : 'Availability down, CRR complaints up.';
     else if (cp && cp.good === false && fc && fc.good === false) read = 'CRR complaints up along with fiber cuts.';
     else if (cp && cp.good && fc && fc.good) read = 'CRR complaints down along with fiber cuts.';
-    else read = 'CRR complaints not following availability vs Q3.';
-    return `<div class="kc-story" style="grid-area:nr"><span class="kc-role">Executive Insights · Oct-26 vs Q3-26 avg</span><ul>${lines.map(l => `<li>${l}</li>`).join('')}</ul><p class="kc-read ${cp && cp.good ? 'g' : cp && cp.good === false ? 'b' : ''}">${read}</p></div>`;
+    else read = 'CRR complaints not following availability vs Oct.';
+    return `<div class="kc-story" style="grid-area:nr"><span class="kc-role">Executive Insights · Nov-26 vs Oct-26</span><ul>${lines.map(l => `<li>${l}</li>`).join('')}</ul><p class="kc-read ${cp && cp.good ? 'g' : cp && cp.good === false ? 'b' : ''}">${read}</p></div>`;
   }
   const arrow = (area, dir, label) => `<div class="kc-arr ${dir}" style="grid-area:${area}"><span>${label}</span></div>`;
 
@@ -182,12 +183,11 @@
       const o = { r };
       DEF.forEach(K => {
         const s26 = r[K.k].s26, s25 = r[K.k].s25, rate = !!K.dec;
-        o[K.k] = num(s26[9]);                                   /* Oct-26 */
-        o[K.k + 'q'] = q3(s26);                                 /* Q3-26 average */
+        const hv = hasQ4(s26);
+        o[K.k] = num(s26[hv ? 10 : 9]);                         /* Nov-26 (Oct-26 when there is no Nov) */
+        o[K.k + 'q'] = hv ? num(s26[9]) : null;                 /* Oct-26 */
         o[K.k + 'p'] = rate ? null : (r.sites && o[K.k] != null ? o[K.k] / r.sites * 100 : null);
-        o[K.k + 'm'] = q3c(K, s26);                             /* Q3 -> Oct */
-        o[K.k + 'n'] = novv(s26);                               /* Nov-26 (complaints, fiber cuts) */
-        o[K.k + 'nm'] = q3nov(K, s26);
+        o[K.k + 'm'] = onv(K, s26);                             /* Oct -> Nov */
       });
       return o;
     });
@@ -198,8 +198,7 @@
     const mark = (K, o) => (o[key(K)] === ext[K.k][0] ? ' kc-best' : o[key(K)] === ext[K.k][1] ? ' kc-worst' : '');
     const cell = (K, o) => `<td class="num${mark(K, o)}"><b>${fu(K, o[K.k])}</b>${K.dec ? ''
         : `<span class="cellsub">${o[K.k + 'p'] == null ? '' : o[K.k + 'p'].toFixed(1) + ' per 100 sites'}</span>`}
-        <span class="cellsub">Q3 ${fu(K, o[K.k + 'q'])}</span><span class="kc-chip sm ${cls(o[K.k + 'm'])}" title="Q3-26 average vs Oct-26">Q3→Oct ${o[K.k + 'm'] ? o[K.k + 'm'].txt : '–'}</span>${novCell(K, o[K.k + 'n'], o[K.k + 'nm'])}</td>`;
-    function novCell(K, v, m) { return v == null ? '' : `<span class="cellsub kc-nov">Nov <b>${fu(K, v)}</b></span><span class="kc-chip sm ${cls(m)}" title="Q3-26 average vs Nov-26">Q3→Nov ${m ? m.txt : '–'}</span>`; }
+        <span class="cellsub">Oct ${fu(K, o[K.k + 'q'])}</span><span class="kc-chip sm ${cls(o[K.k + 'm'])}" title="Oct-26 vs Nov-26">Oct→Nov ${o[K.k + 'm'] ? o[K.k + 'm'].txt : '–'}</span></td>`;
     /* repeat complaints (sites with 2+, Jan–Oct) and repeat fiber cuts (sections with 2+, Jan–Nov), per sub-region */
     const RB = [['cp', (D.complaints || {}).by_sub, 'sites', 'CRR complaints', (D.complaints || {}).site],
                 ['fc', (D.ofc || {}).by_sub, 'sections', 'cuts', (D.ofc || {}).section]].filter(x => x[1]);
@@ -221,14 +220,14 @@
       const sh = shr(x), mk = tot ? '' : sh === rext[k][0] ? ' kc-best' : sh === rext[k][1] ? ' kc-worst' : '';
       return `<td class="num${mk}"><b>${int(x[RK])}</b> <small class="kc-mut">${what}</small><span class="cellsub">${sh == null ? '–' : sh.toFixed(0) + '%'} of ${noun} · ${int(x[CK])} in every period</span></td>`;
     };
-    const head = '<thead><tr><th>Sub-region</th><th class="num">Sites</th>' + DEF.map(K => `<th class="num">${K.k === 'fc' ? 'OFC · fiber cuts' : K.n}<span class="cellsub">${(K.k === 'fc' || K.k === 'cp') && lastI(X.cen[K.k].s26) >= 10 ? 'Oct-26 · Nov-26' : 'Oct-26'} · vs Q3 avg</span></th>`).join('')
+    const head = '<thead><tr><th>Sub-region</th><th class="num">Sites</th>' + DEF.map(K => `<th class="num">${K.k === 'fc' ? 'OFC · fiber cuts' : K.n}<span class="cellsub">${lastI(X.cen[K.k].s26) >= 10 ? 'Nov-26 · vs Oct' : 'Oct-26'}</span></th>`).join('')
       + (CB ? '<th class="num kc-rh">Total complaints (CRR)<span class="cellsub">Jan–' + (lastI(X.cen.cp.s26) >= 10 ? 'Nov' : 'Oct') + ' 2026</span></th>' : '')
       + RB.map(([k, , what, noun]) => `<th class="num kc-rh">Repeat ${noun}<span class="cellsub">${what} with ${TH}+</span></th>`).join('') + '</tr></thead><tbody>';
     const body = rows.map((o, i) => `<tr><td><span class="kc-dot" style="background:${subColor(o.r.name, i)}"></span><b>${esc(o.r.name)}</b></td><td class="num">${(o.r.sites || 0).toLocaleString('en-US')}</td>${DEF.map(K => cell(K, o)).join('')}${tcCell(o.r.name)}${RB.map(b => rcell(b, o.r.name)).join('')}</tr>`).join('');
     /* Central total row */
     const tSites = rows.reduce((a, o) => a + (o.r.sites || 0), 0);
-    const tCell = K => { const s26 = X.cen[K.k].s26 || []; const v = num(s26[9]); const m = q3c(K, s26), nv = num(s26[10]);
-      return `<td class="num"><b>${fu(K, v)}</b>${K.dec ? '' : `<span class="cellsub">${tSites && v != null ? (v / tSites * 100).toFixed(1) + ' per 100 sites' : ''}</span>`}<span class="cellsub">Q3 ${fu(K, q3(s26))}</span><span class="kc-chip sm ${cls(m)}" title="Q3-26 average vs Oct-26">Q3→Oct ${m ? m.txt : '–'}</span>${novCell(K, novv(s26), q3nov(K, s26))}</td>`; };
+    const tCell = K => { const s26 = X.cen[K.k].s26 || [], hv = hasQ4(s26); const v = num(s26[hv ? 10 : 9]); const m = onv(K, s26);
+      return `<td class="num"><b>${fu(K, v)}</b>${K.dec ? '' : `<span class="cellsub">${tSites && v != null ? (v / tSites * 100).toFixed(1) + ' per 100 sites' : ''}</span>`}<span class="cellsub">Oct ${fu(K, hv ? num(s26[9]) : null)}</span><span class="kc-chip sm ${cls(m)}" title="Oct-26 vs Nov-26">Oct→Nov ${m ? m.txt : '–'}</span></td>`; };
     /* Central = sum of the sub-regions */
     const addUp = by => Object.values(by).reduce((a, x) => { Object.keys(x).forEach(k => { a[k] = (a[k] || 0) + (x[k] || 0); }); return a; }, {});
     const tot = RB.map(b => rcell(b, null, addUp(b[1]))).join('');
@@ -684,14 +683,14 @@
     C.kpis(cards(X));
     const DR = driverRows(X.grids);
     const cnt = Object.fromEntries(DRV.map(d => [d[0], DR.filter(r => r.drv === d[0]).length]));
-    const improvedAv = X.grids.filter(g => { const c = q3c(BY.avl, g.avl.s26); return c && c.good; }).length;
-    const fewerCp = X.grids.filter(g => { const c = q3c(BY.cp, g.cp.s26); return c && c.good; }).length;
+    const improvedAv = X.grids.filter(g => { const c = onv(BY.avl, g.avl.s26); return c && c.good; }).length;
+    const fewerCp = X.grids.filter(g => { const c = onv(BY.cp, g.cp.s26); return c && c.good; }).length;
 
     view.innerHTML = `
       <nav class="kc-nav" id="kc-nav" aria-label="Sections">${SECS.map(x => `<button type="button" data-kcgo="${x[0]}">${x[1]}</button>`).join('')}</nav>
-      ${sec('chain', 'Central · Oct-26 vs Q3-26 avg · complaints &amp; fiber cuts Nov-26')}
+      ${sec('chain', 'Central · Nov-26 vs Oct-26')}
       <section class="grid">
-        <article class="card c12"><div class="head"><div><h2>KPI impact chain · how power, network, fiber and customers connect</h2></div><span class="badge">Central · Oct-26</span></div>
+        <article class="card c12"><div class="head"><div><h2>KPI impact chain · how power, network, fiber and customers connect</h2></div><span class="badge">Central · Nov-26</span></div>
           <div class="kc-flow">
             <span class="kc-tier" style="grid-area:t1">1 · Cause</span><span class="kc-tier" style="grid-area:t2">2 · Network effect</span><span class="kc-tier" style="grid-area:t3">3 · Customer impact</span>
             ${node(BY.ls, S.ls, 'ls', X.cen.ls.s26)}${arrow('a1', 'h', 'site outages')}
@@ -701,7 +700,7 @@
             ${node(BY.fc, S.fc, 'fc', X.cen.fc.s26)}
             ${narrative(S)}
           </div>
-          <div class="kc-foot"><span><b>${improvedAv}</b> of ${X.grids.length} grids improved availability vs Q3</span><span><b>${fewerCp}</b> of ${X.grids.length} grids reduced CRR complaints vs Q3</span><span><b>${cnt.ls}</b> grids: CRR complaints up with load shedding up and availability down</span><span><b>${cnt.fc}</b> grids: CRR complaints up with fiber cuts up</span></div>
+          <div class="kc-foot"><span><b>${improvedAv}</b> of ${X.grids.length} grids improved availability vs Oct</span><span><b>${fewerCp}</b> of ${X.grids.length} grids reduced CRR complaints vs Oct</span><span><b>${cnt.ls}</b> grids: CRR complaints up with load shedding up and availability down</span><span><b>${cnt.fc}</b> grids: CRR complaints up with fiber cuts up</span></div>
         </article>
       </section>
       ${sec('subc', span(X.cen.cp.s26) + ' 2026')}
@@ -717,9 +716,9 @@
       </section>
       ${sec('rank', 'grids per KPI', `<div class="xtool kc-stool" id="kc-rmode">${RANK_MODES.map(m => `<button type="button" class="vchip${st.rank === m[0] ? ' on' : ''}" data-kcrank="${m[0]}">${m[0] === 'level' ? `${MON[rankIx(BY.cp, X.grids)]}-26 level` : `Q3 → ${MON[rankIx(BY.cp, X.grids)]} change`}</button>`).join('')}</div>`)}
       <section class="grid" id="kc-ranks"></section>
-      ${sec('sub', 'Oct-26 vs Q3-26 avg · complaints &amp; fiber cuts Nov-26')}
+      ${sec('sub', 'Nov-26 vs Oct-26')}
       <section class="grid">
-        <article class="card c12"><div class="head"><div><h2>Sub-regions · Oct-26 vs Q3-26 avg · complaints &amp; fiber cuts Nov-26</h2></div><span class="badge">${X.subs.length} sub-regions</span></div>
+        <article class="card c12"><div class="head"><div><h2>Sub-regions · Nov-26 vs Oct-26</h2></div><span class="badge">${X.subs.length} sub-regions</span></div>
           <div class="kc-full"><table class="tbl kc-subtbl" id="kc-subtbl"></table></div></article>
       </section>
       ${repBlocks(D).length ? `${sec('rep', 'sites and fiber sections with 2+')}<section class="grid">${repBlocks(D).map(repTable).join('')}</section>` : ''}

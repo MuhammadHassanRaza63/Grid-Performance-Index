@@ -18,17 +18,19 @@
     const oct = (a, fb) => { const v = lastOf(a); return v != null ? v : fb; };
     /* month of the last value in a series (units have no report-month value yet, so their card shows the month they do have) */
     const monOf = a => { const i = (a || []).reduce((p, v, j) => v == null || isNaN(v) ? p : j, -1); return i >= 0 && M[i] ? M[i] : NOW; };
+    /* YTD under the value: the report's own YTD for this row (avl_ytd, fuel_ytd ...) when it has one, else the mean of the monthly series */
+    const YT = (k, ser) => { const v = row[k + '_ytd']; return v != null && !isNaN(v) ? Number(v) : ytdOf(ser); };
     const TGT = (META.score || {}).target || 90;
     const n90 = grids.filter(g => g.score >= TGT).length, ng = grids.length || 1;
     const tiles = [
       {c:'--good', l:'Grids ≥ '+TGT+'%', v:n90+'<small> / '+grids.length+'</small>', s:Math.round(100*n90/ng)+'% on target', mini:[100*n90/ng, 90]},
-      {c:'--s1', dk:'avl', ser:row.t_avl, l:'Cell availability - '+NOW, v:f2(oct(row.t_avl, row.avl))+'<small>%</small>', s:'YTD '+f2(ytdOf(row.t_avl)), sp:'t_avl', fmt:v=>v.toFixed(2)+'%'},
-      {c:'--s4', dk:'ls', lo:1, ser:row.t_ls, l:'Load shedding - '+NOW, v:f2(oct(row.t_ls, row.ls))+'<small> hrs</small>', s:'YTD '+f2(ytdOf(row.t_ls)), sp:'t_ls', fmt:v=>v.toFixed(2)},
-      {c:'--s6', dk:'fuel', lo:1, ser:sF, l:'Fuel / site - '+NOW, v:int(oct(sF, row.fuel))+'<small> Liter</small>', s:'YTD '+int(ytdOf(sF))+' · target '+int(o.TGT_FUEL), sp:'t_fuel', series:sF, fmt:v=>Math.round(v).toLocaleString()},
-      {c:'--accent', dk:'units', lo:1, ser:sU, l:'CP Units / site - '+monOf(sU), v:int(oct(sU, row.units))+'<small> units</small>', s:'YTD '+int(ytdOf(sU))+' · target '+int(o.TGT_UNITS), sp:'t_units', series:sU, fmt:v=>Math.round(v).toLocaleString()},
-      {c:'--s3', dk:'rev', l:'Revenue / site - '+M[(META.rev_months || M.length)-1], ser:row.t_rev, v:f1(oct(row.t_rev, row.rev)/1000)+'<small> K</small>', s:'YTD '+f1(ytdOf(row.t_rev)/1000), sp:'t_rev', fmt:v=>(v/1000).toFixed(0)+'K'},
-      {c:'--gc-purple', dk:'data', l:'Data GB / site / day - '+NOW, ser:row.t_data, v:int(oct(row.t_data, row.data))+'<small> GB</small>', s:'YTD '+int(ytdOf(row.t_data)), sp:'t_data', fmt:v=>v.toFixed(0)},
-      {c:'--s2', dk:'voice', l:'Voice ERL / site / day - '+NOW, ser:row.t_voice, v:int(oct(row.t_voice, row.voice))+'<small> ERL</small>', s:'YTD '+int(ytdOf(row.t_voice)), sp:'t_voice', fmt:v=>v.toFixed(0)}
+      {c:'--s1', dk:'avl', ser:row.t_avl, l:'Cell availability - '+NOW, v:f2(oct(row.t_avl, row.avl))+'<small>%</small>', s:'YTD '+f2(YT('avl', row.t_avl)), sp:'t_avl', fmt:v=>v.toFixed(2)+'%'},
+      {c:'--s4', dk:'ls', lo:1, ser:row.t_ls, l:'Load shedding - '+NOW, v:f2(oct(row.t_ls, row.ls))+'<small> hrs</small>', s:'YTD '+f2(YT('ls', row.t_ls)), sp:'t_ls', fmt:v=>v.toFixed(2)},
+      {c:'--s6', dk:'fuel', lo:1, ser:sF, l:'Fuel / site - '+NOW, v:int(oct(sF, row.fuel))+'<small> Liter</small>', s:'YTD '+int(YT('fuel', sF))+' · target '+int(o.TGT_FUEL), sp:'t_fuel', series:sF, fmt:v=>Math.round(v).toLocaleString()},
+      {c:'--accent', dk:'units', lo:1, ser:sU, l:'CP Units / site - '+monOf(sU), v:int(oct(sU, row.units))+'<small> units</small>', s:'YTD '+int(YT('units', sU))+' · target '+int(o.TGT_UNITS), sp:'t_units', series:sU, fmt:v=>Math.round(v).toLocaleString()},
+      {c:'--s3', dk:'rev', l:'Revenue / site - '+M[(META.rev_months || M.length)-1], ser:row.t_rev, v:f1(oct(row.t_rev, row.rev)/1000)+'<small> K</small>', s:'YTD '+f1(YT('rev', row.t_rev)/1000), sp:'t_rev', fmt:v=>(v/1000).toFixed(0)+'K'},
+      {c:'--gc-purple', dk:'data', l:'Data GB / site / day - '+NOW, ser:row.t_data, v:int(oct(row.t_data, row.data))+'<small> GB</small>', s:'YTD '+int(YT('data', row.t_data)), sp:'t_data', fmt:v=>v.toFixed(0)},
+      {c:'--s2', dk:'voice', l:'Voice ERL / site / day - '+NOW, ser:row.t_voice, v:int(oct(row.t_voice, row.voice))+'<small> ERL</small>', s:'YTD '+int(YT('voice', row.t_voice)), sp:'t_voice', fmt:v=>v.toFixed(0)}
     ];
     const dlt = t => {
       if (!t.dk) return '';

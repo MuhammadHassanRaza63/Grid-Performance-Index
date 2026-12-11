@@ -1,7 +1,7 @@
 /* Insights page · LTE Performance (moved from the old Availability & LS tab).
    Flow: Q3 baseline -> Oct traffic -> traffic loss -> neighbour uplift -> net gap, then where it happens
    (sub-region, terrain) and how well neighbours absorb it.
-   Data: window.LTE_Q3 (Q3-26 avg vs Oct-26 and Nov-26, month switch top right; default the latest), else CROSS.gpi_dash.lte / GpiDash.DEFAULT.lte. */
+   Data: window.LTE_Q3 (Oct-26 vs Nov-26: baseline Oct-26, loss = max(0, Oct - Nov) per site), else CROSS.gpi_dash.lte / GpiDash.DEFAULT.lte. */
 (function () {
   'use strict';
   const fmt = d3.format(','), f1 = d3.format(',.1f');
@@ -14,6 +14,7 @@
   const raw = D => window.LTE_Q3 || (D.gpi_dash && D.gpi_dash.lte) || (window.GpiDash && GpiDash.DEFAULT && GpiDash.DEFAULT.lte) || null;
   const data = D => { const L = raw(D); return L && L.months && st.m && L.months[st.m] ? L.months[st.m] : L; };
   const B = () => { const L = data(window.CROSS || {}); return (L && L.base) || 'Q1'; };
+  const BA = () => (/^Q\d$/.test(B()) ? B() + ' avg' : B());   /* 'Q3 avg' for a quarter baseline, 'Oct-26' for a month */
   const ok = D => { const L = data(D); return !!(L && L.subs && L.terrain); };
 
   function calc(L) {
@@ -26,9 +27,9 @@
   function inner(D) {
     const L = data(D), MS = Object.keys((raw(D) || {}).months || {});
     const mchips = MS.length > 1 ? `<div class="xtool kc-stool" id="lp-month">${MS.map(m => `<button type="button" class="vchip${m === L.period ? ' on' : ''}" data-m="${m}">${esc(m)}</button>`).join('')}</div>` : '';
-    return `<div class="kc-sec lp-sec" id="lp-top"><span>LTE</span><h3>LTE Performance</h3><em>${B()} avg vs ${esc(L.period)} · GB/day</em><i></i>
+    return `<div class="kc-sec lp-sec" id="lp-top"><span>LTE</span><h3>LTE Performance</h3><em>${BA()} vs ${esc(L.period)} · GB/day</em><i></i>
         ${mchips}<div class="xtool kc-stool" id="lp-radius"><button type="button" class="vchip" data-r="ini">Initial radius</button><button type="button" class="vchip" data-r="ext">Extended radius</button></div></div>
-      <section class="grid"><article class="card c12 lp-flowcard"><div class="head"><div><h2>Where the traffic went · ${B()} avg → ${esc(L.period)}</h2></div><span class="badge neutral">${fmt(L.impacted)} impacted sites</span></div><div class="lp-flow" id="lp-flow"></div><div class="lp-note" id="lp-note"></div></article></section>
+      <section class="grid"><article class="card c12 lp-flowcard"><div class="head"><div><h2>Where the traffic went · ${BA()} → ${esc(L.period)}</h2></div><span class="badge neutral">${fmt(L.impacted)} impacted sites</span></div><div class="lp-flow" id="lp-flow"></div><div class="lp-note" id="lp-note"></div></article></section>
       <section class="grid">
         <article class="card c7"><div class="head"><div><h2>Where the ${B()} traffic is in ${esc(L.period)}</h2></div><span class="badge neutral" id="lp-bridge-b"></span></div><div class="chart" id="lp-bridge"></div><div class="lp-bfoot" id="lp-bfoot"></div></article>
         <article class="card c5"><div class="head"><div><h2>Uplift assessment · ${esc(L.period)}</h2></div><span class="badge neutral">${fmt(d3.sum(L.assess || [], a => a.n))} sites</span></div><div class="lp-don"><div class="chart" id="lp-don"></div><div class="lp-dlist" id="lp-dlist"></div></div></article>
@@ -46,8 +47,8 @@
     const node = (c, lab, val, unit, sub, cls) => `<div class="lp-node ${cls || ''}" style="--c:${c}"><small>${lab}</small><b>${val}<u>${unit || ''}</u></b><em>${sub}</em></div>`;
     const arr = t => `<div class="lp-arr"><span>${t || ''}</span></div>`;
     document.getElementById('lp-flow').innerHTML =
-      node(COL.base, `${B()} avg`, fmt(Math.round(L.baseline)), ' GB/day', 'LTE traffic, impacted cells') + arr() +
-      node(COL.cur, `${esc(L.period)} traffic`, fmt(Math.round(L.current)), ' GB/day', `<span class="lp-dn">▼ ${f1(K.drop)}%</span> vs ${B()}`) + arr() +
+      node(COL.base, `${BA()}`, fmt(Math.round(L.baseline)), ' GB/day', 'LTE traffic, impacted cells') + arr() +
+      node(COL.cur, `${esc(L.period)} traffic`, fmt(Math.round(L.current)), ' GB/day', (K.drop >= 0 ? `<span class="lp-dn">▼ ${f1(K.drop)}%</span>` : `<span class="lp-up">▲ ${f1(-K.drop)}%</span>`) + ` vs ${B()}`) + arr() +
       node(COL.loss, 'Traffic loss', fmt(Math.round(K.loss)), ' GB/day', L.dropped != null ? `${fmt(L.dropped)} of ${fmt(L.impacted)} sites dropped` : `${fmt(L.impacted)} impacted sites`, 'lp-hot') + arr(`${fmt(L.neighbors[st.r])}<br>neighbours`) +
       node(st.r === 'ext' ? COL.ext : COL.ini, `Neighbour uplift · ${rname}`, fmt(Math.round(K.up)), ' GB/day', `<span class="lp-up">${f1(K.abs)}% absorbed</span>`) + arr() +
       node(COL.gap, 'Net gap', fmt(Math.round(K.gap)), ' GB/day', `${fmt(Math.round(K.gap * (L.days || 30)))} GB in the month`);

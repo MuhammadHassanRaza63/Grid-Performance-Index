@@ -208,8 +208,9 @@
     const nowOf = ser => (lastIx(ser) >= 0 && MALL[lastIx(ser)] ? MALL[lastIx(ser)] : NOW);   /* units run a month behind: their card names the month they have */
     const avgOf = ser => (lastIx(ser) >= GM.length ? mean_(ser) : ytdOf(ser));
     const mean_ = a => { const v = (a || []).map(n).filter(x => x != null); return v.length ? v.reduce((x, y) => x + y, 0) / v.length : null; };
+    const TGT = { fuel: n((K.targets || {}).fuel) || 182, units: n((K.targets || {}).units) || 3425 };
     const row = (key, ser, label, unit, f, color, tone, lowerBetter, sparkF, yoy) => ({
-      v: f(lastOf(ser)), unit, l: `${label} ${nowOf(ser)}-${YR}`, sub: `${lastIx(ser) >= 10 ? `Q3 ${f(q3of(ser))} · ` : ''}Jan–${nowOf(ser)} ${f(avgOf(ser))}`, delta: badge(key, ser, lowerBetter, yoy), ...sp(ser, label, color, tone, sparkF || f, key) });
+      v: f(lastOf(ser)), unit, l: `${label} ${nowOf(ser)}-${YR}`, sub: `YTD ${f(n(c[key + '_ytd']) != null ? n(c[key + '_ytd']) : avgOf(ser))}${TGT[key] ? ` · target ${f(TGT[key])}` : ''}`,   /* YTD: the Grid report's own YTD (same as the Grid cards); fuel and units also show their target */ delta: badge(key, ser, lowerBetter, yoy), ...sp(ser, label, color, tone, sparkF || f, key) });
     const cpS = (D.complaints && (D.complaints.monthly_all || D.complaints.monthly)) || [],   /* every complaint, with or without a site ID */
     cuS = (D.ofc && D.ofc.monthly) || [];
     /* fiber-cut YoY on the same basis as the card (OFC cuts only); no YoY when the build has no OFC-only 2025 series */
