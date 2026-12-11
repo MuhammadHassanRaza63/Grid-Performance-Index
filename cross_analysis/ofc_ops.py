@@ -83,6 +83,23 @@ def build_ofc_ops(o, site_grid):
     out_mon = [int(d.loc[d.m == i, "_os"].sum()) for i in M]
     out_min_mon = [int(round(float((d.loc[d.m == i, "hrs"] * 60).sum()))) for i in M]   # total cut outage minutes
     out_cuts_mon = [int(((d.m == i) & (d["_os"] > 0)).sum()) for i in M]
+    # outage minutes (register Duration) per month by link type, and cuts with a Duration (for the mean per cut)
+    out_min_type = {t: [int(round(float((d.loc[(d.m == i) & (d[TYPE_COL] == t), "hrs"] * 60).sum()))) for i in M] for t in TYPES}
+    # time of day: 'Fiber Break Time' -> weekday (Mon..Sun) x hour (0..23), per month
+    bt = pd.to_datetime(d["Fiber Break Time"], errors="coerce") if "Fiber Break Time" in d else pd.Series(pd.NaT, index=d.index)
+    tod = []
+    for i in M:
+        x = bt[(d.m == i) & bt.notna()]
+        mtx = [[0] * 24 for _ in range(7)]
+        for wd, hr in zip(x.dt.weekday, x.dt.hour):
+            mtx[int(wd)][int(hr)] += 1
+        tod.append(mtx)
+    # outage minutes and cuts per sub-region x link type x month
+    ds = d.dropna(subset=["_sub"])
+    sub_type = {sb: {t: {"min": [int(round(float((g.loc[(g.m == i) & (g[TYPE_COL] == t), "hrs"] * 60).sum()))) for i in M],
+                         "cuts": [int(((g.m == i) & (g[TYPE_COL] == t)).sum()) for i in M]} for t in TYPES}
+                for sb, g in ds.groupby("_sub")}
+    timed_type = {t: [int(((d.m == i) & (d[TYPE_COL] == t) & d["hrs"].notna()).sum()) for i in M] for t in TYPES}
     subs = [{"sub": s, **_block(g)} for s, g in d.dropna(subset=["_sub"]).groupby("_sub")]
     total = {"sub": "Central", **_block(d)}
 
@@ -120,5 +137,5 @@ def build_ofc_ops(o, site_grid):
         grids.append({"grid": gname, "ftts10": int(ftts10.get(gname, 0)), **b})
     grids.sort(key=lambda x: -x["cuts"])
 
-    return {"sla_h": SLA_H, "types": TYPES, "by_type": by_type, "out_mon": out_mon, "out_min_mon": out_min_mon, "out_cuts_mon": out_cuts_mon, "subs": subs, "total": total,
+    return {"sla_h": SLA_H, "types": TYPES, "by_type": by_type, "out_mon": out_mon, "out_min_mon": out_min_mon, "out_cuts_mon": out_cuts_mon, "out_min_type": out_min_type, "sub_type": sub_type, "tod": tod, "timed_type": timed_type, "subs": subs, "total": total,
             "causes": causes, "vendors": big, "grids": grids, "ftts_sites10": int(sum(ftts10.values()))}

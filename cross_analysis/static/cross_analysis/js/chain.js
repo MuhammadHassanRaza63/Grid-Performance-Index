@@ -324,7 +324,21 @@
       <section class="grid">
         <article class="card c7"><div class="head"><div><h2>OFC cuts per month by link type · ${P} 2026</h2></div><span class="badge">${nf(O.total.cuts)} cuts</span></div><div class="chart" id="kc-ofc-mon"></div></article>
         <article class="card c5"><div class="head"><div><h2>Root cause of OFC cuts · % of cuts</h2></div><span class="badge">${P} 2026</span></div><div class="chart" id="kc-ofc-rca"></div></article>
-      </section>`;
+      </section>${O.out_min_type ? `
+      <section class="grid">
+        <article class="card c12"><div class="head"><div><h2>OFC outage minutes per month by link type · ${P} 2026</h2></div><span class="badge">${MON[(O.out_min_type.FTTS || []).length - 1]}-26 · ${kmin(d3.sum(LT, t => (O.out_min_type[t[0]] || []).slice(-1)[0] || 0))} min</span></div><div class="chart" id="kc-ofc-min"></div></article>
+      </section>` : ''}${O.sub_type ? `
+      <section class="grid">
+        <article class="card c12"><div class="head"><div><h2>Sub-region ranking · OFC outage minutes by link type · ${MON[(O.out_min_type.FTTS || []).length - 1]}-26</h2></div><span class="badge">MoM ${MON[(O.out_min_type.FTTS || []).length - 2]} → ${MON[(O.out_min_type.FTTS || []).length - 1]}</span></div><div class="chart" id="kc-ofc-subrank"></div></article>
+      </section>` : ''}${O.tod && O.tod.length ? `
+      <section class="grid">
+        <article class="card c12"><div class="head"><div><h2 id="kc-tod-h">At what time of day fiber cuts happen</h2></div><span class="badge" id="kc-tod-peak"></span></div>
+          <div class="xtool" id="kc-tod-mon"></div>
+          <div class="kc-parts" id="kc-tod-parts"></div>
+          <div class="chart" id="kc-tod-hour"></div>
+          <div class="kc-tod-sub">By day of week</div>
+          <div class="chart" id="kc-tod-wd"></div></article>
+      </section>` : ''}`;
   }
   function ofcTables(O) {
     const sla = O.sla_h, P = span(O.by_type.FTTS || []);
@@ -349,13 +363,148 @@
           <div class="kc-full"><table class="tbl kc-ftbl" id="kc-focus"></table></div></article>
       </section>`;
   }
+  /* Oct (blue) and Nov (green) bands behind monthly bars, label above the plot */
+  function octNov(g, x, MO, h) {
+    [['Oct', '#2563EB'], ['Nov', '#12A15F']].forEach(([m, c]) => { const i = MO.indexOf(m); if (i < 0) return;
+      const pad = x.step() * x.paddingInner() / 2;
+      g.append('rect').attr('x', x(i) - pad).attr('width', x.bandwidth() + pad * 2).attr('y', -18).attr('height', h + 18).attr('rx', 6).attr('fill', c).attr('opacity', 0.1);
+      g.append('text').attr('x', x(i) + x.bandwidth() / 2).attr('y', -6).attr('text-anchor', 'middle').style('fill', c).style('font', '800 12px var(--font)').text(m); });
+  }
+  const kmin = v => (v == null ? '–' : v >= 1e6 ? (v / 1e6).toFixed(2) + 'M' : v >= 1e3 ? (v / 1e3).toFixed(1) + 'k' : Math.round(v).toLocaleString('en-US'));
+  /* outage minutes (register Duration of OFC cuts) per month, stacked by link type */
+  function drawOfcMin(C, O) {
+    const OM = O.out_min_type, TT = O.timed_type || {};
+    if (!OM || !document.getElementById('kc-ofc-min')) return;
+    const MO = MON.slice(0, (OM.FTTS || []).length);
+    const li = MO.length - 1, LM = MO[li], allL = d3.sum(LT, t => (OM[t[0]] || [])[li] || 0) || 1;   /* legend and badge: the latest month (Nov) */
+    C.withLegend('#kc-ofc-min', LT.map(t => ({ key: t[0], label: `${t[0]} · ${LM}-26 ${kmin(OM[t[0]][li])} min · ${(OM[t[0]][li] / allL * 100).toFixed(1)}%`, color: t[2] })), hd => C.chart('#kc-ofc-min', { h: 320, m: { t: 44, r: 10, b: 28, l: 52 } }, (g, w, h) => {
+      const on = LT.filter(t => !hd.has(t[0])), tot = MO.map((_, i) => d3.sum(on, t => OM[t[0]][i] || 0));
+      const x = d3.scaleBand().domain(d3.range(MO.length)).range([0, w]).padding(0.3);
+      const y = d3.scaleLinear().domain([0, (d3.max(tot) || 1) * 1.12]).nice().range([h, 0]);
+      octNov(g, x, MO, h);
+      y.ticks(4).forEach(t => { g.append('line').attr('x1', 0).attr('x2', w).attr('y1', y(t)).attr('y2', y(t)).style('stroke', 'var(--line)').attr('stroke-dasharray', '2 5');
+        g.append('text').attr('x', -8).attr('y', y(t) + 4).attr('text-anchor', 'end').style('fill', AX).style('font', '600 12px var(--font)').text(t >= 1e3 ? d3.format(',')(t / 1e3) + 'k' : t); });
+      const per = (t, i) => { const n = (TT[t] || [])[i]; return n ? Math.round(OM[t][i] / n) : null; };
+      MO.forEach((m, i) => {
+        let acc = 0;
+        on.forEach(t => { const v = OM[t[0]][i] || 0, y0 = y(acc), y1 = y(acc + v); acc += v;
+          g.append('rect').attr('x', x(i)).attr('width', x.bandwidth()).attr('y', y1).attr('height', Math.max(0, y0 - y1)).attr('fill', t[2]).style('stroke', 'var(--card)').style('stroke-width', 1.5)
+            .on('mousemove', ev => C.tip.show(`<b>${m}-26 · outage minutes</b>` + on.map(q => C.row(q[2], `${q[0]}: <b>${nf(OM[q[0]][i])}</b> min · ${nf(O.by_type[q[0]][i])} cuts${per(q[0], i) == null ? '' : ` · ${nf(per(q[0], i))} min/cut`}`)).join('') + C.row('#64748B', `Total: <b>${nf(tot[i])}</b> min`), ev)).on('mouseleave', C.tip.hide);
+          if (y0 - y1 > 16) g.append('text').attr('x', x(i) + x.bandwidth() / 2).attr('y', (y0 + y1) / 2 + 4).attr('text-anchor', 'middle').attr('pointer-events', 'none').style('fill', '#fff').style('font', '700 11px var(--font)').text(kmin(v));
+        });
+        g.append('text').attr('x', x(i) + x.bandwidth() / 2).attr('y', y(tot[i]) - 7).attr('text-anchor', 'middle').style('fill', 'var(--ink)').style('font', '800 12px var(--font)').text(kmin(tot[i]));
+        g.append('text').attr('x', x(i) + x.bandwidth() / 2).attr('y', h + 19).attr('text-anchor', 'middle').style('fill', AX).style('font', '600 12px var(--font)').text(m);
+      });
+    }));
+  }
+  /* OFC cuts by time of day ('Fiber Break Time'): day parts, hour curve, weekday bars; one month or Jan..latest */
+  function drawOfcTod(C, O) {
+    const TD = O.tod; if (!TD || !TD.length || !document.getElementById('kc-tod-hour')) return;
+    const FC = '#EA580C', LITE = '#FDBA8C', WD = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'], pad2 = h => String(h).padStart(2, '0');
+    const PARTS = [{ n: 'Night', r: '00–06', a: 0, b: 6, c: '#5B6BD6' }, { n: 'Morning', r: '06–12', a: 6, b: 12, c: '#FFB020' },
+      { n: 'Afternoon', r: '12–18', a: 12, b: 18, c: '#EA580C' }, { n: 'Evening', r: '18–24', a: 18, b: 24, c: '#7B61FF' }];
+    const last = TD.length - 1, monEl = document.getElementById('kc-tod-mon');
+    let sel = last;
+    const paint = () => {
+      monEl.innerHTML = `<button type="button" class="vchip${sel === 'all' ? ' on' : ''}" data-m="all">Jan–${MON[last]}</button>`
+        + TD.map((_, i) => `<button type="button" class="vchip${sel === i ? ' on' : ''}" data-m="${i}">${MON[i]}</button>`).join('');
+      const mats = sel === 'all' ? TD : [TD[sel]];
+      const byHour = d3.range(24).map(h => d3.sum(mats, m => d3.sum(m, r => r[h])));
+      const byDay = d3.range(7).map(w => d3.sum(mats, m => d3.sum(m[w])));
+      const allN = d3.sum(byHour) || 1, peakH = d3.maxIndex(byHour), topD = d3.maxIndex(byDay);
+      document.getElementById('kc-tod-h').textContent = `At what time of day fiber cuts happen · ${sel === 'all' ? `Jan–${MON[last]}` : MON[sel]} 2026`;
+      document.getElementById('kc-tod-peak').textContent = `Peak ${pad2(peakH)}:00`;
+      PARTS.forEach(p => { p.v = d3.sum(byHour.slice(p.a, p.b)); });
+      const topP = d3.maxIndex(PARTS, p => p.v);
+      document.getElementById('kc-tod-parts').innerHTML = PARTS.map((p, i) => `<div class="kc-part${i === topP ? ' top' : ''}" style="--c:${p.c}"><b>${Math.round(p.v / allN * 100)}%</b><span>${p.n}</span><small>${p.r} · ${nf(p.v)} cuts</small><i style="width:${p.v / (PARTS[topP].v || 1) * 100}%"></i></div>`).join('');
+      C.chart('#kc-tod-hour', { h: 220, m: { t: 26, r: 10, b: 28, l: 42 } }, (g, w, h) => {
+        const x = d3.scaleLinear().domain([0, 23]).range([0, w]);
+        const y = d3.scaleLinear().domain([0, (d3.max(byHour) || 1) * 1.18]).nice().range([h, 0]);
+        PARTS.forEach(p => {
+          g.append('rect').attr('x', x(p.a)).attr('width', x(Math.min(p.b, 23)) - x(p.a)).attr('height', h).attr('fill', p.c).attr('opacity', 0.07);
+          g.append('text').attr('x', x(p.a) + 6).attr('y', -9).style('fill', p.c).style('font', '700 13px var(--font)').text(p.n);
+        });
+        y.ticks(4).forEach(t => { g.append('line').attr('x1', 0).attr('x2', w).attr('y1', y(t)).attr('y2', y(t)).style('stroke', 'var(--line)');
+          g.append('text').attr('x', -8).attr('y', y(t) + 4).attr('text-anchor', 'end').style('fill', AX).style('font', '600 12px var(--font)').text(nf(t)); });
+        d3.range(0, 24, 3).forEach(t => g.append('text').attr('x', x(t)).attr('y', h + 20).attr('text-anchor', 'middle').style('fill', AX).style('font', '600 12px var(--font)').text(pad2(t) + ':00'));
+        g.append('path').attr('d', d3.area().x((d, i) => x(i)).y0(h).y1(d => y(d)).curve(d3.curveMonotoneX)(byHour)).attr('fill', FC).attr('opacity', 0.16);
+        g.append('path').attr('d', d3.line().x((d, i) => x(i)).y(d => y(d)).curve(d3.curveMonotoneX)(byHour)).attr('fill', 'none').attr('stroke', FC).attr('stroke-width', 3.2).attr('stroke-linecap', 'round');
+        g.append('circle').attr('cx', x(peakH)).attr('cy', y(byHour[peakH])).attr('r', 6).attr('fill', '#fff').attr('stroke', FC).attr('stroke-width', 3);
+        g.append('text').attr('x', x(peakH)).attr('y', y(byHour[peakH]) - 12).attr('text-anchor', 'middle').style('fill', FC).style('font', '800 13px var(--font)').text(nf(byHour[peakH]));
+        const guide = g.append('line').attr('y1', 0).attr('y2', h).style('stroke', 'var(--ink)').attr('stroke-dasharray', '3 4').attr('opacity', 0);
+        g.append('g').selectAll('rect').data(d3.range(24)).join('rect').attr('x', i => x(i) - x(1) / 2).attr('width', x(1)).attr('height', h).attr('fill', 'transparent')
+          .on('mousemove', (ev, i) => { guide.attr('x1', x(i)).attr('x2', x(i)).attr('opacity', 0.3); C.tip.show(`<b>${pad2(i)}:00 – ${pad2(i)}:59</b><br>${nf(byHour[i])} OFC cuts · ${(byHour[i] / allN * 100).toFixed(1)}%`, ev); })
+          .on('mouseleave', () => { guide.attr('opacity', 0); C.tip.hide(); });
+      });
+      C.chart('#kc-tod-wd', { h: 190, m: { t: 10, r: 10, b: 28, l: 42 } }, (g, w, h) => {
+        const x = d3.scaleBand().domain(d3.range(7)).range([0, w]).padding(0.28);
+        const y = d3.scaleLinear().domain([0, (d3.max(byDay) || 1) * 1.1]).nice().range([h, 0]);
+        y.ticks(3).forEach(t => { g.append('line').attr('x1', 0).attr('x2', w).attr('y1', y(t)).attr('y2', y(t)).style('stroke', 'var(--line)');
+          g.append('text').attr('x', -8).attr('y', y(t) + 4).attr('text-anchor', 'end').style('fill', AX).style('font', '600 12px var(--font)').text(nf(t)); });
+        byDay.forEach((v, i) => {
+          const col = i === topD ? FC : LITE;
+          g.append('rect').attr('x', x(i)).attr('width', x.bandwidth()).attr('y', y(v)).attr('height', h - y(v)).attr('rx', 6).attr('fill', col)
+            .on('mousemove', ev => C.tip.show(`<b>${WD[i]}</b><br>${nf(v)} OFC cuts · ${(v / allN * 100).toFixed(1)}%`, ev)).on('mouseleave', C.tip.hide);
+          g.append('text').attr('x', x(i) + x.bandwidth() / 2).attr('y', h - y(v) >= 26 ? y(v) + 18 : y(v) - 6).attr('text-anchor', 'middle').attr('pointer-events', 'none')
+            .style('fill', i === topD && h - y(v) >= 26 ? '#fff' : 'var(--ink)').style('font', '800 13px var(--font)').text(nf(v));
+          g.append('text').attr('x', x(i) + x.bandwidth() / 2).attr('y', h + 20).attr('text-anchor', 'middle').style('fill', AX).style('font', '600 13px var(--font)').text(WD[i]);
+        });
+      });
+    };
+    monEl.onclick = e => { const b = e.target.closest('button'); if (!b) return; sel = b.dataset.m === 'all' ? 'all' : +b.dataset.m; paint(); };
+    paint();
+  }
+  /* sub-regions ranked by outage minutes in the latest month, stacked by link type; MoM vs the month before */
+  function drawOfcSubRank(C, O) {
+    const ST = O.sub_type; if (!ST || !document.getElementById('kc-ofc-subrank')) return;
+    const li = (O.out_min_type.FTTS || []).length - 1, LM = MON[li], PM = MON[li - 1];
+    const subs = Object.keys(ST).sort();
+    C.withLegend('#kc-ofc-subrank', LT.map(t => ({ key: t[0], label: t[0], color: t[2] })), hd => {
+      const on = LT.filter(t => !hd.has(t[0]));
+      const R = subs.map((sb, k) => { const v = on.map(t => ST[sb][t[0]].min[li] || 0), c = on.map(t => ST[sb][t[0]].cuts[li] || 0);
+        return { sb, k, v, c, tot: d3.sum(v), cuts: d3.sum(c), prev: d3.sum(on, t => ST[sb][t[0]].min[li - 1] || 0) }; }).sort((a, b) => b.tot - a.tot);
+      const mx = d3.max(R, r => r.tot) || 1;
+      C.chart('#kc-ofc-subrank', { h: R.length * 50 + 10, m: { t: 4, r: 230, b: 6, l: 140 } }, (g, w, h) => {
+        const y = d3.scaleBand().domain(d3.range(R.length)).range([0, h]).padding(0.24), x = d3.scaleLinear().domain([0, mx]).range([0, w]);
+        R.forEach((r, i) => {
+          const yy = y(i), bh = y.bandwidth(), cy = yy + bh / 2;
+          g.append('circle').attr('cx', -126).attr('cy', cy).attr('r', 12).attr('fill', i === 0 ? '#DC2626' : i < 3 ? '#F97316' : '#94A3B8');
+          g.append('text').attr('x', -126).attr('y', cy + 4.5).attr('text-anchor', 'middle').style('fill', '#fff').style('font', '800 12.5px var(--font)').text(i + 1);
+          g.append('text').attr('x', -104).attr('y', cy + 5).style('fill', subColor(r.sb, r.k)).style('font', '800 14.5px var(--font)').text(r.sb);
+          g.append('rect').attr('x', 0).attr('y', yy).attr('width', w).attr('height', bh).attr('rx', 6).style('fill', 'var(--line)').attr('opacity', 0.35);
+          let acc = 0;
+          on.forEach((t, j) => { const v = r.v[j]; if (!v) return;
+            const x0 = x(acc), ww = Math.max(2, x(acc + v) - x0); acc += v;
+            g.append('rect').attr('x', x0).attr('y', yy).attr('width', ww).attr('height', bh).attr('fill', t[2]).style('stroke', 'var(--card)').style('stroke-width', 1.5)
+              .on('mousemove', ev => C.tip.show(`<b>${esc(r.sb)} · ${LM}-26</b>` + on.map((q, n) => C.row(q[2], `${q[0]}: <b>${nf(r.v[n])}</b> min · ${nf(r.c[n])} cuts${r.c[n] ? ` · ${nf(r.v[n] / r.c[n])} min/cut` : ''}`)).join('')
+                + C.row('#64748B', `Total: <b>${nf(r.tot)}</b> min · ${(r.tot / (d3.sum(R, q => q.tot) || 1) * 100).toFixed(1)}% of Central`) + C.row('#64748B', `${PM}-26: ${nf(r.prev)} min`), ev)).on('mouseleave', C.tip.hide);
+            if (ww >= 46) g.append('text').attr('x', x0 + ww / 2).attr('y', cy + 4.5).attr('text-anchor', 'middle').attr('pointer-events', 'none').style('fill', '#fff').style('font', '800 12px var(--font)').text(kmin(v));
+          });
+          const tx = x(r.tot) + 10;
+          const T = g.append('text').attr('x', tx).attr('y', cy + 5).style('fill', 'var(--ink)').style('font', '800 14px var(--font)').text(kmin(r.tot) + ' min');
+          T.append('tspan').attr('dx', 6).style('fill', AX).style('font', '600 12px var(--font)').text(`${nf(r.cuts)} cuts`);
+          const d = r.prev ? (r.tot - r.prev) / r.prev * 100 : null, col = d == null || Math.abs(d) < 0.05 ? '#64748B' : d < 0 ? '#16A34A' : '#DC2626';
+          if (d != null) {
+            const lx = w + 150;
+            g.append('rect').attr('x', lx).attr('y', cy - 11).attr('width', 74).attr('height', 22).attr('rx', 11).attr('fill', col).attr('opacity', 0.13);
+            g.append('text').attr('x', lx + 37).attr('y', cy + 4.5).attr('text-anchor', 'middle').style('fill', col).style('font', '800 12px var(--font)')
+              .text(`${Math.abs(d) < 0.05 ? '◆' : d < 0 ? '▼' : '▲'} ${Math.abs(d).toFixed(1)}%`).append('title').text(`${PM}-26 ${nf(r.prev)} → ${LM}-26 ${nf(r.tot)} min`);
+          }
+        });
+      });
+    });
+  }
   function drawOfc(C, X, O) {
+    drawOfcMin(C, O);
+    drawOfcSubRank(C, O);
+    drawOfcTod(C, O);
     // monthly stacked bars by link type
-    C.withLegend('#kc-ofc-mon', LT.map(t => ({ key: t[0], label: t[0], color: t[2] })), hd => C.chart('#kc-ofc-mon', { h: 300, m: { t: 26, r: 10, b: 28, l: 44 } }, (g, w, h) => {
+    C.withLegend('#kc-ofc-mon', LT.map(t => ({ key: t[0], label: t[0], color: t[2] })), hd => C.chart('#kc-ofc-mon', { h: 300, m: { t: 44, r: 10, b: 28, l: 44 } }, (g, w, h) => {
       const MO = MON.slice(0, (O.by_type.FTTS || []).length || 10);
       const on = LT.filter(t => !hd.has(t[0])), tot = MO.map((_, i) => d3.sum(on, t => O.by_type[t[0]][i] || 0));
       const x = d3.scaleBand().domain(d3.range(MO.length)).range([0, w]).padding(0.3);
       const y = d3.scaleLinear().domain([0, (d3.max(tot) || 1) * 1.12]).nice().range([h, 0]);
+      octNov(g, x, MO, h);
       y.ticks(4).forEach(t => { g.append('line').attr('x1', 0).attr('x2', w).attr('y1', y(t)).attr('y2', y(t)).style('stroke', 'var(--line)').attr('stroke-dasharray', '2 5');
         g.append('text').attr('x', -8).attr('y', y(t) + 4).attr('text-anchor', 'end').style('fill', AX).style('font', '600 12px var(--font)').text(nf(t)); });
       MO.forEach((m, i) => {

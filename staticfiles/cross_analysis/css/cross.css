@@ -271,3 +271,13 @@ html[data-theme="dark"] .kpi-ref.t-black { --accent: #94A3B8; box-shadow: inset 
 .kpi-ref .k-dl .gc-lg span { display: inline-flex; align-items: center; min-width: 0; }
 .kpi-ref .k-dl .gc-lg i { display: inline-block; width: 12px; min-width: 0; height: 3px; border-radius: 2px; margin-right: 4px; }
 .kpi-ref .k-dl .gc-lg i.d { background: repeating-linear-gradient(90deg, var(--gc25, #334155) 0 4px, transparent 4px 7px); }
+/* OFC cuts by time of day: day-part cards */
+.kc-parts { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 10px 0 6px; }
+.kc-part { border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; }
+.kc-part b { display: block; font: 800 28px/1 var(--font); color: var(--c); }
+.kc-part span { display: block; margin-top: 6px; font-weight: 700; }
+.kc-part small { color: var(--muted); font-size: 12.5px; }
+.kc-part i { display: block; height: 5px; border-radius: 5px; background: var(--c); margin-top: 10px; opacity: .85; }
+.kc-part.top { border-color: var(--c); box-shadow: inset 0 0 0 1px var(--c); }
+.kc-tod-sub { color: var(--muted); font-size: 13px; font-weight: 600; margin: 8px 0 0; }
+@media (max-width: 700px) { .kc-parts { grid-template-columns: repeat(2, 1fr); } }
