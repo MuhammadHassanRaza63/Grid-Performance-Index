@@ -282,20 +282,20 @@ def select_relevant_tables(query: str, last_tables=None) -> list:
         selected.append('not_operational_dg')
     if any(k in q_compact for k in ['2phase', 'twophase', 'phasemissing', 'ph1', 'ph2', 'ph3']):
         selected.append('two_phase_missing')
-    if any(k in q_compact for k in ['fluctuat', 'wk41', 'wk42', 'powersource']):
+    if any(k in q_compact for k in ['fluctuat', 'wk47', 'wk48', 'powersource']):
         selected.append('fluctuated_sites')
     if any(k in q_compact for k in ['fuelsummary', 'fueltrend', 'fuel', 'mdg', 'stationdg', 'onlymdvs']):
         selected.append('fuel_trend')
-    is_score = any(k in q_compact for k in ['gridscoring', 'prevspost', 'scorebins', 'julyscore', 'octscore', 'scoring', 'score', 'gpi'])
+    is_score = any(k in q_compact for k in ['gridscoring', 'prevspost', 'scorebins', 'octscore', 'novscore', 'scoring', 'score', 'gpi'])
     kpi_words = ['voice', 'erl', 'revenue', 'rev', 'data', 'gb', 'fuel', 'units', 'kwh', 'avail', 'traffic', 'ls', 'loadshed', 'complaint', 'cut', 'ofc']
     # "grids at 90+", "weakest grid", "grid ranking" with no KPI named = the grid score
-    if not is_score and re.search(r'\bgrids?\b', q) and re.search(r'\b(90|95|80)\b|target|band|rank|weak|best|worst|top|bottom|lowest|highest|improv|declin', q)             and not any(k in q_compact for k in kpi_words):
+    if not is_score and re.search(r'\bgrids?\b', q) and re.search(r'\b(100|105|95)\b|target|band|rank|weak|best|worst|top|bottom|lowest|highest|improv|declin', q)             and not any(k in q_compact for k in kpi_words):
         is_score = True
     if is_score:
         selected.append('grid_scoring_pre_vs_post')
     if any(k in q_compact for k in ['revenuecategory', 'grandtotal']):
         selected.append('revenue_category')
-    if any(k in q_compact for k in ['networkkpireports', 'wk44sum', 'kpireport']):
+    if any(k in q_compact for k in ['networkkpireports', 'wk48sum', 'kpireport']):
         selected.append('network_kpi_reports')
     if any(k in q_compact for k in ['networkkpigrid', 'kpigrid']):
         selected.append('chat_agent_networkkpigrid')

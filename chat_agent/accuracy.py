@@ -10,24 +10,25 @@ from decimal import Decimal
 
 # ---------------------------------------------------------------------------------------------------------------- 1
 TABLE_NOTES = {
-    "tracker": """TABLE "tracker" = Grid Excellence Tracker sheet, ONE ROW PER SITE (7,342 sites). Same source as the Grid dashboards.
+    "tracker": """TABLE "tracker" = Grid Excellence Tracker sheet, ONE ROW PER SITE (7,395 sites). Same source as the Grid dashboards.
   - Every column is TEXT. Cast numbers with NULLIF(TRIM("col"),'')::numeric . Empty cells are NULL and are skipped by AVG.
-  - Monthly KPI columns (months Oct-24 .. Oct-26; <mon> = jan,feb,mar,apr,may,jun,jul,aug,sep,oct,nov,dec ; <yy> = 24,25,26):
+  - Monthly KPI columns (months Nov-24 .. Nov-26; <mon> = jan,feb,mar,apr,may,jun,jul,aug,sep,oct,nov,dec ; <yy> = 24,25,26):
       availability %        "cella_<mon>_<yy>"            values 0-100 (97% means 97, never 0.97)
       load shedding hrs/day "<mon>_<yy>_ls"               EXCEPT June/July: "june_25_ls","july_25_ls","june_26_ls","jul_26_ls"
       voice Erl/site/day    "avg_voice_erl_<mon>_<yy>"
       data GB/site/day      "avg_data_gb_<mon>_<yy>"
       revenue PKR/site/month"rev_normalized_30_<mon>_<yy>"
       fuel litres           "fuel_ltrs_<mon>_<yy>"
-      power units kWh       "units_kwh_<mon>_<yy>"
-    Jan-Oct averages per site: "ytd_25_cell_avl_jan_oct","ytd_26_cell_avl_jan_oct","ytd_25_ls_jan_oct","ytd_26_ls_jan_oct",
-      "ytd_25_voice_jan_oct","ytd_26_voice_jan_oct","ytd_25_data_jan_oct","ytd_26_data_jan_oct","ytd_25_revenue_jan_oct","ytd_26_revenue_jan_oct",
-      "ytd_25_fuel_jan_oct","ytd_26_fuel_jan_oct","ytd_25_units_jan_oct","ytd_26_units_jan_oct".
+      power units kWh       "units_kwh_<mon>_<yy>"      (units run Oct-24 .. Oct-26: no Nov-26 units yet)
+    Jan-Nov averages per site: "ytd_25_cell_avl_jan_nov","ytd_26_cell_avl_jan_nov","ytd_25_ls_jan_nov","ytd_26_ls_jan_nov",
+      "ytd_25_voice_jan_nov","ytd_26_voice_jan_nov","ytd_25_data_jan_nov","ytd_26_data_jan_nov","ytd_25_rev_jan_nov","ytd_26_rev_jan_nov",
+      "ytd_25_fuel_jan_nov","ytd_26_fuel_jan_nov"; units Jan-Oct: "ytd_25_units_jan_oct","ytd_26_units_jan_oct".
+    Complaints per site: "oct_26_complaints_cpm","nov_26_complaints_cpm".
   - A KPI for Central / network / overall / all sites = AVG of the column over ALL rows (no WHERE). Per sub-region / grid / class = AVG with GROUP BY.
     Never return one row per site unless the user asks about sites.
-  - If the user gives no month, use the latest month Oct-26 and put the month in the column alias (e.g. "avg_revenue_oct_26").
+  - If the user gives no month, use the latest month Nov-26 (Oct-26 for units) and put the month in the column alias (e.g. "avg_revenue_nov_26").
   - Growth / change % between two periods = (AVG(new) - AVG(old)) / AVG(old) * 100 for the group, and show both averages.
-  - A multi-month average (Q3 = Jul, Aug, Sep; Jan-Oct) = the average of the monthly averages, e.g. Q3 revenue =
+  - A multi-month average (Q3 = Jul, Aug, Sep; Q4 = Oct, Nov; Jan-Nov) = the average of the monthly averages, e.g. Q3 revenue =
     (AVG(NULLIF(TRIM("rev_normalized_30_jul_26"),'')::numeric) + AVG(NULLIF(TRIM("rev_normalized_30_aug_26"),'')::numeric)
      + AVG(NULLIF(TRIM("rev_normalized_30_sep_26"),'')::numeric)) / 3.  Never add the three columns per site and divide by 3 (a site with one empty month drops out).
   - "sub_region" values: 'Central-1' .. 'Central-6'.  "grid" values like 'C3007'. When ranking grids use HAVING COUNT(*) >= 5.
@@ -81,16 +82,17 @@ TABLE_NOTES = {
   - "subregion" = 'Central-1'..'Central-6'.""",
 
     "grid_scoring_pre_vs_post": """TABLE "grid_scoring_pre_vs_post" = Grid score (GPI), ONE ROW PER GRID (47 grids). Same numbers as the Grid dashboard.
-  - Columns: "region" = sub-region ('Central-1' .. 'Central-6'), "grid" = grid name ('C1002'), "july_score","aug_score","sep_score" = monthly score %,
-    "q3_avg_score" = Q3 (Jul-Sep) average score, "oct_score" = Oct-26 score, "now_score" = score band text ('95-108%','90-95%','80-90%','<80%').
-    There is NO "sub_region", "q3_score" or "impact" column.
+  - Columns: "region" = sub-region ('Central-1' .. 'Central-6'), "grid" = grid name ('C1002'), "oct_score" = Oct-26 score %, "nov_score" = Nov-26 score %
+    (latest), "score_change" = Nov minus Oct, "now_score" = Nov score band text ('105-120%','100-105%','95-100%','<95%'),
+    "score_status" = Oct vs Nov against the 100% target. Score is out of 120; the target is 100%.
+    There is NO "sub_region", "q3_avg_score" or monthly Jul-Sep column.
   - A score is a percentage: NEVER SUM scores. "Total score", "overall score", "score of a sub-region" all mean the AVERAGE.
-    Sub-region score = AVG("oct_score") GROUP BY "region" (same for Q3: AVG("q3_avg_score")). Central / overall score = AVG over ALL rows (no WHERE).
-    With a sub-region table also give COUNT(*) AS "grids" and the grids at 90%+ : COUNT(*) FILTER (WHERE "oct_score" >= 90) AS "grids_90_plus".
+    Sub-region score = AVG("nov_score") GROUP BY "region" (same for Oct: AVG("oct_score")). Central / overall score = AVG over ALL rows (no WHERE).
+    With a sub-region table also give COUNT(*) AS "grids" and the grids at target: COUNT(*) FILTER (WHERE "nov_score" >= 100) AS "grids_100_plus".
     "Which sub-region is weak / best" -> AVG per "region", ORDER BY it, LIMIT 1. Never answer a sub-region question with one grid's score.
-  - "Impact" = Oct score minus Q3 score: ROUND((AVG("oct_score") - AVG("q3_avg_score"))::numeric, 2) AS "impact_points"
-    (also give "change_pct" = impact / AVG("q3_avg_score") * 100). Grids at target = "oct_score" >= 90.
-  - Questions about "score" (grid score, sub-region score, Central score, Q3 vs Oct score) use THIS table, never "tracker" revenue.""",
+  - "Impact" / "MoM" = Nov score minus Oct score: ROUND((AVG("nov_score") - AVG("oct_score"))::numeric, 2) AS "impact_points"
+    (also give "change_pct" = impact / AVG("oct_score") * 100). Grids at target = "nov_score" >= 100.
+  - Questions about "score" (grid score, sub-region score, Central score, Oct vs Nov score) use THIS table, never "tracker" revenue.""",
 
     "chat_agent_networkavailability": """TABLE "chat_agent_networkavailability" = separate availability report (7,335 sites). Use it ONLY when the user names this report;
   for availability / load shedding questions use "tracker" (the dashboards' source).""",
@@ -106,7 +108,7 @@ COMMON_RULES = """ACCURACY RULES (always):
       ORDER BY TO_DATE(o.m, 'Month');
     Month names in both tables are full names ('January'..'December'). Sort months in calendar order, not alphabetically.
   - Totals over several tables (e.g. "how many OFC and CC") = one sub-query per table, combined with UNION ALL, each with its own filters.
-  - "MoM" / "month on month" / "month by month" with no two months named = a table with ONE ROW PER MONTH (Jan..Oct 2026).
+  - "MoM" / "month on month" / "month by month" with no two months named = a table with ONE ROW PER MONTH (Jan..Nov 2026).
     Only "Sep vs Oct" style questions (two months named) give a two-column comparison.
   - Percentages and ratios: use 100.0 and numeric division, e.g. ROUND((a - b) * 100.0 / NULLIF(b, 0), 2), never integer division.
   - One SQL statement only, no comments, no text before or after it.
