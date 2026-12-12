@@ -1,0 +1,20 @@
+{% extends "web/base.html" %}{% load static %}
+{% block subtitle %}Grid ranking on latest month KPIs, chronic sites and open issues{% endblock %}
+{% block toolbar %}
+<div class="filters">
+  <select class="select" id="fSub" aria-label="Sub-region"></select>
+  <select class="select" id="fGroup" aria-label="Revenue group"><option value="">All revenue groups</option></select>
+</div>
+{% endblock %}
+{% block content %}
+<section class="grid cols-3" id="leaders"></section>
+<section class="card">
+  <div class="card-h"><h2>All grids</h2><span class="sub" id="gridSub"></span>
+    <div class="right"><label class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input class="input" id="q" type="search" placeholder="Find grid" aria-label="Find grid" style="width:180px"></label></div>
+  </div>
+  <div class="card-b" style="padding:12px 0 0">
+    <div class="table-wrap" style="max-height:calc(100vh / var(--az) - 250px)"><table class="data" id="tbl"><thead></thead><tbody></tbody></table></div>
+  </div>
+</section>
+{% endblock %}
+{% block scripts %}<script type="module" src="{% static 'web/js/grids.js' %}"></script>{% endblock %}

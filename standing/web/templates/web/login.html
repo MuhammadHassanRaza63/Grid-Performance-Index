@@ -1,0 +1,173 @@
+{% load static %}<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sign in · Standing Database</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="{% static 'web/css/app.css' %}">
+</head>
+<body class="landing">
+<!-- dusk sky, network constellation, green edge accent. Decorative only. -->
+<div class="ld-bg" aria-hidden="true">
+  <div class="ld-sky"></div>
+  <canvas class="ld-net" id="net"></canvas>
+  <div class="ld-edge"></div>
+</div>
+
+<header class="ld-top">
+  <a class="ld-logo" href="{% url 'standing:login' %}">
+    <span class="ld-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 10v11M8.5 21 12 10l3.5 11M9.7 17h4.6"/><circle cx="12" cy="8" r="1.5"/><path d="M8.6 4.8a4.8 4.8 0 0 0 0 6.4M15.4 4.8a4.8 4.8 0 0 1 0 6.4M6 2.6a8.4 8.4 0 0 0 0 10.8M18 2.6a8.4 8.4 0 0 1 0 10.8"/></svg></span>
+    <span><b>Standing Database</b><small>Central Network KPIs</small></span>
+  </a>
+  <span class="ld-scope"><i></i>Central Region<em>•</em>Network Performance<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span>
+  <a class="ld-updated" href="{% url 'home' %}" style="text-decoration:none;color:inherit">&larr; RCTO Central home</a>
+  {% if last_updated %}
+  <span class="ld-updated"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Last Updated: {{ last_updated|date:"M j, Y" }} • {{ last_updated|date:"H:i" }}</span>
+  {% endif %}
+</header>
+
+<main class="ld">
+  <section class="ld-hero">
+    <span class="ld-eyebrow">Network Intelligence Platform</span>
+    <h1>Every site, every KPI,<br><span class="g">one source</span> of truth.</h1>
+    <p class="ld-lead">Site master, monthly availability, traffic, revenue and energy KPIs, grid performance and operational issues — in one place, always up to date with the latest import.</p>
+
+    <div class="ld-cards">
+      <a class="ld-fc" href="?next={% url 'standing:dashboard' %}" data-next="{% url 'standing:dashboard' %}" style="--a:#2563eb;--b:#3b82f6;--d:0">
+        <span class="ld-fi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20v-4M9 20v-8M14 20v-6M19 20V9"/><path d="m4 11 5-5 4 3 7-6"/><path d="M16 3h4v4"/></svg></span>
+        <span class="ld-ft"><b>KPI Insights</b><small>YTD, last quarter and last month by revenue group</small></span>
+        <span class="ld-go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+      </a>
+      <a class="ld-fc" href="?next={% url 'standing:grids' %}" data-next="{% url 'standing:grids' %}" style="--a:#6d28d9;--b:#8b5cf6;--d:1">
+        <span class="ld-fi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.3-7-12a7 7 0 0 1 14 0c0 5.7-7 12-7 12Z"/><circle cx="12" cy="9" r="2.6"/></svg></span>
+        <span class="ld-ft"><b>Grid Performance</b><small>Rankings, heat maps and chronic sites</small></span>
+        <span class="ld-go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+      </a>
+      <a class="ld-fc" href="?next={% url 'standing:dashboard' %}%3Fkpi%3Drevenue" data-next="{% url 'standing:dashboard' %}?kpi=revenue" style="--a:#15803d;--b:#22c55e;--d:2">
+        <span class="ld-fi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="6" width="19" height="12" rx="2"/><circle cx="12" cy="12" r="2.8"/><path d="M6 9.5v5M18 9.5v5"/></svg></span>
+        <span class="ld-ft"><b>Revenue Bands</b><small>P+ to LRS classes on every trend</small></span>
+        <span class="ld-go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+      </a>
+      <a class="ld-fc" href="?next={% url 'standing:issues' %}" data-next="{% url 'standing:issues' %}" style="--a:#c2410c;--b:#ef4444;--d:3">
+        <span class="ld-fi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 2 20h20L12 3Z"/><path d="M12 10v4M12 17.5v.01"/></svg></span>
+        <span class="ld-ft"><b>Operational Issues</b><small>VSWR, down cells, TXN alarms with RCA trail</small></span>
+        <span class="ld-go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+      </a>
+    </div>
+
+    <div class="ld-live">
+      <span class="ld-pill"><i class="dot"></i><svg class="ant" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="1.6"/><path d="M8.5 8.5a5 5 0 0 0 0 7M15.5 8.5a5 5 0 0 1 0 7M5.6 5.6a9 9 0 0 0 0 12.8M18.4 5.6a9 9 0 0 1 0 12.8"/></svg>Live from the Tracker<span class="bars"><i></i><i></i><i></i><i></i></span></span>
+      <span class="ld-rule"></span>
+    </div>
+  </section>
+
+  <div class="ld-tower" aria-hidden="true"><div class="ld-tw"><img src="{% static 'web/img/landing-tower.webp' %}" alt=""><i class="beacon" style="left:59.6%;top:1.2%"></i><i class="beacon" style="left:47.8%;top:10.8%;animation-delay:.6s"></i><i class="beacon" style="left:55.1%;top:10.5%;animation-delay:1.2s"></i><i class="beacon" style="left:70.5%;top:13.9%;animation-delay:1.8s"></i></div></div>
+
+  <section class="ld-auth">
+    <form method="post" novalidate class="ld-form" id="loginForm">
+      {% csrf_token %}
+      <div class="ld-form-h">
+        <span class="ld-mark lg"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 10v11M8.5 21 12 10l3.5 11M9.7 17h4.6"/><circle cx="12" cy="8" r="1.5"/><path d="M8.6 4.8a4.8 4.8 0 0 0 0 6.4M15.4 4.8a4.8 4.8 0 0 1 0 6.4M6 2.6a8.4 8.4 0 0 0 0 10.8M18 2.6a8.4 8.4 0 0 1 0 10.8"/></svg></span>
+        <h2>Welcome back</h2>
+        <p>Sign in to your Standing Database account</p>
+      </div>
+      {% if form.errors %}<div class="ld-err" role="alert"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16.5v.01"/></svg>Username or password is incorrect.</div>{% endif %}
+      <label class="ld-field">
+        <span>Username</span>
+        <div class="ld-input">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>
+          <input name="username" id="id_username" autocomplete="username" required autofocus value="{{ form.username.value|default:'' }}" placeholder="Enter your username">
+        </div>
+      </label>
+      <label class="ld-field">
+        <span>Password</span>
+        <div class="ld-input">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+          <input type="password" name="password" id="id_password" autocomplete="current-password" required placeholder="Enter your password">
+          <button type="button" class="ld-eye" id="togglePw" aria-label="Show password" aria-pressed="false">
+            <svg class="on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>
+            <svg class="off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3l18 18M10.6 5.1A10 10 0 0 1 12 5c6.5 0 10 7 10 7a17 17 0 0 1-3.2 4M6.6 6.6A17 17 0 0 0 2 12s3.5 7 10 7a9.7 9.7 0 0 0 5.4-1.6M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>
+          </button>
+        </div>
+        <small class="ld-caps" id="capsWarn" hidden>Caps Lock is on</small>
+      </label>
+      <input type="hidden" name="next" id="nextField" value="{{ next }}">
+      <p class="ld-dest" id="destNote" hidden>After sign-in you will go to <b id="destName"></b></p>
+      <button class="ld-submit" type="submit" id="submitBtn"><span>Sign in</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg><i class="spin"></i></button>
+      <p class="ld-help"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6l8-3Z"/></svg>Access is managed by your administrator.</p>
+    </form>
+  </section>
+</main>
+
+<script>
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const pw = $("id_password"), user = $("id_username"), eye = $("togglePw");
+  eye.addEventListener("click", () => {
+    const show = pw.type === "password";
+    pw.type = show ? "text" : "password";
+    eye.setAttribute("aria-pressed", String(show));
+    eye.setAttribute("aria-label", show ? "Hide password" : "Show password");
+    pw.focus();
+  });
+  const caps = $("capsWarn");
+  const checkCaps = (e) => { if (e.getModifierState) caps.hidden = !e.getModifierState("CapsLock"); };
+  pw.addEventListener("keydown", checkCaps);
+  pw.addEventListener("keyup", checkCaps);
+  pw.addEventListener("blur", () => { caps.hidden = true; });
+
+  // feature cards choose where to land after sign-in
+  document.querySelectorAll(".ld-fc").forEach((a) => a.addEventListener("click", (e) => {
+    e.preventDefault();
+    document.querySelectorAll(".ld-fc.on").forEach((x) => x.classList.remove("on"));
+    a.classList.add("on");
+    $("nextField").value = a.dataset.next;
+    $("destName").textContent = a.querySelector("b").textContent;
+    $("destNote").hidden = false;
+    (user.value.trim() ? pw : user).focus();
+  }));
+
+  const form = $("loginForm");
+  form.addEventListener("submit", (e) => {
+    if (!user.value.trim() || !pw.value) {
+      e.preventDefault();
+      (user.value.trim() ? pw : user).closest(".ld-input").classList.add("shake");
+      setTimeout(() => form.querySelectorAll(".shake").forEach((x) => x.classList.remove("shake")), 500);
+      return;
+    }
+    $("submitBtn").classList.add("busy");
+  });
+
+  // network constellation: drifting nodes joined by faint links
+  const cv = $("net"), ctx = cv.getContext("2d");
+  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let W, H, nodes = [];
+  const size = () => {
+    const r = devicePixelRatio || 1;
+    W = cv.clientWidth; H = cv.clientHeight;
+    cv.width = W * r; cv.height = H * r; ctx.setTransform(r, 0, 0, r, 0, 0);
+    const n = Math.round(Math.min(70, (W * H) / 22000));
+    nodes = Array.from({ length: n }, () => ({ x: Math.random() * W, y: Math.random() * H * .75, vx: (Math.random() - .5) * .22, vy: (Math.random() - .5) * .22, r: Math.random() * 1.6 + .8 }));
+  };
+  const frame = () => {
+    ctx.clearRect(0, 0, W, H);
+    for (const p of nodes) {
+      if (!still) { p.x += p.vx; p.y += p.vy; if (p.x < 0 || p.x > W) p.vx *= -1; if (p.y < 0 || p.y > H * .8) p.vy *= -1; }
+    }
+    for (let i = 0; i < nodes.length; i++) for (let j = i + 1; j < nodes.length; j++) {
+      const a = nodes[i], b = nodes[j], d = Math.hypot(a.x - b.x, a.y - b.y);
+      if (d < 170) { ctx.strokeStyle = `rgba(147,197,253,${(1 - d / 170) * .35})`; ctx.lineWidth = .8; ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke(); }
+    }
+    for (const p of nodes) {
+      ctx.fillStyle = "rgba(191,219,254,.95)"; ctx.shadowColor = "#60a5fa"; ctx.shadowBlur = 8;
+      ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 7); ctx.fill(); ctx.shadowBlur = 0;
+    }
+    if (!still) requestAnimationFrame(frame);
+  };
+  size(); frame();
+  addEventListener("resize", () => { size(); if (still) frame(); });
+})();
+</script>
+</body>
+</html>

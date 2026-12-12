@@ -10,7 +10,7 @@
 {% include "site/_art.html" %}
 <script src="{% static 'site/js/theme.js' %}?v=3"></script>
 <link rel="stylesheet" href="{% static 'site/css/site.css' %}">
-<link rel="stylesheet" href="{% static 'site/css/portal.css' %}">
+<link rel="stylesheet" href="{% static 'site/css/portal.css' %}?v=2">
 <style>/* home page at 90% (same as Chrome zoom 90%) */ html{zoom: 0.9;}</style>
 <style>/* landing header: big logo and title, readable from a distance */
 .lp .nav .wrap{height:96px}
@@ -124,7 +124,8 @@
       <div class="lp-mh"><h2>Choose a module</h2><p>Each module opens its own set of dashboards.</p></div>
       <div class="lp-grid n{{ modules|length }}">
         {% for m in modules %}
-        <a class="lp-card glass" data-nav style="--c:{{ m.c }}" href="{% url m.url %}">
+        {% if m.btns %}<div class="lp-card glass lp-duo" style="--c:{{ m.c }}">{% else %}
+        <a class="lp-card glass" data-nav style="--c:{{ m.c }}" href="{% url m.url %}">{% endif %}
           <div class="lp-pic">
             <span class="lp-img"><img src="{% static m.img %}" alt="" width="800" height="500" loading="lazy"></span>
             <span class="lp-ico" aria-hidden="true">
@@ -139,10 +140,12 @@
             <h3>{{ m.t }}</h3>
             <p>{{ m.p }}</p>
             {% if m.m %}<div class="lp-m">{% for x in m.m %}<div><b>{{ x.v }}</b><span>{{ x.l }}</span></div>{% endfor %}</div>{% endif %}
-            <div class="lp-foot"><span class="lp-li">{% for li in m.li %}<i>{{ li }}</i>{% endfor %}</span>
-              <span class="lp-go">Open <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg></span></div>
+            {% if m.btns %}<div class="lp-foot"><span class="lp-li">{% for li in m.li %}<i>{{ li }}</i>{% endfor %}</span></div>
+            <div class="lp-btns">{% for b in m.btns %}<a class="lp-bt" data-nav href="{% url b.url %}">{{ b.t }} <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg></a>{% endfor %}</div>
+            {% else %}<div class="lp-foot"><span class="lp-li">{% for li in m.li %}<i>{{ li }}</i>{% endfor %}</span>
+              <span class="lp-go">Open <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg></span></div>{% endif %}
           </div>
-        </a>
+        {% if m.btns %}</div>{% else %}</a>{% endif %}
         {% endfor %}
       </div>
     </div>

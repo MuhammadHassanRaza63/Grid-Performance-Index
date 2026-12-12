@@ -1,0 +1,43 @@
+{% extends "web/base.html" %}{% load static %}
+{% block subtitle %}VSWR, down cells, T-Prime, TXN alarms and other operational trackers in one place{% endblock %}
+{% block content %}
+<section class="card">
+  <div class="tabs" id="tabs" role="tablist" aria-label="Issue type"></div>
+  <div class="card-b" style="display:grid;gap:12px">
+    <div class="filters">
+      <label class="search" style="flex:1 1 260px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input class="input" id="q" type="search" placeholder="Site, cell, link, status or RCA" aria-label="Search issues"></label>
+      <select class="select" id="fSub" aria-label="Sub-region"></select>
+      <select class="select" id="fGrid" aria-label="Grid"></select>
+      <div class="seg" id="fState" role="group" aria-label="State">
+        <button type="button" data-v="open">Open</button><button type="button" data-v="closed">Closed</button><button type="button" data-v="all">All</button>
+      </div>
+    </div>
+  </div>
+  <div class="table-wrap" style="max-height:calc(100vh / var(--az) - 320px);min-height:320px"><table class="data" id="tbl"><thead><tr>
+    <th>Type</th><th>Site</th><th>Grid</th><th>Reference</th><th>Title / category</th><th>Occurred</th><th class="r">Aging (d)</th><th>Status</th><th>RCA / action plan</th><th>Timeline</th>
+  </tr></thead><tbody></tbody></table></div>
+  <div class="pager"><span class="info" id="info"></span><button class="btn sm" id="prev" type="button">Previous</button><span id="pageNo" class="num"></span><button class="btn sm" id="next" type="button">Next</button></div>
+</section>
+
+<dialog class="drawer" id="drawer" aria-labelledby="dTitle">
+  <form method="dialog" id="dForm" style="display:flex;flex-direction:column;min-height:100%">
+    <div class="drawer-h"><div style="margin-right:auto"><small class="muted" id="dType"></small><h2 id="dTitle">Issue</h2></div>
+      <button class="btn icon-btn ghost" value="cancel" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>
+    <div class="drawer-b" style="flex:1">
+      <dl class="kv" id="dFacts"></dl>
+      <fieldset id="dEdit" style="border:0;padding:0;margin:0;display:grid;gap:12px">
+        <label class="field"><span>Status</span><input class="input" id="eStatus" maxlength="96"></label>
+        <label class="check"><input type="checkbox" id="eOpen"> Issue is still open</label>
+        <label class="field"><span>RCA</span><textarea class="input" id="eRca"></textarea></label>
+        <label class="field"><span>Action plan</span><textarea class="input" id="ePlan"></textarea></label>
+        <label class="field"><span>Timeline</span><input class="input" id="eTimeline" maxlength="128"></label>
+      </fieldset>
+      <div><h3 style="margin-bottom:8px">Source columns</h3><dl class="kv" id="dAttrs"></dl></div>
+      <div><h3 style="margin-bottom:8px">History</h3><div class="timeline" id="dEvents"></div></div>
+    </div>
+    <div class="drawer-f"><button class="btn" value="cancel">Close</button><button class="btn primary" id="dSave" type="button">Save changes</button></div>
+  </form>
+</dialog>
+{% endblock %}
+{% block scripts %}<script type="module" src="{% static 'web/js/issues.js' %}"></script>{% endblock %}

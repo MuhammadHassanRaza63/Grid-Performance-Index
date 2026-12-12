@@ -1,0 +1,9 @@
+{% extends "web/base.html" %}{% load static %}
+{% block heading %}<a href="{% url 'standing:sites' %}" class="muted" style="font-size:14px;font-weight:600">Sites</a> <span class="muted" style="font-weight:400">/</span> {{ site_id }}{% endblock %}
+{% block subtitle %}Site 360: profile, assets, KPI history and open issues{% endblock %}
+{% block content %}
+<div id="root" data-site="{{ site_id }}" style="display:grid;gap:22px">
+  <div class="card card-b"><div class="skeleton" style="height:120px"></div></div>
+</div>
+{% endblock %}
+{% block scripts %}<script type="module" src="{% static 'web/js/site_detail.js' %}"></script>{% endblock %}

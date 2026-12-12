@@ -1,0 +1,189 @@
+"""End-to-end tests: synthetic Tracker workbook -> import -> analytics -> API -> scope."""
+import json
+import tempfile
+from datetime import date
+from pathlib import Path
+
+from django.contrib.auth.models import Permission, User
+from django.core.cache import cache
+from django.test import TestCase
+from openpyxl import Workbook
+
+from standing.core.models import SubRegion, UserScope
+from standing.ingestion.models import ImportBatch
+from standing.ingestion.readers import month_from_header, to_date
+from standing.ingestion.runner import run_batch
+from standing.kpis.models import SiteKPIMonthly
+from standing.network.models import Site
+from standing.ops.models import Issue
+
+HEADER = ["Site", "Classification", "Revenue Group", "Region", "Sub-Region", "Grid", "DG Status", "BB Type", "HUB / Single",
+          "City", "District", "Terrain", date(2026, 10, 1), date(2026, 11, 1), "Oct-26 LS", "Nov-26 LS", date(2026, 11, 1)]
+GROUP_ROW = [None] * 12 + ["Cell Avail%/d", "Cell Avail%/d", "Load Shedding/d", "Load Shedding/d", "Revenue*30/mo"]
+SITES = [
+    [101, "Gold", "PGS", "Central-A", "Central-1", "C1001", "Operational DG", "Li-ion BB", "Single", "Lahore", "Lahore", "Urban", 99.5, 99.0, 3.0, 2.0, 900000],
+    [102, "Silver", "SB", "Central-A", "Central-1", "C1001", None, "Li-ion BB", "Core Location", "Lahore", "Lahore", "Urban", 90.0, 94.0, 5.0, 4.0, 400000],
+    [103, "P+", "Platinum+", "Central-B", "Central-4", "C4001", None, "AGM", "Single", "Okara", "Okara", "Rural", 97.0, 97.5, 1.0, 1.0, 1600000],
+]
+
+
+def make_workbook(path, sites=SITES):
+    wb = Workbook()
+    ws = wb.active
+    ws.title = "Tracker"
+    ws.append(GROUP_ROW)
+    ws.append([])
+    ws.append(HEADER)
+    for r in sites:
+        ws.append(r)
+    v = wb.create_sheet("VSWR")
+    v.append(["Site", "Ne name", "Device Name", "Alarm title", "SubRegion", "Grid", "Occurrence Notify Time (NT)", "Aging", "Status", "Issue Category", "Detailed RCA", "Action Plan", "Timeline"])
+    v.append([101, "LHR101", None, "VSWR abnormal", "Central-1", "C1001", "2026-11-22 04:34:15", 3, "Pending", None, None, None, None])
+    v.append([103, "OKR103", None, "VSWR abnormal", "Central-4", "C4001", "2026-11-20 10:00:00", 5, "Resolved", None, None, None, None])
+    e = wb.create_sheet("E-Band Availability")
+    e.append(["Link Name", "Sites", "SubRegion", "Grid", "Outage", "Link Availability", "Remarks <99%", "FOPs Remarks", "Wayout/Timeline"])
+    e.append(["101-102_MW_P", 101, "Central-1", "C1001", 269.2, 0.973, "Degraded", None, None])
+    e.append(["103-101_MW_P", 103, "Central-4", "C4001", 0, 1, None, None, None])
+    wb.save(path)
+
+
+class ReaderTests(TestCase):
+    def test_month_headers(self):
+        self.assertEqual(month_from_header(46327.0), (date(2026, 11, 1), ""))
+        self.assertEqual(month_from_header("June-25 LS"), (date(2025, 6, 1), "LS"))
+        self.assertEqual(month_from_header("Oct-26 BTSA (For DG Sites)")[1], "BTSA (For DG Sites)")
+        self.assertEqual(month_from_header("YTD-25 Voice (Jan-Nov)"), (None, ""))
+        self.assertEqual(to_date(38107.0), date(2004, 4, 30))
+
+
+class ImportAndApiTests(TestCase):
+    @classmethod
+    def setUpTestData(cls):
+        cls.tmp = tempfile.TemporaryDirectory()
+        cls.path = Path(cls.tmp.name) / "book.xlsx"
+        make_workbook(cls.path)
+        batch = ImportBatch.objects.create(file_name="book.xlsx")
+        cls.batch = run_batch(batch.pk, path=str(cls.path))
+        cls.admin = User.objects.create_superuser("admin", "a@example.com", "pw-123456!")
+
+    def setUp(self):
+        cache.clear()
+        self.client.force_login(self.admin)
+
+    def test_import_counts(self):
+        self.assertEqual(self.batch.status, ImportBatch.SUCCESS, self.batch.log)
+        self.assertEqual(Site.objects.count(), 3)
+        self.assertEqual(SiteKPIMonthly.objects.filter(kpi__code="cell_avail").count(), 6)
+        self.assertEqual(SiteKPIMonthly.objects.filter(kpi__code="ls_hours", month=date(2026, 11, 1)).count(), 3)
+        s = Site.objects.get(site_id=102)
+        self.assertEqual(s.grid.code, "C1001")
+        self.assertEqual(s.grid.sub_region.name, "Central-1")
+        self.assertEqual(Issue.objects.filter(issue_type="vswr").count(), 2)
+        self.assertFalse(Issue.objects.get(issue_type="vswr", site_code=103).is_open)
+        eband = {i.reference: i for i in Issue.objects.filter(issue_type="eband")}
+        self.assertTrue(eband["101-102_MW_P"].is_open)
+        self.assertFalse(eband["103-101_MW_P"].is_open)
+        self.assertEqual(eband["103-101_MW_P"].status, "Healthy")
+
+    def test_reimport_is_idempotent_and_deactivates_missing(self):
+        path = Path(self.tmp.name) / "book2.xlsx"
+        make_workbook(path, SITES[:2])
+        b = run_batch(ImportBatch.objects.create(file_name="book2.xlsx").pk, path=str(path))
+        self.assertEqual(b.status, ImportBatch.SUCCESS, b.log)
+        self.assertEqual(SiteKPIMonthly.objects.filter(kpi__code="cell_avail").count(), 4)
+        self.assertFalse(Site.objects.get(site_id=103).is_active)
+        self.assertEqual(Issue.objects.count(), 4)
+
+    def test_dashboard_values(self):
+        d = self.client.get("/standing/api/dashboard/").json()
+        self.assertEqual(d["summary"]["sites"], 3)
+        self.assertEqual(d["summary"]["core_locations"], 1)
+        cell = next(k for k in d["kpis"] if k["code"] == "cell_avail")
+        self.assertEqual(cell["latest"], "2026-11-01")
+        self.assertAlmostEqual(cell["groups"]["All"]["last_month"], (99.0 + 94.0 + 97.5) / 3)
+        self.assertAlmostEqual(cell["groups"]["All"]["ytd"], (99.5 + 99.0 + 90 + 94 + 97 + 97.5) / 6)
+        self.assertAlmostEqual(cell["groups"]["SB"]["last_month"], 94.0)
+        # SB site 102 is below 95 both months -> chronic only with 3 months, so 0 here
+        self.assertEqual(d["summary"]["chronic"], 0)
+
+    def test_revenue_bands_seeded_and_exposed(self):
+        from standing.kpis.services import kpi_catalog
+        rev = next(k for k in kpi_catalog() if k["code"] == "revenue")
+        self.assertEqual([b["label"] for b in rev["bands"]], ["P+", "Platinum", "Gold", "Silver", "Bronze", "LRS"])
+        by = {b["label"]: (b["min"], b["max"]) for b in rev["bands"]}
+        self.assertEqual(by["P+"], (1_500_000, None))
+        self.assertEqual(by["Gold"], (650_000, 1_000_000))
+        self.assertEqual(by["LRS"], (None, 200_000))
+
+    def test_classification_groups_put_lrs_under_sb(self):
+        Site.objects.filter(site_id=102).update(classification="LRS")
+        d = self.client.get("/standing/api/dashboard/").json()
+        cls = next(b for b in d["breakdowns"] if b["field"] == "classification")
+        groups = {g["name"]: g for g in cls["groups"]}
+        self.assertEqual([i["value"] for i in groups["SB"]["items"]], ["Silver", "Bronze", "LRS"])
+        self.assertEqual([i["value"] for i in groups["PGS"]["items"]], ["P+", "Platinum", "Gold", "Strategic"])
+        self.assertEqual(groups["SB"]["total"], 1)
+        self.assertEqual(groups["PGS"]["total"], 2)
+        self.assertEqual(self.client.get("/standing/api/sites/?classification=Silver,Bronze,LRS").json()["count"], 1)
+
+    def test_dashboard_filter(self):
+        d = self.client.get("/standing/api/dashboard/?sub_region=Central-4").json()
+        self.assertEqual(d["summary"]["sites"], 1)
+
+    def test_sites_list_sort_and_csv(self):
+        d = self.client.get("/standing/api/sites/?sort=-k_cell_avail").json()
+        self.assertEqual([r["site_id"] for r in d["results"]], [101, 103, 102])
+        d = self.client.get("/standing/api/sites/?q=Okara").json()
+        self.assertEqual(d["count"], 1)
+        d = self.client.get("/standing/api/sites/?dg_status=__blank__").json()
+        self.assertEqual(d["count"], 2)
+        r = self.client.get("/standing/api/sites/?format=csv")
+        body = b"".join(r.streaming_content).decode("utf-8")
+        self.assertIn("site_id", body.splitlines()[0])
+        self.assertEqual(len(body.strip().splitlines()), 4)
+
+    def test_site_detail_and_grids(self):
+        d = self.client.get("/standing/api/sites/102/").json()
+        self.assertEqual(d["revenue_group"], "SB")
+        self.assertTrue(any(k["code"] == "cell_avail" for k in d["kpis"]))
+        g = self.client.get("/standing/api/grids/").json()
+        # C4001 = 97.5 vs C1001 = (99 + 94) / 2 = 96.5
+        self.assertEqual([r["grid"] for r in g["results"]], ["C4001", "C1001"])
+        self.assertAlmostEqual(g["results"][1]["kpis"]["cell_avail"], 96.5)
+        self.assertEqual(self.client.get("/standing/api/sites/999/").status_code, 404)
+
+    def test_issue_edit_and_audit(self):
+        i = Issue.objects.get(issue_type="vswr", site_code=101)
+        r = self.client.post(f"/standing/api/issues/{i.pk}/", json.dumps({"status": "Resolved", "is_open": False, "rca": "Connector"}), content_type="application/json")
+        self.assertEqual(r.status_code, 200)
+        i.refresh_from_db()
+        self.assertTrue(i.edited_in_app)
+        self.assertFalse(i.is_open)
+        self.assertEqual(i.events.count(), 1)
+
+    def test_pages_render(self):
+        for url in ["/standing/", "/standing/sites/", "/standing/sites/101/", "/standing/grids/", "/standing/issues/"]:
+            self.assertEqual(self.client.get(url).status_code, 200, url)
+        # the upload page was retired; data is loaded with `manage.py import_standing`
+        self.assertEqual(self.client.get("/standing/imports/").status_code, 404)
+        self.assertEqual(self.client.get("/standing/api/imports/").status_code, 404)
+
+    def test_login_required(self):
+        self.client.logout()
+        self.assertEqual(self.client.get("/standing/api/dashboard/").status_code, 302)
+        r = self.client.get("/standing/grids/")
+        self.assertEqual(r.status_code, 302)
+        self.assertTrue(r["Location"].startswith("/standing/login/?next="), r["Location"])
+        self.assertEqual(self.client.get("/standing/login/").status_code, 200)
+
+    def test_user_scope(self):
+        u = User.objects.create_user("viewer", password="pw-123456!")
+        scope = UserScope.objects.create(user=u)
+        scope.sub_regions.add(SubRegion.objects.get(name="Central-4"))
+        self.client.force_login(u)
+        d = self.client.get("/standing/api/sites/").json()
+        self.assertEqual([r["site_id"] for r in d["results"]], [103])
+        self.assertEqual(self.client.get("/standing/api/sites/101/").status_code, 404)
+        r = self.client.post(f"/standing/api/issues/{Issue.objects.get(issue_type="vswr", site_code=103).pk}/", "{}", content_type="application/json")
+        self.assertEqual(r.status_code, 403)
+        u.user_permissions.add(Permission.objects.get(codename="change_issue"))

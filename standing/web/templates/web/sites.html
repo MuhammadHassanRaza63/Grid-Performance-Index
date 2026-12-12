@@ -1,0 +1,54 @@
+{% extends "web/base.html" %}{% load static %}
+{% block subtitle %}Search, filter and export the site master with latest KPIs{% endblock %}
+{% block toolbar %}
+<div class="filters">
+  <a class="btn" id="btnCsv" href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>Export CSV</a>
+</div>
+{% endblock %}
+{% block content %}
+<section class="card">
+  <div class="card-b" style="display:grid;gap:12px">
+    <div class="filters">
+      <label class="search" style="flex:1 1 260px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input class="input" id="q" type="search" placeholder="Site ID, city, address, grid or operator" aria-label="Search sites"></label>
+      <select class="select" id="fSub" aria-label="Sub-region"></select>
+      <select class="select" id="fGrid" aria-label="Grid"></select>
+      <select class="select" data-dim="revenue_group" aria-label="Revenue group"></select>
+      <select class="select" data-dim="classification" aria-label="Classification"></select>
+      <button class="btn" id="btnMore" type="button" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M7 12h10M10 18h4"/></svg>More filters</button>
+    </div>
+    <div class="filters" id="more" hidden>
+      <select class="select" data-dim="dg_status" aria-label="DG status"></select>
+      <select class="select" data-dim="bb_type" aria-label="Battery bank type"></select>
+      <select class="select" data-dim="bb_aging" aria-label="Battery bank aging"></select>
+      <select class="select" data-dim="hub_type" aria-label="HUB / single"></select>
+      <select class="select" data-dim="terrain" aria-label="Terrain"></select>
+      <select class="select" data-dim="tower_type" aria-label="Tower type"></select>
+      <select class="select" data-dim="site_type" aria-label="Site type"></select>
+      <select class="select" data-dim="sharing_status" aria-label="Sharing status"></select>
+      <select class="select" data-dim="sharing_model" aria-label="Sharing model"></select>
+      <select class="select" data-dim="operator" aria-label="Operator"></select>
+      <select class="select" data-dim="solar_status" aria-label="Solar status"></select>
+      <select class="select" data-dim="coa_info" aria-label="Rollout / COA"></select>
+      <select class="select" data-dim="technology" aria-label="Technology"></select>
+      <select class="select" data-dim="txn_method" aria-label="Transmission"></select>
+      <select class="select" data-dim="li_bb_category" aria-label="Li-ion capacity"></select>
+      <select class="select" data-dim="bb_milestone_y26" aria-label="Y26 BB milestone"></select>
+      <label class="check"><input type="checkbox" id="fChronic"> Chronic below base only</label>
+      <label class="check"><input type="checkbox" id="fInactive"> Include inactive</label>
+    </div>
+    <div class="filters" id="chips"></div>
+  </div>
+  <div class="table-wrap" style="max-height:calc(100vh / var(--az) - 290px);min-height:360px">
+    <table class="data" id="tbl"><thead></thead><tbody></tbody></table>
+  </div>
+  <div class="pager">
+    <span class="info" id="info">Loading…</span>
+    <select class="select" id="pageSize" style="width:auto" aria-label="Rows per page"><option>25</option><option selected>50</option><option>100</option><option>200</option></select>
+    <button class="btn sm" id="prev" type="button">Previous</button>
+    <span id="pageNo" class="num"></span>
+    <button class="btn sm" id="next" type="button">Next</button>
+  </div>
+</section>
+{% endblock %}
+{% block scripts %}<script type="module" src="{% static 'web/js/sites.js' %}"></script>{% endblock %}

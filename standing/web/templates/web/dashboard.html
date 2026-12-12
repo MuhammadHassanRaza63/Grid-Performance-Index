@@ -1,0 +1,52 @@
+{% extends "web/base.html" %}{% load static %}
+{% block subtitle %}Loading…{% endblock %}
+{% block toolbar %}
+<div class="filters">
+  <select class="select" id="fSub" aria-label="Sub-region"></select>
+  <select class="select" id="fGrid" aria-label="Grid"></select>
+  <select class="select" id="fGroup" aria-label="Revenue group"><option value="">All revenue groups</option></select>
+  <button class="btn icon-btn" id="btnReset" title="Clear filters" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg></button>
+</div>
+{% endblock %}
+{% block content %}
+<section class="hero" aria-label="Network summary">
+  <div class="hero-top"><h2 id="heroTitle">Central network</h2></div>
+  <div class="hero-stats" id="heroStats">
+    {% for i in "123456" %}<div class="hero-stat"><b class="skeleton" style="height:34px;width:90px;opacity:.25"></b><span>&nbsp;</span></div>{% endfor %}
+  </div>
+  <div class="hero-groups"><div class="stackbar" id="groupBar"></div><div class="legend" id="groupLegend"></div></div>
+</section>
+
+<section class="grid">
+  <div class="section-h"><h2>Sites by sub-region</h2><p>Click a sub-region to focus the whole page on it.</p></div>
+  <div class="subs" id="subs"></div>
+</section>
+
+<section class="grid">
+  <div class="section-h">
+    <div><h2>Central KPI insights</h2><p id="kpiNote">YTD, last quarter and last month by revenue group.</p></div>
+  </div>
+  <div class="kpi-grid" id="kpis">
+    {% for i in "1234567" %}<div class="card kpi"><div class="skeleton" style="height:170px"></div></div>{% endfor %}
+  </div>
+</section>
+
+<section class="card trend-card">
+  <div class="card-h">
+    <h2>KPI trend</h2><span class="sub" id="trendSub"></span>
+    <div class="right"><div class="seg kpi-tabs" id="trendTabs" role="group" aria-label="KPI"></div></div>
+  </div>
+  <div class="card-b">
+    <div class="chart-legend chips" id="trendLegend"></div>
+    <div id="trendChart" style="margin-top:8px"></div>
+    <div class="band-legend" id="trendBands" hidden></div>
+  </div>
+</section>
+
+<section class="grid">
+  <div class="section-h"><div><h2>Site composition</h2><p>Every bar opens the matching list of sites.</p></div></div>
+  <div class="bd-grid" id="breakdowns"></div>
+</section>
+
+{% endblock %}
+{% block scripts %}<script type="module" src="{% static 'web/js/dashboard.js' %}"></script>{% endblock %}

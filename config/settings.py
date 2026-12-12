@@ -11,6 +11,7 @@ https://docs.djangoproject.com/en/5.2/ref/settings/
 """
 
 import os
+import sys
 from pathlib import Path
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
@@ -50,6 +51,14 @@ INSTALLED_APPS = [
     'grid_report',     # Grid Excellence module (mounted at /grid/)
     'chat_agent',      # Z Chatbot - Text-to-SQL assistant (mounted at /chat/)
     'cross_analysis',  # Cross Analysis - repeat complaints / fiber cuts, grid and FOPs ranking (mounted at /cross/)
+    # Standing Database - Central network KPI platform (mounted at /standing/, needs a sign-in)
+    'standing.core',
+    'standing.network',
+    'standing.kpis',
+    'standing.ops',
+    'standing.ingestion',
+    'standing.web',
+    "django.contrib.humanize",
     "django.contrib.admin",
     "django.contrib.auth",
     "django.contrib.contenttypes",
@@ -66,6 +75,7 @@ MIDDLEWARE = [
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
+    "standing.web.middleware.StandingLoginRequiredMiddleware",   # sign-in for /standing/ only; the rest of the site stays open
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
 ]
@@ -183,6 +193,23 @@ SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")   # Azure terminat
 # https://docs.djangoproject.com/en/5.2/ref/settings/#default-auto-field
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
+
+
+# Standing Database ---------------------------------------------------------
+# Its pages and the import command share their computed results through this cache. A database cache
+# (table django_cache, made by the standing core migrations) is shared by every web worker and by
+# `manage.py import_workbook` run from a laptop, so a new import shows on the site straight away.
+CACHES = {
+    "default": {
+        "BACKEND": "django.core.cache.backends.db.DatabaseCache",
+        "LOCATION": "django_cache",
+        "TIMEOUT": 60 * 60 * 24 * 7,
+        "OPTIONS": {"MAX_ENTRIES": 5000},
+    }
+}
+if "test" in sys.argv[1:2]:   # tests never touch the real cache
+    CACHES = {"default": {"BACKEND": "django.core.cache.backends.locmem.LocMemCache"}}
+LOGIN_URL = "standing:login"   # only the Standing Database pages ask for a sign-in
 
 
 # Dashboard settings --------------------------------------------------------
