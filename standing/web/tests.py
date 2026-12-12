@@ -184,7 +184,9 @@ class ImportAndApiTests(TestCase):
         # the ElevenLabs voice webhooks check their own secret and are not sent to the sign-in page
         self.assertNotEqual(self.client.get("/chat/voice/health/").status_code, 302)
         User.objects.create_user("someone", password="pw-123456!")
-        r = self.client.post("/login/", {"username": "someone", "password": "pw-123456!", "next": "/grid/report/"})
+        page = self.client.get("/login/?next=/grid/report/")
+        self.assertContains(page, 'action="?next=/grid/report/"')   # the landing page travels in the form URL
+        r = self.client.post("/login/?next=/grid/report/", {"username": "someone", "password": "pw-123456!"})
         self.assertEqual(r["Location"], "/grid/report/")
         self.assertContains(self.client.get("/"), "Sign out")
         self.client.post("/logout/")
