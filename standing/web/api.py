@@ -15,7 +15,7 @@ from standing.core.scope import BLANK, SITE_FILTER_FIELDS, scope_cache_key, scop
 from standing.ingestion.models import ImportBatch
 from standing.kpis.models import SiteKPIMonthly
 from standing.kpis.services import GROUPS, add_months, chronic_site_ids, data_version, kpi_catalog, kpi_insights, month_range
-from standing.network.models import Site
+from standing.network.models import DISMANTLED, Site, counted_grids
 from standing.ops.models import Issue, IssueType
 
 # Site classification blocks as on the Excel "Central Database" sheet.
@@ -149,7 +149,7 @@ def dashboard(request):
             "summary": {
                 "sites": total,
                 "core_locations": sites.filter(hub_type="Core Location").count(),
-                "grids": sites.order_by().values("grid").distinct().count(),
+                "grids": counted_grids(sites),
                 "districts": sites.order_by().values("district").distinct().count(),
                 "cities": sites.exclude(city="").order_by().values("city").distinct().count(),
                 "chronic": len(chronic),
@@ -367,7 +367,9 @@ def grids(request):
     for gcode, n in Issue.objects.filter(is_open=True, site__in=Site.objects.filter(q)).values_list("site__grid__code").annotate(n=Count("id")):
         if gcode in rows:
             rows[gcode]["open_issues"] = n
-    out = sorted(rows.values(), key=lambda g: -(g["kpis"].get("cell_avail") or 0))
+    # a grid whose sites are all Dismantled/Locked is not a working grid (47, as in Grid Excellence)
+    live = set(Site.objects.filter(q).exclude(coa_info=DISMANTLED).values_list("grid__code", flat=True))
+    out = sorted((g for g in rows.values() if g["grid"] in live), key=lambda g: -(g["kpis"].get("cell_avail") or 0))
     for i, g in enumerate(out, 1):
         g["rank"] = i
         g.setdefault("chronic", 0)

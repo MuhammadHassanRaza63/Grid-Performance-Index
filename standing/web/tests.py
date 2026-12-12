@@ -166,8 +166,38 @@ class ImportAndApiTests(TestCase):
         self.assertEqual(self.client.get("/standing/api/dashboard/").status_code, 302)
         r = self.client.get("/standing/grids/")
         self.assertEqual(r.status_code, 302)
-        self.assertTrue(r["Location"].startswith("/standing/login/?next="), r["Location"])
-        self.assertEqual(self.client.get("/standing/login/").status_code, 200)
+        self.assertTrue(r["Location"].startswith("/login/?next="), r["Location"])
+        self.assertEqual(self.client.get("/login/").status_code, 200)
+        # the old Standard Database sign-in link opens the site-wide sign-in page
+        self.assertEqual(self.client.get("/standing/login/?next=/standing/grids/")["Location"], "/login/?next=/standing/grids/")
+
+    def test_site_wide_login(self):
+        """The landing page is open; every module sends a signed-out visitor to /login/ and back after sign-in."""
+        self.client.logout()
+        home = self.client.get("/")
+        self.assertEqual(home.status_code, 200)
+        self.assertContains(home, 'href="/login/"')
+        for url in ["/dashboards/complaints/", "/grid/report/", "/cross/", "/chat/", "/standing/"]:
+            r = self.client.get(url)
+            self.assertEqual(r.status_code, 302, url)
+            self.assertEqual(r["Location"], "/login/?next=" + url, url)
+        # the ElevenLabs voice webhooks check their own secret and are not sent to the sign-in page
+        self.assertNotEqual(self.client.get("/chat/voice/health/").status_code, 302)
+        User.objects.create_user("someone", password="pw-123456!")
+        r = self.client.post("/login/", {"username": "someone", "password": "pw-123456!", "next": "/grid/report/"})
+        self.assertEqual(r["Location"], "/grid/report/")
+        self.assertContains(self.client.get("/"), "Sign out")
+        self.client.post("/logout/")
+        self.assertEqual(self.client.get("/cross/").status_code, 302)
+
+    def test_grid_count_leaves_out_dismantled_grids(self):
+        from standing.network.models import DISMANTLED, Site, counted_grids
+        before = counted_grids(Site.objects.all())
+        grid = Site.objects.get(site_id=101).grid
+        Site.objects.filter(grid=grid).update(coa_info=DISMANTLED)   # every site of the grid dismantled
+        self.assertEqual(counted_grids(Site.objects.all()), before - 1)
+        self.assertEqual(self.client.get("/standing/api/dashboard/").json()["summary"]["grids"], before - 1)
+        self.assertNotIn(grid.code, [g["grid"] for g in self.client.get("/standing/api/grids/").json()["results"]])
 
     def test_user_scope(self):
         u = User.objects.create_user("viewer", password="pw-123456!")

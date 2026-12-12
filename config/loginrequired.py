@@ -1,0 +1,28 @@
+"""Sign-in for the whole site.
+
+The landing page (/) stays open and shows a "Sign in" button. Every module (Grid Excellence,
+Complaints & Fiber, Cross Analysis, Z Chatbot, Standard Database) and its data needs a signed-in user:
+anyone else is sent to the sign-in page (/login/?next=<the page they asked for>).
+Accounts are made by an admin in Django admin (/admin/); there is no self sign-up.
+"""
+from django.conf import settings
+from django.contrib.auth.views import redirect_to_login
+from django.urls import reverse
+
+# open without signing in: the landing page, the sign-in / sign-out pages (and the old Standard Database
+# sign-in link, which only forwards to /login/), static files, Django admin (it has its own staff sign-in),
+# and the ElevenLabs voice webhooks (they check X-Voice-Secret themselves)
+OPEN_PATHS = {"/", "/standing/login/", "/chat/voice/query/", "/chat/voice/health/"}
+OPEN_PREFIXES = ("/admin/",)
+
+
+class LoginRequiredMiddleware:
+    def __init__(self, get_response):
+        self.get_response = get_response
+
+    def __call__(self, request):
+        path = request.path
+        if request.user.is_authenticated or path in OPEN_PATHS or path.startswith(OPEN_PREFIXES) \
+                or path.startswith("/" + settings.STATIC_URL.lstrip("/")) or path in (reverse("login"), reverse("logout")):
+            return self.get_response(request)
+        return redirect_to_login(request.get_full_path(), reverse("login"))

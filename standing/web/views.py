@@ -30,11 +30,11 @@ def grids(request):
 
 
 class LandingLoginView(LoginView):
-    """Sign-in page. Shows only when data was last refreshed, nothing else from the database."""
+    """Sign-in page for the whole site (/login/). Shows only when data was last refreshed, nothing else from the database."""
 
     template_name = "web/login.html"
     redirect_authenticated_user = True
-    next_page = reverse_lazy("standing:dashboard")   # after sign-in, when no ?next= is given
+    next_page = reverse_lazy("home")   # after sign-in, when no ?next= is given: the landing page with every module
 
     def get_context_data(self, **kwargs):
         ctx = super().get_context_data(**kwargs)

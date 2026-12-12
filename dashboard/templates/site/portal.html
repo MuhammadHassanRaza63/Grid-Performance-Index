@@ -10,7 +10,7 @@
 {% include "site/_art.html" %}
 <script src="{% static 'site/js/theme.js' %}?v=3"></script>
 <link rel="stylesheet" href="{% static 'site/css/site.css' %}">
-<link rel="stylesheet" href="{% static 'site/css/portal.css' %}?v=3">
+<link rel="stylesheet" href="{% static 'site/css/portal.css' %}?v=4">
 <style>/* home page at 90% (same as Chrome zoom 90%) */ html{zoom: 0.9;}</style>
 <style>/* landing header: big logo and title, readable from a distance */
 .lp .nav .wrap{height:96px}
@@ -84,7 +84,7 @@
 <header class="nav">
   <div class="wrap">
     {% include "site/_brand.html" %}
-    <div class="end"><button class="icon-btn" id="fsBtn" type="button" aria-label="Fullscreen" title="Fullscreen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3M16 3h3a2 2 0 0 1 2 2v3M8 21H5a2 2 0 0 1-2-2v-3M16 21h3a2 2 0 0 0 2-2v-3"/></svg></button>{% include "site/_theme_toggle.html" %}</div>
+    <div class="end">{% if user.is_authenticated %}<span class="lp-user" title="Signed in"><i>{{ user.get_username|first|upper }}</i>{{ user.get_username }}</span><form method="post" action="{% url 'logout' %}" class="lp-authf">{% csrf_token %}<button type="submit" class="lp-auth ghost"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 17H5a1.5 1.5 0 0 1-1.5-1.5v-11A1.5 1.5 0 0 1 5 3h3M13 14l4-4-4-4M17 10H8"/></svg>Sign out</button></form>{% else %}<a class="lp-auth" href="{% url 'login' %}"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="9" width="12" height="8" rx="2"/><path d="M7 9V6.5a3 3 0 0 1 6 0V9"/></svg>Sign in</a>{% endif %}<button class="icon-btn" id="fsBtn" type="button" aria-label="Fullscreen" title="Fullscreen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3M16 3h3a2 2 0 0 1 2 2v3M8 21H5a2 2 0 0 1-2-2v-3M16 21h3a2 2 0 0 0 2-2v-3"/></svg></button>{% include "site/_theme_toggle.html" %}</div>
   </div>
 </header>
 
@@ -123,7 +123,7 @@
     <div class="wrap">
       <div class="lp-mh"><h2>Choose a module</h2><p>Each module opens its own set of dashboards.</p></div>
       {% if db %}
-      <a class="lp-db glass" data-nav href="{{ db.url }}" aria-label="Standard Database: sign in">
+      <a class="lp-db glass" data-nav href="{{ db.url }}" aria-label="Standard Database{% if not user.is_authenticated %}: sign in{% endif %}">
         <span class="lp-db-ico" aria-hidden="true"><svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="14" cy="6.5" rx="9" ry="3.5"/><path d="M5 6.5v7c0 1.9 4 3.5 9 3.5s9-1.6 9-3.5v-7"/><path d="M5 13.5v7c0 1.9 4 3.5 9 3.5s9-1.6 9-3.5v-7"/></svg></span>
         <span class="lp-db-txt">
           <span class="lp-db-eye"><i></i>Central data layer · behind every module</span>
@@ -131,7 +131,7 @@
           <span class="lp-db-sub">Every site, every KPI, one source of truth: site master, monthly KPIs and grid performance for Central.</span>
         </span>
         {% if db.m %}<span class="lp-db-m">{% for x in db.m %}<span><b>{{ x.v }}</b><small>{{ x.l }}</small></span>{% endfor %}</span>{% endif %}
-        <span class="lp-db-go"><svg class="lk" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="9" width="12" height="8" rx="2"/><path d="M7 9V6.5a3 3 0 0 1 6 0V9"/></svg>Sign in<svg class="ar" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg></span>
+        <span class="lp-db-go"><svg class="lk" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="9" width="12" height="8" rx="2"/><path d="M7 9V6.5a3 3 0 0 1 6 0V9"/></svg>{% if user.is_authenticated %}Open{% else %}Sign in{% endif %}<svg class="ar" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg></span>
       </a>
       <div class="lp-db-links n{{ modules|length }}" aria-hidden="true">{% for m in modules %}<i style="--c:{{ m.c }}"></i>{% endfor %}</div>
       {% endif %}

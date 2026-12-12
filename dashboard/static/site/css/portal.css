@@ -91,6 +91,19 @@ body.lp { min-height: 100vh; display: flex; flex-direction: column; }
 .lp-card, .lp-tile, .lp-fbox { background: var(--lp-glass); border: 1px solid var(--lp-glass-line); -webkit-backdrop-filter: blur(24px) saturate(1.7); backdrop-filter: blur(24px) saturate(1.7);
   box-shadow: var(--lp-shadow), inset 0 1px 0 rgba(255, 255, 255, .4); }
 
+/* ---------- sign in / sign out in the top bar (every module needs a sign-in; this page stays open) ---------- */
+.lp-auth { display: inline-flex; align-items: center; gap: 8px; height: 44px; padding: 0 18px; border-radius: 999px; font: 800 15px/1 var(--font); text-decoration: none; cursor: pointer;
+  color: #06210F; background: linear-gradient(135deg, var(--lime), var(--emerald)); border: 0; box-shadow: 0 10px 24px -12px var(--emerald), inset 0 1px 0 rgba(255, 255, 255, .45);
+  transition: transform .25s var(--ease), box-shadow .25s; }
+.lp-auth:hover, .lp-auth:focus-visible { transform: translateY(-2px); box-shadow: 0 14px 28px -12px var(--emerald), inset 0 1px 0 rgba(255, 255, 255, .45); }
+.lp-auth svg { width: 17px; height: 17px; flex: none; }
+.lp-auth.ghost { color: var(--ink); background: var(--chip); border: 1px solid var(--chip-line); box-shadow: none; }
+.lp-auth.ghost:hover, .lp-auth.ghost:focus-visible { border-color: var(--lime); }
+.lp-authf { display: contents; }
+.lp-user { display: inline-flex; align-items: center; gap: 8px; font-weight: 700; font-size: 14.5px; color: var(--ink-2); }
+.lp-user i { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font-style: normal; font-weight: 800; color: #06210F; background: linear-gradient(135deg, var(--lime), var(--emerald)); }
+@media (max-width: 560px) { .lp-user { display: none; } .lp-auth { padding: 0 14px; } }
+
 /* ---------- Standard Database bar: one full-width bar above the module cards ---------- */
 .lp-db { --db: linear-gradient(90deg, var(--m-avail), var(--m-complaints), var(--m-cuts), var(--m-ls));
   position: relative; overflow: hidden; display: flex; align-items: center; gap: 22px; padding: 22px 26px; border-radius: 24px; color: var(--ink); text-decoration: none;

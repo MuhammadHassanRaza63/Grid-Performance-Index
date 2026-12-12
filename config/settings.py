@@ -75,7 +75,7 @@ MIDDLEWARE = [
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
-    "standing.web.middleware.StandingLoginRequiredMiddleware",   # sign-in for /standing/ only; the rest of the site stays open
+    "config.loginrequired.LoginRequiredMiddleware",   # every module needs a sign-in; the landing page stays open
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
 ]
@@ -209,7 +209,7 @@ CACHES = {
 }
 if "test" in sys.argv[1:2]:   # tests never touch the real cache
     CACHES = {"default": {"BACKEND": "django.core.cache.backends.locmem.LocMemCache"}}
-LOGIN_URL = "standing:login"   # only the Standard Database pages ask for a sign-in
+LOGIN_URL = "login"   # the one sign-in page for the whole site
 
 
 # Dashboard settings --------------------------------------------------------

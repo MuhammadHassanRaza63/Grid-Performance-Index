@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Sign in · Standard Database</title>
+<title>Sign in · RCTO Central</title>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="{% static 'web/css/app.css' %}">
 </head>
@@ -16,9 +16,9 @@
 </div>
 
 <header class="ld-top">
-  <a class="ld-logo" href="{% url 'standing:login' %}">
+  <a class="ld-logo" href="{% url 'home' %}">
     <span class="ld-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 10v11M8.5 21 12 10l3.5 11M9.7 17h4.6"/><circle cx="12" cy="8" r="1.5"/><path d="M8.6 4.8a4.8 4.8 0 0 0 0 6.4M15.4 4.8a4.8 4.8 0 0 1 0 6.4M6 2.6a8.4 8.4 0 0 0 0 10.8M18 2.6a8.4 8.4 0 0 1 0 10.8"/></svg></span>
-    <span><b>Standard Database</b><small>Central Network KPIs</small></span>
+    <span><b>Grid Performance Index</b><small>RCTO Central</small></span>
   </a>
   <span class="ld-scope"><i></i>Central Region<em>•</em>Network Performance<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span>
   <a class="ld-updated" href="{% url 'home' %}" style="text-decoration:none;color:inherit">&larr; RCTO Central home</a>
@@ -31,22 +31,32 @@
   <section class="ld-hero">
     <span class="ld-eyebrow">Network Intelligence Platform</span>
     <h1>Every site, every KPI,<br><span class="g">one source</span> of truth.</h1>
-    <p class="ld-lead">Site master, monthly availability, traffic, revenue and energy KPIs and grid performance — in one place, always up to date with the latest import.</p>
+    <p class="ld-lead">Grid Excellence, complaints and fiber cuts, cross analysis, the Z Chatbot and the Standard Database: every module of RCTO Central, behind one sign-in.</p>
 
     <div class="ld-cards">
-      <a class="ld-fc" href="?next={% url 'standing:dashboard' %}" data-next="{% url 'standing:dashboard' %}" style="--a:#2563eb;--b:#3b82f6;--d:0">
-        <span class="ld-fi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20v-4M9 20v-8M14 20v-6M19 20V9"/><path d="m4 11 5-5 4 3 7-6"/><path d="M16 3h4v4"/></svg></span>
-        <span class="ld-ft"><b>KPI Insights</b><small>YTD, last quarter and last month by revenue group</small></span>
+      <a class="ld-fc" href="?next={% url 'grid_report:report' %}" data-next="{% url 'grid_report:report' %}" style="--a:#15803d;--b:#22c55e;--d:0">
+        <span class="ld-fi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><path d="M13 16.5h7M16.5 13v7"/></svg></span>
+        <span class="ld-ft"><b>Grid Excellence</b><small>Score, ranking and KPIs for every grid</small></span>
         <span class="ld-go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
       </a>
-      <a class="ld-fc" href="?next={% url 'standing:grids' %}" data-next="{% url 'standing:grids' %}" style="--a:#6d28d9;--b:#8b5cf6;--d:1">
-        <span class="ld-fi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.3-7-12a7 7 0 0 1 14 0c0 5.7-7 12-7 12Z"/><circle cx="12" cy="9" r="2.6"/></svg></span>
-        <span class="ld-ft"><b>Grid Performance</b><small>Rankings, heat maps and chronic sites</small></span>
+      <a class="ld-fc" href="?next={% url 'dashboards' %}" data-next="{% url 'dashboards' %}" style="--a:#be185d;--b:#f0147f;--d:1">
+        <span class="ld-fi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 20v-7M10 20V6M15 20v-9M20 20V9"/><path d="M3 21h18"/></svg></span>
+        <span class="ld-ft"><b>Complaints &amp; Fiber Cuts</b><small>Complaints, OFC cuts, availability, FOPs C1–C6</small></span>
         <span class="ld-go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
       </a>
-      <a class="ld-fc" href="?next={% url 'standing:dashboard' %}%3Fkpi%3Drevenue" data-next="{% url 'standing:dashboard' %}?kpi=revenue" style="--a:#15803d;--b:#22c55e;--d:2">
-        <span class="ld-fi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="6" width="19" height="12" rx="2"/><circle cx="12" cy="12" r="2.8"/><path d="M6 9.5v5M18 9.5v5"/></svg></span>
-        <span class="ld-ft"><b>Revenue Bands</b><small>P+ to LRS classes on every trend</small></span>
+      <a class="ld-fc" href="?next={% url 'cross_analysis:index' %}" data-next="{% url 'cross_analysis:index' %}" style="--a:#c2410c;--b:#ff9a1f;--d:2">
+        <span class="ld-fi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="12" r="5.5"/><circle cx="15" cy="12" r="5.5"/></svg></span>
+        <span class="ld-ft"><b>Cross Analysis</b><small>Repeat complaints and repeat fiber cuts</small></span>
+        <span class="ld-go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+      </a>
+      <a class="ld-fc" href="?next={% url 'chat_agent:chat' %}" data-next="{% url 'chat_agent:chat' %}" style="--a:#6d28d9;--b:#8b5cf6;--d:3">
+        <span class="ld-fi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6.5A2.5 2.5 0 0 1 6.5 4h11A2.5 2.5 0 0 1 20 6.5v8a2.5 2.5 0 0 1-2.5 2.5H10l-4 3.5V17A2.5 2.5 0 0 1 4 14.5z"/><path d="M8 9h8M8 12.5h5"/></svg></span>
+        <span class="ld-ft"><b>Z Chatbot</b><small>Ask the data in plain English</small></span>
+        <span class="ld-go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+      </a>
+      <a class="ld-fc" href="?next={% url 'standing:dashboard' %}" data-next="{% url 'standing:dashboard' %}" style="--a:#2563eb;--b:#3b82f6;--d:4">
+        <span class="ld-fi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="6" rx="7.5" ry="3"/><path d="M4.5 6v6c0 1.7 3.4 3 7.5 3s7.5-1.3 7.5-3V6"/><path d="M4.5 12v6c0 1.7 3.4 3 7.5 3s7.5-1.3 7.5-3v-6"/></svg></span>
+        <span class="ld-ft"><b>Standard Database</b><small>Every site and KPI, grid performance</small></span>
         <span class="ld-go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
       </a>
     </div>
@@ -65,7 +75,7 @@
       <div class="ld-form-h">
         <span class="ld-mark lg"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 10v11M8.5 21 12 10l3.5 11M9.7 17h4.6"/><circle cx="12" cy="8" r="1.5"/><path d="M8.6 4.8a4.8 4.8 0 0 0 0 6.4M15.4 4.8a4.8 4.8 0 0 1 0 6.4M6 2.6a8.4 8.4 0 0 0 0 10.8M18 2.6a8.4 8.4 0 0 1 0 10.8"/></svg></span>
         <h2>Welcome back</h2>
-        <p>Sign in to your Standard Database account</p>
+        <p>Sign in once to open every RCTO Central module</p>
       </div>
       {% if form.errors %}<div class="ld-err" role="alert"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16.5v.01"/></svg>Username or password is incorrect.</div>{% endif %}
       <label class="ld-field">

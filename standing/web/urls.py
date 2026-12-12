@@ -1,14 +1,13 @@
-from django.contrib.auth import views as auth_views
-from django.urls import path, reverse_lazy
+from django.urls import path
+from django.views.generic import RedirectView
 
 from . import api, views
 
-# Mounted at /standing/ in config/urls.py: every page needs a sign-in (see standing/web/middleware.py)
+# Mounted at /standing/ in config/urls.py. Sign-in is the site-wide page /login/ (config/loginrequired.py).
 app_name = "standing"
 
 urlpatterns = [
-    path("login/", views.LandingLoginView.as_view(), name="login"),
-    path("logout/", auth_views.LogoutView.as_view(next_page=reverse_lazy("standing:login")), name="logout"),
+    path("login/", RedirectView.as_view(pattern_name="login", query_string=True, permanent=False)),   # old link
     path("", views.dashboard, name="dashboard"),
     path("sites/", views.sites, name="sites"),
     path("sites/<int:site_id>/", views.site_detail, name="site_detail"),

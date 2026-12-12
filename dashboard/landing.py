@@ -227,7 +227,7 @@ def _standard_db():
     """The Standard Database bar shown above the module cards (app `standing`, own sign-in page).
     None when the app is not installed. Its numbers are cached for an hour and left out when the tables are empty or missing."""
     try:
-        url = reverse('standing:login')
+        url = reverse('standing:dashboard')   # signed-out visitors are sent to /login/ first
     except NoReverseMatch:
         return None
     from django.core.cache import cache
@@ -235,14 +235,14 @@ def _standard_db():
     if m is None:
         m = []
         try:
-            from standing.core.models import Grid
             from standing.ingestion.models import ImportBatch
-            from standing.network.models import Site
-            sites = Site.objects.filter(is_active=True).count()
+            from standing.network.models import Site, counted_grids
+            active = Site.objects.filter(is_active=True)
+            sites = active.count()
             if sites:
                 last = (ImportBatch.objects.filter(status=ImportBatch.SUCCESS, finished_at__isnull=False)
                         .order_by('-finished_at').values_list('finished_at', flat=True).first())
-                m = [{'v': f'{sites:,}', 'l': 'Sites'}, {'v': f'{Grid.objects.count():,}', 'l': 'Grids'}]
+                m = [{'v': f'{sites:,}', 'l': 'Sites'}, {'v': f'{counted_grids(active):,}', 'l': 'Grids'}]
                 if last:
                     m.append({'v': f'{last:%b %d}', 'l': 'Last update'})
         except Exception:

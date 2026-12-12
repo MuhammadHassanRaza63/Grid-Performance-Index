@@ -6,7 +6,7 @@ services:
     plan: free
     buildCommand: pip install -r requirements.txt && python manage.py collectstatic --noinput
     startCommand: python manage.py migrate --noinput && gunicorn config.wsgi --bind 0.0.0.0:$PORT --workers 1 --timeout 120
-    healthCheckPath: /cross/
+    healthCheckPath: /login/   # every module needs a sign-in; the sign-in page is open
     envVars:
       - key: PYTHON_VERSION
         value: 3.12.7

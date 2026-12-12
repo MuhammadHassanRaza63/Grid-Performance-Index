@@ -66,10 +66,17 @@ The Grid report project is now the `grid_report` app, mounted at `/grid/` and li
 
 ## Standard Database module (merged)
 The `standing-database` project is now the `standing` package (apps `standing.core`, `network`, `kpis`, `ops`, `ingestion`, `web`), mounted at `/standing/` and shown as "Standard Database". On the landing page it is the full-width bar under "Choose a module", above the four module cards; its numbers (sites, grids, last update) are cached for an hour and refreshed by every import.
-- `/standing/login/` landing + sign-in page · `/standing/` Central Database · `/standing/grids/` · `/standing/sites/` · `/standing/sites/<id>/` · `/standing/api/...`
-- Every `/standing/` page needs a Django user (`standing/web/middleware.py`); the rest of the site stays open. Make users with `python manage.py createsuperuser` or in `/admin/`. Admin › User scopes limits a user to sub-regions or grids.
+- `/standing/` Central Database · `/standing/grids/` · `/standing/sites/` · `/standing/sites/<id>/` · `/standing/api/...`
+- Grids are counted only when at least one of their sites is not "Dismantled/Locked" (COA Info): 47, as in Grid Excellence (C1007 and C1009 hold one dismantled site each).
+- Admin › User scopes limits a user to sub-regions or grids.
 - Data: `python manage.py import_standing "<Network KPIs Report ... .xlsb>"` (Tracker sheet + operational sheets). It is not `import_workbook`: that name is the Grid module's command. For the live site, run it with `DATABASE_URL` set to the live database.
 - Its results are cached in the `django_cache` table (made by its migrations), so an import from a laptop shows on the site straight away.
+
+## Sign-in (whole site)
+The landing page (`/`) is open and has a **Sign in** button; every module (Grid Excellence, Complaints & Fiber, Cross Analysis, Z Chatbot, Standard Database) and its data needs a signed-in user, and a signed-out visitor is sent to `/login/?next=<page>` (`config/loginrequired.py`). After sign-in they land on the page they asked for, or on the landing page.
+- One sign-in page for the whole site: `/login/` (the former Standard Database sign-in page); `/logout/` signs out. `/standing/login/` forwards to `/login/`.
+- There is no self sign-up: an admin makes accounts in Django admin (`/admin/` › Users) or with `python manage.py createsuperuser`.
+- Left open on purpose: `/admin/` (its own staff sign-in), `/static/`, and the ElevenLabs voice webhooks `/chat/voice/query/` and `/chat/voice/health/` (they check `X-Voice-Secret`).
 
 ## Same feel in both modules
 The RCTO dashboards use the same layout as the Grid module: sticky command bar (brand · tabs · tools, then a controls row), compact 14px type, 1500px canvas, gradient KPI cards, glass cards. Overrides live at the end of `dashboard/static/dashboard/css/dashboard.css`.

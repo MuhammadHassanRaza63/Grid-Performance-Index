@@ -70,3 +70,14 @@ class Site(TimeStamped):
     @property
     def sub_region(self):
         return self.grid.sub_region if self.grid_id else None
+
+
+# Sites the Tracker marks "Dismantled/Locked" (COA Info). A grid counts only when at least one of its
+# sites is not dismantled: C1007 and C1009 hold one dismantled site each, so Central has 47 grids,
+# the same number as the Grid Excellence module and the workbook's Central Database sheet.
+DISMANTLED = "Dismantled/Locked"
+
+
+def counted_grids(sites):
+    """Number of working grids among a Site queryset."""
+    return sites.exclude(coa_info=DISMANTLED).order_by().values("grid").distinct().count()
