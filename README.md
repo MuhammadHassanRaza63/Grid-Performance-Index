@@ -73,8 +73,9 @@ The `standing-database` project is now the `standing` package (apps `standing.co
 - Its results are cached in the `django_cache` table (made by its migrations), so an import from a laptop shows on the site straight away.
 
 ## Sign-in (whole site)
-The landing page (`/`) is open and has a **Sign in** button; every module (Grid Excellence, Complaints & Fiber, Cross Analysis, Z Chatbot, Standard Database) and its data needs a signed-in user, and a signed-out visitor is sent to `/login/?next=<page>` (`config/loginrequired.py`). After sign-in they land on the page they asked for, or on the landing page.
-- One sign-in page for the whole site: `/login/` (the former Standard Database sign-in page); `/logout/` signs out. `/standing/login/` forwards to `/login/`.
+Every page, the landing page (`/`) included, needs a signed-in user: the site opens on the sign-in page `/login/`, and a signed-out visitor who asks for a module is sent to `/login/?next=<page>` (`config/loginrequired.py`). After sign-in they land on the page they asked for, or on the landing page.
+- The sign-in page (`dashboard/templates/site/login.html`) uses the landing hero photo as its background and shows only the username/password form. **Sign out** is in the landing page header (not in the Standard Database sidebar).
+- One sign-in page for the whole site: `/login/`; `/logout/` signs out. `/standing/login/` forwards to `/login/`.
 - There is no self sign-up: an admin makes accounts in Django admin (`/admin/` › Users) or with `python manage.py createsuperuser`.
 - Left open on purpose: `/admin/` (its own staff sign-in), `/static/`, and the ElevenLabs voice webhooks `/chat/voice/query/` and `/chat/voice/health/` (they check `X-Voice-Secret`).
 

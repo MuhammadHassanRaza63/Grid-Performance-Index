@@ -172,11 +172,13 @@ class ImportAndApiTests(TestCase):
         self.assertEqual(self.client.get("/standing/login/?next=/standing/grids/")["Location"], "/login/?next=/standing/grids/")
 
     def test_site_wide_login(self):
-        """The landing page is open; every module sends a signed-out visitor to /login/ and back after sign-in."""
+        """Every page, the landing page too, sends a signed-out visitor to /login/ and back after sign-in."""
         self.client.logout()
-        home = self.client.get("/")
-        self.assertEqual(home.status_code, 200)
-        self.assertContains(home, 'href="/login/"')
+        self.assertEqual(self.client.get("/")["Location"], "/login/")   # the site address opens the sign-in page
+        login = self.client.get("/login/")
+        self.assertContains(login, 'name="username"')
+        self.assertContains(login, "site/photos/hero-bg.jpg")   # the landing page's hero photo behind the card
+        self.assertNotContains(login, "Standard Database")      # just the sign-in, no module cards
         for url in ["/dashboards/complaints/", "/grid/report/", "/cross/", "/chat/", "/standing/"]:
             r = self.client.get(url)
             self.assertEqual(r.status_code, 302, url)
@@ -188,7 +190,13 @@ class ImportAndApiTests(TestCase):
         self.assertContains(page, 'action="?next=/grid/report/"')   # the landing page travels in the form URL
         r = self.client.post("/login/?next=/grid/report/", {"username": "someone", "password": "pw-123456!"})
         self.assertEqual(r["Location"], "/grid/report/")
-        self.assertContains(self.client.get("/"), "Sign out")
+        home = self.client.get("/")
+        self.assertContains(home, "Sign out")                   # sign-out stays on the landing page only
+        self.assertNotContains(home, 'class="lp-auth" href="/login/"')
+        self.assertNotContains(self.client.get("/standing/"), "Sign out")   # not in the Standard Database
+        self.client.logout()
+        r = self.client.post("/login/", {"username": "someone", "password": "pw-123456!"})
+        self.assertEqual(r["Location"], "/")                     # no ?next=: the landing page
         self.client.post("/logout/")
         self.assertEqual(self.client.get("/cross/").status_code, 302)
 

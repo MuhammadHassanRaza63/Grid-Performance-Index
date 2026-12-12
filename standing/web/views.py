@@ -2,7 +2,6 @@ from django.contrib.auth.views import LoginView
 from django.shortcuts import render
 from django.urls import reverse_lazy
 
-from standing.ingestion.models import ImportBatch
 
 
 def _page(request, template, nav, **ctx):
@@ -30,16 +29,8 @@ def grids(request):
 
 
 class LandingLoginView(LoginView):
-    """Sign-in page for the whole site (/login/). Shows only when data was last refreshed, nothing else from the database."""
+    """The one sign-in page of the whole site (/login/): the landing page's hero photo with a username / password card."""
 
-    template_name = "web/login.html"
+    template_name = "site/login.html"
     redirect_authenticated_user = True
     next_page = reverse_lazy("home")   # after sign-in, when no ?next= is given: the landing page with every module
-
-    def get_context_data(self, **kwargs):
-        ctx = super().get_context_data(**kwargs)
-        ctx["last_updated"] = (
-            ImportBatch.objects.filter(status=ImportBatch.SUCCESS, finished_at__isnull=False)
-            .order_by("-finished_at").values_list("finished_at", flat=True).first()
-        )
-        return ctx

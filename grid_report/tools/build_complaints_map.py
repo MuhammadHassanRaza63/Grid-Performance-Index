@@ -1,4 +1,5 @@
 """Builds data/complaints_map.json (district map of the report month's complaints) from the Tracker sheet.
+Repeat sites = sites with complaints in both the report month and the month before (Oct-26 and Nov-26).
 
 Tracker source: the workbook report.json was built from (xlsb), else the older JSON export.
 
@@ -66,6 +67,8 @@ def main():
     OCT = max(cc, key=when)
     mon = when(OCT)
     label = mon.strftime("%b-%y")
+    older = [c for c in cc if when(c) < mon]
+    PREV = max(older, key=when) if older else None                  # month before (Oct-26 when the report month is Nov-26)
     df = pd.DataFrame(recs)
     df.columns = cols
     df = df.loc[:, ~df.columns.duplicated()]
@@ -74,7 +77,12 @@ def main():
     df["lon"] = pd.to_numeric(df["Longitude"], errors="coerce")
     df["c"] = pd.to_numeric(df[OCT], errors="coerce").fillna(0)
     df = df[df["lat"].notna() & df["lon"].notna() & df["District"].notna()]
-    df["rep"] = (df["c"] > 5).astype(int)          # same rule as the report's "Complaints CPM (>5x)"
+    df["p"] = pd.to_numeric(df[PREV], errors="coerce").fillna(0) if PREV else 0
+    # repeat site = complaints in both months (the workbook's own "Repeated Complaints" column, else worked out the same way)
+    if "Repeated Complaints" in df.columns:
+        df["rep"] = (df["Repeated Complaints"].astype(str).str.strip().str.lower() == "repeated").astype(int)
+    else:
+        df["rep"] = ((df["p"] > 0) & (df["c"] > 0)).astype(int)
     df["has"] = (df["c"] > 0).astype(int)
     df["Site"] = pd.to_numeric(df["Site"], errors="coerce")
     fc, fc_total, fc_hit = oct_fiber_cuts(df.dropna(subset=["Site"]), mon.year, MONTHS[mon.month - 1])
@@ -84,12 +92,15 @@ def main():
             "d": str(d), "r": str(r), "lat": round(float(g["lat"].mean()), 4), "lon": round(float(g["lon"].mean()), 4),
             "sites": int(len(g)), "oct": int(g["c"].sum()), "has": int(g["has"].sum()), "rep": int(g["rep"].sum()),
             "fc": int(fc.get((str(d), str(r)), [0, 0])[0]), "fr": int(fc.get((str(d), str(r)), [0, 0])[1]),
-            "repc": int(g.loc[g["rep"] == 1, "c"].sum()),            # complaints that came from the repeat sites
+            "repc": int(g.loc[g["rep"] == 1, "c"].sum()),            # report-month complaints that came from the repeat sites
         })
     pts = sorted({(round(a, 2), round(b, 2)) for a, b in zip(df["lat"], df["lon"])})
-    json.dump({"month": label, "rows": rows, "pts": [list(p) for p in pts], "fc_total": fc_total, "fc_mapped": fc_hit}, open(OUT, "w"), separators=(",", ":"))
+    rs = df[df["rep"] == 1].assign(t=lambda x: x["p"] + x["c"]).sort_values(["t", "c"], ascending=False)
+    sites = [[int(r.Site) if pd.notna(r.Site) else str(r.Site), str(r.District), str(r["Sub-Region"]), int(r.p), int(r.c)] for _, r in rs.iterrows()]
+    prev = when(PREV).strftime("%b-%y") if PREV else ""
+    json.dump({"month": label, "prev": prev, "rep_sites": sites, "rows": rows, "pts": [list(p) for p in pts], "fc_total": fc_total, "fc_mapped": fc_hit}, open(OUT, "w"), separators=(",", ":"))
     print("fiber cuts:", fc_total, "OFC cuts in", label + ",", OCT, ";", fc_hit, "matched to a district")
-    print(len(rows), "district rows,", len(pts), "points,", int(df["c"].sum()), "complaints,", int(df["rep"].sum()), "repeat sites")
+    print(len(rows), "district rows,", len(pts), "points,", int(df["c"].sum()), "complaints,", int(df["rep"].sum()), "repeat sites (complaints in", prev, "and", label + ")")
 
 
 if __name__ == "__main__":

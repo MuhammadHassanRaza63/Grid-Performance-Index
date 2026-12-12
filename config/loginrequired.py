@@ -1,18 +1,20 @@
 """Sign-in for the whole site.
 
-The landing page (/) stays open and shows a "Sign in" button. Every module (Grid Excellence,
-Complaints & Fiber, Cross Analysis, Z Chatbot, Standard Database) and its data needs a signed-in user:
-anyone else is sent to the sign-in page (/login/?next=<the page they asked for>).
+Every page, the landing page (/) included, and every module (Grid Excellence, Complaints & Fiber,
+Cross Analysis, Z Chatbot, Standard Database) with its data needs a signed-in user: anyone else is
+sent to the sign-in page (/login/, with ?next=<the page they asked for>), and after sign-in back there
+or to the landing page.
 Accounts are made by an admin in Django admin (/admin/); there is no self sign-up.
 """
 from django.conf import settings
 from django.contrib.auth.views import redirect_to_login
+from django.http import HttpResponseRedirect
 from django.urls import reverse
 
-# open without signing in: the landing page, the sign-in / sign-out pages (and the old Standard Database
+# open without signing in: the sign-in / sign-out pages (and the old Standard Database
 # sign-in link, which only forwards to /login/), static files, Django admin (it has its own staff sign-in),
 # and the ElevenLabs voice webhooks (they check X-Voice-Secret themselves)
-OPEN_PATHS = {"/", "/standing/login/", "/chat/voice/query/", "/chat/voice/health/"}
+OPEN_PATHS = {"/standing/login/", "/chat/voice/query/", "/chat/voice/health/"}
 OPEN_PREFIXES = ("/admin/",)
 
 
@@ -25,4 +27,6 @@ class LoginRequiredMiddleware:
         if request.user.is_authenticated or path in OPEN_PATHS or path.startswith(OPEN_PREFIXES) \
                 or path.startswith("/" + settings.STATIC_URL.lstrip("/")) or path in (reverse("login"), reverse("logout")):
             return self.get_response(request)
+        if path == "/":   # the site address itself: the plain sign-in page (after sign-in: the landing page)
+            return HttpResponseRedirect(reverse("login"))
         return redirect_to_login(request.get_full_path(), reverse("login"))

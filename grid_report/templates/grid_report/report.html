@@ -366,6 +366,19 @@ body{background-image:
         .cmap-kpi{border:1px solid var(--line);border-radius:12px;padding:8px 14px;min-width:130px}
         .cmap-kpi b{display:block;font-size:20px;line-height:1.2}
         .cmap-kpi span{font-size:11px;color:var(--faint);text-transform:uppercase;letter-spacing:.06em;font-weight:700}
+        button.cmap-kpi{font:inherit;color:inherit;background:transparent;text-align:left;cursor:pointer;transition:border-color .2s,background .2s}
+        button.cmap-kpi:hover,button.cmap-kpi[aria-expanded="true"]{border-color:var(--crit);background:color-mix(in srgb,var(--crit) 8%,transparent)}
+        button.cmap-kpi span u{text-decoration:none;color:var(--crit)}
+        .cmap-rs{border:1px solid var(--line);border-radius:12px;margin:0 0 12px;overflow:hidden}
+        .cmap-rs[hidden]{display:none}
+        .cmap-rs .hd{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 10px;padding:8px 12px;font-size:12px;font-weight:700;border-bottom:1px solid var(--line)}
+        .cmap-rs .hd em{font-style:normal;color:var(--faint);font-weight:600}
+        .cmap-rs .sc{max-height:280px;overflow:auto}
+        .cmap-rs table{width:100%;border-collapse:collapse;font-size:13px}
+        .cmap-rs th{position:sticky;top:0;background:var(--surface,#fff);text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--faint);padding:6px 12px}
+        .cmap-rs td{padding:5px 12px;border-top:1px solid var(--line)}
+        .cmap-rs td.n,.cmap-rs th.n{text-align:right;font-variant-numeric:tabular-nums}
+        .cmap-rs td.t{font-weight:800;color:var(--crit)}
         .cmap-wrap{position:relative}
         .cmap-wrap svg{width:100%;height:auto;display:block}
         /* hover card: see-through, so the map under it stays visible */
@@ -395,9 +408,10 @@ body{background-image:
         .cmap-h{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--faint);font-weight:700;margin:2px 0 8px}
       </style>
       <div class="cmap-kpis" id="cmapKpis"></div>
+      <div class="cmap-rs" id="cmapRs" hidden></div>
       <div class="cmap">
         <div><div class="cmap-wrap" id="cmapWrap"></div>
-          <div class="cmap-leg" id="cmapLeg"><button type="button" class="cgl" data-k="bub" title="Click to hide / show"><i style="width:12px;height:12px;background:var(--accent);opacity:.55"></i><span data-cmm>Nov complaints (bubble size)</span></button><button type="button" class="cgl" data-k="rep" title="Click to hide / show"><i style="width:9px;height:9px;background:var(--crit)"></i>Repeat sites &gt;5 complaints (red dot)</button><button type="button" class="cgl" data-k="pts" title="Click to hide / show"><i style="width:5px;height:5px;background:var(--faint);opacity:.6"></i>All sites</button><button type="button" class="cgl" data-k="lab" title="Click to hide / show"><i style="width:12px;height:2px;border-radius:0;background:var(--fg)"></i>District names</button><span class="cmap-note">click an item to hide / show</span></div></div>
+          <div class="cmap-leg" id="cmapLeg"><button type="button" class="cgl" data-k="bub" title="Click to hide / show"><i style="width:12px;height:12px;background:var(--accent);opacity:.55"></i><span data-cmm>Nov complaints (bubble size)</span></button><button type="button" class="cgl" data-k="rep" title="Click to hide / show"><i style="width:9px;height:9px;background:var(--crit)"></i><span data-cmr>Repeat sites: complaints in Oct &amp; Nov</span> (red dot)</button><button type="button" class="cgl" data-k="pts" title="Click to hide / show"><i style="width:5px;height:5px;background:var(--faint);opacity:.6"></i>All sites</button><button type="button" class="cgl" data-k="lab" title="Click to hide / show"><i style="width:12px;height:2px;border-radius:0;background:var(--fg)"></i>District names</button><span class="cmap-note">click an item to hide / show</span></div></div>
         <div><div class="cmap-h">Top districts by {{ cmap_data.month|default:"Oct-26"|slice:":3" }} complaints</div><div class="cmap-list" id="cmapList"></div>
           <div id="cmapFcBox" style="margin-top:18px"><div class="cmap-h">Top districts by {{ cmap_data.month|default:"Oct-26"|slice:":3" }} fiber cuts</div><div class="cmap-list" id="cmapFcList"></div></div></div>
       </div>
@@ -961,13 +975,15 @@ body{background-image:
     one('chElecTrend', 'units', TGT_UNITS);
   }
 
-  /* Complaints map: districts placed by latitude / longitude, latest-month complaints + repeat (>5x) sites */
+  /* Complaints map: districts placed by latitude / longitude, latest-month complaints + repeat sites (complaints in both of the last two months) */
   function cComplaintsMap(){
     const wrap = document.getElementById('cmapWrap'); if (!wrap) return;
     let CM; try { CM = JSON.parse(document.getElementById('cmap-data').textContent); } catch(e){ CM = null; }
     if (!CM || !CM.rows || !CM.rows.length){ wrap.innerHTML = '<div class="empty">No map data</div>'; return; }
     const reg = state.region, CMM = String(CM.month || 'Oct').slice(0, 3);
     document.querySelectorAll("[data-cmm]").forEach(e => e.textContent = CMM + " complaints (bubble size)");
+    const PMM = String(CM.prev || 'Oct').slice(0, 3), REPL = 'Repeat sites (' + PMM + ' &amp; ' + CMM + ')';
+    document.querySelectorAll("[data-cmr]").forEach(e => e.textContent = 'Repeat sites: complaints in ' + PMM + ' & ' + CMM);
     const rows = CM.rows.filter(r => reg === 'All' || r.r === reg);
     const by = {};
     rows.forEach(r => {
@@ -982,8 +998,19 @@ body{background-image:
     document.getElementById('cmapKpis').innerHTML =
       '<div class="cmap-kpi"><b>' + fmt(tot.oct) + '</b><span>' + CMM + ' complaints</span></div>' +
       '<div class="cmap-kpi"><b>' + fmt(tot.has) + '</b><span>Sites with complaints</span></div>' +
-      '<div class="cmap-kpi"><b style="color:var(--crit)">' + fmt(tot.rep) + '</b><span>Repeat sites (&gt;5x)</span></div>' +
+      '<button type="button" class="cmap-kpi" id="cmapRsBtn" aria-expanded="false" aria-controls="cmapRs" title="Click to see the sites"><b style="color:var(--crit)">' + fmt(tot.rep) + '</b><span>' + REPL + ' <u>▾</u></span></button>' +
       '<div class="cmap-kpi"><b>' + D.length + '</b><span>Districts</span></div>';
+    /* list of the repeat sites (complaints in both months), opened from the red tile */
+    const RS = (CM.rep_sites || []).filter(x => reg === 'All' || x[2] === reg), rsBox = document.getElementById('cmapRs'), rsBtn = document.getElementById('cmapRsBtn');
+    if (rsBox && rsBtn) {
+      const open = !!window.__cmapRsOpen && RS.length > 0;
+      rsBox.innerHTML = '<div class="hd"><span>' + REPL + ': ' + fmt(RS.length) + ' sites</span><em>sites with complaints in both ' + PMM + ' and ' + CMM + ', most complaints first</em></div>' +
+        '<div class="sc"><table><thead><tr><th>#</th><th>Site</th><th>District</th><th>Sub-region</th><th class="n">' + PMM + '</th><th class="n">' + CMM + '</th><th class="n">Total</th></tr></thead><tbody>' +
+        RS.map((x, i) => '<tr><td>' + (i + 1) + '</td><td><b>' + x[0] + '</b></td><td>' + x[1] + '</td><td>' + x[2] + '</td><td class="n">' + fmt(x[3]) + '</td><td class="n">' + fmt(x[4]) + '</td><td class="n t">' + fmt(x[3] + x[4]) + '</td></tr>').join('') +
+        '</tbody></table></div>';
+      rsBox.hidden = !open; rsBtn.setAttribute('aria-expanded', String(open));
+      rsBtn.onclick = () => { window.__cmapRsOpen = rsBox.hidden; rsBox.hidden = !rsBox.hidden; rsBtn.setAttribute('aria-expanded', String(!rsBox.hidden)); };
+    }
 
     // projection (all points of the network are used for the frame so the map does not jump when filtering)
     const P = CM.pts, W = 640, H = 640, pad = 26;
@@ -1016,7 +1043,7 @@ body{background-image:
     const tip = document.getElementById('cmapTip');
     const show = (a, ev) => {
       tip.innerHTML = '<b>' + a.d + '</b><br>' + CMM + ' complaints: <b>' + fmt(a.oct) + '</b><br>Sites with complaints: ' + fmt(a.has) + ' of ' + fmt(a.sites) +
-        '<br>Repeat sites (&gt;5x): <b style="color:var(--crit)">' + fmt(a.rep) + '</b><br>Lat ' + a.lat.toFixed(3) + ' · Lon ' + a.lon.toFixed(3);
+        '<br>' + REPL + ': <b style="color:var(--crit)">' + fmt(a.rep) + '</b><br>Lat ' + a.lat.toFixed(3) + ' · Lon ' + a.lon.toFixed(3);
       const b = wrap.getBoundingClientRect(); let x = ev.clientX - b.left + 14, y = ev.clientY - b.top + 14;
       tip.style.display = 'block'; if (x + tip.offsetWidth > b.width) x -= tip.offsetWidth + 28; if (y + tip.offsetHeight > b.height) y -= tip.offsetHeight + 28;
       tip.style.left = Math.max(0, x) + 'px'; tip.style.top = Math.max(0, y) + 'px';
@@ -1027,7 +1054,7 @@ body{background-image:
     const top = D.slice(0, 10), mo = Math.max.apply(null, top.map(a => a.oct).concat([1]));
     document.getElementById('cmapList').innerHTML = top.map(a =>
       '<div class="cmap-row"><span class="nm" title="' + a.d + '">' + a.d + '</span><span class="bar"><u style="width:' + (100 * a.repc / mo).toFixed(1) + '%">' + (a.repc ? fmt(a.repc) : '') + '</u><i style="left:' + (100 * a.repc / mo).toFixed(1) + '%;width:' + (100 * (a.oct - a.repc) / mo).toFixed(1) + '%">' + seg(a.oct - a.repc, 100 * (a.oct - a.repc) / mo) + '</i></span><span class="v"><b>' + fmt(a.oct) + '</b></span></div>').join('') +
-      '<div class="cmap-leg" style="margin-top:2px"><span><i style="width:10px;height:10px;border-radius:2px;background:var(--accent)"></i>Other complaints</span><span><i style="width:10px;height:10px;border-radius:2px;background:var(--crit)"></i>Repeat sites (&gt;5x)</span><span>number on the right = total</span></div>';
+      '<div class="cmap-leg" style="margin-top:2px"><span><i style="width:10px;height:10px;border-radius:2px;background:var(--accent)"></i>Other complaints</span><span><i style="width:10px;height:10px;border-radius:2px;background:var(--crit)"></i>' + CMM + ' complaints at repeat sites (' + PMM + ' &amp; ' + CMM + ')</span><span>number on the right = total</span></div>';
 
     /* fiber cuts of Oct: same list style, ranked by OFC cuts (cuts are matched to districts through the site IDs of each OFC section) */
     const fcTop = D.filter(a => a.fc > 0).sort((a, b) => b.fc - a.fc).slice(0, 10), fcMax = Math.max.apply(null, fcTop.map(a => a.fc).concat([1]));
@@ -1050,7 +1077,7 @@ body{background-image:
       row.querySelector('.nm').removeAttribute('title');
       row.onmousemove = ev => lshow(html(a, i), ev); row.onmouseleave = lhide; });
     hook('cmapList', top, (a, i) => '<b>#' + (i + 1) + ' ' + a.d + '</b><br>' + CMM + ' complaints: <b>' + fmt(a.oct) + '</b>'
-      + '<br>' + sw('var(--crit)') + 'At repeat sites (&gt;5x): <b>' + fmt(a.repc) + '</b>' + pct(a.repc, a.oct) + ' · ' + fmt(a.rep) + ' sites'
+      + '<br>' + sw('var(--crit)') + 'At repeat sites (' + PMM + ' &amp; ' + CMM + '): <b>' + fmt(a.repc) + '</b>' + pct(a.repc, a.oct) + ' · ' + fmt(a.rep) + ' sites'
       + '<br>' + sw('var(--accent)') + 'Other complaints: <b>' + fmt(a.oct - a.repc) + '</b>' + pct(a.oct - a.repc, a.oct)
       + '<br>Sites with complaints: ' + fmt(a.has) + ' of ' + fmt(a.sites));
     hook('cmapFcList', fcTop, (a, i) => '<b>#' + (i + 1) + ' ' + a.d + '</b><br>' + CMM + ' fiber cuts: <b>' + fmt(a.fc) + '</b>'
