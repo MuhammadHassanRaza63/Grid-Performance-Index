@@ -76,7 +76,7 @@ async function init() {
       <div class="mini-charts">${s.kpis.map((k) => `<article class="card chart-card" style="--ic:var(${kpiColor(k)})"><div class="card-h">${kpiIcon(k)}<h3>${esc(k.name)}</h3><span class="sub">${esc(k.unit)}</span></div><div class="card-b"><div data-chart="${esc(k.code)}"></div></div></article>`).join("")}</div></section>
     <section class="grid"><div class="section-h"><h2>Site profile</h2></div><div class="facts">${facts}</div></section>
     <section class="card"><div class="card-h"><h2>Operational issues</h2><span class="sub">${s.issues.length} total, ${openIssues} open</span>
-      <div class="right"><a class="btn sm" href="${BASE}/issues/?q=${encodeURIComponent(s.site_id)}&state=all">Open in issues</a></div></div>
+</div>
       <div class="card-b" style="padding:12px 0 0">${issues}</div></section>`;
 
   s.kpis.slice(0, 7).forEach((k) => {

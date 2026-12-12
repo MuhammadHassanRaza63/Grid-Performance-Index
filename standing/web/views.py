@@ -3,7 +3,6 @@ from django.shortcuts import render
 from django.urls import reverse_lazy
 
 from standing.ingestion.models import ImportBatch
-from standing.ops.models import IssueType
 
 
 def _page(request, template, nav, **ctx):
@@ -26,8 +25,6 @@ def grids(request):
     return _page(request, "grids.html", "grids", title="Grid performance")
 
 
-def issues(request):
-    return _page(request, "issues.html", "issues", title="Operational issues", issue_types=IssueType.choices)
 
 
 

@@ -95,7 +95,7 @@ function render() {
       }).join("")}
       ${ca ? `<td class="r">${fmtKpi(g.ytd.cell_avail, ca)}</td>` : ""}
       <td class="r">${g.chronic ? `<a class="cell-bad" href="${BASE}/sites/?${qs({ grid: g.grid, chronic: 1 })}">${num(g.chronic)}</a>` : "0"}</td>
-      <td class="r">${g.open_issues ? `<a href="${BASE}/issues/?${qs({ grid: g.grid })}">${num(g.open_issues)}</a>` : "0"}</td></tr>`;
+      <td class="r">${num(g.open_issues || 0)}</td></tr>`;
   }).join("") || `<tr><td colspan="20">${empty()}</td></tr>`;
   $$("#tbl tbody tr.link").forEach((tr) => tr.addEventListener("click", (e) => {
     if (!e.target.closest("a")) location.href = BASE + "/sites/?" + qs({ grid: tr.dataset.grid, revenue_group: state.revenue_group });

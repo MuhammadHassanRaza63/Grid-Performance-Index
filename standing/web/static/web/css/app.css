@@ -529,6 +529,7 @@ body.landing :focus-visible { outline-color: var(--gr3); }
 
 /* feature cards */
 .ld-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 22px; margin-top: 34px; }
+.ld-cards > .ld-fc:last-child:nth-child(odd) { grid-column: 1 / -1; }   /* odd card count: the last card takes the full row */
 .ld-fc { position: relative; overflow: hidden; display: flex; align-items: center; gap: 22px; min-height: 116px; padding: 18px 20px 20px; border-radius: 16px; color: #fff; text-decoration: none;
   background: linear-gradient(110deg, color-mix(in srgb, var(--a) 30%, rgba(14, 22, 38, .9)) 0%, rgba(14, 22, 38, .88) 45%, rgba(14, 22, 38, .82));
   border: 1px solid rgba(255, 255, 255, .12); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);

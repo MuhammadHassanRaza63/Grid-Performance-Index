@@ -61,7 +61,6 @@ function render() {
     ["Grids", num(s.grids), BASE + "/grids/?" + scopeQS()],
     ["Districts", num(s.districts), null],
     ["Chronic below base", num(s.chronic), link({ chronic: 1 }), true],
-    ["Open issues", num(s.open_issues), BASE + "/issues/?" + qs({ sub_region: state.sub_region, grid: state.grid }), true],
   ];
   $("#heroStats").innerHTML = stats.map(([l, v, href, alert]) => {
     const inner = `<b>${v}</b><span>${esc(l)}</span>`;

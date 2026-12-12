@@ -1,6 +1,5 @@
 """JSON API consumed by the HTML/JS frontend. All endpoints honour user scope."""
 import csv
-import json
 from collections import defaultdict
 from datetime import date
 
@@ -8,9 +7,8 @@ from django.core.cache import cache
 from django.core.paginator import Paginator
 from django.db.models import Avg, Count, F, OuterRef, Q, Subquery
 from django.http import Http404, HttpResponseBadRequest, JsonResponse, StreamingHttpResponse
-from django.shortcuts import get_object_or_404
 from django.utils import timezone
-from django.views.decorators.http import require_GET, require_http_methods
+from django.views.decorators.http import require_GET
 
 from standing.core.models import Grid
 from standing.core.scope import BLANK, SITE_FILTER_FIELDS, scope_cache_key, scoped_q, user_scope_q
@@ -18,7 +16,7 @@ from standing.ingestion.models import ImportBatch
 from standing.kpis.models import SiteKPIMonthly
 from standing.kpis.services import GROUPS, add_months, chronic_site_ids, data_version, kpi_catalog, kpi_insights, month_range
 from standing.network.models import Site
-from standing.ops.models import Issue, IssueEvent, IssueType
+from standing.ops.models import Issue, IssueType
 
 # Site classification blocks as on the Excel "Central Database" sheet.
 # LRS sits under SB with the same logic as Bronze.
@@ -388,75 +386,6 @@ def _issue_row(i):
         "aging_days": i.aging_days, "status": i.status, "is_open": i.is_open, "rca": i.rca, "action_plan": i.action_plan,
         "timeline": i.timeline, "edited_in_app": i.edited_in_app, "updated_at": i.updated_at,
     }
-
-
-def _issues_qs(request):
-    qs = Issue.objects.filter(user_scope_q(request.user)).select_related("grid", "sub_region")
-    p = request.GET
-    if v := p.get("sub_region"):
-        qs = qs.filter(sub_region__name=v)
-    if v := p.get("grid"):
-        qs = qs.filter(grid__code=v)
-    state = p.get("state", "open")
-    if state == "open":
-        qs = qs.filter(is_open=True)
-    elif state == "closed":
-        qs = qs.filter(is_open=False)
-    if v := (p.get("q") or "").strip():
-        cond = Q(reference__icontains=v) | Q(title__icontains=v) | Q(status__icontains=v) | Q(rca__icontains=v) | Q(category__icontains=v)
-        if v.isdigit():
-            cond |= Q(site_code=int(v))
-        qs = qs.filter(cond)
-    return qs
-
-
-@require_GET
-def issues(request):
-    base = _issues_qs(request)
-    counts = {r["issue_type"]: r["n"] for r in base.values("issue_type").annotate(n=Count("id"))}
-    qs = base
-    if t := request.GET.get("type"):
-        qs = qs.filter(issue_type=t)
-    pager = Paginator(qs.order_by("-is_open", "-occurred_at", "-id"), 50)
-    page = pager.get_page(request.GET.get("page", 1))
-    return ok({
-        "count": pager.count, "page": page.number, "pages": pager.num_pages,
-        "types": [{"value": v, "label": l, "count": counts.get(v, 0)} for v, l in IssueType.choices],
-        "can_edit": request.user.has_perm("ops.change_issue"),
-        "results": [_issue_row(i) for i in page.object_list],
-    })
-
-
-EDITABLE = ["status", "rca", "action_plan", "timeline", "is_open"]
-
-
-@require_http_methods(["GET", "POST"])
-def issue_detail(request, pk):
-    issue = get_object_or_404(Issue.objects.filter(user_scope_q(request.user)), pk=pk)
-    if request.method == "GET":
-        row = _issue_row(issue)
-        row["attributes"] = issue.attributes
-        row["events"] = [{"at": e.at, "user": e.user.get_username() if e.user else "import", "changes": e.changes} for e in issue.events.select_related("user")[:50]]
-        return ok(row)
-    if not request.user.has_perm("ops.change_issue"):
-        return ok({"error": "You do not have permission to edit issues."}, 403)
-    try:
-        payload = json.loads(request.body or "{}")
-    except json.JSONDecodeError:
-        return ok({"error": "Invalid JSON"}, 400)
-    changes = {}
-    for f in EDITABLE:
-        if f in payload:
-            new = bool(payload[f]) if f == "is_open" else str(payload[f])[: (Issue._meta.get_field(f).max_length or 10000)]
-            old = getattr(issue, f)
-            if new != old:
-                changes[f] = [old, new]
-                setattr(issue, f, new)
-    if changes:
-        issue.edited_in_app = True
-        issue.save()
-        IssueEvent.objects.create(issue=issue, user=request.user, changes=changes)
-    return ok(_issue_row(issue))
 
 
 # --------------------------------------------------------------- cache warm-up

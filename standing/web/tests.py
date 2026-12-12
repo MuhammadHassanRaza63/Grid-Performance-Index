@@ -1,10 +1,9 @@
 """End-to-end tests: synthetic Tracker workbook -> import -> analytics -> API -> scope."""
-import json
 import tempfile
 from datetime import date
 from pathlib import Path
 
-from django.contrib.auth.models import Permission, User
+from django.contrib.auth.models import User
 from django.core.cache import cache
 from django.test import TestCase
 from openpyxl import Workbook
@@ -152,21 +151,15 @@ class ImportAndApiTests(TestCase):
         self.assertAlmostEqual(g["results"][1]["kpis"]["cell_avail"], 96.5)
         self.assertEqual(self.client.get("/standing/api/sites/999/").status_code, 404)
 
-    def test_issue_edit_and_audit(self):
-        i = Issue.objects.get(issue_type="vswr", site_code=101)
-        r = self.client.post(f"/standing/api/issues/{i.pk}/", json.dumps({"status": "Resolved", "is_open": False, "rca": "Connector"}), content_type="application/json")
-        self.assertEqual(r.status_code, 200)
-        i.refresh_from_db()
-        self.assertTrue(i.edited_in_app)
-        self.assertFalse(i.is_open)
-        self.assertEqual(i.events.count(), 1)
-
     def test_pages_render(self):
-        for url in ["/standing/", "/standing/sites/", "/standing/sites/101/", "/standing/grids/", "/standing/issues/"]:
+        for url in ["/standing/", "/standing/sites/", "/standing/sites/101/", "/standing/grids/"]:
             self.assertEqual(self.client.get(url).status_code, 200, url)
         # the upload page was retired; data is loaded with `manage.py import_standing`
         self.assertEqual(self.client.get("/standing/imports/").status_code, 404)
         self.assertEqual(self.client.get("/standing/api/imports/").status_code, 404)
+        # the Operational issues page and its API were removed
+        self.assertEqual(self.client.get("/standing/issues/").status_code, 404)
+        self.assertEqual(self.client.get("/standing/api/issues/").status_code, 404)
 
     def test_login_required(self):
         self.client.logout()
@@ -184,6 +177,3 @@ class ImportAndApiTests(TestCase):
         d = self.client.get("/standing/api/sites/").json()
         self.assertEqual([r["site_id"] for r in d["results"]], [103])
         self.assertEqual(self.client.get("/standing/api/sites/101/").status_code, 404)
-        r = self.client.post(f"/standing/api/issues/{Issue.objects.get(issue_type="vswr", site_code=103).pk}/", "{}", content_type="application/json")
-        self.assertEqual(r.status_code, 403)
-        u.user_permissions.add(Permission.objects.get(codename="change_issue"))
