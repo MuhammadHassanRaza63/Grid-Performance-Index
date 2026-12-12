@@ -64,9 +64,9 @@ The Grid report project is now the `grid_report` app, mounted at `/grid/` and li
 - Look: `grid_report/static/grid_report/css/grid-theme.css` maps the Grid tokens to the RCTO theme; dark/light switch is shared (`rcto-theme`).
 - Charts use ApexCharts from cdnjs (needs internet), as in the original Grid project.
 
-## Standing Database module (merged)
-The `standing-database` project is now the `standing` package (apps `standing.core`, `network`, `kpis`, `ops`, `ingestion`, `web`), mounted at `/standing/`. On the landing page it shares module 04 with the Z Chatbot: one card, two buttons (Standing Database · Z Chatbot).
-- `/standing/login/` landing + sign-in page · `/standing/` Central Database · `/standing/grids/` · `/standing/sites/` · `/standing/issues/` · `/standing/api/...`
+## Standard Database module (merged)
+The `standing-database` project is now the `standing` package (apps `standing.core`, `network`, `kpis`, `ops`, `ingestion`, `web`), mounted at `/standing/` and shown as "Standard Database". On the landing page it is the full-width bar under "Choose a module", above the four module cards; its numbers (sites, grids, last update) are cached for an hour and refreshed by every import.
+- `/standing/login/` landing + sign-in page · `/standing/` Central Database · `/standing/grids/` · `/standing/sites/` · `/standing/sites/<id>/` · `/standing/api/...`
 - Every `/standing/` page needs a Django user (`standing/web/middleware.py`); the rest of the site stays open. Make users with `python manage.py createsuperuser` or in `/admin/`. Admin › User scopes limits a user to sub-regions or grids.
 - Data: `python manage.py import_standing "<Network KPIs Report ... .xlsb>"` (Tracker sheet + operational sheets). It is not `import_workbook`: that name is the Grid module's command. For the live site, run it with `DATABASE_URL` set to the live database.
 - Its results are cached in the `django_cache` table (made by its migrations), so an import from a laptop shows on the site straight away.

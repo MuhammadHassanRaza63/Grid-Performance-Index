@@ -21,7 +21,7 @@ async function init() {
     root.innerHTML = `<div class="card">${empty(e.message.includes("404") ? "Site not found or outside your access scope." : e.message)}</div>`;
     return;
   }
-  document.title = `Site ${s.site_id} · Standing Database`;
+  document.title = `Site ${s.site_id} · Standard Database`;
   const map = s.latitude && s.longitude ? `https://www.google.com/maps?q=${s.latitude},${s.longitude}` : null;
   const openIssues = s.issues.filter((i) => i.is_open).length;
   const head = `

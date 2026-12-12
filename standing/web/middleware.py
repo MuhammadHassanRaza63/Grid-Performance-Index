@@ -1,7 +1,7 @@
-"""Sign-in gate for the Standing Database module only.
+"""Sign-in gate for the Standard Database module only.
 
 The rest of the RCTO Central site stays open, so Django's site-wide LoginRequiredMiddleware
-is not used: only paths under the Standing Database prefix (/standing/) need a signed-in user.
+is not used: only paths under the Standard Database prefix (/standing/) need a signed-in user.
 """
 from django.contrib.auth.views import redirect_to_login
 from django.urls import reverse

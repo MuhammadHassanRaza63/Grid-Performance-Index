@@ -194,12 +194,10 @@ def portal():
          't': 'Grid Excellence', 'p': 'Score, ranking and KPIs for every grid, with a cross-metric analysis lab.',
          'li': ['2 dashboards', 'Grid ranking and drill-down', 'Analysis lab'],
          'tag': grid and grid['period'], 'm': grid and grid['m']},
-        # two buttons on one card: the Standing Database (its own sign-in page) and the Z Chatbot
         {'k': 'chat', 'n': '03', 'c': 'var(--m-ls)', 'icon': 'chat', 'img': 'site/img/card-chat.svg', 'url': 'chat_agent:chat',
-         't': 'Standing Database & Z Chatbot', 'p': 'The Central network database for every site and KPI (sign in with your username and password), and the chatbot to ask questions in plain English.',
-         'li': ['Sites, grids & issues', 'Text-to-SQL chatbot'],
-         'tag': 'Database · AI', 'm': None,
-         'btns': [{'url': 'standing:login', 't': 'Standing Database'}, {'url': 'chat_agent:chat', 't': 'Z Chatbot'}]},
+         't': 'Z Chatbot', 'p': 'Ask questions in plain English; get tables and an executive summary straight from the data.',
+         'li': ['Text-to-SQL assistant', '16 data tables', 'CSV export'],
+         'tag': 'AI', 'm': None},
         {'k': 'cross', 'n': '04', 'c': 'var(--m-cuts)', 'icon': 'cross', 'img': 'site/img/card-fops.svg', 'url': 'cross_analysis:index',
          't': 'Cross Analysis', 'p': 'Repeat complaints and repeat fiber cuts across H1, Q3 and November, with grid and FOPs ranking.',
          'li': ['5 views', 'Repeat sites & sections', 'Grid and FOPs ranking'],
@@ -208,8 +206,7 @@ def portal():
 
     def _there(m):                  # a module card only shows when its app is installed in this project
         try:
-            for u in [m['url']] + [b['url'] for b in m.get('btns', [])]:
-                reverse(u)
+            reverse(m['url'])
             return True
         except NoReverseMatch:
             return False
@@ -223,4 +220,32 @@ def portal():
     def _photo(name):
         return next((f'site/photos/{name}.{e}' for e in ('jpg', 'jpeg', 'webp', 'png') if finders.find(f'site/photos/{name}.{e}')), None)
     dark = _photo('hero-bg')
-    return {'modules': modules, 'hero_bg': dark, 'hero_bg_light': _photo('hero-bg-light') or dark}
+    return {'modules': modules, 'db': _standard_db(), 'hero_bg': dark, 'hero_bg_light': _photo('hero-bg-light') or dark}
+
+
+def _standard_db():
+    """The Standard Database bar shown above the module cards (app `standing`, own sign-in page).
+    None when the app is not installed. Its numbers are cached for an hour and left out when the tables are empty or missing."""
+    try:
+        url = reverse('standing:login')
+    except NoReverseMatch:
+        return None
+    from django.core.cache import cache
+    m = cache.get('portal_standard_db')
+    if m is None:
+        m = []
+        try:
+            from standing.core.models import Grid
+            from standing.ingestion.models import ImportBatch
+            from standing.network.models import Site
+            sites = Site.objects.filter(is_active=True).count()
+            if sites:
+                last = (ImportBatch.objects.filter(status=ImportBatch.SUCCESS, finished_at__isnull=False)
+                        .order_by('-finished_at').values_list('finished_at', flat=True).first())
+                m = [{'v': f'{sites:,}', 'l': 'Sites'}, {'v': f'{Grid.objects.count():,}', 'l': 'Grids'}]
+                if last:
+                    m.append({'v': f'{last:%b %d}', 'l': 'Last update'})
+        except Exception:
+            m = []
+        cache.set('portal_standard_db', m, 3600)
+    return {'url': url, 'm': m}
