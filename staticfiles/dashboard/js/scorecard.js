@@ -58,16 +58,12 @@ pages.scorecard = function (C) {
   const q3s = (a, f) => { const v = (a || []).slice(0, 10).filter(x => x != null && isFinite(x)); return v.length ? `Jan–Oct ${f(v.reduce((t, x) => t + x, 0) / v.length)}` : undefined; };
   C.kpis(KPI.octCards(DATA));   /* Complaints, OFC cuts, Outage, Cell availability: the same cards on every Complaints & Fiber page */
   const top = D.rows.slice().sort((a, b) => b.per100 - a.per100)[0];
-  const HAS_T = H.cuts_target != null;   // CUTS_TARGET = None in settings.py hides the target
-  const gap = HAS_T ? H.cuts_target - H.cuts : 0;
-  const XT = X && X.total, gapX = XT && HAS_T ? H.cuts_target - XT.cuts : 0;
+  const XT = X && X.total;
   C.story([
     XT ? { c: T.complaints, t: `${XN} complaints are <b>${sgn(XT.vs_h1)}%</b> against the January–June average` }
       : { c: T.complaints, t: `${L} complaints are <b>${sgn(H.complaints_vs_h1)}%</b> against the January–June average` },
     XT ? { c: T.cuts, t: `OFC cuts January–${XN}: <b>${fmt(XT.cuts_ytd)}</b> · <b>${sgn(pc(XT.cuts_ytd, XT.cuts_ytd_py))}%</b> vs the same months of 2025` }
       : { c: T.cuts, t: `OFC cuts January–${L}: <b>${fmt(H.cuts_ytd)}</b> · <b>${sgn(pc(H.cuts_ytd, H.cuts_ytd_py))}%</b> vs the same months of 2025` },
-    ...(HAS_T ? [XT ? { c: T.cuts, t: `${XN} OFC cuts: ${gapX >= 0 ? `<b>${fmt(gapX)}</b> under` : `<b>${fmt(-gapX)}</b> over`} the ${fmt(H.cuts_target)} target` }
-      : { c: T.cuts, t: `${L} OFC cuts: ${gap >= 0 ? `<b>${fmt(gap)}</b> under` : `<b>${fmt(-gap)}</b> over`} the ${fmt(H.cuts_target)} target` }] : []),
     { c: T.teams[top.team - 1], t: `Highest complaint rate in ${L}: <b>C${top.team}</b> · ${f2(top.per100)} per 100 sites` },
     { c: T.avail, t: `Median fiber restoration: <b>${f1(D.fiber.overall.median_h)} h</b> · ${f1(D.fiber.overall.median_h_py)} h in the same months of 2025` },
   ]);

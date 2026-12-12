@@ -617,19 +617,16 @@ pages.complaints = function (C) {
     `Complaints peak ${K.peak_complaints} (${fmt(K.peak_complaints_n)}) · cuts peak ${K.peak_cuts} (${fmt(K.peak_cuts_n)})`;
   /* complaints run to Oct, OFC cuts to Nov: the month chart runs to the last OFC month, Nov without a complaints bar */
   const OM = D.ofc && D.ofc.labels && D.ofc.labels.length > D.labels.length ? D.ofc : { labels: D.labels, cuts: D.monthly.cuts, cuts25: D.monthly.cuts25 }, OL = OM.labels;
-  const HAS_T = !!(D.target && D.target.cuts != null);   // set CUTS_TARGET = None in settings.py to hide every target line
   /* complaints to the last complaint month (Nov) when the data has it (block cx); a month with no ticket at all is "no data" */
   const CX = D.cx && D.cx.labels && D.cx.labels.length > D.labels.length ? D.cx : null;
   const cxv = (a, i) => (a && i < a.length && a[i] > 0 ? a[i] : null);
-  const TG = HAS_T ? { y: D.target.cuts, color: '#0F9D8A', label: `Target ≤ ${D.target.cuts} cuts / month` } : null;
   C.withLegend('#combo', [
     { key: 'b', label: 'Complaints 2026', color: T.complaints },
     { key: 'l', label: 'OFC cuts 2026', color: T.cuts, type: 'ln' },
     { key: 'p', label: 'OFC cuts 2025', color: '#8896B8', type: 'ln' },
-    ...(HAS_T ? [{ key: 't', label: `Cuts target ≤ ${D.target.cuts}`, color: TG.color, type: 'ln', title: D.target.source }] : []),
   ], hd =>
     C.combo('#combo', { labels: OL, bars: OL.map((_, i) => (CX ? cxv(CX.complaints, i) : i >= D.labels.length || (D.gap || []).includes(D.labels[i]) ? null : D.monthly.complaints[i])), line: OM.cuts, noData: false, barsUpTo: CX ? CX.labels.length : D.labels.length, hideBars: hd.has('b'), hideLine: hd.has('l'),
-      line2: OM.cuts25, line2Color: '#8896B8', line2Name: 'OFC cuts 2025', hideLine2: hd.has('p'), target: TG, hideTarget: hd.has('t'),
+      line2: OM.cuts25, line2Color: '#8896B8', line2Name: 'OFC cuts 2025', hideLine2: hd.has('p'),
       barColor: T.complaints, lineColor: T.cuts, barName: 'Complaints 2026', lineName: 'OFC cuts 2026', h: 350 }));
 
   // ---- scatter: OFC cuts vs outage minutes, one dot per month, coloured by quarter
@@ -648,10 +645,10 @@ pages.complaints = function (C) {
     const sxx = d3.sum(pts, p => (p.cuts - mx) ** 2), slope = sxx ? d3.sum(pts, p => (p.cuts - mx) * (p.minutes - my)) / sxx : 0, icpt = my - slope * mx;
     const kf = v => (v >= 1000 ? Math.round(v / 1000) + 'K' : String(v));
     const items = QS.filter(q => pts.some(p => p.q === q)).map(q => ({ key: q.k, label: qLab(q.k), color: q.c, type: 'dot' }))
-      .concat([{ key: 'f', label: 'Trend', color: '#64748B', type: 'ln' }], HAS_T ? [{ key: 'g', label: `Cuts target ≤ ${D.target.cuts}`, color: '#0F9D8A', type: 'ln', title: D.target.source }] : []);
+      .concat([{ key: 'f', label: 'Trend', color: '#64748B', type: 'ln' }]);
     C.withLegend('#scatter', items, hd => C.chart('#scatter', { h: 340, m: { t: 18, r: 22, b: 46, l: 58 } }, (g, w, h, svg, anim) => {
       const vis = pts.filter(p => !hd.has(p.q.k));
-      const xs = pts.map(p => p.cuts).concat(HAS_T ? [D.target.cuts] : []), ys = pts.map(p => p.minutes);
+      const xs = pts.map(p => p.cuts), ys = pts.map(p => p.minutes);
       const x = d3.scaleLinear().domain([d3.min(xs) * 0.93, d3.max(xs) * 1.05]).nice().range([0, w]);
       const y = d3.scaleLinear().domain([0, d3.max(ys) * 1.1]).nice().range([h, 0]);
       y.ticks(5).forEach(t => {
@@ -661,10 +658,6 @@ pages.complaints = function (C) {
       x.ticks(6).forEach(t => g.append('text').attr('class', 'axis').attr('x', x(t)).attr('y', h + 18).attr('text-anchor', 'middle').style('font-size', '12px').text(fmt(t)));
       g.append('text').attr('class', 'axis').style('font-size', '12px').style('font-weight', 600).attr('x', w / 2).attr('y', h + 40).attr('text-anchor', 'middle').text('OFC cuts in the month');
       g.append('text').attr('class', 'axis').style('font-size', '12px').style('font-weight', 600).attr('transform', `translate(-46,${h / 2}) rotate(-90)`).attr('text-anchor', 'middle').text('Outage minutes');
-      if (HAS_T && !hd.has('g')) {
-        g.append('line').attr('x1', x(D.target.cuts)).attr('x2', x(D.target.cuts)).attr('y1', 0).attr('y2', h).style('stroke', '#0F9D8A').attr('stroke-width', 2).attr('stroke-dasharray', '2 6').attr('stroke-linecap', 'round');
-        g.append('text').attr('class', 'lbl').style('fill', '#0F9D8A').style('font-weight', 700).attr('x', x(D.target.cuts) + 6).attr('y', 12).text(`≤ ${D.target.cuts}`);
-      }
       if (!hd.has('f')) {
         const [x0, x1] = x.domain(), cy = v => Math.max(0, Math.min(h, y(icpt + slope * v)));
         g.append('line').attr('x1', x(x0)).attr('x2', x(x1)).attr('y1', cy(x0)).attr('y2', cy(x1)).style('stroke', '#64748B').attr('stroke-width', 2.2).attr('stroke-dasharray', '7 6').attr('opacity', 0.8);
