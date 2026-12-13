@@ -65,7 +65,7 @@ The Grid report project is now the `grid_report` app, mounted at `/grid/` and li
 - Charts use ApexCharts from cdnjs (needs internet), as in the original Grid project.
 
 ## Standard Database module (merged)
-The `standing-database` project is now the `standing` package (apps `standing.core`, `network`, `kpis`, `ops`, `ingestion`, `web`), mounted at `/standing/` and shown as "Standard Database". On the landing page it is the full-width bar under "Choose a module", above the four module cards; its numbers (sites, grids, last update) are cached for an hour and refreshed by every import.
+The `standing-database` project is now the `standing` package (apps `standing.core`, `network`, `kpis`, `ops`, `ingestion`, `web`), mounted at `/standing/` and shown as "Standard Database". On the landing page it is the full-width bar at the top of the modules section, above the four network tiles and the four module cards; its numbers (sites, grids, last update) are cached for an hour and refreshed by every import.
 - `/standing/` Central Database · `/standing/grids/` · `/standing/sites/` · `/standing/sites/<id>/` · `/standing/api/...`
 - Grids are counted only when at least one of their sites is not "Dismantled/Locked" (COA Info): 47, as in Grid Excellence (C1007 and C1009 hold one dismantled site each).
 - Admin › User scopes limits a user to sub-regions or grids.
