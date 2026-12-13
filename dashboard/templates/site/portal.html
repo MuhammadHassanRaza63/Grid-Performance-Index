@@ -28,7 +28,8 @@
 :root[data-theme="light"]{--lp-art:url('{% static hero_bg_light %}');--lp-veil:linear-gradient(90deg,rgba(244,252,246,.9) 0%,rgba(244,252,246,.62) 38%,rgba(244,252,246,0) 66%)}
 .lp-hero::before{background-position:center 40%;background-size:cover}
 /* the five flow cards: solid, high-contrast, bigger text, readable on top of the photo in both themes */
-.lp-hero .lp-flow{gap:7px}
+.lp-hero .lp-flow{gap:7px;opacity:.5;filter:saturate(.7);transition:opacity .3s,filter .3s}
+.lp-hero .lp-flow:hover{opacity:1;filter:none}   /* the five KPI steps sit dimmed until pointed at */
 .lp-hero .lp-step{gap:8px;padding:8px 13px 8px 8px;border-radius:14px;font-size:13px;font-weight:700;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
 .lp-hero .lp-step em{width:23px;height:23px;font-size:11px;border-radius:7px}
 .lp-hero .lp-arr,.lp-hero .lp-arr svg{width:14px;height:14px}
@@ -108,8 +109,7 @@
           <span class="lp-step" role="listitem" style="--c:#B58CFF;--d:1.4s"><em>05</em>Operational Efficiency KPIs</span>
         </div>
         <div class="lp-cta">
-          <a class="lp-btn lp-btn-main" data-nav href="{% url 'dashboards' %}">Open RCTO dashboards <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg></a>
-          <a class="lp-btn lp-btn-ghost" href="#modules">Browse all modules</a>
+          <a class="lp-btn lp-btn-main" href="#modules">Browse all modules <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg></a>
         </div>
       </div>
     </div>
