@@ -177,8 +177,8 @@ class ImportAndApiTests(TestCase):
         self.assertEqual(self.client.get("/")["Location"], "/login/")   # the site address opens the sign-in page
         login = self.client.get("/login/")
         self.assertContains(login, 'name="username"')
-        self.assertContains(login, "site/photos/hero-bg.jpg")   # the landing page's hero photo behind the card
-        self.assertNotContains(login, "Standard Database")      # just the sign-in, no module cards
+        self.assertContains(login, "web/img/landing-tower")     # the tower sign-in page
+        self.assertContains(login, "Welcome back")
         for url in ["/dashboards/complaints/", "/grid/report/", "/cross/", "/chat/", "/standing/"]:
             r = self.client.get(url)
             self.assertEqual(r.status_code, 302, url)

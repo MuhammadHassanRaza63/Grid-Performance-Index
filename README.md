@@ -74,7 +74,7 @@ The `standing-database` project is now the `standing` package (apps `standing.co
 
 ## Sign-in (whole site)
 Every page, the landing page (`/`) included, needs a signed-in user: the site opens on the sign-in page `/login/`, and a signed-out visitor who asks for a module is sent to `/login/?next=<page>` (`config/loginrequired.py`). After sign-in they land on the page they asked for, or on the landing page.
-- The sign-in page (`dashboard/templates/site/login.html`) uses the landing hero photo as its background and shows only the username/password form. **Sign out** is in the landing page header (not in the Standard Database sidebar).
+- The sign-in page is `standing/web/templates/web/login.html` (tower picture, module list and the username/password form). **Sign out** is in the landing page header (not in the Standard Database sidebar).
 - One sign-in page for the whole site: `/login/`; `/logout/` signs out. `/standing/login/` forwards to `/login/`.
 - There is no self sign-up: an admin makes accounts in Django admin (`/admin/` › Users) or with `python manage.py createsuperuser`.
 - Left open on purpose: `/admin/` (its own staff sign-in), `/static/`, and the ElevenLabs voice webhooks `/chat/voice/query/` and `/chat/voice/health/` (they check `X-Voice-Secret`).
