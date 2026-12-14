@@ -178,6 +178,31 @@ def extend_availability():
         sid = _sid(r.site_id)
         r.avail = list(r.avail[:22]) + [AV[lab].get(sid) for lab in extra]
         r.ls = list(r.ls[:22]) + [LS[lab].get(sid) for lab in extra]
+    chronic = tracker_chronic()
+    if chronic is not None:                      # chronic flag as of the Tracker's month (Nov-26: 170 sites), not the older availability file
+        for r in rows:
+            r.chronic = r.site_id in chronic
     with transaction.atomic():
-        SiteAvailability.objects.bulk_update(rows, ['avail', 'ls'], batch_size=1000)
+        SiteAvailability.objects.bulk_update(rows, ['avail', 'ls', 'chronic'], batch_size=1000)
     return {lab: sum(1 for r in rows if r.avail[22 + i] is not None) for i, lab in enumerate(extra)}
+
+
+def tracker_chronic():
+    """Site IDs marked 'Below Base' in the Grid Excellence Tracker's 'Chronic Below Base Target (3 consecutive months)'
+    column (the workbook's latest month). None when the Tracker or the column is not there (keep the file's flag)."""
+    try:
+        from grid_report.tracker import _workbook, _load_tracker_only
+        cols, recs, _ = _load_tracker_only(str(_workbook()))
+    except Exception:
+        return None
+    cols = [str(c) for c in cols]
+    ci = next((i for i, c in enumerate(cols) if c.lower().startswith('chronic below base target')), None)
+    si = next((i for i, c in enumerate(cols) if c == 'Site'), None)
+    if ci is None or si is None:
+        return None
+    out = set()
+    for r in recs:
+        v, sid = r[ci], _num(r[si])
+        if sid is not None and str(v or '').strip().lower() == 'below base':
+            out.add(int(sid))
+    return out

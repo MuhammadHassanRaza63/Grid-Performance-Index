@@ -1191,14 +1191,14 @@ pages.drivers = function (C) {
   drawNT();
 
   /* ------------------------------------------------ site attributes (2026 complaints, mapped by site ID) */
-  const attrBars = (sel, rows0) => attrSeg(sel, () => {
+  const attrBars = (sel, rows0, withSites) => attrSeg(sel, () => {   /* withSites: site count written under each bar label */
     const id = sel.slice(1), rows = [...rows0].sort((x, y) => aval(y, id) - aval(x, id) || String(x.label).localeCompare(String(y.label)));
     const tot = d3.sum(rows, r => aval(r, id)) || 1;
-    C.barsLegend(sel, { h: 280, labels: rows.map(r => r.label), values: rows.map(r => aval(r, id)),
+    C.barsLegend(sel, { h: 280, labels: rows.map(r => (withSites ? `${r.label} · ${fmt(r.sites)} sites` : r.label)), values: rows.map(r => aval(r, id)),
       colors: rows.map((r, i) => shadeP(1 - i / Math.max(1, rows.length - 1))), yfmt: d3.format(',.0f'), vfmt: d3.format(',.0f'),
       tip: i => `<b>${rows[i].label}</b><br>${AFIRST}–${ALAST} 2026: <b>${fmt(rows[i].complaints)}</b> complaints<br>${ALAST} 2026: <b>${fmt(rows[i].last || 0)}</b> complaints<br>${fmt(rows[i].sites)} sites · ${f1(aval(rows[i], id) / tot * 100)}% of the complaints shown` });
   });
-  attrBars('#grpbars', AT.group); attrBars('#bbbars', AT.backup); attrBars('#chrbars', AT.chronic); attrBars('#dgbars', AT.dg);
+  attrBars('#grpbars', AT.group); attrBars('#bbbars', AT.backup); attrBars('#chrbars', AT.chronic, true); attrBars('#dgbars', AT.dg);
   attrSeg('#gridrank', () => {
     const top = [...AT.grids].sort((x, y) => aval(y, 'gridrank') - aval(x, 'gridrank') || x.grid.localeCompare(y.grid)).slice(0, 10);
     C.withLegend('#gridrank', [1, 2, 3, 4, 5, 6].map(t => ({ key: String(t), label: 'C' + t, color: teamCol[t - 1] })), hd =>
@@ -1208,6 +1208,9 @@ pages.drivers = function (C) {
   });
   [['#availyoy', 'Jan 2025 – Oct 2026'], ['#lsyoy', 'Jan 2025 – Oct 2026'], ['#outyoy', 'Jan 2025 – Oct 2026'], ['#cutscatter', '2025 and Jan–Oct 2026, by month']].forEach(([s, t]) => C.year(s, t));
 
+  /* availability / load-shedding / mix cards (one row) go right under the outage-minutes card */
+  (() => { const av = document.getElementById('avbars'), row = av && av.closest('section'), out = document.getElementById('outyoy'), os = out && out.closest('section');
+    if (row && os && row !== os) os.after(row); })();
   /* the load-shedding story card goes last on the page */
   (() => { const cd = document.getElementById('bubble'), card = cd && cd.closest('.card'), view = document.getElementById('view');
     if (!card || !view) return; const g = document.createElement('section'); g.className = 'grid'; view.appendChild(g); const old = card.parentNode; g.appendChild(card); if (old && !old.children.length) old.remove(); })();
