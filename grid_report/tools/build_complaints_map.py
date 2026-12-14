@@ -50,6 +50,40 @@ def oct_fiber_cuts(df, year, month):
     return out, int(len(o)), int(hit)
 
 
+ROMAN = {"I": "1", "II": "2", "III": "3", "IV": "4", "V": "5", "VI": "6"}
+
+
+def ticket_extras(df, month_no):
+    """Report-month complaint tickets the Tracker's per-site column leaves out, so the map total equals the dashboards'
+    ticket count: tickets with no site ID, and tickets on a site beyond what the Tracker shows for it.
+    Each is put on its ticket's city as the district, in its sub-region. Returns ({(district, sub-region): [complaints, new sites]}, n)."""
+    try:
+        import django
+        os.environ.setdefault("DJANGO_SETTINGS_MODULE", "config.settings")
+        django.setup()
+        from dashboard.models import Complaint
+        t = pd.DataFrame.from_records(Complaint.objects.filter(month=month_no).values("site_id", "city", "sub_region"))
+    except Exception as e:                       # no database here: keep the Tracker count alone
+        print("ticket extras skipped:", e)
+        return {}, 0
+    if t.empty:
+        return {}, 0
+    have = dict(zip(df["Site"].dropna().astype(int), df.loc[df["Site"].notna(), "c"]))
+    dist = {str(d).strip().lower(): str(d) for d in df["District"].dropna().unique()}
+    sub = lambda r: "Central-" + ROMAN.get(str(r).replace("Central", "").strip(), "?")
+    out, n = {}, 0
+    for (site, city, reg), g in t.groupby([t["site_id"].fillna(-1).astype(int), "city", "sub_region"]):
+        k = len(g) if site < 0 else max(0, len(g) - int(have.get(site, 0)))
+        if not k:
+            continue
+        key = (dist.get(str(city).strip().lower(), str(city).strip()), sub(reg))
+        a = out.setdefault(key, [0, 0])
+        a[0] += k
+        a[1] += int(site >= 0 and not have.get(site, 0))
+        n += k
+    return out, n
+
+
 def main():
     import sys
     sys.path.insert(0, os.path.join(HERE, "..", ".."))
@@ -85,6 +119,7 @@ def main():
         df["rep"] = ((df["p"] > 0) & (df["c"] > 0)).astype(int)
     df["has"] = (df["c"] > 0).astype(int)
     df["Site"] = pd.to_numeric(df["Site"], errors="coerce")
+    xt, xn = ticket_extras(df, mon.month)
     fc, fc_total, fc_hit = oct_fiber_cuts(df.dropna(subset=["Site"]), mon.year, MONTHS[mon.month - 1])
     rows = []
     for (d, r), g in df.groupby(["District", "Sub-Region"]):
@@ -94,13 +129,19 @@ def main():
             "fc": int(fc.get((str(d), str(r)), [0, 0])[0]), "fr": int(fc.get((str(d), str(r)), [0, 0])[1]),
             "repc": int(g.loc[g["rep"] == 1, "c"].sum()),            # report-month complaints that came from the repeat sites
         })
+        x = xt.pop((str(d), str(r)), None)
+        if x:
+            rows[-1]["oct"] += x[0]
+            rows[-1]["has"] += x[1]
+    for (d, r), x in xt.items():                                     # ticket district/sub-region the Tracker has no row for
+        print("ticket extras with no map row:", d, r, x)
     pts = sorted({(round(a, 2), round(b, 2)) for a, b in zip(df["lat"], df["lon"])})
     rs = df[df["rep"] == 1].assign(t=lambda x: x["p"] + x["c"]).sort_values(["t", "c"], ascending=False)
     sites = [[int(r.Site) if pd.notna(r.Site) else str(r.Site), str(r.District), str(r["Sub-Region"]), int(r.p), int(r.c)] for _, r in rs.iterrows()]
     prev = when(PREV).strftime("%b-%y") if PREV else ""
     json.dump({"month": label, "prev": prev, "rep_sites": sites, "rows": rows, "pts": [list(p) for p in pts], "fc_total": fc_total, "fc_mapped": fc_hit}, open(OUT, "w"), separators=(",", ":"))
     print("fiber cuts:", fc_total, "OFC cuts in", label + ",", OCT, ";", fc_hit, "matched to a district")
-    print(len(rows), "district rows,", len(pts), "points,", int(df["c"].sum()), "complaints,", int(df["rep"].sum()), "repeat sites (complaints in", prev, "and", label + ")")
+    print(len(rows), "district rows,", len(pts), "points,", int(df["c"].sum()), "+", xn, "ticket-only =", sum(r["oct"] for r in rows), "complaints,", int(df["rep"].sum()), "repeat sites (complaints in", prev, "and", label + ")")
 
 
 if __name__ == "__main__":

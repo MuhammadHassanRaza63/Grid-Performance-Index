@@ -534,10 +534,38 @@
       .concat(BN.map((b, i) => ({ key: 'b' + i, label: 'Restored ' + b, color: BC[i] }))), draw);
   }
 
+  /* Complaints & Fiber page in three parts (no headings), in a fixed order: complaints first, then fiber cuts, then the two together.
+     Each card is found by the chart it holds; a card not listed here goes to the end of the last part, so nothing is lost. */
+  function complaintsOrder() {
+    const view = document.getElementById('view'); if (!view) return;
+    const at = sel => { const e = view.querySelector(sel); return e && e.closest('.card'); };
+    const PARTS = [
+      [['#mix', 'c8'], ['#cxsub', 'c4'], ['#minis', 'c12'], ['#rx-pie', 'c5'], ['#rx-tq3', 'c7']],          /* complaints */
+      [['#rx-nt', 'c12'], ['#yoy', 'c12'], ['#scatter', 'c12']],                                            /* fiber cuts */
+      [['.rx-wall', 'c12'], ['#combo', 'c12'], ['#rx-mov', 'c12'], ['#rx-big', 'c12']],                     /* both */
+    ];
+    let resized = false;
+    const used = new Set(), groups = PARTS.map(list => list.map(([q, w]) => { const c = at(q); if (c && !used.has(c)) { used.add(c); if (!c.classList.contains(w)) { resized = true; c.classList.remove('c4', 'c5', 'c6', 'c7', 'c8', 'c12'); c.classList.add(w); } return c; } return null; }).filter(Boolean));
+    const sections = [...view.querySelectorAll(':scope > section.grid')].filter(sec => sec.querySelector('.card'));
+    if (!sections.length || !used.size) return;
+    sections.forEach(sec => sec.querySelectorAll(':scope > .card').forEach(c => { if (!used.has(c)) groups[groups.length - 1].push(c); }));
+    const anchor = document.createElement('div'); sections[0].before(anchor);
+    groups.forEach(cards => {
+      if (!cards.length) return;
+      const g = document.createElement('section'); g.className = 'grid';
+      cards.forEach(c => g.appendChild(c));
+      anchor.before(g);
+    });
+    anchor.remove();
+    sections.forEach(sec => { if (!sec.children.length) sec.remove(); });
+    if (resized && window.__rzh) window.__rzh();   /* only when a card changed width (the page markup already has the final widths) */
+  }
+
   const wrap = (k, fn) => { const orig = pages[k]; if (typeof orig !== 'function') return;
     pages[k] = function (C) { orig(C); try { fn(C); } catch (e) { console.error('extra plots', e); } }; };
   wrap('complaints', complaintsExtra);
   wrap('complaints', typeMix);
-  wrap('complaints', fiberNet);   /* Fiber cuts by network type · the full picture, after the sub-region card */
+  wrap('complaints', fiberNet);   /* Fiber cuts by network type · the full picture */
+  wrap('complaints', complaintsOrder);   /* last: complaints → fiber cuts → both */
   wrap('fops', fopsExtra);
 })();
