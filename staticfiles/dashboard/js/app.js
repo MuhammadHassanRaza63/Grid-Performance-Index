@@ -1138,29 +1138,10 @@ pages.drivers = function (C) {
     renderAll();
   }));
   renderAll();
-  /* ------------------------------------------------ network stats: 2025 vs 2026 */
+  /* network availability / load shedding / outage minutes, 2025 vs 2026: cards removed from this page */
+  ['availyoy', 'lsyoy', 'outyoy'].forEach(id => { const el = document.getElementById(id), cd = el && el.closest('.card'), sec = cd && cd.parentNode;
+    if (cd) cd.remove(); if (sec && sec.tagName === 'SECTION' && !sec.children.length) sec.remove(); });
   const N = D.net, Y25 = '#8896B8';
-  const yoy = (sel, k25, k26, color, yf, lf) => {
-    /* Jan to the last 2026 month with data (Jan–Nov): no empty Dec at the end */
-    let n = N[k26].length; while (n > 1 && N[k26][n - 1] == null) n--;
-    const sr = [{ name: '2025', color: Y25, values: N[k25].slice(0, n), w: 2.8 },
-      { name: '2026', color, values: N[k26].slice(0, n), w: 3.4 }];
-    C.withLegend(sel, sr.map(x => ({ key: x.name, label: x.name, color: x.color, type: 'ln' })), hd =>
-      C.lines(sel, { labels: N.labels.slice(0, n), h: 330, yfmt: yf, lfmt: lf, pair: true, noLabels: true, series: sr.filter(x => !hd.has(x.name)) }));
-  };
-  /* value labels: same rounding as the tooltip, without the unit (the axis shows it) */
-  yoy('#availyoy', 'avail25', 'avail26', T.avail, v => f2(v) + '%', v => f2(v));
-  yoy('#lsyoy', 'ls25', 'ls26', T.ls, v => f2(v) + ' h', v => f2(v));
-  /* outage minutes (sum of the durations of all OFC cuts), month by month: 2025 vs 2026 */
-  (() => {
-    const host = document.getElementById('outyoy');
-    if (!host) return;
-    if (!N.outage25 || !N.outage26) { host.innerHTML = '<p class="cap">Outage minutes are not in this saved data yet. Run the data load again to refresh it.</p>'; return; }
-    const sr = [{ name: '2025', color: Y25, values: N.outage25, w: 2.8 },
-      { name: '2026', color: T.cuts, values: N.outage26.concat(Array(12 - N.outage26.length).fill(null)), w: 3.4 }];
-    C.withLegend('#outyoy', sr.map(x => ({ key: x.name, label: x.name, color: x.color, type: 'ln' })), hd =>
-      C.lines('#outyoy', { labels: N.labels, h: 330, zero: true, yfmt: v => fmt(v) + ' min', lfmt: v => fmt(v), pair: true, left: 84, noLabels: true, series: sr.filter(x => !hd.has(x.name)) }));
-  })();
 
   /* ------------------------------------------------ cuts vs network stat, both years */
   let nm = 'avail';
@@ -1206,11 +1187,8 @@ pages.drivers = function (C) {
         label: g.grid, v: aval(g, 'gridrank'), color: teamCol[g.team - 1],
         tip: `<b>${g.grid}</b> · C${g.team}<br>${AFIRST}–${ALAST} 2026: <b>${fmt(g.complaints)}</b> complaints<br>${ALAST} 2026: <b>${fmt(g.last || 0)}</b> complaints<br>${fmt(g.sites)} sites · availability ${f2(g.avail)}% · LS ${f1(g.ls)} h` })) }));
   });
-  [['#availyoy', 'Jan 2025 – Oct 2026'], ['#lsyoy', 'Jan 2025 – Oct 2026'], ['#outyoy', 'Jan 2025 – Oct 2026'], ['#cutscatter', '2025 and Jan–Oct 2026, by month']].forEach(([s, t]) => C.year(s, t));
+  [['#cutscatter', '2025 and Jan–Oct 2026, by month']].forEach(([s, t]) => C.year(s, t));
 
-  /* availability / load-shedding / mix cards (one row) go right under the outage-minutes card */
-  (() => { const av = document.getElementById('avbars'), row = av && av.closest('section'), out = document.getElementById('outyoy'), os = out && out.closest('section');
-    if (row && os && row !== os) os.after(row); })();
   /* the load-shedding story card goes last on the page */
   (() => { const cd = document.getElementById('bubble'), card = cd && cd.closest('.card'), view = document.getElementById('view');
     if (!card || !view) return; const g = document.createElement('section'); g.className = 'grid'; view.appendChild(g); const old = card.parentNode; g.appendChild(card); if (old && !old.children.length) old.remove(); })();
