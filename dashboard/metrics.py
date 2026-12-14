@@ -295,6 +295,27 @@ def compute(c, a, o26, o25, cuts_target, cuts_target_source):
                 'subs': {t: int((g['team'] == t).sum()) for t in range(1, 7)}}
     net_last = {'m': int(NO), 'total': int(len(fl)), 'prev_total': int(len(fp)), 'bands': ['< 4 h', '4 – 8 h', '8 – 24 h', '> 24 h'],
                 'types': [_net(k) for k in ['FTTS', 'Metro', 'LH']]}
+
+    # the same panel data for every month (Jan..NO) and for Jan..NO together, for the month buttons of the card.
+    # 'prev' = the month before (Jan: Dec 2025); for Jan..NO: the same months of 2025
+    def _net_block(cur, prv, key, prev_label):
+        def one(k):
+            g = cur[cur['net'] == k]
+            d = g['dur'].dropna()
+            return {'net': k, 'cuts': int(len(g)), 'prev': int((prv['net'] == k).sum()),
+                    'avg_h': round(float(d.mean()) / 60, 1) if len(d) else None,
+                    'med_h': round(float(d.median()) / 60, 1) if len(d) else None,
+                    'timed': int(len(d)), 'out_min': int(round(float(d.sum()))),
+                    'bands': [int(((d >= lo) & (d < hi)).sum()) for lo, hi in R_EDGES],
+                    'subs': {t: int((g['team'] == t).sum()) for t in range(1, 7)}}
+        return {'key': key, 'prev_label': prev_label, 'total': int(len(cur)), 'prev_total': int(len(prv)),
+                'types': [one(k) for k in ['FTTS', 'Metro', 'LH']]}
+    MN_ = ALL_LABELS
+    net_by = {'bands': net_last['bands'], 'last': int(NO), 'blocks': {}}
+    for m in range(1, NO + 1):
+        prv = f26[f26['m'] == m - 1] if m > 1 else f25[f25['m'] == 12]
+        net_by['blocks'][str(m)] = _net_block(f26[f26['m'] == m], prv, MN_[m - 1], MN_[m - 2] if m > 1 else 'Dec 2025')
+    net_by['blocks']['all'] = _net_block(f26[f26['m'] <= NO], f25[f25['m'] <= NO], f'Jan–{MN_[NO - 1]}', f'Jan–{MN_[NO - 1]} 2025')
     y2026 = cuts_o
     mc = range(1, NC + 1)
     cx = {'labels': ALL_LABELS[:NC],
@@ -314,7 +335,7 @@ def compute(c, a, o26, o25, cuts_target, cuts_target_source):
             # fiber cuts to the last OFC month (Nov), for the cards and charts that show cuts on their own
             'ofc': {'labels': ALL_LABELS[:NO], 'cuts': cuts_o, 'cuts25': cuts25_12[:NO], 'outage': out_o, 'outage25': out25_o,
                     'subs': {t: team_cuts_o[t] for t in range(1, 7)}, 'subs_rm': {t: sub_cuts_o[t] for t in range(1, 7)},
-                    'net_last': net_last},
+                    'net_last': net_last, 'net_by': net_by},
             'target': {'cuts': cuts_target, 'source': cuts_target_source},
             'gap': gap,
             'scatter': {'points': [{'m': labels[i], 'cuts': cuts[i], 'complaints': comp[i], 'minutes': out_min[i], 'timed': out_timed[i]} for i in ok_m],
