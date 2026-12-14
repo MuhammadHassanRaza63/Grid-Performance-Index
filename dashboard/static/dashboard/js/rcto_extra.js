@@ -276,18 +276,8 @@
       return r;
     });
 
-    // ---- scorecard (Grid report: Scorecard / Sub-region score)
-    const rows = [...R].sort((a, b) => (b.o || 0) - (a.o || 0)).map((r, i) => `<tr style="--c:${r.color}">
-        <td><span class="rx-rk">${i + 1}</span></td><td class="rx-tn"><i></i><b>${r.name}</b></td>
-        <td class="num"><b>${C.fmt(r.o)}</b></td><td class="num">${r.share == null ? '–' : r.share.toFixed(1) + '%'}<span class="rx-sh"><i style="width:${Math.min(100, (r.share || 0) * 2.5)}%"></i></span></td>
-        <td class="num">${C.fmt(r.p)}</td><td class="num">${chip('', r.mom)}</td>
-        <td class="num">${C.fmt(r.tot)}</td><td class="rx-tr">${spark(r.s, r.color, 150, 30)}</td></tr>`).join('');
-    const sc = section(card('c12', `FOPs scorecard · ${M} 2026`, 'Ranked by complaints this month',
-      `<div class="rx-hwrap"><table class="tbl rx-score"><thead><tr><th>#</th><th>Team</th><th class="num">${M}</th><th class="num">Share</th><th class="num">${P}</th><th class="num">${P} → ${M}</th><th class="num">Jan–${M}</th><th>Trend</th></tr></thead><tbody>${rows}</tbody></table></div>`, `${R.length} teams`));
-
     statusBars(C, 'resolution', 'Resolution status', 'rr');
     statusBars(C, 'closure', 'Closure state', 'rc');
-    if (sc) sc.parentNode.appendChild(sc);   /* FOPs scorecard last on the page */
   }
 
   /* ---- resolution status per sub-region: 100% stacked bars, one dataset at a time (CPM, CRR, CRS, L-3 TAT) */
