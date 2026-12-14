@@ -413,10 +413,59 @@
     if (C.year) { C.year('#rx-pie', '2026'); C.year('#rx-tq3', '2026'); }
   }
 
+  /* ============ Fiber Cuts · network type deep dive (last card of the page) ============
+     One panel per network type (FTTS / Metro / LH) for the latest OFC month: cuts and change vs the month before,
+     share of all cuts vs share of outage minutes, restoration-time bands, cuts per sub-region.
+     Every % is a whole number. Legend: hide / show a type panel or a restoration band. */
+  function fiberNet(C) {
+    const NL = C.D.ofc && C.D.ofc.net_last;
+    if (!NL || !NL.total || !NL.types || NL.types[0].bands == null) return;
+    const MNS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    const M = MNS[NL.m - 1], P = MNS[NL.m - 2] || '', TY = NL.types, BN = NL.bands;
+    const NC = { FTTS: C.T.cuts, Metro: '#3B5BDB', LH: '#8B5CF6' }, BC = ['#12A15F', '#F5B700', '#FF7A1A', '#E0245E'];
+    const OUT = TY.reduce((t, x) => t + x.out_min, 0), TC = (C.T.teams || []);
+    const s = section(card('c12', `Fiber cuts by network type · the full picture · ${M} 2026`,
+      `${C.fmt(NL.total)} OFC cuts in ${M} · how many, how long they stayed open, how much outage they caused and where`,
+      '<div id="rx-nt" class="rx-nt"></div>'));
+    if (!s) return;
+    const pc = (a, b) => (b ? Math.round(100 * a / b) : 0);   /* whole-number % */
+    const chipR = (lab, a, b) => { const p = pct(a, b); if (p == null) return chip(lab, null); const r = Math.round(p);
+      return `<span class="rx-chip ${r === 0 ? '' : r < 0 ? 'g' : 'b'}"><i>${lab}</i>${r === 0 ? '◆' : r < 0 ? '▼' : '▲'} ${Math.abs(r)}%</span>`; };
+    const draw = hd => {
+      const host = document.getElementById('rx-nt');
+      host.innerHTML = TY.filter(x => !hd.has('t' + x.net)).map(x => {
+        const c = NC[x.net] || '#64748B';
+        const bands = x.bands.map((n, i) => ({ n, i })).filter(b => !hd.has('b' + b.i));
+        const bsum = bands.reduce((t, b) => t + b.n, 0) || 1;
+        const smax = Math.max(1, ...Object.values(x.subs));
+        return `<div class="rx-ntc" style="--c:${c}">
+          <div class="rx-nth"><b>${x.net}</b>${chipR(P + '→' + M, x.prev, x.cuts)}</div>
+          <div class="rx-ntn"><strong>${C.fmt(x.cuts)}</strong><span>OFC cuts in ${M} · ${P} ${C.fmt(x.prev)}</span></div>
+          <div class="rx-ntl">Share of ${M}</div>
+          <div class="rx-ntbar" data-t="${esc(`<b>${x.net} · ${M} 2026</b><br>${C.fmt(x.cuts)} of ${C.fmt(NL.total)} OFC cuts (${pc(x.cuts, NL.total)}%)`)}"><span>of all cuts</span><div class="tr"><i style="width:${pc(x.cuts, NL.total)}%"></i></div><b>${pc(x.cuts, NL.total)}%</b></div>
+          <div class="rx-ntbar" data-t="${esc(`<b>${x.net} · ${M} 2026</b><br>${C.fmt(x.out_min)} of ${C.fmt(OUT)} outage minutes (${pc(x.out_min, OUT)}%)<br>(${C.fmt(x.timed)} cuts with a restoration time)`)}"><span>of outage time</span><div class="tr"><i class="o" style="width:${pc(x.out_min, OUT)}%"></i></div><b>${pc(x.out_min, OUT)}%</b></div>
+          <div class="rx-ntl">Time to restore<em>avg ${x.avg_h == null ? '–' : x.avg_h.toFixed(1) + ' h'} · median ${x.med_h == null ? '–' : x.med_h.toFixed(1) + ' h'}</em></div>
+          <div class="rx-ntst">${bands.map(b => `<span style="flex-grow:${b.n};background:${BC[b.i]}" data-t="${esc(`<b>${x.net} · restored in ${BN[b.i]}</b><br>${C.fmt(b.n)} cuts (${pc(b.n, x.timed)}% of ${C.fmt(x.timed)} timed cuts)`)}">${b.n && b.n / bsum >= 0.07 ? C.fmt(b.n) : ''}</span>`).join('')}</div>
+          <div class="rx-ntl">By sub-region</div>
+          <div class="rx-ntsub">${[1, 2, 3, 4, 5, 6].map(t => { const v = x.subs[t] || 0;
+            return `<div data-t="${esc(`<b>C${t} · ${x.net} · ${M} 2026</b><br>${C.fmt(v)} OFC cuts (${pc(v, x.cuts)}% of ${x.net})`)}"><em>${v}</em><i style="height:${(v / smax * 46).toFixed(1)}px;background:${v ? c : 'var(--line)'}"></i><span style="color:${TC[t - 1] || 'var(--muted)'}">C${t}</span></div>`; }).join('')}</div>
+          <div class="rx-ntf">${x.bands[3] ? `<b>${C.fmt(x.bands[3])}</b> cut${x.bands[3] > 1 ? 's' : ''} open more than 24 h` : 'No cut open more than 24 h'}</div>
+        </div>`;
+      }).join('') || '<p class="cap">All network types are hidden: click one in the legend to show it.</p>';
+      host.querySelectorAll('[data-t]').forEach(el => {
+        el.addEventListener('mousemove', ev => C.tip.show(el.dataset.t, ev));
+        el.addEventListener('mouseleave', () => C.tip.hide());
+      });
+    };
+    C.withLegend('#rx-nt', TY.map(x => ({ key: 't' + x.net, label: x.net, color: NC[x.net] }))
+      .concat(BN.map((b, i) => ({ key: 'b' + i, label: 'Restored ' + b, color: BC[i] }))), draw);
+  }
+
   const wrap = (k, fn) => { const orig = pages[k]; if (typeof orig !== 'function') return;
     pages[k] = function (C) { orig(C); try { fn(C); } catch (e) { console.error('extra plots', e); } }; };
   wrap('complaints', C => complaintsExtra(C, 'complaints'));
   wrap('complaints', typeMix);
   wrap('fiber', C => complaintsExtra(C, 'fiber'));
+  wrap('fiber', fiberNet);
   wrap('fops', fopsExtra);
 })();

@@ -280,12 +280,21 @@ def compute(c, a, o26, o25, cuts_target, cuts_target_source):
     team_cuts_o = {t: [int(((f26['m'] == m) & (f26['team'] == t)).sum()) for m in mo] for t in range(1, 7)}
     sub_cuts_o = {t: [int(((rmon == m) & (f26['team'] == t)).sum()) for m in mo] for t in range(1, 7)}
     # OFC cuts of the last OFC month (Nov) by network type: count and average restoration time (hours)
-    fl = f26[f26['m'] == NO]
-    net_last = {'m': int(NO), 'total': int(len(fl)), 'types': [
-        {'net': k, 'cuts': int((fl['net'] == k).sum()),
-         'avg_h': (round(float(fl.loc[fl['net'] == k, 'dur'].mean()) / 60, 1) if fl.loc[fl['net'] == k, 'dur'].notna().any() else None),
-         'timed': int(fl.loc[fl['net'] == k, 'dur'].notna().sum())}
-        for k in ['FTTS', 'Metro', 'LH']]}
+    # plus, for the network-type deep dive: the month before, outage minutes, restoration-time bands, sub-regions
+    fl, fp = f26[f26['m'] == NO], f26[f26['m'] == NO - 1]
+    R_EDGES = [(0, 240), (240, 480), (480, 1440), (1440, float('inf'))]   # minutes: < 4 h, 4-8 h, 8-24 h, > 24 h
+
+    def _net(k):
+        g = fl[fl['net'] == k]
+        d = g['dur'].dropna()
+        return {'net': k, 'cuts': int(len(g)), 'prev': int((fp['net'] == k).sum()),
+                'avg_h': round(float(d.mean()) / 60, 1) if len(d) else None,
+                'med_h': round(float(d.median()) / 60, 1) if len(d) else None,
+                'timed': int(len(d)), 'out_min': int(round(float(d.sum()))),
+                'bands': [int(((d >= lo) & (d < hi)).sum()) for lo, hi in R_EDGES],
+                'subs': {t: int((g['team'] == t).sum()) for t in range(1, 7)}}
+    net_last = {'m': int(NO), 'total': int(len(fl)), 'prev_total': int(len(fp)), 'bands': ['< 4 h', '4 – 8 h', '8 – 24 h', '> 24 h'],
+                'types': [_net(k) for k in ['FTTS', 'Metro', 'LH']]}
     y2026 = cuts_o
     mc = range(1, NC + 1)
     cx = {'labels': ALL_LABELS[:NC],
