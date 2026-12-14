@@ -468,7 +468,7 @@
           <div class="rx-ntl">By sub-region</div>
           <div class="rx-ntsub">${[1, 2, 3, 4, 5, 6].map(t => { const v = x.subs[t] || 0;
             return `<div data-t="${esc(`<b>C${t} · ${x.net} · ${M} 2026</b><br>${C.fmt(v)} OFC cuts (${pc(v, x.cuts)}% of ${x.net})`)}"><em>${C.fmt(v)}</em><i style="height:${(v / smax * 46).toFixed(1)}px;background:${v ? c : 'var(--line)'}"></i><span style="color:${TC[t - 1] || 'var(--muted)'}">C${t}</span></div>`; }).join('')}</div>
-          <div class="rx-ntf">${x.bands[3] ? `<b>${C.fmt(x.bands[3])}</b> cut${x.bands[3] > 1 ? 's' : ''} open more than 24 h` : 'No cut open more than 24 h'}${nt ? ` · <span>${C.fmt(nt)} without a restoration time</span>` : ''}</div>
+          <div class="rx-ntf">${x.bands[3] ? `<b>${C.fmt(x.bands[3])}</b> cut${x.bands[3] > 1 ? 's' : ''} open more than 24 h` : 'No cut open more than 24 h'}</div>
         </div>`;
       }).join('') || '<p class="cap">All network types are hidden: click one in the legend to show it.</p>';
       host.querySelectorAll('[data-t]').forEach(el => {
