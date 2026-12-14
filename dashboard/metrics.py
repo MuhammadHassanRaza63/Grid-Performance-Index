@@ -120,11 +120,7 @@ def compute(c, a, o26, o25, cuts_target, cuts_target_source):
     def per100(df):
         return round(100 * df['comp'].sum() / len(df), 2)
 
-    # latest month with site-mapped complaints (e.g. Nov): plain complaint and site counts, no rate
-    lm_s = max(ok_s) + 1 if ok_s else N
-    sl_m = sm[sm['m'] == lm_s]
-    site_link = [{'label': l, 'per100': per100(sm[sm['cut'] == f]), 'n': int((sm['cut'] == f).sum()),
-                  'last_m': int(lm_s), 'last': int(sl_m.loc[sl_m['cut'] == f, 'comp'].sum()), 'last_sites': int((sl_m['cut'] == f).sum())}
+    site_link = [{'label': l, 'per100': per100(sm[sm['cut'] == f]), 'n': int((sm['cut'] == f).sum())}
                  for f, l in [(False, 'No cut on section'), (True, 'On a cut section')]]
     fiber_site = [{'label': l, 'per100': per100(sv[sv['cut'] == f])}
                   for f, l in [(False, 'No cut on section'), (True, 'On a cut section')]]
@@ -283,6 +279,13 @@ def compute(c, a, o26, o25, cuts_target, cuts_target_source):
     out25_o = [int(round(float(f25.loc[RM25 == mm, 'dur'].sum()))) for mm in mo]
     team_cuts_o = {t: [int(((f26['m'] == m) & (f26['team'] == t)).sum()) for m in mo] for t in range(1, 7)}
     sub_cuts_o = {t: [int(((rmon == m) & (f26['team'] == t)).sum()) for m in mo] for t in range(1, 7)}
+    # OFC cuts of the last OFC month (Nov) by network type: count and average restoration time (hours)
+    fl = f26[f26['m'] == NO]
+    net_last = {'m': int(NO), 'total': int(len(fl)), 'types': [
+        {'net': k, 'cuts': int((fl['net'] == k).sum()),
+         'avg_h': (round(float(fl.loc[fl['net'] == k, 'dur'].mean()) / 60, 1) if fl.loc[fl['net'] == k, 'dur'].notna().any() else None),
+         'timed': int(fl.loc[fl['net'] == k, 'dur'].notna().sum())}
+        for k in ['FTTS', 'Metro', 'LH']]}
     y2026 = cuts_o
     mc = range(1, NC + 1)
     cx = {'labels': ALL_LABELS[:NC],
@@ -301,7 +304,8 @@ def compute(c, a, o26, o25, cuts_target, cuts_target_source):
             'monthly': {'complaints': comp, 'cuts': cuts, 'cuts25': cuts25_12[:N]},
             # fiber cuts to the last OFC month (Nov), for the cards and charts that show cuts on their own
             'ofc': {'labels': ALL_LABELS[:NO], 'cuts': cuts_o, 'cuts25': cuts25_12[:NO], 'outage': out_o, 'outage25': out25_o,
-                    'subs': {t: team_cuts_o[t] for t in range(1, 7)}, 'subs_rm': {t: sub_cuts_o[t] for t in range(1, 7)}},
+                    'subs': {t: team_cuts_o[t] for t in range(1, 7)}, 'subs_rm': {t: sub_cuts_o[t] for t in range(1, 7)},
+                    'net_last': net_last},
             'target': {'cuts': cuts_target, 'source': cuts_target_source},
             'gap': gap,
             'scatter': {'points': [{'m': labels[i], 'cuts': cuts[i], 'complaints': comp[i], 'minutes': out_min[i], 'timed': out_timed[i]} for i in ok_m],
