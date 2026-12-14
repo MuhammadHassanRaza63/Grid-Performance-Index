@@ -1,4 +1,4 @@
-/* Extra plots for RCTO dashboards Customer Complaints, Fiber Cuts and FOPs C1 to C6, in the style of the
+/* Extra plots for RCTO dashboards 01 (Complaints & Fiber Cuts) and 02 (FOPs C1 to C6), in the style of the
    Grid Excellence report: sub-region wall, biggest movers, KPI heatmap, scorecard and month-by-month rank.
    Runs after the page's own charts (wraps pages.complaints / pages.fops from app.js). */
 (function () {
@@ -60,7 +60,7 @@
       rows.forEach((r, i) => {
         g.append('text').attr('class', 'lbl').attr('x', -10).attr('y', y(i) + y.bandwidth() / 2 + 5).attr('text-anchor', 'end').style('fill', r.color).style('font', '800 14px var(--font)').text(r.name);
         series.forEach((s, j) => {
-          const v = r[s.k]; if (v == null || (v < 0 && hide.has('down')) || (v > 0 && hide.has('up'))) return;
+          const v = r[s.k]; if (v == null || hide.has('s' + j) || (v < 0 && hide.has('down')) || (v > 0 && hide.has('up'))) return;
           const yy = y(i) + sb(j), col = Math.abs(v) < 0.05 ? MUTE : v < 0 ? GOOD : BAD;
           g.append('rect').attr('x', Math.min(x(0), x(v))).attr('width', Math.max(2, Math.abs(x(v) - x(0)))).attr('y', yy).attr('height', sb.bandwidth()).attr('rx', 4)
             .attr('fill', col).attr('opacity', j ? 0.55 : 0.95)
@@ -76,8 +76,8 @@
   }
 
   /* ============ 01 · Complaints & Fiber Cuts ============ */
-  function complaintsExtra(C, mode) {
-    const D = C.D, T = C.T, FIB = mode === 'fiber';
+  function complaintsExtra(C) {
+    const D = C.D, T = C.T;
     let L = D.labels || [], subs = D.subs || [];
     if (!subs.length || L.length < 2) return;
     /* complaints (cx) and OFC cuts (ofc) both run past the main months (Nov): move the whole section to the last month */
@@ -105,35 +105,33 @@
     const M = L[io], P = L[is];
 
     // ---- sub-region wall (Grid report: sub-region score cards)
-    /* Customer Complaints page: complaints only · Fiber Cuts page: OFC cuts only */
-    const wall = [...R].sort((a, b) => FIB ? (b.oO || 0) - (a.oO || 0) : (b.cO || 0) - (a.cO || 0)).map((r, i) => `
+    const wall = [...R].sort((a, b) => (b.cO || 0) - (a.cO || 0)).map((r, i) => `
       <div class="rx-wcard" style="--c:${r.color}">
         <div class="rx-wtop"><b>${r.name}</b><em>${M} 2026</em></div>
-        ${FIB ? `<div class="rx-wrow"><span>OFC cuts</span><strong>${C.fmt(r.oO)}</strong>${chip(P + '→' + M, r.om)}</div>
-        ${spark(r.o, T.cuts, 150, 34, { labels: L, name: r.name + ' · OFC cuts' })}
-        <div class="rx-wfoot"><span>Jan–${M}: <b>${C.fmt(r.oT)}</b> OFC cuts</span></div>`
-        : `<div class="rx-wrow"><span>Complaints</span><strong>${C.fmt(r.cO)}</strong>${chip(P + '→' + M, r.cm)}</div>
+        <div class="rx-wrow"><span>Complaints</span><strong>${C.fmt(r.cO)}</strong>${chip(P + '→' + M, r.cm)}</div>
         ${spark(r.c, T.complaints, 150, 34, { labels: L, name: r.name + ' · Complaints' })}
-        <div class="rx-wfoot"><span>Jan–${M}: <b>${C.fmt(r.cT)}</b> complaints</span></div>`}
+        <div class="rx-wrow"><span>OFC cuts</span><strong>${C.fmt(r.oO)}</strong>${chip(P + '→' + M, r.om)}</div>
+        ${spark(r.o, T.cuts, 150, 34, { labels: L, name: r.name + ' · OFC cuts' })}
+        <div class="rx-wfoot"><span>Jan–${M}: <b>${C.fmt(r.cT)}</b> complaints · <b>${C.fmt(r.oT)}</b> cuts</span></div>
       </div>`).join('');
-    const ws = section(card('c12', `Sub-region wall · ${M} 2026`, (FIB ? 'Ranked by OFC cuts this month' : 'Ranked by complaints this month') + ' · hover a line for each month', `<div class="rx-wall">${wall}</div>`, `${R.length} sub-regions`));
+    const ws = section(card('c12', `Sub-region wall · ${M} 2026`, 'Ranked by complaints this month · hover a line for each month', `<div class="rx-wall">${wall}</div>`, `${R.length} sub-regions`));
     sparkTips(C, ws);
 
     // ---- biggest movers + KPI heatmap
-    const W = FIB ? 'OFC cuts' : 'complaints';
-    const s = section(card('c6', `Biggest movers · ${W} by sub-region · ${P} → ${M}`, `% change per sub-region, ${P} 2026 to ${M} 2026`, '<div class="chart" id="rx-mov"></div>')
-      + card('c6', `Central A vs Central B · ${W} · Jan–${M} 2026`, `Big region · ${P} vs ${M}`, '<div class="chart" id="rx-big"></div><div id="rx-bigt"></div>'));
+    const s = section(card('c6', `Biggest movers · complaints &amp; OFC cuts by sub-region · ${P} → ${M}`, `% change per sub-region, ${P} 2026 to ${M} 2026`, '<div class="chart" id="rx-mov"></div>')
+      + card('c6', `Central A vs Central B · complaints &amp; OFC cuts · Jan–${M} 2026`, `Big region · ${P} vs ${M}`, '<div class="chart" id="rx-big"></div><div id="rx-bigt"></div>'));
     if (!s) return;
-    const mk = FIB ? 'om' : 'cm';
-    const MR = [...R].sort((a, b) => (a[mk] ?? 0) - (b[mk] ?? 0)), MS = [FIB ? { k: 'om', name: 'OFC cuts', short: 'F', from: P, to: M } : { k: 'cm', name: 'Complaints', short: 'C', from: P, to: M }];
-    C.withLegend('#rx-mov', [{ key: 'down', label: 'Down', color: GOOD }, { key: 'up', label: 'Up', color: BAD }], hd => movers(C, '#rx-mov', MR, MS, hd));
-    bigRegion(C, R, L, io, q3, MN, q4, FIB);
+    /* legend: Down / Up, and the two bars of each row (solid = complaints, light = OFC cuts) */
+    const MR = [...R].sort((a, b) => (a.cm ?? 0) - (b.cm ?? 0)), MS = [{ k: 'cm', name: 'Complaints', short: 'C', from: P, to: M }, { k: 'om', name: 'OFC cuts', short: 'F', from: P, to: M }];
+    C.withLegend('#rx-mov', [{ key: 'down', label: 'Down', color: GOOD }, { key: 'up', label: 'Up', color: BAD },
+      { key: 's0', label: 'Solid = complaints', color: MUTE }, { key: 's1', label: 'Light = OFC cuts', color: 'color-mix(in srgb, ' + MUTE + ' 45%, transparent)' }], hd => movers(C, '#rx-mov', MR, MS, hd));
+    bigRegion(C, R, L, io, q3, MN, q4);
   }
 
 
   /* Central A vs Central B: the sub-regions grouped by the Big Region column of the complaint file (BIGMAP from the server).
      Bars = complaints per month for each big region; table = previous month vs latest month, share, OFC cuts, complaints per cut. */
-  function bigRegion(C, R, L, io, q3, MN, q4, FIB) {
+  function bigRegion(C, R, L, io, q3, MN, q4) {
     const host = document.getElementById('rx-big'); if (!host) return;
     const BM = window.BIGMAP;
     if (!BM || !Object.keys(BM).length) { host.innerHTML = '<p class="cap">Big region not loaded: run python manage.py load_integrated</p>'; return; }
@@ -146,9 +144,6 @@
         cO: c[io], oO: o[io], cP: io > 0 ? c[io - 1] : null, oP: io > 0 ? o[io - 1] : null, cT: c.slice(0, io + 1).reduce((a, b) => a + b, 0) };
     }).filter(g => g.subs.length);
     if (!G.length) return;
-    /* Fiber Cuts page: the same chart and table on OFC cuts */
-    if (FIB) G.forEach(g => { g.c = g.o; g.cO = g.oO; g.cP = g.oP; g.cT = g.o.slice(0, io + 1).reduce((a, b) => a + b, 0); });
-    const UN = FIB ? 'OFC cuts' : 'complaints', UC = FIB ? 'OFC cuts' : 'Complaints';
     const octAll = G.reduce((t, g) => t + g.cO, 0), totAll = G.reduce((t, g) => t + g.cT, 0);
     const { tip, row } = C;
     C.withLegend('#rx-big', G.map((g, j) => ({ key: String(j), label: `${g.name} · ${g.subs.join(', ')}`, color: g.color })), hd =>
@@ -173,7 +168,7 @@
           const v = gg.c[i];
           g.append('rect').attr('x', x(m) + xi(j)).attr('width', xi.bandwidth()).attr('y', y(v)).attr('height', h - y(v)).attr('rx', 3)
             .attr('fill', gg.color).attr('opacity', i === io ? 1 : 0.72)
-            .on('mousemove', ev => tip.show(`<b>${m} 2026</b>` + G.map(q => row(q.color, `${q.name}: <b>${C.fmt(q.c[i])}</b> ${UN}`)).join('')
+            .on('mousemove', ev => tip.show(`<b>${m} 2026</b>` + G.map(q => row(q.color, `${q.name}: <b>${C.fmt(q.c[i])}</b> complaints · ${C.fmt(q.o[i])} OFC cuts`)).join('')
               + row('var(--muted)', `${gg.name} share: <b>${(100 * v / G.reduce((t, q) => t + q.c[i], 0)).toFixed(1)}%</b>`), ev))
             .on('mouseleave', tip.hide);
           const inn = h - y(v) >= 22 && xi.bandwidth() >= 24;   /* value inside the bar, every month */
@@ -183,10 +178,11 @@
       });
     }));
     const ch = p => chip('', p).replace('<i></i>', '');
-    document.getElementById('rx-bigt').innerHTML = `<div class="tscroll"><table class="tbl rx-bigtbl"><thead><tr><th>Big region</th><th class="num">${UC} ${P}</th><th class="num">${UC} ${M}</th><th class="num">${P} → ${M}</th>`
-      + `<th class="num">Share ${M}</th><th class="num">${UC} Jan–${M}</th></tr></thead><tbody>`
+    document.getElementById('rx-bigt').innerHTML = `<div class="tscroll"><table class="tbl rx-bigtbl"><thead><tr><th>Big region</th><th class="num">Complaints ${P}</th><th class="num">Complaints ${M}</th><th class="num">${P} → ${M}</th>`
+      + `<th class="num">Share ${M}</th><th class="num">OFC cuts ${P}</th><th class="num">OFC cuts ${M}</th><th class="num">${P} → ${M}</th><th class="num">Complaints per cut</th><th class="num">Complaints Jan–${M}</th></tr></thead><tbody>`
       + G.map(g => `<tr><td><b style="color:${g.color}">${g.name}</b></td><td class="num">${C.fmt(g.cP)}</td><td class="num"><b>${C.fmt(g.cO)}</b></td><td class="num">${ch(pct(g.cP, g.cO))}</td>`
-        + `<td class="num">${(100 * g.cO / octAll).toFixed(1)}%</td><td class="num">${C.fmt(g.cT)} <span class="cap">(${(100 * g.cT / totAll).toFixed(1)}%)</span></td></tr>`).join('')
+        + `<td class="num">${(100 * g.cO / octAll).toFixed(1)}%</td><td class="num">${C.fmt(g.oP)}</td><td class="num"><b>${C.fmt(g.oO)}</b></td><td class="num">${ch(pct(g.oP, g.oO))}</td>`
+        + `<td class="num">${g.oO ? (g.cO / g.oO).toFixed(2) : '–'}</td><td class="num">${C.fmt(g.cT)} <span class="cap">(${(100 * g.cT / totAll).toFixed(1)}%)</span></td></tr>`).join('')
       + '</tbody></table></div>';
   }
 
@@ -486,9 +482,8 @@
 
   const wrap = (k, fn) => { const orig = pages[k]; if (typeof orig !== 'function') return;
     pages[k] = function (C) { orig(C); try { fn(C); } catch (e) { console.error('extra plots', e); } }; };
-  wrap('complaints', C => complaintsExtra(C, 'complaints'));
+  wrap('complaints', complaintsExtra);
   wrap('complaints', typeMix);
-  wrap('fiber', C => complaintsExtra(C, 'fiber'));
-  wrap('fiber', fiberNet);
+  wrap('complaints', fiberNet);   /* Fiber cuts by network type · the full picture, after the sub-region card */
   wrap('fops', fopsExtra);
 })();

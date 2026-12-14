@@ -1,4 +1,4 @@
-/* Router: one dashboard per hash (#complaints, #fiber, #fops, #drivers, #scorecard, #crr, #crs, #tat). */
+/* Router: one dashboard per hash (#complaints, #fops, #drivers, #scorecard, #crr, #crs, #tat). */
 const MONTHS_FULL = { Jan: 'January', Feb: 'February', Mar: 'March', Apr: 'April', May: 'May', Jun: 'June', Jul: 'July',
   Aug: 'August', Sep: 'September', Oct: 'October', Nov: 'November', Dec: 'December' };
 
@@ -16,15 +16,8 @@ const RETITLE = {
   dgbars: 'Complaints by generator (DG) status', gridrank: 'Grids with the most complaints',
 };
 const QKEYS = ['crr', 'crs', 'tat'];
-/* pages that draw from another page's data block */
-const DATA_KEY = { fiber: 'complaints' };
-/* the Customer Complaints and Fiber Cuts pages each show one measure: their headings say which */
-const RETITLE_PAGE = {
-  complaints: { combo: 'Complaints month by month', minis: 'Complaints in each sub-region' },
-  fiber: { yoy: 'Fiber cuts per month: 2025 vs 2026', minis: 'Fiber cuts in each sub-region', scatter: 'Do more fiber cuts mean more outage minutes?', nettype: 'Fiber cuts by network type' },
-};
 
-/* Customer Complaints can run on four data sets: CPM complaints (default) or the CRR / CRS / L-3 TAT tickets.
+/* Complaints & Fiber can run on four data sets: CPM complaints (default) or the CRR / CRS / L-3 TAT tickets.
    Same charts, same maths; only the tickets change. */
 const SET_NAMES = { cpm: 'CPM', crr: 'CRR', crs: 'CRS', tat: 'TAT' };
 const SET_HINT = { cpm: '', crr: 'Complaints that went through the resolution (CRR) sheet', crs: 'Complaints in the customer-satisfaction survey (CRS) sheet', tat: 'Tickets in the L-3 turn-around-time (TAT) sheet' };
@@ -58,8 +51,7 @@ const SITE_MONTHS = ['bubble'];
 const ATTR_IDS = ['avbars', 'lsbars', 'grid2d', 'grpbars', 'bbbars', 'chrbars', 'dgbars', 'gridrank'];
 const RETITLE_GEO = { donut: 'Share of complaints in each sub-region', heat: 'Complaints per sub-region in each month' };
 function retitle() {
-  const RT = Object.assign({}, RETITLE, RETITLE_PAGE[window.__KEY] || {});
-  Object.keys(RT).forEach(id => {
+  Object.keys(RETITLE).forEach(id => {
     const el = document.getElementById(id), h = el && el.closest('.card') && el.closest('.card').querySelector('h2');
     if (!h) return;
     const LAST = (window.__rng || '').split('–')[1];   /* e.g. 'Oct 2026' */
@@ -67,20 +59,18 @@ function retitle() {
     const CXL = window.DATA && DATA.complaints && DATA.complaints.cx && DATA.complaints.cx.labels;
     const GT = (window.__grpMode || {})[id] === 'geo' && RETITLE_GEO[id];   /* FOPs / Sub-region switch on the card */
     if (GT) { h.textContent = GT + (window.__rng ? ' · ' + (CXL && /^Jan–\w+ 2026$/.test(window.__rng) && CXL.length > (DATA.complaints.labels || []).length ? 'Jan–' + CXL[CXL.length - 1] + ' 2026' : window.__rng) : ''); return; }
-    if (['minis', 'donut', 'heat'].includes(id) && CXL && window.__rng && /^Jan–\w+ 2026$/.test(window.__rng) && CXL.length > (DATA.complaints.labels || []).length) { h.textContent = RT[id] + ' · Jan–' + CXL[CXL.length - 1] + ' 2026'; return; }
+    if (['minis', 'donut', 'heat'].includes(id) && CXL && window.__rng && /^Jan–\w+ 2026$/.test(window.__rng) && CXL.length > (DATA.complaints.labels || []).length) { h.textContent = RETITLE[id] + ' · Jan–' + CXL[CXL.length - 1] + ' 2026'; return; }
     /* availability / load shedding 2025 vs 2026: to the last month with data; type mix per team: the latest month */
     const NET = window.DATA && DATA.drivers && DATA.drivers.net, MI = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
     const endOf = a => { a = a || []; for (let i = a.length - 1; i >= 0; i--) if (a[i] != null) return MI[i]; return null; };
     const SF = sourceFor('fops'), TM = SF && SF.fops && SF.fops.team_mix_m;   /* the set on screen (CPM / CRR / CRS / TAT) */
-    /* Fiber Cuts page: the cuts and outage charts run Jan to the last 2026 month (Jan–Nov) */
+    /* fiber cuts 2025 vs 2026: Jan to the last 2026 month (Jan–Nov) */
     const YO = window.DATA && DATA.complaints && DATA.complaints.yoy, YE = YO && endOf(YO.partial_month ? YO.y2026.slice(0, YO.partial_month - 1) : YO.y2026);
-    const OO = window.DATA && DATA.complaints && DATA.complaints.ofc && DATA.complaints.ofc.outage, OE = endOf(OO && OO.length > ((NET && NET.outage26) || []).length ? OO : NET && NET.outage26);
-    const NTL = window.DATA && DATA.complaints && DATA.complaints.ofc && DATA.complaints.ofc.net_last, NTM = NTL && NTL.m ? MI[NTL.m - 1] : null;
-    const DYN = { nettype: NTM ? `${NTM} 2026` : null, yoy: YE ? `Jan–${YE}` : null, outyoy: OE ? `Jan–${OE}` : null, availyoy: NET && endOf(NET.avail26) ? `Jan 2025 – ${endOf(NET.avail26)} 2026` : null, lsyoy: NET && endOf(NET.ls26) ? `Jan 2025 – ${endOf(NET.ls26)} 2026` : null,
+    const DYN = { yoy: YE ? `Jan–${YE}` : null, availyoy: NET && endOf(NET.avail26) ? `Jan 2025 – ${endOf(NET.avail26)} 2026` : null, lsyoy: NET && endOf(NET.ls26) ? `Jan 2025 – ${endOf(NET.ls26)} 2026` : null,
       cutscatter: LAST ? `2025 and Jan–${LAST.trim().slice(0, 3)} 2026, by month` : null, mixbar: TM && TM.labels.length ? `${TM.labels[TM.labels.length - 1]} 2026` : null };
-    if (ATTR_IDS.includes(id) && window.__attrPer) { h.textContent = RT[id] + ' · ' + window.__attrPer[((window.__attrMode || {})[id]) === 'last' ? 'last' : 'ytd']; return; }
+    if (ATTR_IDS.includes(id) && window.__attrPer) { h.textContent = RETITLE[id] + ' · ' + window.__attrPer[((window.__attrMode || {})[id]) === 'last' ? 'last' : 'ytd']; return; }
     const per = ((id === 'hourarea' || id === 'cities') && LAST ? LAST.trim() : '') || DYN[id] || FIXED_RANGE[id] || (NEED_RANGE.includes(id) && window.__rng ? window.__rng + (SITE_MONTHS.includes(id) ? ' · site-months' : '') : '');
-    h.textContent = RT[id] + (per ? ' · ' + per : '');
+    h.textContent = RETITLE[id] + (per ? ' · ' + per : '');
   });
 }
 
@@ -105,13 +95,10 @@ function show() {
     }
     const key = VIEWS[k] ? k : 'complaints';
     const v = VIEWS[key];
-    /* the Fiber Cuts page draws from the same data block as Customer Complaints; OFC cuts do not change with the
-       CPM / CRR / CRS / TAT switch, so that page always uses the main data and shows no switch */
-    const dk = DATA_KEY[key] || key;
-    const S = key === 'fiber' ? DATA : sourceFor(dk);
-    if (!S[dk]) { bar.style.display = 'none'; msg('No data for this dashboard', 'Run: python manage.py load_data, then reload this page.'); return; }
-    const lab = S[dk].labels;
-    if (key === 'fiber') bar.style.display = 'none'; else setBar(dk);
+    const S = sourceFor(key);
+    if (!S[key]) { bar.style.display = 'none'; msg('No data for this dashboard', 'Run: python manage.py load_data, then reload this page.'); return; }
+    const lab = S[key].labels;
+    setBar(key);
     const span = `${MONTHS_FULL[lab[0]]} to ${MONTHS_FULL[lab[lab.length - 1]]} 2026`;
     window.__rng = `${lab[0]}–${lab[lab.length - 1]} 2026`;
     document.getElementById('h1').innerHTML = v.h1 + (S !== DATA ? ' · ' + SET_NAMES[window.__set] : '');
@@ -119,8 +106,8 @@ function show() {
     document.getElementById('sub').innerHTML = v.sub.replace('January to October 2026', span);
     document.getElementById('view').innerHTML = v.body;
     document.title = v.h1.replace(/&amp;/g, '&') + ' · RCTO Central Performance Hub';
-    const C = initCharts({ theme: THEME, data: S[dk] });
-    const hk = document.getElementById('hero-kpis'); if (hk) hk.classList.toggle('xl', key === 'complaints' || key === 'fiber' || key === 'fops');   /* bigger card names on this page */
+    const C = initCharts({ theme: THEME, data: S[key] });
+    const hk = document.getElementById('hero-kpis'); if (hk) hk.classList.toggle('xl', key === 'complaints' || key === 'fops');   /* bigger card names on this page */
     pages[key](C);
     retitle();
     window.scrollTo(0, 0);
