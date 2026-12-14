@@ -120,7 +120,11 @@ def compute(c, a, o26, o25, cuts_target, cuts_target_source):
     def per100(df):
         return round(100 * df['comp'].sum() / len(df), 2)
 
-    site_link = [{'label': l, 'per100': per100(sm[sm['cut'] == f]), 'n': int((sm['cut'] == f).sum())}
+    # latest month with site-mapped complaints (e.g. Nov): plain complaint and site counts, no rate
+    lm_s = max(ok_s) + 1 if ok_s else N
+    sl_m = sm[sm['m'] == lm_s]
+    site_link = [{'label': l, 'per100': per100(sm[sm['cut'] == f]), 'n': int((sm['cut'] == f).sum()),
+                  'last_m': int(lm_s), 'last': int(sl_m.loc[sl_m['cut'] == f, 'comp'].sum()), 'last_sites': int((sl_m['cut'] == f).sum())}
                  for f, l in [(False, 'No cut on section'), (True, 'On a cut section')]]
     fiber_site = [{'label': l, 'per100': per100(sv[sv['cut'] == f])}
                   for f, l in [(False, 'No cut on section'), (True, 'On a cut section')]]

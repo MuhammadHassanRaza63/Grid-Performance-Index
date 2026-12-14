@@ -75,7 +75,8 @@ function retitle() {
     /* Fiber Cuts page: the cuts and outage charts run Jan to the last 2026 month (Jan–Nov) */
     const YO = window.DATA && DATA.complaints && DATA.complaints.yoy, YE = YO && endOf(YO.partial_month ? YO.y2026.slice(0, YO.partial_month - 1) : YO.y2026);
     const OO = window.DATA && DATA.complaints && DATA.complaints.ofc && DATA.complaints.ofc.outage, OE = endOf(OO && OO.length > ((NET && NET.outage26) || []).length ? OO : NET && NET.outage26);
-    const DYN = { yoy: YE ? `Jan–${YE}` : null, outyoy: OE ? `Jan–${OE}` : null, availyoy: NET && endOf(NET.avail26) ? `Jan 2025 – ${endOf(NET.avail26)} 2026` : null, lsyoy: NET && endOf(NET.ls26) ? `Jan 2025 – ${endOf(NET.ls26)} 2026` : null,
+    const SLK = window.DATA && DATA.complaints && DATA.complaints.site_link, SLM = SLK && SLK[0] && SLK[0].last_m ? MI[SLK[0].last_m - 1] : null;
+    const DYN = { sitelink: SLM ? `${SLM} 2026` : null, yoy: YE ? `Jan–${YE}` : null, outyoy: OE ? `Jan–${OE}` : null, availyoy: NET && endOf(NET.avail26) ? `Jan 2025 – ${endOf(NET.avail26)} 2026` : null, lsyoy: NET && endOf(NET.ls26) ? `Jan 2025 – ${endOf(NET.ls26)} 2026` : null,
       cutscatter: LAST ? `2025 and Jan–${LAST.trim().slice(0, 3)} 2026, by month` : null, mixbar: TM && TM.labels.length ? `${TM.labels[TM.labels.length - 1]} 2026` : null };
     if (ATTR_IDS.includes(id) && window.__attrPer) { h.textContent = RT[id] + ' · ' + window.__attrPer[((window.__attrMode || {})[id]) === 'last' ? 'last' : 'ytd']; return; }
     const per = ((id === 'hourarea' || id === 'cities') && LAST ? LAST.trim() : '') || DYN[id] || FIXED_RANGE[id] || (NEED_RANGE.includes(id) && window.__rng ? window.__rng + (SITE_MONTHS.includes(id) ? ' · site-months' : '') : '');

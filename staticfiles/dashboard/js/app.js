@@ -605,6 +605,9 @@ const FIB = mode === 'fiber';
 
   const sl = D.site_link;
   const lift = (sl[1].per100 / sl[0].per100 - 1) * 100;
+  /* sites on a cut section, latest month (Nov): plain complaint counts (no per-100 rate) */
+  const MN3 = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  const SLM = sl[0].last != null ? MN3[sl[0].last_m - 1] : null, slTot = SLM ? sl[0].last + sl[1].last : 0;
   /* complaints run to Oct, OFC cuts to Nov: the month charts run to the last OFC month */
   const OM = D.ofc && D.ofc.labels && D.ofc.labels.length > D.labels.length ? D.ofc : { labels: D.labels, cuts: D.monthly.cuts, cuts25: D.monthly.cuts25 }, OL = OM.labels;
   /* complaints to the last complaint month (Nov) when the data has it (block cx); a month with no ticket at all is "no data" */
@@ -623,7 +626,8 @@ const FIB = mode === 'fiber';
       ytd25 ? { c: '#8896B8', t: `Jan–${M}: <b>${fmt(ytd)}</b> cuts · ${sgn((ytd / ytd25 - 1) * 100)} vs 2025 (${fmt(ytd25)})` } : null,
       { c: '#E11D48', t: `Most cuts in <b>${OL[pk]}</b> (${fmt(cu[pk])})` },
       om != null && cu[li] ? { c: '#7B61FF', t: `${M}: <b>${fmt(Math.round(om / cu[li]))}</b> outage minutes per cut` } : null,
-      { c: '#14B870', t: `Sites on a cut section: <b>${lift >= 0 ? '+' : ''}${lift.toFixed(0)}%</b> complaints` },
+      SLM ? { c: '#14B870', t: `${SLM}: <b>${fmt(sl[1].last)}</b> complaints at sites on a cut section (${slTot ? (100 * sl[1].last / slTot).toFixed(1) : 0}% of all)` }
+        : { c: '#14B870', t: `Sites on a cut section: <b>${lift >= 0 ? '+' : ''}${lift.toFixed(0)}%</b> complaints` },
     ].filter(Boolean);
     C.story(st.length > 4 ? st.filter((_, i) => i !== 2) : st);   /* four lines: the peak month goes when all five are there */
   } else {
@@ -769,11 +773,18 @@ const FIB = mode === 'fiber';
         C.lines('#outyoy', { labels: (N.labels || MI).slice(0, on), h: 330, zero: true, yfmt: v => fmt(v) + ' min', lfmt: v => fmt(v), pair: true, left: 84, noLabels: true, series: sr.filter(x => !hd.has(x.name)) }));
     })();
 
-    // ---- sites on a cut section: what the cuts mean for customers
+    // ---- sites on a cut section: what the cuts mean for customers · latest month (Nov), complaint counts
+    if (SLM) {
+      const cap = document.getElementById('sitelink').closest('.card').querySelector('.cap');
+      if (cap) cap.textContent = `Complaints in ${SLM} 2026 · sites with and without a cut on their fiber section`;
+      C.barsLegend('#sitelink', { h: 300, inside: true, labels: ['No cut', 'On a cut section'], values: sl.map(d => d.last),
+        colors: ['#CBD5EA', T.cuts], yfmt: v => fmt(v), vfmt: v => fmt(v),
+        tip: i => `<b>${sl[i].label} · ${SLM} 2026</b><br><b>${fmt(sl[i].last)}</b> complaints (${slTot ? (100 * sl[i].last / slTot).toFixed(1) : 0}% of all)<br>${fmt(sl[i].last_sites)} sites` });
+    } else
     C.barsLegend('#sitelink', { h: 300, inside: true, labels: ['No cut', 'On a cut section'], values: sl.map(d => d.per100),
       colors: ['#CBD5EA', T.cuts], yfmt: d3.format('.0f'), vfmt: d3.format('.1f'),
       tip: i => `<b>${sl[i].label}</b><br>${f2(sl[i].per100)} per 100 site-months<br>${fmt(sl[i].n)} site-months` });
-    [['#scatter', `Jan–${OL[OL.length - 1]} 2026`], ['#minis', '2026'], ['#yoy', '2025 · 2026'], ['#outyoy', '2025 · 2026'], ['#sitelink', '2026']].forEach(([s, t]) => C.year(s, t));
+    [['#scatter', `Jan–${OL[OL.length - 1]} 2026`], ['#minis', '2026'], ['#yoy', '2025 · 2026'], ['#outyoy', '2025 · 2026'], ['#sitelink', SLM ? SLM + ' 2026' : '2026']].forEach(([s, t]) => C.year(s, t));
   } else {
     // ---- complaint type mix
     const keys = ['Coverage', 'Data speed', 'Call quality'];
