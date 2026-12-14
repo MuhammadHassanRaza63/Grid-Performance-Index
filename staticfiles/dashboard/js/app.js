@@ -1050,8 +1050,6 @@ pages.drivers = function (C) {
         + row(T.complaints, `Complaints: <b>${fmt(b.complaints)}</b> in ${D.labels[0]}–${D.labels[LSM - 1]} · <b>${r100(b)}</b> for every 100 sites each month`)
         + row(T.avail, `Availability: <b>${f2(b.avail)}%</b> · ${Math.round(b.low_avail_pct)}% of sites below 95%`), ev))
       .on('mouseleave', tip.hide);
-    g.selectAll('text.lsv').data(LSS).join('text').attr('class', 'lsv').attr('x', b => x(b.label) + x.bandwidth() / 2).attr('y', b => yc(b.per100) - 7)
-      .attr('text-anchor', 'middle').style('fill', 'var(--ink)').style('font', '800 12.5px var(--font)').text(b => `${r100(b)} per 100 sites`);
     /* the plain count inside the bar */
     g.selectAll('text.lsc').data(LSS.filter(b => h - yc(b.per100) > 44)).join('text').attr('class', 'lsc').attr('x', b => x(b.label) + x.bandwidth() / 2).attr('y', h - 12)
       .attr('text-anchor', 'middle').style('fill', '#fff').style('font', '700 12px var(--font)').attr('pointer-events', 'none').text(b => `${fmt(b.complaints)} complaints`);
@@ -1063,12 +1061,6 @@ pages.drivers = function (C) {
     g.selectAll('text.lsat').data(LSS).join('text').attr('class', 'lsat').attr('x', cx).attr('y', b => ya(b.avail) - 11).attr('text-anchor', 'middle')
       .style('fill', T.avail).style('font', '800 11.5px var(--font)').style('paint-order', 'stroke').style('stroke', 'var(--card)').style('stroke-width', 3).text(b => f2(b.avail) + '%');
   });
-  /* one line under the chart that reads the story from the first band to the last */
-  if (LSS.length > 1) {
-    const a = LSS[0], z = LSS[LSS.length - 1], host = document.getElementById('bubble');
-    if (host && !document.getElementById('ls-story-line')) host.insertAdjacentHTML('afterend', `<p class="ls-story" id="ls-story-line">Sites with <b>${z.label}</b> of load shedding a day: availability <b>${f2(z.avail)}%</b>, <b>${Math.round(z.low_avail_pct)}%</b> of sites below 95%, <b>${r100(z)}</b> complaints for every 100 sites each month · sites with <b>${a.label}</b>: ${f2(a.avail)}%, ${Math.round(a.low_avail_pct)}%, <b>${r100(a)}</b>.</p>`);
-  }
-
   /* plain complaint counts: Jan..latest month total, or the latest month only (switch on each card); the site count is in the tooltip */
   const AT = D.attr, shadeP = d3.interpolateRgb('#F9A8D4', T.complaints);
   const ALAST = AT.last_label || 'Nov', AFIRST = AT.first_label || 'Jan', AM = window.__attrMode = window.__attrMode || {};
