@@ -103,7 +103,7 @@ ITEMS = [
      'p': 'Complaints against fiber cuts, month by month and sub-region by sub-region.'},
     {'key': 'fops', 'tab': 'FOPs', 'title': 'FOPs C1 to C6', 'group': 'Complaints & Fiber',
      'p': 'Share, trend, complaint type, cities and time of day for each FOPs team.'},
-    {'key': 'drivers', 'tab': 'Availability & LS', 'title': 'Availability, Load Shedding & Fiber', 'group': 'Complaints & Fiber',
+    {'key': 'drivers', 'tab': 'Network Impact', 'title': 'Network Impact', 'group': 'Complaints & Fiber',
      'p': 'What moves complaints: availability, load shedding and fiber cuts, team by team.'},
     {'key': 'scorecard', 'tab': 'Scorecard', 'title': 'Executive Scorecard', 'group': 'Complaints & Fiber',
      'p': 'Latest month at a glance: FOPs scorecard, city movers, critical sites, fiber restoration.'},

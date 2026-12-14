@@ -155,7 +155,8 @@
     const M = L[io], P = L[is];
 
     // ---- sub-region wall (Grid report: sub-region score cards)
-    const wall = [...R].sort((a, b) => (b.cO || 0) - (a.cO || 0)).map((r, i) => `
+    /* C1 → C6 in series */
+    const wall = [...R].sort((a, b) => +a.name.slice(1) - +b.name.slice(1)).map((r, i) => `
       <div class="rx-wcard" style="--c:${r.color}">
         <div class="rx-wtop"><b>${r.name}</b><em>${M} 2026</em></div>
         <div class="rx-wrow"><span>Complaints</span><strong>${C.fmt(r.cO)}</strong>${chip(P + '→' + M, r.cm)}</div>
@@ -164,7 +165,7 @@
         ${spark(r.o, T.cuts, 150, 34, { labels: L, name: r.name + ' · OFC cuts' })}
         <div class="rx-wfoot"><span>Jan–${M}: <b>${C.fmt(r.cT)}</b> complaints · <b>${C.fmt(r.oT)}</b> cuts</span></div>
       </div>`).join('');
-    const ws = section(card('c12', `Sub-region wall · ${M} 2026`, 'Ranked by complaints this month · hover a line for each month', `<div class="rx-wall">${wall}</div>`, `${R.length} sub-regions`));
+    const ws = section(card('c12', `Sub-region wall · ${M} 2026`, 'C1 to C6 · hover a line for each month', `<div class="rx-wall">${wall}</div>`, `${R.length} sub-regions`));
     sparkTips(C, ws);
 
     // ---- biggest movers + KPI heatmap
@@ -281,34 +282,12 @@
         <td class="num"><b>${C.fmt(r.o)}</b></td><td class="num">${r.share == null ? '–' : r.share.toFixed(1) + '%'}<span class="rx-sh"><i style="width:${Math.min(100, (r.share || 0) * 2.5)}%"></i></span></td>
         <td class="num">${C.fmt(r.p)}</td><td class="num">${chip('', r.mom)}</td>
         <td class="num">${C.fmt(r.tot)}</td><td class="rx-tr">${spark(r.s, r.color, 150, 30)}</td></tr>`).join('');
-    section(card('c12', `FOPs scorecard · ${M} 2026`, 'Ranked by complaints this month',
+    const sc = section(card('c12', `FOPs scorecard · ${M} 2026`, 'Ranked by complaints this month',
       `<div class="rx-hwrap"><table class="tbl rx-score"><thead><tr><th>#</th><th>Team</th><th class="num">${M}</th><th class="num">Share</th><th class="num">${P}</th><th class="num">${P} → ${M}</th><th class="num">Jan–${M}</th><th>Trend</th></tr></thead><tbody>${rows}</tbody></table></div>`, `${R.length} teams`));
 
-    // ---- rank month by month (Grid ranking trend) + movers, previous month -> latest month
-    const s = section(card('c7', 'Team rank, month by month', '1 = most complaints', '<div class="chart" id="rx-bump"></div>')
-      + card('c5', `Biggest movers · complaints per FOPs team · ${P} → ${M} (% change)`, '', '<div class="chart" id="rx-mov2"></div>'));
-    if (!s) return;
-    const rank = L.map((_, i) => { const o = R.map((r, k) => ({ k, v: r.s[i] || 0 })).sort((a, b) => b.v - a.v); const rk = []; o.forEach((x, j) => { rk[x.k] = j + 1; }); return rk; });
-    C.chart('#rx-bump', { h: 330, m: { t: 18, r: 54, b: 30, l: 44 } }, (g, w, h) => {
-      const x = d3.scalePoint().domain(d3.range(L.length)).range([0, w]).padding(0.3);
-      const y = d3.scaleLinear().domain([1, R.length]).range([0, h]);
-      if (C.q3oct) C.q3oct(g, L, i => x(i), x.step(), h, false, -6);   /* Oct and Nov highlighted */
-      d3.range(1, R.length + 1).forEach(k => {
-        g.append('line').attr('x1', 0).attr('x2', w).attr('y1', y(k)).attr('y2', y(k)).style('stroke', 'var(--line)').attr('stroke-dasharray', '2 5');
-        g.append('text').attr('class', 'axis').attr('x', -14).attr('y', y(k) + 4).attr('text-anchor', 'end').style('fill', 'var(--muted)').style('font', '700 12px var(--font)').text('#' + k);
-      });
-      L.forEach((l, i) => g.append('text').attr('class', 'axis').attr('x', x(i)).attr('y', h + 22).attr('text-anchor', 'middle').style('fill', 'var(--muted)').style('font', '600 12px var(--font)').text(l));
-      R.forEach((r, k) => {
-        const pts = L.map((_, i) => [x(i), y(rank[i][k])]);
-        g.append('path').attr('d', d3.line().curve(d3.curveMonotoneX)(pts)).attr('fill', 'none').attr('stroke', r.color).attr('stroke-width', 3.2).attr('stroke-linecap', 'round').attr('opacity', 0.9);
-        pts.forEach((p, i) => g.append('circle').attr('cx', p[0]).attr('cy', p[1]).attr('r', i === L.length - 1 ? 7 : 4.5).attr('fill', r.color).style('stroke', 'var(--card)').style('stroke-width', 2)
-          .on('mousemove', ev => C.tip.show(`<b>${r.name} · ${L[i]}</b>` + C.row(r.color, `Rank <b>#${rank[i][k]}</b> · ${C.fmt(r.s[i])} complaints`), ev)).on('mouseleave', C.tip.hide));
-        g.append('text').attr('class', 'lbl').attr('x', x(L.length - 1) + 12).attr('y', y(rank[L.length - 1][k]) + 5).style('fill', r.color).style('font', '800 13px var(--font)').text(r.name);
-      });
-    });
-    movers(C, '#rx-mov2', [...R].sort((a, b) => (a.mom ?? 0) - (b.mom ?? 0)), [{ k: 'mom', name: 'Complaints', short: '', from: P, to: M }]);
     statusBars(C, 'resolution', 'Resolution status', 'rr');
     statusBars(C, 'closure', 'Closure state', 'rc');
+    if (sc) sc.parentNode.appendChild(sc);   /* FOPs scorecard last on the page */
   }
 
   /* ---- resolution status per sub-region: 100% stacked bars, one dataset at a time (CPM, CRR, CRS, L-3 TAT) */
