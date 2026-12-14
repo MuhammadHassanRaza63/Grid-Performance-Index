@@ -221,9 +221,12 @@
             .on('mousemove', ev => tip.show(`<b>${m} 2026</b>` + G.map(q => row(q.color, `${q.name}: <b>${C.fmt(q.c[i])}</b> complaints · ${C.fmt(q.o[i])} OFC cuts`)).join('')
               + row('var(--muted)', `${gg.name} share: <b>${(100 * v / G.reduce((t, q) => t + q.c[i], 0)).toFixed(1)}%</b>`), ev))
             .on('mouseleave', tip.hide);
-          const inn = h - y(v) >= 22 && xi.bandwidth() >= 24;   /* value inside the bar, every month */
-          g.append('text').attr('x', x(m) + xi(j) + xi.bandwidth() / 2).attr('y', inn ? y(v) + 15 : y(v) - 5).attr('text-anchor', 'middle').attr('pointer-events', 'none')
-            .style('fill', inn ? '#fff' : gg.color).style('font', '800 11px var(--font)').text(C.fmt(v));
+          /* value written vertically in the middle of the bar; font sized to the bar (width and height), above the bar only when even 8px cannot fit */
+          const tx = C.fmt(v), cx = x(m) + xi(j) + xi.bandwidth() / 2, bh = h - y(v);
+          const fs = Math.min(16, xi.bandwidth() * 0.72, (bh - 8) / (tx.length * 0.6)), inn = fs >= 8;
+          g.append('text').attr('transform', `translate(${cx},${inn ? y(v) + bh / 2 : y(v) - 5}) rotate(-90)`).attr('dy', '0.35em')
+            .attr('text-anchor', inn ? 'middle' : 'start').attr('pointer-events', 'none')
+            .style('fill', inn ? '#fff' : gg.color).style('font', `800 ${inn ? fs.toFixed(1) : 11}px var(--font)`).text(tx);
         });
       });
     }));
@@ -464,7 +467,8 @@
      share of all cuts vs share of outage minutes, restoration-time bands, cuts per sub-region.
      Every % is a whole number. Legend: hide / show a type panel or a restoration band. */
   function fiberNet(C) {
-    const NL = C.D.ofc && C.D.ofc.net_last, NB = C.D.ofc && C.D.ofc.net_by;
+    const OF = (window.DATA && DATA.complaints && DATA.complaints.ofc) || C.D.ofc;   /* OFC cuts do not change with the CPM / CRR / CRS / TAT switch */
+    const NL = OF && OF.net_last, NB = OF && OF.net_by;
     if (!NL || !NL.total || !NL.types || NL.types[0].bands == null) return;
     const MNS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
     const BN = NL.bands;

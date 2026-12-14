@@ -5,7 +5,7 @@ const MONTHS_FULL = { Jan: 'January', Feb: 'February', Mar: 'March', Apr: 'April
 /* Plain-English headings for the original charts (chart id -> heading), so every chart explains itself. */
 const RETITLE = {
   combo: 'Complaints and fiber cuts, month by month', scatter: 'Do more fiber cuts mean more outage minutes?', minis: 'Complaints vs fiber cuts in each sub-region',
-  linkr: 'Which fiber type moves with complaints?', yoy: 'Fiber cuts per month: 2025 vs 2026', mix: 'Complaints per month by type', sitelink: 'Do sites on a cut fiber section complain more?',
+  linkr: 'Which fiber type moves with complaints?', yoy: 'Fiber cuts per month: 2025 vs 2026', mix: 'Complaints per month by type',
   donut: 'Share of complaints handled by each FOPs team', heat: 'Complaints per FOPs team in each month', lines: 'Each FOPs team’s complaints, month by month',
   mixbar: 'What each FOPs team’s complaints are about', cities: 'Cities with the most complaints', hourarea: 'At what time of day complaints arrive',
   matrix: 'Complaints, availability, load shedding and fiber cuts, team by team', mline: 'One measure, all teams, month by month',
