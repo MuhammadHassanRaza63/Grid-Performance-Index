@@ -1028,27 +1028,33 @@ pages.drivers = function (C) {
   /* ------------------------------------------------ story: more load shedding -> lower availability -> more complaints
      one bar per load-shedding band (site-months, Jan–Oct 2026): bars = complaints per 100 site-months, line = average availability */
   const LSS = (D.ls_story || []).filter(b => b.site_months);
+  const LSM = Math.max(1, (D.labels || []).length), r100 = b => Math.round(b.per100), sitesPM = b => Math.round(b.site_months / LSM);   /* sites in the band in an average month */
   const bubble = C.chart('#bubble', { h: 350, m: { t: 34, r: 64, b: 58, l: 58 } }, (g, w, h, svg, anim) => {
     if (!LSS.length) return;
     const x = d3.scaleBand().domain(LSS.map(b => b.label)).range([0, w]).padding(0.36);
-    const yc = d3.scaleLinear().domain([0, d3.max(LSS, b => b.per100) * 1.28]).nice().range([h, 0]);
-    const av = LSS.map(b => b.avail), ya = d3.scaleLinear().domain([Math.floor(d3.min(av) - 0.8), Math.ceil(d3.max(av) + 0.4)]).range([h, 0]);
+    const yc = d3.scaleLinear().domain([0, d3.max(LSS, b => b.per100) * 1.9]).nice().range([h, 0]);   /* bars in the lower part, availability line above them */
+    const av = LSS.map(b => b.avail), ya = d3.scaleLinear().domain([Math.floor(d3.min(av) - 0.8), Math.ceil(d3.max(av) + 0.4)]).range([h * 0.42, 8]);
     g.append('g').attr('class', 'axis gridline').call(d3.axisLeft(yc).ticks(5).tickSize(-w).tickPadding(8)).select('.domain').remove();
     g.append('g').attr('class', 'axis').attr('transform', `translate(${w},0)`).call(d3.axisRight(ya).ticks(5).tickSize(0).tickPadding(8).tickFormat(d => d + '%')).select('.domain').remove();
     g.append('g').attr('class', 'axis').attr('transform', `translate(0,${h})`).call(d3.axisBottom(x).tickSize(0).tickPadding(10)).select('.domain').remove();
     g.append('text').attr('class', 'axis').style('fill', '#66739A').style('font-size', '11.5px').attr('x', w / 2).attr('y', h + 44).attr('text-anchor', 'middle').text('Load shedding per site, hours a day');
-    g.append('text').attr('class', 'axis').style('fill', T.complaints).style('font-size', '11.5px').attr('transform', `translate(-44,${h / 2}) rotate(-90)`).attr('text-anchor', 'middle').text('Complaints per 100 site-months');
+    g.append('text').attr('class', 'axis').style('fill', T.complaints).style('font-size', '11.5px').attr('transform', `translate(-44,${h / 2}) rotate(-90)`).attr('text-anchor', 'middle').text('Complaints per 100 sites, each month');
     g.append('text').attr('class', 'axis').style('fill', T.avail).style('font-size', '11.5px').attr('transform', `translate(${w + 52},${h / 2}) rotate(90)`).attr('text-anchor', 'middle').text('Average cell availability');
     const shadeB = d3.interpolateRgb('#F9A8D4', T.complaints);
     g.selectAll('rect.lsb').data(LSS).join('rect').attr('class', 'lsb').attr('x', b => x(b.label)).attr('width', x.bandwidth()).attr('rx', 6)
       .attr('fill', (b, i) => shadeB(LSS.length > 1 ? i / (LSS.length - 1) : 1))
       .attr('y', anim ? h : b => yc(b.per100)).attr('height', anim ? 0 : b => h - yc(b.per100))
       .call(s => { if (anim) s.transition().delay((b, i) => 100 + i * 80).duration(600).attr('y', b => yc(b.per100)).attr('height', b => h - yc(b.per100)); })
-      .on('mousemove', (ev, b) => tip.show(`<b>Load shedding ${b.label}</b> · avg ${f1(b.ls)} h/day` + row(T.avail, `Availability: <b>${f2(b.avail)}%</b> · ${f1(b.low_avail_pct)}% of site-months below 95%`)
-        + row(T.complaints, `Complaints: <b>${f1(b.per100)}</b> per 100 site-months (${fmt(b.complaints)} in ${fmt(b.site_months)} site-months)`), ev))
+      .on('mousemove', (ev, b) => tip.show(`<b>Load shedding ${b.label} a day</b> · avg ${f1(b.ls)} h`
+        + row('#8896B8', `Sites in this group: about <b>${fmt(sitesPM(b))}</b> each month`)
+        + row(T.complaints, `Complaints: <b>${fmt(b.complaints)}</b> in ${D.labels[0]}–${D.labels[LSM - 1]} · <b>${r100(b)}</b> for every 100 sites each month`)
+        + row(T.avail, `Availability: <b>${f2(b.avail)}%</b> · ${Math.round(b.low_avail_pct)}% of sites below 95%`), ev))
       .on('mouseleave', tip.hide);
     g.selectAll('text.lsv').data(LSS).join('text').attr('class', 'lsv').attr('x', b => x(b.label) + x.bandwidth() / 2).attr('y', b => yc(b.per100) - 7)
-      .attr('text-anchor', 'middle').style('fill', 'var(--ink)').style('font', '800 12.5px var(--font)').text(b => f1(b.per100));
+      .attr('text-anchor', 'middle').style('fill', 'var(--ink)').style('font', '800 12.5px var(--font)').text(b => `${r100(b)} per 100 sites`);
+    /* the plain count inside the bar */
+    g.selectAll('text.lsc').data(LSS.filter(b => h - yc(b.per100) > 44)).join('text').attr('class', 'lsc').attr('x', b => x(b.label) + x.bandwidth() / 2).attr('y', h - 12)
+      .attr('text-anchor', 'middle').style('fill', '#fff').style('font', '700 12px var(--font)').attr('pointer-events', 'none').text(b => `${fmt(b.complaints)} complaints`);
     const cx = b => x(b.label) + x.bandwidth() / 2;
     g.append('path').datum(LSS).attr('fill', 'none').attr('stroke', T.avail).attr('stroke-width', 3)
       .attr('d', d3.line().x(cx).y(b => ya(b.avail)).curve(d3.curveMonotoneX));
@@ -1060,7 +1066,7 @@ pages.drivers = function (C) {
   /* one line under the chart that reads the story from the first band to the last */
   if (LSS.length > 1) {
     const a = LSS[0], z = LSS[LSS.length - 1], host = document.getElementById('bubble');
-    if (host && !document.getElementById('ls-story-line')) host.insertAdjacentHTML('afterend', `<p class="ls-story" id="ls-story-line">Load shedding <b>${z.label}</b> (avg ${f1(z.ls)} h/day): availability <b>${f2(z.avail)}%</b>, <b>${f1(z.low_avail_pct)}%</b> of site-months below 95%, <b>${f1(z.per100)}</b> complaints per 100 site-months · <b>${a.label}</b>: ${f2(a.avail)}%, ${f1(a.low_avail_pct)}%, <b>${f1(a.per100)}</b>.</p>`);
+    if (host && !document.getElementById('ls-story-line')) host.insertAdjacentHTML('afterend', `<p class="ls-story" id="ls-story-line">Sites with <b>${z.label}</b> of load shedding a day: availability <b>${f2(z.avail)}%</b>, <b>${Math.round(z.low_avail_pct)}%</b> of sites below 95%, <b>${r100(z)}</b> complaints for every 100 sites each month · sites with <b>${a.label}</b>: ${f2(a.avail)}%, ${Math.round(a.low_avail_pct)}%, <b>${r100(a)}</b>.</p>`);
   }
 
   /* plain complaint counts: Jan..latest month total, or the latest month only (switch on each card); the site count is in the tooltip */
@@ -1210,7 +1216,10 @@ pages.drivers = function (C) {
   });
   [['#availyoy', 'Jan 2025 – Oct 2026'], ['#lsyoy', 'Jan 2025 – Oct 2026'], ['#outyoy', 'Jan 2025 – Oct 2026'], ['#cutscatter', '2025 and Jan–Oct 2026, by month']].forEach(([s, t]) => C.year(s, t));
 
-  [['#matrix', 'Jan–Oct 2026'], ['#bubble', 'Jan–Oct 2026 · site-months'], ['#mline', 'Jan–Oct 2026'], ].forEach(([s, t]) => C.year(s, t));
+  /* the load-shedding story card goes last on the page */
+  (() => { const cd = document.getElementById('bubble'), card = cd && cd.closest('.card'), view = document.getElementById('view');
+    if (!card || !view) return; const g = document.createElement('section'); g.className = 'grid'; view.appendChild(g); const old = card.parentNode; g.appendChild(card); if (old && !old.children.length) old.remove(); })();
+  [['#matrix', 'Jan–Oct 2026'], ['#bubble', 'Jan–Oct 2026'], ['#mline', 'Jan–Oct 2026'], ].forEach(([s, t]) => C.year(s, t));
 })();
 
 };
