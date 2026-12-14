@@ -96,7 +96,7 @@ pages.scorecard = function (C) {
 
   /* movers: the last complaint month (Nov) against the month before */
   const MV = X && X.movers && !X.movers.unavailable ? X.movers : D.movers;
-  document.getElementById('sc-mv-h').textContent = `Biggest movers · ${MV.prev} → ${MV.now}`;
+  document.getElementById('sc-mv-h').textContent = `Biggest movers · complaints by city · ${MV.prev} → ${MV.now}`;
   const mv = list => hdr([['City'], [MV.prev, 'num'], [MV.now, 'num'], ['Change', 'num']]) + '<tbody>' +
     (list.length ? list.map(m => `<tr><td>${m.city}</td><td class="num">${fmt(m.prev)}</td><td class="num">${fmt(m.now)}</td>
       <td class="num"><b>${sgn(m.diff, 0)}</b>${m.pct == null ? '' : ` <span class="mut">(${sgn(m.pct, 0)}%)</span>`}</td></tr>`).join('')
