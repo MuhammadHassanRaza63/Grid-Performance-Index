@@ -46,6 +46,7 @@
   /* diverging bars: one or two values per row (% change), negative = better */
   function movers(C, sel, rows, series, hide) {
     hide = hide || new Set();
+    if (series.some(s => s.color)) return moversPro(C, sel, rows, series, hide);
     const { tip, row } = C, n = rows.length, RH = series.length > 1 ? 44 : 34;
     C.chart(sel, { h: n * RH + 34, m: { t: 8, r: 64, b: 26, l: 64 } }, (g, w, h) => {
       const all = rows.flatMap(r => series.map(s => r[s.k])).filter(v => v != null);
@@ -61,15 +62,64 @@
         g.append('text').attr('class', 'lbl').attr('x', -10).attr('y', y(i) + y.bandwidth() / 2 + 5).attr('text-anchor', 'end').style('fill', r.color).style('font', '800 14px var(--font)').text(r.name);
         series.forEach((s, j) => {
           const v = r[s.k]; if (v == null || hide.has('s' + j) || (v < 0 && hide.has('down')) || (v > 0 && hide.has('up'))) return;
-          const yy = y(i) + sb(j), col = Math.abs(v) < 0.05 ? MUTE : v < 0 ? GOOD : BAD;
+          /* s.color: the bar takes the measure's colour (complaints / OFC cuts) and the ▲ ▼ arrow carries the direction;
+             without it the bar is green (down) or red (up) */
+          const yy = y(i) + sb(j), dcol = Math.abs(v) < 0.05 ? MUTE : v < 0 ? GOOD : BAD, col = s.color || dcol;
           g.append('rect').attr('x', Math.min(x(0), x(v))).attr('width', Math.max(2, Math.abs(x(v) - x(0)))).attr('y', yy).attr('height', sb.bandwidth()).attr('rx', 4)
-            .attr('fill', col).attr('opacity', j ? 0.55 : 0.95)
-            .on('mousemove', ev => tip.show(`<b>${esc(r.name)} · ${s.name}</b>` + row(col, `${s.from}: <b>${C.fmt(Math.round(r[s.k + 'a']))}</b> → ${s.to}: <b>${C.fmt(Math.round(r[s.k + 'b']))}</b>`) + row(col, `Change: <b>${v > 0 ? '+' : ''}${v.toFixed(1)}%</b>`), ev))
+            .attr('fill', col).attr('opacity', s.color ? 0.92 : j ? 0.55 : 0.95)
+            .on('mousemove', ev => tip.show(`<b>${esc(r.name)} · ${s.name}</b>` + row(col, `${s.from}: <b>${C.fmt(Math.round(r[s.k + 'a']))}</b> → ${s.to}: <b>${C.fmt(Math.round(r[s.k + 'b']))}</b>`) + row(dcol, `Change: <b>${v > 0 ? '+' : ''}${v.toFixed(1)}%</b> · ${Math.abs(v) < 0.05 ? 'no change' : v < 0 ? 'down' : 'up'}`), ev))
             .on('mouseleave', tip.hide);
-          const bw = Math.abs(x(v) - x(0)), inn = bw >= 52;   /* value inside the bar when it fits, else just past its end */
+          const ar = s.color ? (Math.abs(v) < 0.05 ? '◆ ' : v < 0 ? '▼ ' : '▲ ') : '';
+          const bw = Math.abs(x(v) - x(0)), inn = bw >= (s.color ? 66 : 52);   /* value inside the bar when it fits, else just past its end */
           g.append('text').attr('class', 'lbl').attr('pointer-events', 'none').attr('y', yy + sb.bandwidth() / 2 + 4)
             .attr('x', inn ? (x(v) + x(0)) / 2 : v >= 0 ? x(v) + 6 : x(v) - 6).attr('text-anchor', inn ? 'middle' : v >= 0 ? 'start' : 'end')
-            .style('fill', inn ? '#fff' : col).style('font', `800 ${series.length > 1 ? 11.5 : 12.5}px var(--font)`).text((v > 0 ? '+' : '') + v.toFixed(1) + '%');
+            .style('fill', inn ? '#fff' : (s.color ? dcol : col)).style('font', `800 ${series.length > 1 ? 11.5 : 12.5}px var(--font)`).text(ar + (v > 0 ? '+' : '') + v.toFixed(1) + '%');
+        });
+      });
+    });
+  }
+
+
+  /* the complaints & OFC cuts movers: one band per sub-region, a pink (complaints) and an orange (OFC cuts) bar,
+     ▲ / ▼ and the % change at the end of each bar (green = down, red = up) */
+  function moversPro(C, sel, rows, series, hide) {
+    const { tip, row } = C, n = rows.length, RH = 78;
+    C.chart(sel, { h: n * RH + 44, m: { t: 6, r: 78, b: 30, l: 70 } }, (g, w, h, svg, anim) => {
+      const all = rows.flatMap(r => series.map(s => r[s.k])).filter(v => v != null);
+      const mx = Math.max(10, d3.max(all, v => Math.abs(v)) || 10) * 1.12;
+      const x = d3.scaleLinear().domain([-mx, mx]).range([0, w]).nice();
+      const y = d3.scaleBand().domain(d3.range(n)).range([0, h]).paddingInner(0.1).paddingOuter(0.04);
+      const sb = d3.scaleBand().domain(d3.range(series.length)).range([0, y.bandwidth()]).paddingInner(0.14).paddingOuter(0.12);
+      /* bands */
+      rows.forEach((r, i) => g.append('rect').attr('x', -66).attr('width', w + 66 + 74).attr('y', y(i)).attr('height', y.bandwidth()).attr('rx', 10)
+        .style('fill', i % 2 ? 'transparent' : 'color-mix(in srgb, var(--ink) 3.5%, transparent)'));
+      /* grid + axis */
+      x.ticks(6).forEach(t => {
+        g.append('line').attr('x1', x(t)).attr('x2', x(t)).attr('y1', 0).attr('y2', h).style('stroke', t === 0 ? 'var(--ink)' : 'var(--line)')
+          .attr('stroke-width', t === 0 ? 1.6 : 1).attr('opacity', t === 0 ? 0.55 : 1).attr('stroke-dasharray', t === 0 ? null : '3 5');
+        g.append('text').attr('x', x(t)).attr('y', h + 20).attr('text-anchor', 'middle').style('fill', 'var(--muted)').style('font', '700 12px var(--font)').text((t > 0 ? '+' : '') + t + '%');
+      });
+      rows.forEach((r, i) => {
+        /* sub-region chip */
+        const cy = y(i) + y.bandwidth() / 2;
+        g.append('rect').attr('x', -60).attr('y', cy - 13).attr('width', 48).attr('height', 30).attr('rx', 15).style('fill', r.color).attr('opacity', 0.15);
+        g.append('text').attr('x', -36).attr('y', cy + 5.5).attr('text-anchor', 'middle').style('fill', r.color).style('font', '800 15px var(--font)').text(r.name);
+        series.forEach((s, j) => {
+          const v = r[s.k]; if (v == null || hide.has('s' + j) || (v < 0 && hide.has('down')) || (v > 0 && hide.has('up'))) return;
+          const yy = y(i) + sb(j), bh = sb.bandwidth(), dcol = Math.abs(v) < 0.05 ? MUTE : v < 0 ? GOOD : BAD;
+          const x0 = x(0), x1 = x(v), bw = Math.max(3, Math.abs(x1 - x0)), bx = v < 0 ? x0 - bw : x0;
+          const bar = g.append('rect').attr('y', yy).attr('height', bh).attr('rx', Math.min(7, bh / 2)).style('fill', s.color).attr('opacity', 0.95)
+            .attr('x', anim ? x0 : bx).attr('width', anim ? 0 : bw);
+          if (anim) bar.transition().delay(150 + i * 70 + j * 40).duration(650).ease(d3.easeCubicOut).attr('x', bx).attr('width', bw);
+          bar.on('mousemove', ev => tip.show(`<b>${esc(r.name)} · ${s.name}</b>` + row(s.color, `${s.from}: <b>${C.fmt(Math.round(r[s.k + 'a']))}</b> → ${s.to}: <b>${C.fmt(Math.round(r[s.k + 'b']))}</b>`)
+              + row(dcol, `Change: <b>${v > 0 ? '+' : ''}${v.toFixed(1)}%</b> · ${Math.abs(v) < 0.05 ? 'no change' : v < 0 ? 'down' : 'up'}`), ev))
+            .on('mouseleave', tip.hide);
+          /* value at the end of the bar, in a soft pill */
+          const ar = Math.abs(v) < 0.05 ? '◆' : v < 0 ? '▼' : '▲', txt = `${ar} ${v > 0 ? '+' : ''}${v.toFixed(1)}%`, tw = txt.length * 7.8 + 14;
+          const lx = v < 0 ? bx - 6 - tw : bx + bw + 6;
+          const lab = g.append('g').attr('pointer-events', 'none');
+          lab.append('rect').attr('x', lx).attr('y', yy + bh / 2 - 11).attr('width', tw).attr('height', 22).attr('rx', 11).style('fill', dcol).attr('opacity', 0.12);
+          lab.append('text').attr('x', lx + tw / 2).attr('y', yy + bh / 2 + 4.5).attr('text-anchor', 'middle').style('fill', dcol).style('font', '800 13px var(--font)').text(txt);
         });
       });
     });
@@ -118,13 +168,13 @@
     sparkTips(C, ws);
 
     // ---- biggest movers + KPI heatmap
-    const s = section(card('c6', `Biggest movers · complaints &amp; OFC cuts by sub-region · ${P} → ${M}`, `% change per sub-region, ${P} 2026 to ${M} 2026`, '<div class="chart" id="rx-mov"></div>')
-      + card('c6', `Central A vs Central B · complaints &amp; OFC cuts · Jan–${M} 2026`, `Big region · ${P} vs ${M}`, '<div class="chart" id="rx-big"></div><div id="rx-bigt"></div>'));
+    const s = section(card('c12', `Biggest movers · complaints &amp; OFC cuts by sub-region · ${P} → ${M}`, `% change per sub-region, ${P} 2026 to ${M} 2026`, '<div class="chart" id="rx-mov"></div>')
+      + card('c12', `Central A vs Central B · complaints &amp; OFC cuts · Jan–${M} 2026`, `Big region · ${P} vs ${M}`, '<div class="chart" id="rx-big"></div><div id="rx-bigt"></div>'));
     if (!s) return;
-    /* legend: Down / Up, and the two bars of each row (solid = complaints, light = OFC cuts) */
-    const MR = [...R].sort((a, b) => (a.cm ?? 0) - (b.cm ?? 0)), MS = [{ k: 'cm', name: 'Complaints', short: 'C', from: P, to: M }, { k: 'om', name: 'OFC cuts', short: 'F', from: P, to: M }];
-    C.withLegend('#rx-mov', [{ key: 'down', label: 'Down', color: GOOD }, { key: 'up', label: 'Up', color: BAD },
-      { key: 's0', label: 'Solid = complaints', color: MUTE }, { key: 's1', label: 'Light = OFC cuts', color: 'color-mix(in srgb, ' + MUTE + ' 45%, transparent)' }], hd => movers(C, '#rx-mov', MR, MS, hd));
+    /* each row has two bars: pink = complaints, orange = OFC cuts; ▲ up / ▼ down. Legend hides a measure or a direction */
+    const MR = [...R].sort((a, b) => (a.cm ?? 0) - (b.cm ?? 0)), MS = [{ k: 'cm', name: 'Complaints', short: 'C', from: P, to: M, color: T.complaints }, { k: 'om', name: 'OFC cuts', short: 'F', from: P, to: M, color: T.cuts }];
+    C.withLegend('#rx-mov', [{ key: 's0', label: 'Complaints', color: T.complaints }, { key: 's1', label: 'OFC cuts', color: T.cuts },
+      { key: 'down', label: '▼ Down', color: '#CBD5E1' }, { key: 'up', label: '▲ Up', color: '#CBD5E1' }], hd => movers(C, '#rx-mov', MR, MS, hd));
     bigRegion(C, R, L, io, q3, MN, q4);
   }
 
