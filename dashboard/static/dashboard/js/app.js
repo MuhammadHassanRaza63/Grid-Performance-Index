@@ -1191,10 +1191,12 @@ pages.drivers = function (C) {
   /* ------------------------------------------------ network stats: 2025 vs 2026 */
   const N = D.net, Y25 = '#8896B8';
   const yoy = (sel, k25, k26, color, yf, lf) => {
-    const sr = [{ name: '2025', color: Y25, values: N[k25], w: 2.8 },
-      { name: '2026', color, values: N[k26].concat(Array(12 - N[k26].length).fill(null)), w: 3.4 }];
+    /* Jan to the last 2026 month with data (Jan–Nov): no empty Dec at the end */
+    let n = N[k26].length; while (n > 1 && N[k26][n - 1] == null) n--;
+    const sr = [{ name: '2025', color: Y25, values: N[k25].slice(0, n), w: 2.8 },
+      { name: '2026', color, values: N[k26].slice(0, n), w: 3.4 }];
     C.withLegend(sel, sr.map(x => ({ key: x.name, label: x.name, color: x.color, type: 'ln' })), hd =>
-      C.lines(sel, { labels: N.labels, h: 330, yfmt: yf, lfmt: lf, pair: true, noLabels: true, series: sr.filter(x => !hd.has(x.name)) }));
+      C.lines(sel, { labels: N.labels.slice(0, n), h: 330, yfmt: yf, lfmt: lf, pair: true, noLabels: true, series: sr.filter(x => !hd.has(x.name)) }));
   };
   /* value labels: same rounding as the tooltip, without the unit (the axis shows it) */
   yoy('#availyoy', 'avail25', 'avail26', T.avail, v => f2(v) + '%', v => f2(v));
