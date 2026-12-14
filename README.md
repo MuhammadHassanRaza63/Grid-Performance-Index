@@ -23,7 +23,7 @@ python manage.py migrate
 python manage.py runserver
 ```
 - `/` landing page (hero, headline numbers, findings, method, sources)
-- `/dashboards/` Complaints & Fiber · FOPs C1–C6 · Availability · LS · Fiber · Scorecard (`#complaints`, `#fops`, `#drivers`, `#scorecard`)
+- `/dashboards/` Customer Complaints · Fiber Cuts · Availability & LS · FOPs C1–C6 · Scorecard (`/dashboards/complaints/`, `/fiber/`, `/drivers/`, `/fops/`, `/scorecard/`)
 - `/admin/` data browser (`createsuperuser` first)
 
 `db.sqlite3` is included, already loaded. For production run `python manage.py collectstatic` and serve `staticfiles/`.

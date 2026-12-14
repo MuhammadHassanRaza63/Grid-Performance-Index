@@ -1,5 +1,5 @@
 /* RCTO Central dashboards - chart primitives and the first three dashboards (D3 v7). */
-const VIEWS = {"complaints": {"h1": "Complaints &amp; Fiber Cuts", "sub": "RCTO Central · January to November 2026", "body": "\u003csection class=\"grid\">\n  \u003carticle class=\"card c8\">\n    \u003cdiv class=\"head\">\u003cdiv>\u003ch2>Month by month\u003c/h2>\u003cp class=\"cap\" id=\"cap-combo\">\u003c/p>\u003c/div>\u003c/div>\n    \u003cdiv class=\"chart\" id=\"combo\">\u003c/div>\n  \u003c/article>\n  \u003carticle class=\"card c4\">\n    \u003cdiv class=\"head\">\u003cdiv>\u003ch2>Do they move together?\u003c/h2>\u003cp class=\"cap\">Each dot is one month of 2026\u003c/p>\u003c/div>\u003c/div>\n    \u003cdiv class=\"chart\" id=\"scatter\">\u003c/div>\n  \u003c/article>\n\u003c/section>\n\n\u003csection class=\"grid\">\n  \u003carticle class=\"card c12\">\n    \u003cdiv class=\"head\">\u003cdiv>\u003ch2>Sub-region by sub-region\u003c/h2>\u003cp class=\"cap\">Bars: complaints · Line: OFC cuts\u003c/p>\u003c/div>\u003c/div>\n    \u003cdiv class=\"minis\" id=\"minis\">\u003c/div>\n  \u003c/article>\n\u003c/section>\n\n\u003csection class=\"grid\">\n  \u003carticle class=\"card c4\">\n    \u003cdiv class=\"head\">\u003cdiv>\u003ch2>Which fiber type tracks complaints?\u003c/h2>\u003cp class=\"cap\">Correlation by link type\u003c/p>\u003c/div>\u003c/div>\n    \u003cdiv class=\"chart\" id=\"linkr\">\u003c/div>\n  \u003c/article>\n  \u003carticle class=\"card c8\">\n    \u003cdiv class=\"head\">\u003cdiv>\u003ch2>Fiber cuts, 2025 vs 2026\u003c/h2>\u003cp class=\"cap\" id=\"cap-yoy\">OFC cuts per month\u003c/p>\u003c/div>\u003c/div>\n    \u003cdiv class=\"chart\" id=\"yoy\">\u003c/div>\n  \u003c/article>\n\u003c/section>\n\n\u003csection class=\"grid\">\n  \u003carticle class=\"card c8\">\n    \u003cdiv class=\"head\">\u003cdiv>\u003ch2>What customers complain about\u003c/h2>\u003cp class=\"cap\">Complaints per month by type\u003c/p>\u003c/div>\u003c/div>\n    \u003cdiv class=\"chart\" id=\"mix\">\u003c/div>\n  \u003c/article>\n  \u003carticle class=\"card c4\">\n    \u003cdiv class=\"head\">\u003cdiv>\u003ch2>Sites on a cut section\u003c/h2>\u003cp class=\"cap\">Complaints per 100 site-months\u003c/p>\u003c/div>\u003c/div>\n    \u003cdiv class=\"chart\" id=\"sitelink\">\u003c/div>\n  \u003c/article>\n\u003c/section>"}, "fops": {"h1": "FOPs C1 to C6", "sub": "RCTO Central · routing team view · January to November 2026", "body": "\u003csection class=\"grid\">\n  \u003carticle class=\"card c4\">\n    \u003cdiv class=\"head\">\u003cdiv>\u003ch2>Share by FOPs team\u003c/h2>\u003cp class=\"cap\">All complaints routed to FOPs\u003c/p>\u003c/div>\u003c/div>\n    \u003cdiv class=\"chart donut-wrap\" id=\"donut\">\u003c/div>\n  \u003c/article>\n  \u003carticle class=\"card c8\">\n    \u003cdiv class=\"head\">\u003cdiv>\u003ch2>Team × month\u003c/h2>\u003cp class=\"cap\">Complaints routed to each team\u003c/p>\u003c/div>\u003c/div>\n    \u003cdiv class=\"chart\" id=\"heat\">\u003c/div>\n  \u003c/article>\n\u003c/section>\n\n\u003csection class=\"grid\">\n  \u003carticle class=\"card c8\">\n    \u003cdiv class=\"head\">\u003cdiv>\u003ch2>Trend by team\u003c/h2>\u003cp class=\"cap\">Complaints per month\u003c/p>\u003c/div>\u003c/div>\n    \u003cdiv class=\"chart\" id=\"lines\">\u003c/div>\n  \u003c/article>\n  \u003carticle class=\"card c4\">\n    \u003cdiv class=\"head\">\u003cdiv>\u003ch2>Complaint type\u003c/h2>\u003cp class=\"cap\">Mix inside each team\u003c/p>\u003c/div>\u003c/div>\n    \u003cdiv class=\"chart\" id=\"mixbar\">\u003c/div>\n  \u003c/article>\n\u003c/section>\n\n\u003csection class=\"grid\">\n  \u003carticle class=\"card c5\">\n    \u003cdiv class=\"head\">\u003cdiv>\u003ch2>Top cities\u003c/h2>\u003cp class=\"cap\">Colour = team handling most of them\u003c/p>\u003c/div>\u003c/div>\n    \u003cdiv class=\"chart\" id=\"cities\">\u003c/div>\n  \u003c/article>\n  \u003carticle class=\"card c7\">\n    \u003cdiv class=\"head\">\u003cdiv>\u003ch2>When complaints arrive\u003c/h2>\u003cp class=\"cap\">Share of complaints by time of day\u003c/p>\u003c/div>\u003cspan class=\"badge neutral\" id=\"peak-badge\">\u003c/span>\u003c/div>\n    \u003cdiv class=\"parts\" id=\"parts\">\u003c/div>\n    \u003cdiv class=\"chart\" id=\"hourarea\">\u003c/div>\n    \u003cp class=\"cap\" style=\"margin-top:6px\">By day of week\u003c/p>\n    \u003cdiv class=\"chart\" id=\"weekbars\">\u003c/div>\n  \u003c/article>\n\u003c/section>"}, "drivers": {"h1": "Availability, Load Shedding &amp; Fiber", "sub": "What moves FOPs complaints, month on month · January to October 2026", "body": "\u003cdiv class=\"toolbar\">\n  \u003cdiv class=\"seg\" id=\"basis\" role=\"group\" aria-label=\"Group complaints by\">\n    \u003cbutton type=\"button\" data-b=\"fops\" class=\"on\">FOPs team\u003c/button>\n    \u003cbutton type=\"button\" data-b=\"geo\">Site region\u003c/button>\n  \u003c/div>\n  \u003cspan class=\"hint\">Hover any month to compare all measures\u003c/span>\n\u003c/div>\n\n\u003csection class=\"grid\">\n  \u003carticle class=\"card c12\">\n    \u003cdiv class=\"head\">\u003cdiv>\u003ch2>Four measures, same months\u003c/h2>\u003cp class=\"cap\">One column per FOPs team · same scale across teams\u003c/p>\u003c/div>\u003c/div>\n    \u003cdiv class=\"matrix-scroll\">\u003cdiv class=\"matrix\" id=\"matrix\">\u003c/div>\u003c/div>\n  \u003c/article>\n\u003c/section>\n\n\u003csection class=\"grid\">\n  \u003carticle class=\"card c12\">\n    \u003cdiv class=\"head\">\u003cdiv>\u003ch2>Month by month, team by team\u003c/h2>\u003cp class=\"cap\">Pick a measure · click a team to hide it\u003c/p>\u003c/div>\n      \u003cdiv class=\"seg\" id=\"mseg\">\u003cbutton type=\"button\" data-m=\"avail\" class=\"on\">Availability\u003c/button>\u003cbutton type=\"button\" data-m=\"ls\">Load shedding\u003c/button>\u003cbutton type=\"button\" data-m=\"cuts\">OFC cuts\u003c/button>\u003cbutton type=\"button\" data-m=\"complaints\">Complaints\u003c/button>\u003c/div>\u003c/div>\n    \u003cdiv class=\"chart\" id=\"mline\">\u003c/div>\n  \u003c/article>\n\u003c/section>\n\n\u003csection class=\"grid\">\n  \u003carticle class=\"card c7\">\n    \u003cdiv class=\"head\">\u003cdiv>\u003ch2>Correlation with complaints\u003c/h2>\u003cp class=\"cap\">Month on month, by team\u003c/p>\u003c/div>\u003c/div>\n    \u003cdiv class=\"chart\" id=\"rtable\">\u003c/div>\n  \u003c/article>\n  \u003carticle class=\"card c5\">\n    \u003cdiv class=\"head\">\u003cdiv>\u003ch2>Availability vs load shedding\u003c/h2>\u003cp class=\"cap\">Each bubble is a team-month · size = complaints per 100 sites\u003c/p>\u003c/div>\u003c/div>\n    \u003cdiv class=\"chart\" id=\"bubble\">\u003c/div>\n  \u003c/article>\n\u003c/section>\n\n\u003csection class=\"grid\">\n  \u003carticle class=\"card c4\">\n    \u003cdiv class=\"head\">\u003cdiv>\u003ch2>By site availability\u003c/h2>\u003cp class=\"cap\">Complaints per 100 site-months\u003c/p>\u003c/div>\u003cspan class=\"badge\" id=\"av-badge\">\u003c/span>\u003c/div>\n    \u003cdiv class=\"chart\" id=\"avbars\">\u003c/div>\n  \u003c/article>\n  \u003carticle class=\"card c4\">\n    \u003cdiv class=\"head\">\u003cdiv>\u003ch2>By load shedding\u003c/h2>\u003cp class=\"cap\">Complaints per 100 site-months\u003c/p>\u003c/div>\u003cspan class=\"badge violet\" id=\"ls-badge\">\u003c/span>\u003c/div>\n    \u003cdiv class=\"chart\" id=\"lsbars\">\u003c/div>\n  \u003c/article>\n  \u003carticle class=\"card c4\">\n    \u003cdiv class=\"head\">\u003cdiv>\u003ch2>Both together\u003c/h2>\u003cp class=\"cap\">Availability by load shedding\u003c/p>\u003c/div>\u003c/div>\n    \u003cdiv class=\"chart\" id=\"grid2d\">\u003c/div>\n  \u003c/article>\n\u003c/section>\n\n\u003csection class=\"grid\">\n  \u003carticle class=\"card c6\">\n    \u003cdiv class=\"head\">\u003cdiv>\u003ch2>Cell availability, month by month\u003c/h2>\u003cp class=\"cap\">Central average per site\u003c/p>\u003c/div>\u003c/div>\n    \u003cdiv class=\"chart\" id=\"availyoy\">\u003c/div>\n  \u003c/article>\n  \u003carticle class=\"card c6\">\n    \u003cdiv class=\"head\">\u003cdiv>\u003ch2>Load shedding, month by month\u003c/h2>\u003cp class=\"cap\">Central average, hours per day per site\u003c/p>\u003c/div>\u003c/div>\n    \u003cdiv class=\"chart\" id=\"lsyoy\">\u003c/div>\n  \u003c/article>\n\u003c/section>\n\n\u003csection class=\"grid\">\n  \u003carticle class=\"card c12\">\n    \u003cdiv class=\"head\">\u003cdiv>\u003ch2>Outage minutes, month by month\u003c/h2>\u003cp class=\"cap\">Sum of the outage minutes of all OFC cuts · 2025 vs 2026\u003c/p>\u003c/div>\u003c/div>\n    \u003cdiv class=\"chart\" id=\"outyoy\">\u003c/div>\n  \u003c/article>\n\u003c/section>\n\n\u003csection class=\"grid\">\n  \u003carticle class=\"card c8\">\n    \u003cdiv class=\"head\">\u003cdiv>\u003ch2>Do fiber cuts pull the network down?\u003c/h2>\u003cp class=\"cap\">Each dot is one month · OFC cuts vs network stat\u003c/p>\u003c/div>\n      \u003cdiv class=\"seg\" id=\"nseg\">\u003cbutton type=\"button\" data-m=\"avail\" class=\"on\">Availability\u003c/button>\u003cbutton type=\"button\" data-m=\"ls\">Load shedding\u003c/button>\u003c/div>\u003c/div>\n    \u003cdiv class=\"chart\" id=\"cutscatter\">\u003c/div>\n    \u003cdiv class=\"head\" style=\"margin:6px 0 0\">\u003cspan class=\"badge neutral\" id=\"nbadge\">\u003c/span>\u003c/div>\n  \u003c/article>\n  \u003carticle class=\"card c4\">\n    \u003cdiv class=\"head\">\u003cdiv>\u003ch2>Cuts vs network, by team\u003c/h2>\u003cp class=\"cap\">Correlation with monthly OFC cuts\u003c/p>\u003c/div>\u003c/div>\n    \u003cdiv class=\"chart\" id=\"ntable\">\u003c/div>\n  \u003c/article>\n\u003c/section>\n\n\u003csection class=\"grid\">\n  \u003carticle class=\"card c4\">\u003cdiv class=\"head\">\u003cdiv>\u003ch2>By site group\u003c/h2>\u003cp class=\"cap\">Complaints per 100 site-months\u003c/p>\u003c/div>\u003c/div>\u003cdiv class=\"chart\" id=\"grpbars\">\u003c/div>\u003c/article>\n  \u003carticle class=\"card c4\">\u003cdiv class=\"head\">\u003cdiv>\u003ch2>By power backup\u003c/h2>\u003cp class=\"cap\">Complaints per 100 site-months\u003c/p>\u003c/div>\u003c/div>\u003cdiv class=\"chart\" id=\"bbbars\">\u003c/div>\u003c/article>\n  \u003carticle class=\"card c4\">\u003cdiv class=\"head\">\u003cdiv>\u003ch2>Chronic below-target sites\u003c/h2>\u003cp class=\"cap\">Complaints per 100 site-months\u003c/p>\u003c/div>\u003c/div>\u003cdiv class=\"chart\" id=\"chrbars\">\u003c/div>\u003c/article>\n\u003c/section>\n\n\u003csection class=\"grid\">\n  \u003carticle class=\"card c4\">\u003cdiv class=\"head\">\u003cdiv>\u003ch2>By DG status\u003c/h2>\u003cp class=\"cap\">Complaints per 100 site-months\u003c/p>\u003c/div>\u003c/div>\u003cdiv class=\"chart\" id=\"dgbars\">\u003c/div>\u003c/article>\n  \u003carticle class=\"card c8\">\u003cdiv class=\"head\">\u003cdiv>\u003ch2>Top grids by complaints\u003c/h2>\u003cp class=\"cap\">Complaints per 100 site-months\u003c/p>\u003c/div>\u003c/div>\u003cdiv class=\"chart\" id=\"gridrank\">\u003c/div>\u003c/article>\n\u003c/section>"}};
+const VIEWS = {"complaints": {"h1": "Customer Complaints", "sub": "RCTO Central · January to November 2026", "body": "\u003csection class=\"grid\">\n  \u003carticle class=\"card c12\">\n    \u003cdiv class=\"head\">\u003cdiv>\u003ch2>Month by month\u003c/h2>\u003cp class=\"cap\" id=\"cap-combo\">\u003c/p>\u003c/div>\u003c/div>\n    \u003cdiv class=\"chart\" id=\"combo\">\u003c/div>\n  \u003c/article>\n\u003c/section>\n\n\u003csection class=\"grid\">\n  \u003carticle class=\"card c12\">\n    \u003cdiv class=\"head\">\u003cdiv>\u003ch2>What customers complain about\u003c/h2>\u003cp class=\"cap\">Complaints per month by type\u003c/p>\u003c/div>\u003c/div>\n    \u003cdiv class=\"chart\" id=\"mix\">\u003c/div>\n  \u003c/article>\n\u003c/section>\n\n\u003csection class=\"grid\">\n  \u003carticle class=\"card c12\">\n    \u003cdiv class=\"head\">\u003cdiv>\u003ch2>Sub-region by sub-region\u003c/h2>\u003cp class=\"cap\">Complaints per month\u003c/p>\u003c/div>\u003c/div>\n    \u003cdiv class=\"minis\" id=\"minis\">\u003c/div>\n  \u003c/article>\n\u003c/section>"}, "fiber": {"h1": "Fiber Cuts", "sub": "RCTO Central · OFC cuts and outage minutes · January to November 2026", "body": "\u003csection class=\"grid\">\n  \u003carticle class=\"card c8\">\n    \u003cdiv class=\"head\">\u003cdiv>\u003ch2>Fiber cuts, 2025 vs 2026\u003c/h2>\u003cp class=\"cap\" id=\"cap-yoy\">OFC cuts per month\u003c/p>\u003c/div>\u003c/div>\n    \u003cdiv class=\"chart\" id=\"yoy\">\u003c/div>\n  \u003c/article>\n  \u003carticle class=\"card c4\">\n    \u003cdiv class=\"head\">\u003cdiv>\u003ch2>Cuts and outage minutes\u003c/h2>\u003cp class=\"cap\">Each dot is one month of 2026\u003c/p>\u003c/div>\u003c/div>\n    \u003cdiv class=\"chart\" id=\"scatter\">\u003c/div>\n  \u003c/article>\n\u003c/section>\n\n\u003csection class=\"grid\">\n  \u003carticle class=\"card c8\">\n    \u003cdiv class=\"head\">\u003cdiv>\u003ch2>Outage minutes, month by month\u003c/h2>\u003cp class=\"cap\">Sum of the outage minutes of all OFC cuts · 2025 vs 2026\u003c/p>\u003c/div>\u003c/div>\n    \u003cdiv class=\"chart\" id=\"outyoy\">\u003c/div>\n  \u003c/article>\n  \u003carticle class=\"card c4\">\n    \u003cdiv class=\"head\">\u003cdiv>\u003ch2>Sites on a cut section\u003c/h2>\u003cp class=\"cap\">Complaints per 100 site-months\u003c/p>\u003c/div>\u003c/div>\n    \u003cdiv class=\"chart\" id=\"sitelink\">\u003c/div>\n  \u003c/article>\n\u003c/section>\n\n\u003csection class=\"grid\">\n  \u003carticle class=\"card c12\">\n    \u003cdiv class=\"head\">\u003cdiv>\u003ch2>Sub-region by sub-region\u003c/h2>\u003cp class=\"cap\">OFC cuts per month\u003c/p>\u003c/div>\u003c/div>\n    \u003cdiv class=\"minis\" id=\"minis\">\u003c/div>\n  \u003c/article>\n\u003c/section>"}, "fops": {"h1": "FOPs C1 to C6", "sub": "RCTO Central · routing team view · January to November 2026", "body": "\u003csection class=\"grid\">\n  \u003carticle class=\"card c4\">\n    \u003cdiv class=\"head\">\u003cdiv>\u003ch2>Share by FOPs team\u003c/h2>\u003cp class=\"cap\">All complaints routed to FOPs\u003c/p>\u003c/div>\u003c/div>\n    \u003cdiv class=\"chart donut-wrap\" id=\"donut\">\u003c/div>\n  \u003c/article>\n  \u003carticle class=\"card c8\">\n    \u003cdiv class=\"head\">\u003cdiv>\u003ch2>Team × month\u003c/h2>\u003cp class=\"cap\">Complaints routed to each team\u003c/p>\u003c/div>\u003c/div>\n    \u003cdiv class=\"chart\" id=\"heat\">\u003c/div>\n  \u003c/article>\n\u003c/section>\n\n\u003csection class=\"grid\">\n  \u003carticle class=\"card c8\">\n    \u003cdiv class=\"head\">\u003cdiv>\u003ch2>Trend by team\u003c/h2>\u003cp class=\"cap\">Complaints per month\u003c/p>\u003c/div>\u003c/div>\n    \u003cdiv class=\"chart\" id=\"lines\">\u003c/div>\n  \u003c/article>\n  \u003carticle class=\"card c4\">\n    \u003cdiv class=\"head\">\u003cdiv>\u003ch2>Complaint type\u003c/h2>\u003cp class=\"cap\">Mix inside each team\u003c/p>\u003c/div>\u003c/div>\n    \u003cdiv class=\"chart\" id=\"mixbar\">\u003c/div>\n  \u003c/article>\n\u003c/section>\n\n\u003csection class=\"grid\">\n  \u003carticle class=\"card c5\">\n    \u003cdiv class=\"head\">\u003cdiv>\u003ch2>Top cities\u003c/h2>\u003cp class=\"cap\">Colour = team handling most of them\u003c/p>\u003c/div>\u003c/div>\n    \u003cdiv class=\"chart\" id=\"cities\">\u003c/div>\n  \u003c/article>\n  \u003carticle class=\"card c7\">\n    \u003cdiv class=\"head\">\u003cdiv>\u003ch2>When complaints arrive\u003c/h2>\u003cp class=\"cap\">Share of complaints by time of day\u003c/p>\u003c/div>\u003cspan class=\"badge neutral\" id=\"peak-badge\">\u003c/span>\u003c/div>\n    \u003cdiv class=\"parts\" id=\"parts\">\u003c/div>\n    \u003cdiv class=\"chart\" id=\"hourarea\">\u003c/div>\n    \u003cp class=\"cap\" style=\"margin-top:6px\">By day of week\u003c/p>\n    \u003cdiv class=\"chart\" id=\"weekbars\">\u003c/div>\n  \u003c/article>\n\u003c/section>"}, "drivers": {"h1": "Availability &amp; Load Shedding", "sub": "What moves FOPs complaints, month on month · January to October 2026", "body": "\u003cdiv class=\"toolbar\">\n  \u003cdiv class=\"seg\" id=\"basis\" role=\"group\" aria-label=\"Group complaints by\">\n    \u003cbutton type=\"button\" data-b=\"fops\" class=\"on\">FOPs team\u003c/button>\n    \u003cbutton type=\"button\" data-b=\"geo\">Site region\u003c/button>\n  \u003c/div>\n  \u003cspan class=\"hint\">Hover any month to compare all measures\u003c/span>\n\u003c/div>\n\n\u003csection class=\"grid\">\n  \u003carticle class=\"card c12\">\n    \u003cdiv class=\"head\">\u003cdiv>\u003ch2>Four measures, same months\u003c/h2>\u003cp class=\"cap\">One column per FOPs team · same scale across teams\u003c/p>\u003c/div>\u003c/div>\n    \u003cdiv class=\"matrix-scroll\">\u003cdiv class=\"matrix\" id=\"matrix\">\u003c/div>\u003c/div>\n  \u003c/article>\n\u003c/section>\n\n\u003csection class=\"grid\">\n  \u003carticle class=\"card c12\">\n    \u003cdiv class=\"head\">\u003cdiv>\u003ch2>Month by month, team by team\u003c/h2>\u003cp class=\"cap\">Pick a measure · click a team to hide it\u003c/p>\u003c/div>\n      \u003cdiv class=\"seg\" id=\"mseg\">\u003cbutton type=\"button\" data-m=\"avail\" class=\"on\">Availability\u003c/button>\u003cbutton type=\"button\" data-m=\"ls\">Load shedding\u003c/button>\u003cbutton type=\"button\" data-m=\"cuts\">OFC cuts\u003c/button>\u003cbutton type=\"button\" data-m=\"complaints\">Complaints\u003c/button>\u003c/div>\u003c/div>\n    \u003cdiv class=\"chart\" id=\"mline\">\u003c/div>\n  \u003c/article>\n\u003c/section>\n\n\u003csection class=\"grid\">\n  \u003carticle class=\"card c7\">\n    \u003cdiv class=\"head\">\u003cdiv>\u003ch2>Correlation with complaints\u003c/h2>\u003cp class=\"cap\">Month on month, by team\u003c/p>\u003c/div>\u003c/div>\n    \u003cdiv class=\"chart\" id=\"rtable\">\u003c/div>\n  \u003c/article>\n  \u003carticle class=\"card c5\">\n    \u003cdiv class=\"head\">\u003cdiv>\u003ch2>Availability vs load shedding\u003c/h2>\u003cp class=\"cap\">Each bubble is a team-month · size = complaints per 100 sites\u003c/p>\u003c/div>\u003c/div>\n    \u003cdiv class=\"chart\" id=\"bubble\">\u003c/div>\n  \u003c/article>\n\u003c/section>\n\n\u003csection class=\"grid\">\n  \u003carticle class=\"card c4\">\n    \u003cdiv class=\"head\">\u003cdiv>\u003ch2>By site availability\u003c/h2>\u003cp class=\"cap\">Complaints per 100 site-months\u003c/p>\u003c/div>\u003cspan class=\"badge\" id=\"av-badge\">\u003c/span>\u003c/div>\n    \u003cdiv class=\"chart\" id=\"avbars\">\u003c/div>\n  \u003c/article>\n  \u003carticle class=\"card c4\">\n    \u003cdiv class=\"head\">\u003cdiv>\u003ch2>By load shedding\u003c/h2>\u003cp class=\"cap\">Complaints per 100 site-months\u003c/p>\u003c/div>\u003cspan class=\"badge violet\" id=\"ls-badge\">\u003c/span>\u003c/div>\n    \u003cdiv class=\"chart\" id=\"lsbars\">\u003c/div>\n  \u003c/article>\n  \u003carticle class=\"card c4\">\n    \u003cdiv class=\"head\">\u003cdiv>\u003ch2>Both together\u003c/h2>\u003cp class=\"cap\">Availability by load shedding\u003c/p>\u003c/div>\u003c/div>\n    \u003cdiv class=\"chart\" id=\"grid2d\">\u003c/div>\n  \u003c/article>\n\u003c/section>\n\n\u003csection class=\"grid\">\n  \u003carticle class=\"card c6\">\n    \u003cdiv class=\"head\">\u003cdiv>\u003ch2>Cell availability, month by month\u003c/h2>\u003cp class=\"cap\">Central average per site\u003c/p>\u003c/div>\u003c/div>\n    \u003cdiv class=\"chart\" id=\"availyoy\">\u003c/div>\n  \u003c/article>\n  \u003carticle class=\"card c6\">\n    \u003cdiv class=\"head\">\u003cdiv>\u003ch2>Load shedding, month by month\u003c/h2>\u003cp class=\"cap\">Central average, hours per day per site\u003c/p>\u003c/div>\u003c/div>\n    \u003cdiv class=\"chart\" id=\"lsyoy\">\u003c/div>\n  \u003c/article>\n\u003c/section>\n\n\u003csection class=\"grid\">\n  \u003carticle class=\"card c8\">\n    \u003cdiv class=\"head\">\u003cdiv>\u003ch2>Do fiber cuts pull the network down?\u003c/h2>\u003cp class=\"cap\">Each dot is one month · OFC cuts vs network stat\u003c/p>\u003c/div>\n      \u003cdiv class=\"seg\" id=\"nseg\">\u003cbutton type=\"button\" data-m=\"avail\" class=\"on\">Availability\u003c/button>\u003cbutton type=\"button\" data-m=\"ls\">Load shedding\u003c/button>\u003c/div>\u003c/div>\n    \u003cdiv class=\"chart\" id=\"cutscatter\">\u003c/div>\n    \u003cdiv class=\"head\" style=\"margin:6px 0 0\">\u003cspan class=\"badge neutral\" id=\"nbadge\">\u003c/span>\u003c/div>\n  \u003c/article>\n  \u003carticle class=\"card c4\">\n    \u003cdiv class=\"head\">\u003cdiv>\u003ch2>Cuts vs network, by team\u003c/h2>\u003cp class=\"cap\">Correlation with monthly OFC cuts\u003c/p>\u003c/div>\u003c/div>\n    \u003cdiv class=\"chart\" id=\"ntable\">\u003c/div>\n  \u003c/article>\n\u003c/section>\n\n\u003csection class=\"grid\">\n  \u003carticle class=\"card c4\">\u003cdiv class=\"head\">\u003cdiv>\u003ch2>By site group\u003c/h2>\u003cp class=\"cap\">Complaints per 100 site-months\u003c/p>\u003c/div>\u003c/div>\u003cdiv class=\"chart\" id=\"grpbars\">\u003c/div>\u003c/article>\n  \u003carticle class=\"card c4\">\u003cdiv class=\"head\">\u003cdiv>\u003ch2>By power backup\u003c/h2>\u003cp class=\"cap\">Complaints per 100 site-months\u003c/p>\u003c/div>\u003c/div>\u003cdiv class=\"chart\" id=\"bbbars\">\u003c/div>\u003c/article>\n  \u003carticle class=\"card c4\">\u003cdiv class=\"head\">\u003cdiv>\u003ch2>Chronic below-target sites\u003c/h2>\u003cp class=\"cap\">Complaints per 100 site-months\u003c/p>\u003c/div>\u003c/div>\u003cdiv class=\"chart\" id=\"chrbars\">\u003c/div>\u003c/article>\n\u003c/section>\n\n\u003csection class=\"grid\">\n  \u003carticle class=\"card c4\">\u003cdiv class=\"head\">\u003cdiv>\u003ch2>By DG status\u003c/h2>\u003cp class=\"cap\">Complaints per 100 site-months\u003c/p>\u003c/div>\u003c/div>\u003cdiv class=\"chart\" id=\"dgbars\">\u003c/div>\u003c/article>\n  \u003carticle class=\"card c8\">\u003cdiv class=\"head\">\u003cdiv>\u003ch2>Top grids by complaints\u003c/h2>\u003cp class=\"cap\">Complaints per 100 site-months\u003c/p>\u003c/div>\u003c/div>\u003cdiv class=\"chart\" id=\"gridrank\">\u003c/div>\u003c/article>\n\u003c/section>"}};
 /* Shared chart primitives (D3 v7). Pages call C.combo(), C.bars(), ... */
 function initCharts(P) {
   'use strict';
@@ -414,14 +414,14 @@ function initCharts(P) {
       const y2 = d3.scaleLinear().domain([0, d3.max(o.line) * 1.05 || 1]).range([h, 0]);
       q3oct(g, o.labels, i => x(i) + x.bandwidth() / 2, x.step(), h, true);
       g.selectAll('rect').data(o.hideBars ? [] : o.bars).join('rect').attr('x', (d, i) => x(i)).attr('width', x.bandwidth()).attr('rx', 3)
-        .attr('y', d => y1(d)).attr('height', d => h - y1(d)).attr('fill', T.complaints).attr('opacity', 0.78);
+        .attr('y', d => y1(d || 0)).attr('height', d => h - y1(d || 0)).attr('fill', o.barColor || T.complaints).attr('opacity', 0.78);
       g.append('path').attr('d', o.hideLine ? null : d3.line().x((d, i) => x(i) + x.bandwidth() / 2).y(d => y2(d)).curve(d3.curveMonotoneX)(o.line))
         .attr('fill', 'none').attr('stroke', T.cuts).attr('stroke-width', 2.4).attr('stroke-linecap', 'round');
       const ax = g.append('g').attr('class', 'axis').attr('transform', `translate(0,${h + 3})`);
       [0, n - 1].forEach(i => ax.append('text').attr('x', x(i) + x.bandwidth() / 2).attr('text-anchor', i ? 'end' : 'start')
         .attr('dx', i ? x.bandwidth() / 2 : -x.bandwidth() / 2).attr('y', 11).style('font-size', '10px').text(o.labels[i]));
       g.append('g').selectAll('rect').data(d3.range(n)).join('rect').attr('x', i => x(i) - 1).attr('width', x.step()).attr('height', h).attr('fill', 'transparent')
-        .on('mousemove', (ev, i) => tip.show(`<b>${o.labels[i]}</b>` + row(T.complaints, `Complaints: <b>${fmt(o.bars[i])}</b>`) + row(T.cuts, `Cuts: <b>${fmt(o.line[i])}</b>`), ev))
+        .on('mousemove', (ev, i) => tip.show(`<b>${o.labels[i]}</b>` + (o.hideBars ? '' : row(o.barColor || T.complaints, `${o.barName || 'Complaints'}: <b>${o.bars[i] == null ? 'no data' : fmt(o.bars[i])}</b>`)) + (o.hideLine ? '' : row(T.cuts, `Cuts: <b>${fmt(o.line[i])}</b>`)), ev))
         .on('mouseleave', tip.hide);
     });
   }
@@ -586,8 +586,10 @@ function initCharts(P) {
 }
 
 const pages = {};
-pages.complaints = function (C) {
-/* Dashboard 1 - Complaints and fiber cuts */
+/* Dashboards 1 and 2 share one data block (DATA.complaints) and one drawing routine:
+   mode 'complaints' = Customer Complaints page, mode 'fiber' = Fiber Cuts page. Each page draws only its own cards. */
+function complaintsCore(C, mode) {
+const FIB = mode === 'fiber';
 (function () {
   const { D, T, fmt, f2, rTxt, rColor, tip, row } = C;
   const K = D.kpis;
@@ -601,33 +603,51 @@ pages.complaints = function (C) {
   C.kpis(KPI.octCards(DATA));
 
 
-  const bestLink = D.link_r.slice().sort((a, b) => (b.r ?? -2) - (a.r ?? -2))[0];
-  const strongSubs = D.subs.filter(s => s.r != null && s.r >= 0.5).map(s => 'C' + s.team);
   const sl = D.site_link;
   const lift = (sl[1].per100 / sl[0].per100 - 1) * 100;
-  C.story([
-    { c: T.cuts, t: `Cuts peak in <b>${K.peak_cuts}</b>, complaints in <b>${K.peak_complaints}</b>` },
-    { c: T.complaints, t: `<b>${bestLink.link}</b> links track complaints best · ${f2(bestLink.r)}` },
-    { c: '#2F6BFF', t: strongSubs.length ? `<b>${strongSubs.join(' & ')}</b> move with fiber (correlation ≥ 0.5)` : 'No sub-region moves strongly with fiber' },
-    { c: '#14B870', t: `Sites on a cut section: <b>${lift >= 0 ? '+' : ''}${lift.toFixed(0)}%</b> complaints` },
-  ]);
-
-  // ---- month by month
-  document.getElementById('cap-combo').textContent =
-    `Complaints peak ${K.peak_complaints} (${fmt(K.peak_complaints_n)}) · cuts peak ${K.peak_cuts} (${fmt(K.peak_cuts_n)})`;
-  /* complaints run to Oct, OFC cuts to Nov: the month chart runs to the last OFC month, Nov without a complaints bar */
+  /* complaints run to Oct, OFC cuts to Nov: the month charts run to the last OFC month */
   const OM = D.ofc && D.ofc.labels && D.ofc.labels.length > D.labels.length ? D.ofc : { labels: D.labels, cuts: D.monthly.cuts, cuts25: D.monthly.cuts25 }, OL = OM.labels;
   /* complaints to the last complaint month (Nov) when the data has it (block cx); a month with no ticket at all is "no data" */
   const CX = D.cx && D.cx.labels && D.cx.labels.length > D.labels.length ? D.cx : null;
   const cxv = (a, i) => (a && i < a.length && a[i] > 0 ? a[i] : null);
-  C.withLegend('#combo', [
-    { key: 'b', label: 'Complaints 2026', color: T.complaints },
-    { key: 'l', label: 'OFC cuts 2026', color: T.cuts, type: 'ln' },
-    { key: 'p', label: 'OFC cuts 2025', color: '#8896B8', type: 'ln' },
-  ], hd =>
-    C.combo('#combo', { labels: OL, bars: OL.map((_, i) => (CX ? cxv(CX.complaints, i) : i >= D.labels.length || (D.gap || []).includes(D.labels[i]) ? null : D.monthly.complaints[i])), line: OM.cuts, noData: false, barsUpTo: CX ? CX.labels.length : D.labels.length, hideBars: hd.has('b'), hideLine: hd.has('l'),
-      line2: OM.cuts25, line2Color: '#8896B8', line2Name: 'OFC cuts 2025', hideLine2: hd.has('p'),
-      barColor: T.complaints, lineColor: T.cuts, barName: 'Complaints 2026', lineName: 'OFC cuts 2026', h: 350 }));
+  const lastOf = a => { for (let i = (a || []).length - 1; i >= 0; i--) if (a[i] != null && a[i] > 0) return i; return -1; };
+  const sgn = v => (v > 0 ? '+' : '') + v.toFixed(1) + '%';
+  if (FIB) {
+    /* story of the Fiber Cuts page: latest month, year to date vs 2025, peak month, minutes per cut, effect on customers */
+    const cu = OM.cuts || [], c25 = OM.cuts25 || [], li = lastOf(cu), M = OL[li], P = OL[li - 1];
+    const ytd = d3.sum(cu.slice(0, li + 1)), ytd25 = d3.sum(c25.slice(0, li + 1));
+    const om = D.ofc && D.ofc.outage && D.ofc.outage[li] != null ? D.ofc.outage[li] : null;
+    const pk = cu.indexOf(d3.max(cu.slice(0, li + 1)));
+    const st = [
+      { c: T.cuts, t: `<b>${fmt(cu[li])}</b> OFC cuts in ${M}` + (li > 0 && cu[li - 1] ? ` · ${sgn((cu[li] / cu[li - 1] - 1) * 100)} vs ${P}` : '') },
+      ytd25 ? { c: '#8896B8', t: `Jan–${M}: <b>${fmt(ytd)}</b> cuts · ${sgn((ytd / ytd25 - 1) * 100)} vs 2025 (${fmt(ytd25)})` } : null,
+      { c: '#E11D48', t: `Most cuts in <b>${OL[pk]}</b> (${fmt(cu[pk])})` },
+      om != null && cu[li] ? { c: '#7B61FF', t: `${M}: <b>${fmt(Math.round(om / cu[li]))}</b> outage minutes per cut` } : null,
+      { c: '#14B870', t: `Sites on a cut section: <b>${lift >= 0 ? '+' : ''}${lift.toFixed(0)}%</b> complaints` },
+    ].filter(Boolean);
+    C.story(st.length > 4 ? st.filter((_, i) => i !== 2) : st);   /* four lines: the peak month goes when all five are there */
+  } else {
+    /* story of the Customer Complaints page: latest month, peak month, biggest type, sub-region with the most complaints */
+    const cp = CX ? CX.complaints : D.monthly.complaints, CL = CX ? CX.labels : D.labels, li = lastOf(cp), M = CL[li], P = CL[li - 1];
+    const ytd = d3.sum(cp.slice(0, li + 1));
+    const MX = CX ? CX.mix : D.mix, types = ['Coverage', 'Data speed', 'Call quality'].map(k => ({ k, n: d3.sum((MX && MX[k]) || []) })).sort((a, b) => b.n - a.n);
+    const subT = D.subs.map(s => ({ t: 'C' + s.team, n: CX ? d3.sum(CX.subs[s.team] || []) : s.total })).sort((a, b) => b.n - a.n);
+    C.story([
+      { c: T.complaints, t: `<b>${fmt(cp[li])}</b> complaints in ${M}` + (li > 0 && cp[li - 1] ? ` · ${sgn((cp[li] / cp[li - 1] - 1) * 100)} vs ${P}` : '') },
+      { c: '#8896B8', t: `Jan–${M}: <b>${fmt(ytd)}</b> complaints · peak in <b>${K.peak_complaints}</b>` },
+      types[0] && types[0].n ? { c: '#3B5BDB', t: `<b>${types[0].k}</b> is the biggest type · ${(100 * types[0].n / (ytd || 1)).toFixed(0)}% of all` } : null,
+      subT[0] ? { c: '#2F6BFF', t: `<b>${subT[0].t}</b> has the most complaints (${fmt(subT[0].n)})` } : null,
+    ].filter(Boolean));
+  }
+
+  // ---- month by month (Customer Complaints page: complaints only)
+  if (!FIB) {
+    document.getElementById('cap-combo').textContent = `Complaints per month · peak ${K.peak_complaints} (${fmt(K.peak_complaints_n)})`;
+    const CL = CX ? CX.labels : D.labels;
+    C.withLegend('#combo', [{ key: 'b', label: 'Complaints 2026', color: T.complaints }], hd =>
+      C.combo('#combo', { labels: CL, bars: CL.map((_, i) => (CX ? cxv(CX.complaints, i) : (D.gap || []).includes(D.labels[i]) ? null : D.monthly.complaints[i])), line: CL.map(() => 0), noData: false, barsUpTo: CL.length, hideBars: hd.has('b'), hideLine: true,
+        barColor: T.complaints, lineColor: T.cuts, barName: 'Complaints 2026', lineName: '', h: 350 }));
+  }
 
   // ---- scatter: OFC cuts vs outage minutes, one dot per month, coloured by quarter
   (() => {
@@ -687,6 +707,7 @@ pages.complaints = function (C) {
   // ---- NEW card: outage minutes per month (sum of all OFC-cut durations), month on month
   (() => {
     const host = document.getElementById('scatter'), sec = host && host.closest('section'), pts = D.scatter && D.scatter.points;
+    if (document.getElementById('outyoy')) return;   /* the Fiber Cuts page has the 2025 vs 2026 outage chart instead */
     if (!sec || !pts || !pts.length || document.getElementById('outmom')) return;
     const wrap = document.createElement('section'); wrap.className = 'grid';
     wrap.innerHTML = '<article class="card c12"><div class="head"><div><h2 id="outmom-h"></h2><p class="cap">Sum of the outage minutes of all OFC cuts, month by month</p></div></div><div class="chart" id="outmom"></div></article>';
@@ -702,45 +723,71 @@ pages.complaints = function (C) {
   const host = document.getElementById('minis');
   /* sub-region cuts to the last OFC month (Nov); complaints bars stop at Oct */
   const subCuts = s => (OL.length > D.labels.length && D.ofc && (D.ofc.subs_rm || D.ofc.subs) ? (D.ofc.subs_rm || D.ofc.subs)[s.team] : (s.cuts_rm || s.cuts));
+  /* Customer Complaints page: complaint bars only · Fiber Cuts page: OFC cut bars only, to the last OFC month */
+  const subCx = s => (CX ? CX.subs[s.team] || [] : s.complaints);
   host.innerHTML = D.subs.map(s => {
-    const c = rColor(s.r);
+    const n = FIB ? `${fmt(subCuts(s).reduce((a, b) => a + (b || 0), 0))} OFC cuts` : `${fmt(CX ? subCx(s).reduce((a, b) => a + (b || 0), 0) : s.total)} complaints`;
     return `<div class="mini"><div class="t"><b>C${s.team}</b></div>
       <div class="chart" id="mini-${s.team}"></div>
-      <div class="nums"><span>${fmt(CX ? CX.subs[s.team].reduce((a, b) => a + (b || 0), 0) : s.total)} complaints</span><span>${fmt(subCuts(s).reduce((a, b) => a + (b || 0), 0))} cuts</span></div></div>`;
+      <div class="nums"><span>${n}</span></div></div>`;
   }).join('');
-  C.withLegend('#minis', [{ key: 'b', label: 'Complaints', color: T.complaints }, { key: 'l', label: 'OFC cuts', color: T.cuts, type: 'ln' }], hd =>
-    D.subs.forEach(s => C.mini('#mini-' + s.team, { labels: subCuts(s).length > D.labels.length ? OL : D.labels, bars: (subCuts(s).length > D.labels.length ? OL : D.labels).map((_, i) => (CX ? cxv(CX.subs[s.team], i) : i < s.complaints.length ? s.complaints[i] : null)), line: subCuts(s), hideBars: hd.has('b'), hideLine: hd.has('l') })));
+  if (FIB) {
+    C.withLegend('#minis', [{ key: 'b', label: 'OFC cuts 2026', color: T.complaints }], hd =>
+      D.subs.forEach(s => { const v = subCuts(s), lb = v.length > D.labels.length ? OL : D.labels;
+        C.mini('#mini-' + s.team, { labels: lb, bars: lb.map((_, i) => (v[i] == null ? null : v[i])), line: lb.map(() => 0), barName: 'OFC cuts', hideBars: hd.has('b'), hideLine: true }); }));
+  } else {
+    const CL = CX ? CX.labels : D.labels;
+    C.withLegend('#minis', [{ key: 'b', label: 'Complaints 2026', color: T.complaints }], hd =>
+      D.subs.forEach(s => C.mini('#mini-' + s.team, { labels: CL, bars: CL.map((_, i) => (CX ? cxv(CX.subs[s.team], i) : i < s.complaints.length ? s.complaints[i] : null)), line: CL.map(() => 0), hideBars: hd.has('b'), hideLine: true })));
+  }
 
-  // ---- correlation by link type (lollipop)
-  /* fiber-type correlation chart removed: drop its card, the 2025 vs 2026 cuts chart takes the full row */
-  { const el = document.getElementById('linkr'), cd = el && el.closest('.card'); if (cd) cd.remove(); const y = document.getElementById('yoy'), yc = y && y.closest('.card'); if (yc) { yc.classList.remove('c8'); yc.classList.add('c12'); } }
+  if (FIB) {
+    // ---- year on year
+    // a half-finished month would look like a collapse, so it is left out of the line
+    const pad = a => a.concat(Array(12 - a.length).fill(null));
+    const pm = D.yoy.partial_month;
+    const y26 = pm ? D.yoy.y2026.slice(0, pm - 1) : D.yoy.y2026;
+    if (pm) document.getElementById('cap-yoy').textContent = `OFC cuts per month · ${D.yoy.labels[pm - 1]} 2026 still running, not shown`;
+    /* only the months 2026 has so far (Jan–Nov): no empty Dec at the end */
+    const yn = Math.max(1, lastOf(y26) + 1), yl = D.yoy.labels.slice(0, yn);
+    const ys = [{ name: '2025', color: '#9AA7C2', values: D.yoy.y2025.slice(0, yn), w: 2.6 }, { name: '2026', color: T.cuts, values: y26.slice(0, yn), w: 3.4 }];
+    C.withLegend('#yoy', ys.map(s => ({ key: s.name, label: s.name, color: s.color, type: 'ln' })), hd =>
+      C.lines('#yoy', { labels: yl, zero: true, h: 290, series: ys.filter(s => !hd.has(s.name)) }));
 
-  // ---- year on year
-  // a half-finished month would look like a collapse, so it is left out of the line
-  const pad = a => a.concat(Array(12 - a.length).fill(null));
-  const pm = D.yoy.partial_month;
-  const y26 = pm ? D.yoy.y2026.slice(0, pm - 1) : D.yoy.y2026;
-  if (pm) document.getElementById('cap-yoy').textContent = `OFC cuts per month · ${D.yoy.labels[pm - 1]} 2026 still running, not shown`;
-  const ys = [{ name: '2025', color: '#9AA7C2', values: D.yoy.y2025, w: 2.6 }, { name: '2026', color: T.cuts, values: pad(y26), w: 3.4 }];
-  C.withLegend('#yoy', ys.map(s => ({ key: s.name, label: s.name, color: s.color, type: 'ln' })), hd =>
-    C.lines('#yoy', { labels: D.yoy.labels, zero: true, h: 290, series: ys.filter(s => !hd.has(s.name)) }));
+    // ---- outage minutes (sum of the durations of all OFC cuts), month by month: 2025 vs 2026
+    (() => {
+      const host = document.getElementById('outyoy'); if (!host) return;
+      const N = (DATA.drivers && DATA.drivers.net) || {};
+      const o26 = D.ofc && D.ofc.outage && D.ofc.outage.length > (N.outage26 || []).length ? D.ofc.outage : N.outage26;
+      const o25 = (D.ofc && D.ofc.outage25) || N.outage25;
+      if (!o25 || !o26) { host.innerHTML = '<p class="cap">Outage minutes are not in this saved data yet. Run the data load again to refresh it.</p>'; return; }
+      const MI = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+      const on = Math.max(1, lastOf(o26.slice(0, 12)) + 1);   /* Jan to the last 2026 month: no empty Dec */
+      const sr = [{ name: '2025', color: '#9AA7C2', values: o25.slice(0, on), w: 2.8 },
+        { name: '2026', color: T.cuts, values: o26.slice(0, on), w: 3.4 }];
+      C.withLegend('#outyoy', sr.map(x => ({ key: x.name, label: x.name, color: x.color, type: 'ln' })), hd =>
+        C.lines('#outyoy', { labels: (N.labels || MI).slice(0, on), h: 330, zero: true, yfmt: v => fmt(v) + ' min', lfmt: v => fmt(v), pair: true, left: 84, noLabels: true, series: sr.filter(x => !hd.has(x.name)) }));
+    })();
 
-  // ---- complaint type mix
-  const keys = ['Coverage', 'Data speed', 'Call quality'];
-  const cols = ['#F0147F', '#3B5BDB', '#F9A8D4'];
-  C.withLegend('#mix', keys.map((k, i) => ({ key: k, label: k, color: cols[i] })), hd => {
-    const ks = keys.filter(k => !hd.has(k));
-    C.stack('#mix', { labels: CX ? CX.labels : D.labels, keys: ks, colors: ks.map(k => cols[keys.indexOf(k)]), data: CX ? CX.mix : D.mix, h: 300 });
-  });
-
-  // ---- sites on a cut section
-  C.barsLegend('#sitelink', { h: 260, inside: true, labels: ['No cut', 'On a cut section'], values: sl.map(d => d.per100),
-    colors: ['#CBD5EA', T.cuts], yfmt: d3.format('.0f'), vfmt: d3.format('.1f'),
-    tip: i => `<b>${sl[i].label}</b><br>${f2(sl[i].per100)} per 100 site-months<br>${fmt(sl[i].n)} site-months` });
-  [['#combo', '2025 · 2026'], ['#scatter', `Jan–${OL[OL.length - 1]} 2026`], ['#minis', '2026'], ['#linkr', '2026'], ['#yoy', '2025 · 2026'], ['#mix', '2026'], ['#sitelink', '2026']].forEach(([s, t]) => C.year(s, t));
+    // ---- sites on a cut section: what the cuts mean for customers
+    C.barsLegend('#sitelink', { h: 300, inside: true, labels: ['No cut', 'On a cut section'], values: sl.map(d => d.per100),
+      colors: ['#CBD5EA', T.cuts], yfmt: d3.format('.0f'), vfmt: d3.format('.1f'),
+      tip: i => `<b>${sl[i].label}</b><br>${f2(sl[i].per100)} per 100 site-months<br>${fmt(sl[i].n)} site-months` });
+    [['#scatter', `Jan–${OL[OL.length - 1]} 2026`], ['#minis', '2026'], ['#yoy', '2025 · 2026'], ['#outyoy', '2025 · 2026'], ['#sitelink', '2026']].forEach(([s, t]) => C.year(s, t));
+  } else {
+    // ---- complaint type mix
+    const keys = ['Coverage', 'Data speed', 'Call quality'];
+    const cols = ['#F0147F', '#3B5BDB', '#F9A8D4'];
+    C.withLegend('#mix', keys.map((k, i) => ({ key: k, label: k, color: cols[i] })), hd => {
+      const ks = keys.filter(k => !hd.has(k));
+      C.stack('#mix', { labels: CX ? CX.labels : D.labels, keys: ks, colors: ks.map(k => cols[keys.indexOf(k)]), data: CX ? CX.mix : D.mix, h: 300 });
+    });
+    [['#combo', '2026'], ['#minis', '2026'], ['#mix', '2026']].forEach(([s, t]) => C.year(s, t));
+  }
 })();
-
-};
+}
+pages.complaints = C => complaintsCore(C, 'complaints');
+pages.fiber = C => complaintsCore(C, 'fiber');
 /* FOPs team / Sub-region switch in the top-right corner of a card head; mode kept per chart id in window.__grpMode */
 function grpToggle(sel, onChange) {
   const host = document.querySelector(sel), head = host && host.closest('.card') && host.closest('.card').querySelector('.head');

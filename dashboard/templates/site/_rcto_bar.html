@@ -3,9 +3,10 @@
     <div class="row1">
       {% include "site/_brand.html" %}
       <nav class="tabs" id="tabs" aria-label="RCTO Central dashboards">
-        <a data-nav href="{% url 'dashboard_page' key='complaints' %}" data-k="complaints"{% if page_key == 'complaints' %} class="on" aria-current="page"{% endif %}>Complaints &amp; Fiber</a>
-        <a data-nav href="{% url 'dashboard_page' key='fops' %}" data-k="fops"{% if page_key == 'fops' %} class="on" aria-current="page"{% endif %}>FOPs</a>
+        <a data-nav href="{% url 'dashboard_page' key='complaints' %}" data-k="complaints"{% if page_key == 'complaints' %} class="on" aria-current="page"{% endif %}>Customer Complaints</a>
+        <a data-nav href="{% url 'dashboard_page' key='fiber' %}" data-k="fiber"{% if page_key == 'fiber' %} class="on" aria-current="page"{% endif %}>Fiber Cuts</a>
         <a data-nav href="{% url 'dashboard_page' key='drivers' %}" data-k="drivers"{% if page_key == 'drivers' %} class="on" aria-current="page"{% endif %}>Availability &amp; LS</a>
+        <a data-nav href="{% url 'dashboard_page' key='fops' %}" data-k="fops"{% if page_key == 'fops' %} class="on" aria-current="page"{% endif %}>FOPs</a>
         <a data-nav href="{% url 'dashboard_page' key='scorecard' %}" data-k="scorecard"{% if page_key == 'scorecard' %} class="on" aria-current="page"{% endif %}>Scorecard</a>
       </nav>
       <div class="tools">

@@ -98,13 +98,16 @@ def home(request):
 
 # The dashboards of the RCTO Central module. Each one has its own page (/dashboards/<key>/): opening one shows only that one.
 # key, tab label, full title, one-line description, group
+# Story order: what customers complain about -> fiber cuts -> availability and load shedding -> the FOPs teams -> scorecard.
 ITEMS = [
-    {'key': 'complaints', 'tab': 'Complaints', 'title': 'Complaints & Fiber Cuts', 'group': 'Complaints & Fiber',
-     'p': 'Complaints against fiber cuts, month by month and sub-region by sub-region.'},
+    {'key': 'complaints', 'tab': 'Customer Complaints', 'title': 'Customer Complaints', 'group': 'Complaints & Fiber',
+     'p': 'Customer complaints month by month, by type and sub-region by sub-region.'},
+    {'key': 'fiber', 'tab': 'Fiber Cuts', 'title': 'Fiber Cuts', 'group': 'Complaints & Fiber',
+     'p': 'OFC cuts and outage minutes, 2025 vs 2026, sub-region by sub-region.'},
+    {'key': 'drivers', 'tab': 'Availability & LS', 'title': 'Availability & Load Shedding', 'group': 'Complaints & Fiber',
+     'p': 'What moves complaints: availability and load shedding, team by team.'},
     {'key': 'fops', 'tab': 'FOPs', 'title': 'FOPs C1 to C6', 'group': 'Complaints & Fiber',
      'p': 'Share, trend, complaint type, cities and time of day for each FOPs team.'},
-    {'key': 'drivers', 'tab': 'Availability & LS', 'title': 'Availability, Load Shedding & Fiber', 'group': 'Complaints & Fiber',
-     'p': 'What moves complaints: availability, load shedding and fiber cuts, team by team.'},
     {'key': 'scorecard', 'tab': 'Scorecard', 'title': 'Executive Scorecard', 'group': 'Complaints & Fiber',
      'p': 'Latest month at a glance: FOPs scorecard, city movers, critical sites, fiber restoration.'},
 ]
@@ -119,7 +122,7 @@ def dashboards(request):
 
 @xframe_options_sameorigin
 def dashboard_page(request, key):
-    """One dashboard on its own page (complaints, fops, drivers, scorecard, crr, crs, tat)."""
+    """One dashboard on its own page (complaints, fiber, drivers, fops, scorecard)."""
     if key not in KEYS:
         raise Http404('Unknown dashboard')
     data = _json(KEY)
