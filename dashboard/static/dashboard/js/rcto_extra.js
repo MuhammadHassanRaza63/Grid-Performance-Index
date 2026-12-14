@@ -444,6 +444,11 @@
       const B = blk(), TY = B.types, OUT = TY.reduce((t, x) => t + x.out_min, 0), ALL = sel === 'all';
       const M = B.key, P = B.prev_label, NL = { total: B.total }, PER = `${B.key} 2026`;
       const CH = ALL ? 'vs 2025' : P.replace(/ \d{4}$/, '') + '→' + M;   /* change chip label */
+      const share = vals => { const t = vals.reduce((a, b) => a + b, 0); if (!t) return vals.map(() => 0);
+        const raw = vals.map(v => 100 * v / t), fl = raw.map(Math.floor); let left = 100 - fl.reduce((a, b) => a + b, 0);
+        raw.map((r, i) => [r - fl[i], i]).sort((a, b) => b[0] - a[0]).forEach(([, i]) => { if (left > 0) { fl[i]++; left--; } });
+        return fl; };   /* whole-number % that add up to exactly 100 (largest remainder) */
+      const SC = share(TY.map(x => x.cuts)), SO = share(TY.map(x => x.out_min)), IX = Object.fromEntries(TY.map((x, i) => [x.net, i]));
       h2.textContent = `Fiber cuts by network type · the full picture · ${PER}`;
       capEl.textContent = `${C.fmt(B.total)} OFC cuts in ${PER} · how many, how long they stayed open, how much outage they caused and where`;
       const host = document.getElementById('rx-nt');
@@ -451,19 +456,19 @@
         const c = NC[x.net] || '#64748B';
         const bands = x.bands.map((n, i) => ({ n, i })).filter(b => !hd.has('b' + b.i));
         const bsum = bands.reduce((t, b) => t + b.n, 0) || 1;
-        const smax = Math.max(1, ...Object.values(x.subs));
+        const smax = Math.max(1, ...Object.values(x.subs)), sc = SC[IX[x.net]], so = SO[IX[x.net]], nt = x.cuts - x.timed;
         return `<div class="rx-ntc" style="--c:${c}">
           <div class="rx-nth"><b>${x.net}</b>${chipR(CH, x.prev, x.cuts)}</div>
           <div class="rx-ntn"><strong>${C.fmt(x.cuts)}</strong><span>OFC cuts in ${M} · ${P}: ${C.fmt(x.prev)}</span></div>
           <div class="rx-ntl">Share of ${M}</div>
-          <div class="rx-ntbar" data-t="${esc(`<b>${x.net} · ${M} 2026</b><br>${C.fmt(x.cuts)} of ${C.fmt(NL.total)} OFC cuts (${pc(x.cuts, NL.total)}%)`)}"><span>of all cuts</span><div class="tr"><i style="width:${pc(x.cuts, NL.total)}%"></i></div><b>${pc(x.cuts, NL.total)}%</b></div>
-          <div class="rx-ntbar" data-t="${esc(`<b>${x.net} · ${M} 2026</b><br>${C.fmt(x.out_min)} of ${C.fmt(OUT)} outage minutes (${pc(x.out_min, OUT)}%)<br>(${C.fmt(x.timed)} cuts with a restoration time)`)}"><span>of outage time</span><div class="tr"><i class="o" style="width:${pc(x.out_min, OUT)}%"></i></div><b>${pc(x.out_min, OUT)}%</b></div>
-          <div class="rx-ntl">Time to restore<em>avg ${x.avg_h == null ? '–' : x.avg_h.toFixed(1) + ' h'} · median ${x.med_h == null ? '–' : x.med_h.toFixed(1) + ' h'}</em></div>
+          <div class="rx-ntbar" data-t="${esc(`<b>${x.net} · ${M} 2026</b><br>${C.fmt(x.cuts)} of ${C.fmt(NL.total)} OFC cuts (${sc}%)`)}"><span>of all cuts</span><div class="tr"><i style="width:${sc}%"></i></div><b>${sc}%</b></div>
+          <div class="rx-ntbar" data-t="${esc(`<b>${x.net} · ${M} 2026</b><br>${C.fmt(x.out_min)} of ${C.fmt(OUT)} outage minutes (${so}%)<br>(${C.fmt(x.timed)} cuts with a restoration time)`)}"><span>of outage time</span><div class="tr"><i class="o" style="width:${so}%"></i></div><b>${so}%</b></div>
+          <div class="rx-ntl">Time to restore<em data-t="${esc(`<b>MTTR · ${x.net} · ${M} 2026</b><br>Mean time to restore: the average time from fiber break to restoration<br>${x.avg_h == null ? 'No cut has a restoration time' : `${x.avg_h.toFixed(1)} h over ${C.fmt(x.timed)} cuts with a restoration time`}${nt ? `<br>${C.fmt(nt)} cut${nt > 1 ? 's have' : ' has'} no restoration time and ${nt > 1 ? 'are' : 'is'} left out` : ''}`)}">MTTR ${x.avg_h == null ? '–' : x.avg_h.toFixed(1) + ' h'}</em></div>
           <div class="rx-ntst">${bands.map(b => `<span style="flex-grow:${b.n};background:${BC[b.i]}" data-t="${esc(`<b>${x.net} · restored in ${BN[b.i]}</b><br>${C.fmt(b.n)} cuts (${pc(b.n, x.timed)}% of ${C.fmt(x.timed)} timed cuts)`)}">${b.n && b.n / bsum >= 0.07 ? C.fmt(b.n) : ''}</span>`).join('')}</div>
           <div class="rx-ntl">By sub-region</div>
           <div class="rx-ntsub">${[1, 2, 3, 4, 5, 6].map(t => { const v = x.subs[t] || 0;
             return `<div data-t="${esc(`<b>C${t} · ${x.net} · ${M} 2026</b><br>${C.fmt(v)} OFC cuts (${pc(v, x.cuts)}% of ${x.net})`)}"><em>${C.fmt(v)}</em><i style="height:${(v / smax * 46).toFixed(1)}px;background:${v ? c : 'var(--line)'}"></i><span style="color:${TC[t - 1] || 'var(--muted)'}">C${t}</span></div>`; }).join('')}</div>
-          <div class="rx-ntf">${x.bands[3] ? `<b>${C.fmt(x.bands[3])}</b> cut${x.bands[3] > 1 ? 's' : ''} open more than 24 h` : 'No cut open more than 24 h'}</div>
+          <div class="rx-ntf">${x.bands[3] ? `<b>${C.fmt(x.bands[3])}</b> cut${x.bands[3] > 1 ? 's' : ''} open more than 24 h` : 'No cut open more than 24 h'}${nt ? ` · <span>${C.fmt(nt)} without a restoration time</span>` : ''}</div>
         </div>`;
       }).join('') || '<p class="cap">All network types are hidden: click one in the legend to show it.</p>';
       host.querySelectorAll('[data-t]').forEach(el => {
