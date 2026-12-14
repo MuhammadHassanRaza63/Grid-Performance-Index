@@ -13,15 +13,29 @@
     : `<span class="rx-chip ${Math.abs(p) < 0.05 ? '' : p < 0 ? 'g' : 'b'}"><i>${lab}</i>${Math.abs(p) < 0.05 ? '◆' : p < 0 ? '▼' : '▲'} ${Math.abs(p).toFixed(1)}%</span>`;
   const idx = (labels, m) => labels.indexOf(m);
 
-  function spark(vals, color, w = 150, h = 34) {
+  function spark(vals, color, w = 150, h = 34, meta) {
     const v = (vals || []).map(num), pts = v.map((y, i) => (y == null ? null : [i, y])).filter(Boolean);
     if (pts.length < 2) return '';
     const ys = pts.map(q => q[1]), lo = Math.min(...ys), hi = Math.max(...ys);
     const X = i => 2 + i * (w - 4) / Math.max(1, v.length - 1), Y = y => h - 3 - (hi === lo ? 0.5 : (y - lo) / (hi - lo)) * (h - 8);
     const d = pts.map((q, k) => (k ? 'L' : 'M') + X(q[0]).toFixed(1) + ',' + Y(q[1]).toFixed(1)).join('');
     const id = 'rxs' + Math.random().toString(36).slice(2, 8);
-    return `<svg class="rx-spk" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${color}" stop-opacity=".35"/><stop offset="1" stop-color="${color}" stop-opacity="0"/></linearGradient></defs>`
+    const md = meta ? ` data-v="${esc(JSON.stringify(v))}" data-l="${esc(JSON.stringify(meta.labels || []))}" data-n="${esc(meta.name || '')}" data-c="${color}" style="cursor:crosshair"` : '';
+    return `<svg class="rx-spk"${md} viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${color}" stop-opacity=".35"/><stop offset="1" stop-color="${color}" stop-opacity="0"/></linearGradient></defs>`
       + `<path d="${d}L${X(pts[pts.length - 1][0]).toFixed(1)},${h}L${X(pts[0][0]).toFixed(1)},${h}Z" fill="url(#${id})"/><path d="${d}" fill="none" stroke="${color}" stroke-width="2.2" vector-effect="non-scaling-stroke" stroke-linejoin="round"/></svg>`;
+  }
+  /* tooltip on the sparklines that carry their months (data-v / data-l): hover shows the month under the pointer */
+  function sparkTips(C, root) {
+    (root || document).querySelectorAll('.rx-spk[data-v]').forEach(svg => {
+      const v = JSON.parse(svg.dataset.v), lab = JSON.parse(svg.dataset.l), n = v.length;
+      svg.addEventListener('mousemove', ev => {
+        const r = svg.getBoundingClientRect(), i = Math.max(0, Math.min(n - 1, Math.round((ev.clientX - r.left) / Math.max(1, r.width) * (n - 1))));
+        const p = i > 0 && v[i - 1] != null && v[i] != null && v[i - 1] ? (v[i] - v[i - 1]) / v[i - 1] * 100 : null;
+        C.tip.show(`<b>${esc(svg.dataset.n)} · ${esc(lab[i] || '')} 2026</b>` + C.row(svg.dataset.c, `<b>${v[i] == null ? 'no data' : C.fmt(v[i])}</b>`)
+          + (p == null ? '' : C.row(Math.abs(p) < 0.05 ? MUTE : p < 0 ? GOOD : BAD, `vs ${esc(lab[i - 1])}: <b>${p > 0 ? '+' : ''}${p.toFixed(1)}%</b>`)), ev);
+      });
+      svg.addEventListener('mouseleave', () => C.tip.hide());
+    });
   }
   function section(html) {
     const view = document.getElementById('view'); if (!view) return null;
@@ -30,7 +44,8 @@
   const card = (cls, title, cap, body, badge) => `<article class="card ${cls}"><div class="head"><div><h2>${title}</h2>${cap ? `<p class="cap">${cap}</p>` : ''}</div>${badge ? `<span class="badge neutral">${badge}</span>` : ''}</div>${body}</article>`;
 
   /* diverging bars: one or two values per row (% change), negative = better */
-  function movers(C, sel, rows, series) {
+  function movers(C, sel, rows, series, hide) {
+    hide = hide || new Set();
     const { tip, row } = C, n = rows.length, RH = series.length > 1 ? 44 : 34;
     C.chart(sel, { h: n * RH + 34, m: { t: 8, r: 64, b: 26, l: 64 } }, (g, w, h) => {
       const all = rows.flatMap(r => series.map(s => r[s.k])).filter(v => v != null);
@@ -45,7 +60,7 @@
       rows.forEach((r, i) => {
         g.append('text').attr('class', 'lbl').attr('x', -10).attr('y', y(i) + y.bandwidth() / 2 + 5).attr('text-anchor', 'end').style('fill', r.color).style('font', '800 14px var(--font)').text(r.name);
         series.forEach((s, j) => {
-          const v = r[s.k]; if (v == null) return;
+          const v = r[s.k]; if (v == null || (v < 0 && hide.has('down')) || (v > 0 && hide.has('up'))) return;
           const yy = y(i) + sb(j), col = Math.abs(v) < 0.05 ? MUTE : v < 0 ? GOOD : BAD;
           g.append('rect').attr('x', Math.min(x(0), x(v))).attr('width', Math.max(2, Math.abs(x(v) - x(0)))).attr('y', yy).attr('height', sb.bandwidth()).attr('rx', 4)
             .attr('fill', col).attr('opacity', j ? 0.55 : 0.95)
@@ -95,22 +110,23 @@
       <div class="rx-wcard" style="--c:${r.color}">
         <div class="rx-wtop"><b>${r.name}</b><em>${M} 2026</em></div>
         ${FIB ? `<div class="rx-wrow"><span>OFC cuts</span><strong>${C.fmt(r.oO)}</strong>${chip(P + '→' + M, r.om)}</div>
-        ${spark(r.o, T.cuts)}
+        ${spark(r.o, T.cuts, 150, 34, { labels: L, name: r.name + ' · OFC cuts' })}
         <div class="rx-wfoot"><span>Jan–${M}: <b>${C.fmt(r.oT)}</b> OFC cuts</span></div>`
         : `<div class="rx-wrow"><span>Complaints</span><strong>${C.fmt(r.cO)}</strong>${chip(P + '→' + M, r.cm)}</div>
-        ${spark(r.c, T.complaints)}
+        ${spark(r.c, T.complaints, 150, 34, { labels: L, name: r.name + ' · Complaints' })}
         <div class="rx-wfoot"><span>Jan–${M}: <b>${C.fmt(r.cT)}</b> complaints</span></div>`}
       </div>`).join('');
-    section(card('c12', `Sub-region wall · ${M} 2026`, FIB ? 'Ranked by OFC cuts this month' : 'Ranked by complaints this month', `<div class="rx-wall">${wall}</div>`, `${R.length} sub-regions`));
+    const ws = section(card('c12', `Sub-region wall · ${M} 2026`, (FIB ? 'Ranked by OFC cuts this month' : 'Ranked by complaints this month') + ' · hover a line for each month', `<div class="rx-wall">${wall}</div>`, `${R.length} sub-regions`));
+    sparkTips(C, ws);
 
     // ---- biggest movers + KPI heatmap
     const W = FIB ? 'OFC cuts' : 'complaints';
-    const s = section(card('c6', `Biggest movers · ${W} by sub-region · ${P} → ${M}`, `% change per sub-region, ${P} 2026 to ${M} 2026`, '<div class="chart" id="rx-mov"></div><div class="legend static"><span><i style="background:' + GOOD + '"></i>Down</span><span><i style="background:' + BAD + '"></i>Up</span></div>')
+    const s = section(card('c6', `Biggest movers · ${W} by sub-region · ${P} → ${M}`, `% change per sub-region, ${P} 2026 to ${M} 2026`, '<div class="chart" id="rx-mov"></div>')
       + card('c6', `Central A vs Central B · ${W} · Jan–${M} 2026`, `Big region · ${P} vs ${M}`, '<div class="chart" id="rx-big"></div><div id="rx-bigt"></div>'));
     if (!s) return;
     const mk = FIB ? 'om' : 'cm';
-    movers(C, '#rx-mov', [...R].sort((a, b) => (a[mk] ?? 0) - (b[mk] ?? 0)),
-      [FIB ? { k: 'om', name: 'OFC cuts', short: 'F', from: P, to: M } : { k: 'cm', name: 'Complaints', short: 'C', from: P, to: M }]);
+    const MR = [...R].sort((a, b) => (a[mk] ?? 0) - (b[mk] ?? 0)), MS = [FIB ? { k: 'om', name: 'OFC cuts', short: 'F', from: P, to: M } : { k: 'cm', name: 'Complaints', short: 'C', from: P, to: M }];
+    C.withLegend('#rx-mov', [{ key: 'down', label: 'Down', color: GOOD }, { key: 'up', label: 'Up', color: BAD }], hd => movers(C, '#rx-mov', MR, MS, hd));
     bigRegion(C, R, L, io, q3, MN, q4, FIB);
   }
 
@@ -135,6 +151,7 @@
     const UN = FIB ? 'OFC cuts' : 'complaints', UC = FIB ? 'OFC cuts' : 'Complaints';
     const octAll = G.reduce((t, g) => t + g.cO, 0), totAll = G.reduce((t, g) => t + g.cT, 0);
     const { tip, row } = C;
+    C.withLegend('#rx-big', G.map((g, j) => ({ key: String(j), label: `${g.name} · ${g.subs.join(', ')}`, color: g.color })), hd =>
     C.chart('#rx-big', { h: 300, m: { t: 26, r: 10, b: 28, l: 44 } }, (g, w, h) => {
       const x = d3.scaleBand().domain(L.slice(0, io + 1)).range([0, w]).padding(0.22);
       const xi = d3.scaleBand().domain(d3.range(G.length)).range([0, x.bandwidth()]).padding(0.08);
@@ -152,6 +169,7 @@
       L.slice(0, io + 1).forEach((m, i) => {
         g.append('text').attr('x', x(m) + x.bandwidth() / 2).attr('y', h + 18).attr('text-anchor', 'middle').style('fill', i === io ? 'var(--ink)' : 'var(--muted)').style('font', `${i === io ? 800 : 600} 11.5px var(--font)`).text(m);
         G.forEach((gg, j) => {
+          if (hd.has(String(j))) return;
           const v = gg.c[i];
           g.append('rect').attr('x', x(m) + xi(j)).attr('width', xi.bandwidth()).attr('y', y(v)).attr('height', h - y(v)).attr('rx', 3)
             .attr('fill', gg.color).attr('opacity', i === io ? 1 : 0.72)
@@ -163,10 +181,9 @@
             .style('fill', inn ? '#fff' : gg.color).style('font', '800 11px var(--font)').text(C.fmt(v));
         });
       });
-    });
+    }));
     const ch = p => chip('', p).replace('<i></i>', '');
-    document.getElementById('rx-bigt').innerHTML = `<div class="legend static">${G.map(g => `<span><i style="background:${g.color}"></i>${g.name} · ${g.subs.join(', ')}</span>`).join('')}</div>`
-      + `<div class="tscroll"><table class="tbl rx-bigtbl"><thead><tr><th>Big region</th><th class="num">${UC} ${P}</th><th class="num">${UC} ${M}</th><th class="num">${P} → ${M}</th>`
+    document.getElementById('rx-bigt').innerHTML = `<div class="tscroll"><table class="tbl rx-bigtbl"><thead><tr><th>Big region</th><th class="num">${UC} ${P}</th><th class="num">${UC} ${M}</th><th class="num">${P} → ${M}</th>`
       + `<th class="num">Share ${M}</th><th class="num">${UC} Jan–${M}</th></tr></thead><tbody>`
       + G.map(g => `<tr><td><b style="color:${g.color}">${g.name}</b></td><td class="num">${C.fmt(g.cP)}</td><td class="num"><b>${C.fmt(g.cO)}</b></td><td class="num">${ch(pct(g.cP, g.cO))}</td>`
         + `<td class="num">${(100 * g.cO / octAll).toFixed(1)}%</td><td class="num">${C.fmt(g.cT)} <span class="cap">(${(100 * g.cT / totAll).toFixed(1)}%)</span></td></tr>`).join('')
@@ -335,15 +352,23 @@
     const s = document.createElement('section'); s.className = 'grid';
     const chips = `<div class="rx-mchips" id="rx-pmon"><button type="button" class="on" data-m="all">Jan–${L[io]}</button>${L.map((l, i) => `<button type="button" data-m="${i}">${l}</button>`).join('')}</div>`;
     s.innerHTML = card('c5', 'Complaint type · share', '% of complaints by type', chips + '<div class="rx-pie"><div class="chart" id="rx-pie"></div><div class="rx-plist" id="rx-plist"></div></div>')
-      + card('c7', `Complaint type · ${PM} vs ${L[io]}`, `${PM} 2026 vs ${L[io]} 2026`, '<div class="chart" id="rx-tq3"></div>'
-        + `<div class="legend static"><span><i style="background:#94A3B8"></i>${PM} 2026</span><span><i style="background:#F0147F"></i>${L[io]} 2026</span></div>`);
+      + card('c7', `Complaint type · ${PM} vs ${L[io]}`, `${PM} 2026 vs ${L[io]} 2026`, '<div class="chart" id="rx-tq3"></div>');
     host.closest('section').after(s);
 
+    /* the type list is the legend: click a type to hide / show it in the pie (shares are of the types shown) */
+    const off = new Set(); let curM = 'all';
     const drawPie = m => {
-      const v = KEYS.map(k => val(k, m)), sum = d3.sum(v) || 1;
-      C.donut('#rx-pie', { values: v, colors: COLS, labels: KEYS, h: 250, center: m === 'all' ? `Jan–${L[io]}` : `${L[m]} 2026` });
-      document.getElementById('rx-plist').innerHTML = KEYS.map((k, i) => `<div style="--c:${COLS[i]}"><i></i><span>${k}</span><b>${(v[i] / sum * 100).toFixed(1)}%</b><em>${C.fmt(v[i])}</em></div>`).join('');
+      curM = m;
+      const on = KEYS.map((k, i) => i).filter(i => !off.has(KEYS[i]));
+      const v = KEYS.map(k => val(k, m)), sum = d3.sum(on, i => v[i]) || 1;
+      C.donut('#rx-pie', { values: on.map(i => v[i]), colors: on.map(i => COLS[i]), labels: on.map(i => KEYS[i]), h: 250, center: m === 'all' ? `Jan–${L[io]}` : `${L[m]} 2026` });
+      document.getElementById('rx-plist').innerHTML = KEYS.map((k, i) => `<div role="button" tabindex="0" data-k="${k}" aria-pressed="${!off.has(k)}" title="Click to hide / show ${k}" style="--c:${COLS[i]};cursor:pointer;${off.has(k) ? 'opacity:.4;' : ''}"><i></i><span>${k}</span><b>${off.has(k) ? '–' : (v[i] / sum * 100).toFixed(1) + '%'}</b><em>${C.fmt(v[i])}</em></div>`).join('');
     };
+    const plist = document.getElementById('rx-plist');
+    const flip = e => { const d = e.target.closest('[data-k]'); if (!d) return;
+      const k = d.dataset.k; if (off.has(k)) off.delete(k); else if (off.size < KEYS.length - 1) off.add(k); drawPie(curM); };
+    plist.onclick = flip;
+    plist.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); flip(e); } };
     document.getElementById('rx-pmon').onclick = e => {
       const b = e.target.closest('button'); if (!b) return;
       s.querySelectorAll('#rx-pmon button').forEach(x => x.classList.toggle('on', x === b));
@@ -354,6 +379,7 @@
     if (io < 1) return;
     const BK = KEYS.filter(k => d3.sum(data[k]) > 0);
     const R = BK.map(k => { const q = data[k][io - 1], o = data[k][io]; return { k, c: COLS[KEYS.indexOf(k)], q, o, p: pct(q, o) }; });
+    C.withLegend('#rx-tq3', [{ key: '0', label: `${PM} 2026`, color: '#94A3B8' }, { key: '1', label: `${L[io]} 2026`, color: '#F0147F' }], hd =>
     C.chart('#rx-tq3', { h: 290, m: { t: 34, r: 10, b: 30, l: 44 } }, (g, w, h, svg, anim) => {
       const x = d3.scaleBand().domain(BK).range([0, w]).padding(0.28), xi = d3.scaleBand().domain([0, 1]).range([0, x.bandwidth()]).padding(0.1);
       const y = d3.scaleLinear().domain([0, d3.max(R, r => Math.max(r.q, r.o)) * 1.15]).nice().range([h, 0]);
@@ -365,6 +391,7 @@
         const x0 = x(r.k), col = r.p == null || Math.abs(r.p) < 0.05 ? MUTE : r.p < 0 ? GOOD : BAD;
         g.append('text').attr('x', x0 + x.bandwidth() / 2).attr('y', h + 21).attr('text-anchor', 'middle').style('fill', 'var(--ink)').style('font', '700 13px var(--font)').text(r.k);
         [[r.q, 0.4], [r.o, 1]].forEach(([v, op], j) => {
+          if (hd.has(String(j))) return;
           g.append('rect').attr('x', x0 + xi(j)).attr('width', xi.bandwidth()).attr('rx', 5).attr('fill', j ? r.c : '#94A3B8').attr('opacity', j ? 1 : 0.75)
             .attr('y', anim ? h : y(v)).attr('height', anim ? 0 : h - y(v))
             .call(b => { if (anim) b.transition().delay(120 + j * 120).duration(600).ease(d3.easeCubicOut).attr('y', y(v)).attr('height', h - y(v)); })
@@ -376,13 +403,13 @@
             .style('fill', inn ? '#fff' : 'var(--ink)').attr('opacity', inn || j ? 1 : 0.7)
             .style('font', `800 12px var(--font)`).text(C.fmt(Math.round(v)));
         });
-        if (r.p != null) {
+        if (r.p != null && !hd.size) {   /* change badge only while both months are shown */
           const t = `${Math.abs(r.p) < 0.05 ? '◆' : r.p < 0 ? '▼' : '▲'} ${Math.abs(r.p).toFixed(1)}%`, cx = x0 + x.bandwidth() / 2, top = y(Math.max(r.q, r.o)) - 30;
           g.append('rect').attr('x', cx - 34).attr('y', top - 13).attr('width', 68).attr('height', 20).attr('rx', 10).attr('fill', col).attr('opacity', 0.15);
           g.append('text').attr('x', cx).attr('y', top + 1.5).attr('text-anchor', 'middle').style('fill', col).style('font', '800 12px var(--font)').text(t);
         }
       });
-    });
+    }));
     if (C.year) { C.year('#rx-pie', '2026'); C.year('#rx-tq3', '2026'); }
   }
 
