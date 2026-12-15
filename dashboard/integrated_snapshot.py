@@ -1,6 +1,6 @@
 """Integrated cross-source analytics for CPM, CRR, CRS, TAT, availability, LS and OFC."""
 from collections import defaultdict
-from django.db.models import Count, Sum
+from django.db.models import Count, Max, Sum
 from django.db.models.functions import ExtractYear, ExtractMonth
 from .models import CentralCase, SiteAvailability, OfcBreak, Snapshot
 
@@ -131,7 +131,7 @@ def compute_payload():
     ofc_month = [0] * 11
     ofc_duration = [0.0] * 11
     ofc_sub = {s: [0] * 10 for s in SUBS}
-    # cuts by the month of their Date (Nov-26: 510); outage minutes by the register's own 'Month' column (Nov-26: 149,469.9 min)
+    # cuts by the month of their Date (Nov-26: 510); outage minutes by the register's own 'Month' column, the last month (Nov-26) by Date: 149,227 min
     from django.db.models.functions import Coalesce
     ofc_base = OfcBreak.objects.filter(year=2026, ofc_flag__iexact="OFC")
     ofc_qs = ofc_base.annotate(rm=ExtractMonth("date"))
@@ -143,6 +143,12 @@ def compute_payload():
         m = r["rm"]
         if m and 1 <= m <= 11 and r["duration"] is not None:
             ofc_duration[m - 1] = round(float(r["duration"]), 1)
+    # the last month of the log (Nov-26) counts the cuts dated in it, like the OFC cuts card: 149,227 min (cut off, not rounded)
+    last = ofc_base.aggregate(x=Max("report_month"))["x"]
+    if last and 1 <= last <= 11:
+        dsum = ofc_base.filter(date__month=last).aggregate(x=Sum("duration_min"))["x"]
+        if dsum is not None:
+            ofc_duration[last - 1] = float(int(dsum))
     for r in ofc_qs.values("sub_region", "rm").annotate(n=Count("id")):
         s, m = _sub(r["sub_region"]), r["rm"]
         if s and m and 1 <= m <= 10: ofc_sub[s][m - 1] = int(r["n"])

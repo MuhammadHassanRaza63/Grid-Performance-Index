@@ -51,8 +51,15 @@ def _monthly_outage_sums():
     for r in OfcBreak.objects.filter(year__in=(2025, 2026)).values('year', 'date', 'report_month', 'ofc_flag', 'duration_min').iterator():
         if r['date'] is None or r['duration_min'] is None or str(r['ofc_flag']).strip().upper() != 'OFC':
             continue
-        d, m = out[r['year']], r['report_month'] or r['date'].month   # register 'Month' column (report month): Nov-26 = 149,469.88 min
+        d, m = out[r['year']], r['report_month'] or r['date'].month   # register 'Month' column (report month)
         d[m] = d.get(m, 0) + r['duration_min']
+        if r['year'] == 2026:
+            out['last26'] = max(out.get('last26', 0), m)
+            dm = out.setdefault('date26', {})
+            dm[r['date'].month] = dm.get(r['date'].month, 0) + r['duration_min']
+    # the last 2026 month of the log (Nov) counts the cuts dated in it, like the OFC cuts card: Nov-26 = 149,227 min (cut off, not rounded)
+    if out.get('last26'):
+        out[2026][out['last26']] = float(int(out.get('date26', {}).get(out['last26'], 0)))
     return out
 
 

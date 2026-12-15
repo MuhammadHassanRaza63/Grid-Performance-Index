@@ -45,9 +45,16 @@ def _sites():
 def _ofc(year):
     o = pd.DataFrame.from_records(OfcBreak.objects.filter(year=year).values('date', 'sub_region', 'network_type', 'sections', 'ofc_flag', 'vendor', 'duration_min', 'report_month'))
     d = pd.to_datetime(o['date'])
+    rm = o['report_month'].fillna(d.dt.month).astype(int)
+    m = d.dt.month
+    if year == 2026 and len(rm):
+        # 2026 cuts by the register's 'Month' column (Apr 554, Jun 724, Sep 576, Oct 541), except the last month of the log
+        # (Nov), which keeps only the cuts dated in it (510: the 2 cuts dated 1 Dec drop out, they fall on month 12)
+        last = int(rm.max())
+        m = rm.where(rm < last, d.dt.month.where(d.dt.month == last, 12))
     return pd.DataFrame({
-        'm': d.dt.month,   # every monthly OFC count by the month of its Date (Nov-26 = 510), same as Cross analysis
-        'rm': o['report_month'].fillna(d.dt.month).astype(int),   # the register's 'Month' column: last month of the log, outage minutes (Nov-26 = 149,469.88)
+        'm': m,
+        'rm': rm,   # the register's 'Month' column: last month of the log, outage minutes (Nov-26 = 149,469.88)
         'ofc': o['ofc_flag'].astype(str).str.strip().str.upper().eq('OFC'),
         'team': o['sub_region'].str.extract(r'Central-(\d)')[0].astype(float),
         'net': o['network_type'], 'sections': o['sections'], 'vendor': o['vendor'], 'dur': o['duration_min'],

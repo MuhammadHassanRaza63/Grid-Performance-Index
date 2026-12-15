@@ -82,8 +82,12 @@ def compute(c, a, o26, o25, cuts_target, cuts_target_source):
     r = pr(comp, cuts)
     slope, intercept = np.polyfit([cuts[i] for i in ok_m], [comp[i] for i in ok_m], 1)
     # outage minutes = sum of the 'Duration' (break to restoration, minutes) of that month's OFC cuts
-    RM26 = f26['rm'] if 'rm' in f26 else f26['m']   # outage minutes by the register's 'Month' column (Nov-26 = 149,469.88)
-    out_min = [int(round(float(f26.loc[RM26 == mm, 'dur'].sum()))) for mm in months]
+    RM26 = f26['rm'] if 'rm' in f26 else f26['m']   # outage minutes by the register's 'Month' column; the last month by Date (Nov-26 = 149,227)
+    # the last month of the OFC log (Nov-26) counts the cuts DATED in that month, like the OFC cuts card (510 cuts, 149,227 min,
+    # minutes cut off, not rounded); every earlier month keeps the register's 'Month' column
+    LASTO = int(RM26.max()) if len(RM26) else 0
+    outm = lambda mm: (int(float(f26.loc[f26['m'] == mm, 'dur'].sum())) if mm == LASTO else int(round(float(f26.loc[RM26 == mm, 'dur'].sum()))))
+    out_min = [outm(mm) for mm in months]
     out_timed = [int(f26.loc[RM26 == mm, 'dur'].notna().sum()) for mm in months]
     slope_min, intercept_min = np.polyfit([cuts[i] for i in ok_m], [out_min[i] for i in ok_m], 1)
     team_cuts = {t: [int(((f26['m'] == m) & (f26['team'] == t)).sum()) for m in months] for t in range(1, 7)}
@@ -275,7 +279,7 @@ def compute(c, a, o26, o25, cuts_target, cuts_target_source):
     mo = range(1, NO + 1)
     cuts_o = [int((f26['m'] == m).sum()) for m in mo]
     RM25 = f25['rm'] if 'rm' in f25 else f25['m']
-    out_o = [int(round(float(f26.loc[RM26 == mm, 'dur'].sum()))) for mm in mo]
+    out_o = [outm(mm) for mm in mo]
     out25_o = [int(round(float(f25.loc[RM25 == mm, 'dur'].sum()))) for mm in mo]
     team_cuts_o = {t: [int(((f26['m'] == m) & (f26['team'] == t)).sum()) for m in mo] for t in range(1, 7)}
     sub_cuts_o = {t: [int(((rmon == m) & (f26['team'] == t)).sum()) for m in mo] for t in range(1, 7)}
