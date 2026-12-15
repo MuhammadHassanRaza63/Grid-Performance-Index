@@ -46,6 +46,23 @@ def cut_sites(ofc_cuts, n_months):
     return out
 
 
+def _grid_avl_override(cav, labels):
+    """The month the Grid Excellence workbook reports (report.json, e.g. Nov-26) takes the workbook's Central cell availability
+    (99.0232 -> 99.02), the number the Grid module and the landing Grid card show, instead of the plain mean over the sites
+    (99.029). Other months are left as they are. Nothing changes when report.json is missing or reports another month."""
+    try:
+        import json
+        from pathlib import Path
+        r = json.loads((Path(__file__).resolve().parent.parent / 'grid_report' / 'data' / 'report.json').read_text(encoding='utf-8'))
+        per, v = str(r['meta']['period']), float(r['regions'][0]['avl'])     # 'Nov-26', 99.0232
+        if per.endswith('-26') and per[:3] in labels:
+            i = labels.index(per[:3])
+            if i < len(cav):
+                cav[i] = round(v, 3)
+    except Exception:
+        pass
+
+
 def compute(c, a, o26, o25, cuts_target, cuts_target_source):
     # complaints can run past availability / load shedding (complaints Jan-Nov, availability Jan-Oct):
     # every availability-linked number stays on the shared months (N); the complaint-only series run to NC (block 'cx')
@@ -179,6 +196,7 @@ def compute(c, a, o26, o25, cuts_target, cuts_target_source):
                           'per100': [round(100 * x / n, 2) for x in cp],
                           'r_avail': pr(cp, av), 'r_ls': pr(cp, ls), 'r_cuts': pr(cp, team_cuts[t])})
         cav = [round(float(a[x].mean()), 3) for x in AV]
+        _grid_avl_override(cav, labels)   # Nov-26: the Grid Excellence workbook's Central figure (99.02), like the Grid module
         cls_ = [round(float(a[x].mean()), 3) for x in LS]
         central = {'complaints': comp, 'avail': cav, 'ls': cls_, 'cuts': cuts,
                    'r_avail': pr(comp, cav), 'r_ls': pr(comp, cls_), 'r_cuts': r}

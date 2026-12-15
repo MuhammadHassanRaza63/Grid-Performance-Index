@@ -51,8 +51,20 @@ _MONTHS = {m: i for i, m in enumerate(["january", "february", "march", "april", 
 
 
 def ofc_month(df):
-    """Month number of each OFC register row: the month of its Date (Nov 510), the same basis as the 3D map."""
-    return pd.to_datetime(df["Date"], errors="coerce").dt.month
+    """Month number of each OFC register row, the same rule as the Customer Complaints dashboards:
+    2026 rows by the register's 'Month' column (Apr 554, Jun 724, Sep 576, Oct 541), except the last month of the
+    2026 register (Nov), which keeps only the cuts dated in it (510; the 2 cuts dated 1 Dec fall on month 12).
+    Other years by the month of their Date."""
+    d = pd.to_datetime(df["Date"], errors="coerce").dt.month
+    if "Month" not in df.columns or "Year" not in df.columns:
+        return d
+    rm = df["Month"].astype(str).str.strip().str.lower().map(_MONTHS)
+    y26 = (pd.to_numeric(df["Year"], errors="coerce") == 2026) & rm.notna()
+    if not y26.any():
+        return d
+    last = int(rm[y26].max())
+    hy = rm.where(rm < last, d.where(d == last, 12))
+    return d.where(~y26, hy)
 
 
 def load_ofc(path, site_grid):

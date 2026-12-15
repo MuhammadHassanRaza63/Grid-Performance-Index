@@ -131,27 +131,25 @@ def compute_payload():
     ofc_month = [0] * 11
     ofc_duration = [0.0] * 11
     ofc_sub = {s: [0] * 10 for s in SUBS}
-    # cuts by the month of their Date (Nov-26: 510); outage minutes by the register's own 'Month' column, the last month (Nov-26) by Date: 149,227 min
-    from django.db.models.functions import Coalesce
+    # cuts and outage minutes by the register's 'Month' column (Apr 554, Jun 724, Sep 576, Oct 541), except the last month of the
+    # log (Nov-26), which keeps only the cuts dated in it: 510 cuts, 149,227 min (cut off, not rounded); the 2 cuts dated 1 Dec drop out
     ofc_base = OfcBreak.objects.filter(year=2026, ofc_flag__iexact="OFC")
-    ofc_qs = ofc_base.annotate(rm=ExtractMonth("date"))
-    for r in ofc_qs.values("rm").annotate(n=Count("id")):
-        m = r["rm"]
-        if m and 1 <= m <= 11:
-            ofc_month[m - 1] = int(r["n"])
-    for r in ofc_base.annotate(rm=Coalesce("report_month", ExtractMonth("date"))).values("rm").annotate(duration=Sum("duration_min")):
-        m = r["rm"]
-        if m and 1 <= m <= 11 and r["duration"] is not None:
-            ofc_duration[m - 1] = round(float(r["duration"]), 1)
-    # the last month of the log (Nov-26) counts the cuts dated in it, like the OFC cuts card: 149,227 min (cut off, not rounded)
-    last = ofc_base.aggregate(x=Max("report_month"))["x"]
-    if last and 1 <= last <= 11:
-        dsum = ofc_base.filter(date__month=last).aggregate(x=Sum("duration_min"))["x"]
-        if dsum is not None:
-            ofc_duration[last - 1] = float(int(dsum))
-    for r in ofc_qs.values("sub_region", "rm").annotate(n=Count("id")):
-        s, m = _sub(r["sub_region"]), r["rm"]
-        if s and m and 1 <= m <= 10: ofc_sub[s][m - 1] = int(r["n"])
+    rows = list(ofc_base.values("date", "report_month", "sub_region", "duration_min"))
+    last = max((r["report_month"] or (r["date"].month if r["date"] else 0) for r in rows), default=0)
+    dur = [0.0] * 11
+    for r in rows:
+        rm = r["report_month"] or (r["date"].month if r["date"] else None)
+        if not rm:
+            continue
+        m = rm if rm < last else (last if r["date"] and r["date"].month == last else 12)
+        if 1 <= m <= 11:
+            ofc_month[m - 1] += 1
+            if r["duration_min"] is not None:
+                dur[m - 1] += r["duration_min"]
+            s_ = _sub(r["sub_region"])
+            if s_ and m <= 10:
+                ofc_sub[s_][m - 1] += 1
+    ofc_duration = [float(int(v)) if i + 1 == last else round(v, 1) for i, v in enumerate(dur)]
 
     # Subregion-level CPM MoM and the cross-dataset team distribution.
     sub_payload = {}

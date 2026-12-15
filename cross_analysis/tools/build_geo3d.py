@@ -54,8 +54,7 @@ def main():
     cp = c.groupby(["sid", "m"]).size()
     CM = int(c.m.max())   # last month with complaints (Nov)
 
-    # the 3D map counts each cut in the month of its Date (Nov 510), not the register's Month column
-    A.ofc_month = lambda df: pd.to_datetime(df["Date"], errors="coerce").dt.month
+    # the 3D map counts each cut by analysis.ofc_month, the same months as every other page (Apr 554 ... Nov 510)
     o = A.load_ofc(DATA / "OFC_Breaks_Detail_2025_2026_Merged_Updated_Nov2026.xlsx", site_grid)
 
     ids = [s for s in S if s in av.index]

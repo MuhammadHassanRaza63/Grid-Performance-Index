@@ -81,7 +81,8 @@ def build_ofc_ops(o, site_grid):
     M = range(1, int(d.m.max()) + 1)   # Jan .. last month in the register (Nov)
     by_type = {t: [int(((d.m == i) & (d[TYPE_COL] == t)).sum()) for i in M] for t in TYPES}
     out_mon = [int(d.loc[d.m == i, "_os"].sum()) for i in M]
-    out_min_mon = [int(round(float((d.loc[d.m == i, "hrs"] * 60).sum()))) for i in M]   # total cut outage minutes
+    # total cut outage minutes; the last month (Nov-26: 149,227) cut off, not rounded, like the Customer Complaints cards
+    out_min_mon = [int(float((d.loc[d.m == i, "hrs"] * 60).sum())) if i == M[-1] else int(round(float((d.loc[d.m == i, "hrs"] * 60).sum()))) for i in M]
     out_cuts_mon = [int(((d.m == i) & (d["_os"] > 0)).sum()) for i in M]
     # outage minutes (register Duration) per month by link type, and cuts with a Duration (for the mean per cut)
     out_min_type = {t: [int(round(float((d.loc[(d.m == i) & (d[TYPE_COL] == t), "hrs"] * 60).sum()))) for i in M] for t in TYPES}
