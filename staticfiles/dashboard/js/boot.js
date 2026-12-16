@@ -74,6 +74,40 @@ function retitle() {
   });
 }
 
+/* One naming and date style for the whole Customer Complaints module (titles, badges, legends, KPI cards, tooltips):
+   "Fiber cuts" (never "OFC cuts"), one month "Nov-26", a range "Jan–Nov 26", a change "Oct → Nov-26", " · " between title parts. */
+const MO_ = 'Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec';
+const RX = {
+  cutCap: /(^|[>·:(]\s*|\n\s*)OFC (cuts?)\b/g, cut: /\bOFC (cuts?)\b/g, CUT: /\bOFC (CUTS?)\b/g,
+  range: new RegExp(`\\b(${MO_})\\s?[–-]\\s?(${MO_}) 20(\\d\\d)\\b`, 'g'),
+  one: new RegExp(`\\b(${MO_}) 20(\\d\\d)\\b`, 'g'),
+  arrow: new RegExp(`\\b(${MO_}) → (${MO_})\\b(?![- ]?\\d)`, 'g'),
+  bare: new RegExp(`\\b(${MO_})–(${MO_})\\b(?![- ]?\\d)`, 'g'),
+};
+function normText(s, title) {
+  let t = s.replace(RX.cutCap, '$1Fiber $2').replace(RX.cut, 'fiber $1').replace(RX.CUT, 'FIBER $1')
+    .replace(RX.range, '$1–$2 $3').replace(RX.one, '$1-$2');
+  if (title) {
+    t = t.replace(/, month by month/g, ' · month by month').replace(/: (?=\S)/g, ' · ').replace(RX.arrow, '$1 → $2-26');
+    if (!/\b2025\b|-25\b/.test(t)) t = t.replace(RX.bare, '$1–$2 26');   /* a range without its year is a 2026 range */
+  }
+  return t;
+}
+function normNode(root) {
+  if (!root) return;
+  const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, { acceptNode: n => (n.parentNode && n.parentNode.closest && n.parentNode.closest('svg,script,style') ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT) });
+  for (let n = w.nextNode(); n; n = w.nextNode()) {
+    const title = !!n.parentNode.closest('h1,h2,.badge');
+    const v = normText(n.nodeValue, title);
+    if (v !== n.nodeValue) n.nodeValue = v;
+  }
+}
+const NORM_ROOTS = ['view', 'hero-kpis', 'tip', 'h1', 'periodLbl'];
+function normAll() { NORM_ROOTS.forEach(id => normNode(document.getElementById(id))); if (document.title) document.title = normText(document.title, true); }
+let normQ = 0;
+const normObs = new MutationObserver(() => { if (!normQ) normQ = requestAnimationFrame(() => { normQ = 0; normAll(); }); });
+function watchNorm() { NORM_ROOTS.forEach(id => { const el = document.getElementById(id); if (el && !el.__norm) { el.__norm = 1; normObs.observe(el, { childList: true, subtree: true, characterData: true }); } }); }
+
 function msg(title, text) {
   document.getElementById('view').innerHTML = '<article class="card"><h2>' + title + '</h2><p class="why">' + text + '</p></article>';
 }
@@ -110,6 +144,7 @@ function show() {
     const hk = document.getElementById('hero-kpis'); if (hk) hk.classList.toggle('xl', key === 'complaints' || key === 'fops');   /* bigger card names on this page */
     pages[key](C);
     retitle();
+    normAll(); watchNorm();
     window.scrollTo(0, 0);
   } catch (e) {                                              /* never leave a blank page: say what went wrong */
     console.error(e);
