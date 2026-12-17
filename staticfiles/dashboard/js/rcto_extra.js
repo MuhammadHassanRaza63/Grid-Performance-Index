@@ -509,9 +509,9 @@
     const view = document.getElementById('view'); if (!view) return;
     const at = sel => { const e = view.querySelector(sel); return e && e.closest('.card'); };
     const PARTS = [
-      [['#mix', 'c8'], ['#cxsub', 'c4'], ['#rx-pie', 'c5'], ['#rx-tq3', 'c7']],                             /* complaints */
+      [['#combo', 'c8'], ['#cxsub', 'c4'], ['#rx-pie', 'c5'], ['#rx-tq3', 'c7']],                           /* complaints and fiber cuts month by month first */
       [['#rx-nt', 'c12'], ['#yoy', 'c12'], ['#scatter', 'c12'], ['#minis', 'c12']],                         /* fiber cuts, then complaints vs cuts per sub-region */
-      [['.rx-wall', 'c12'], ['#combo', 'c12'], ['#rx-mov', 'c12'], ['#rx-big', 'c12']],                     /* both */
+      [['.rx-wall', 'c12'], ['#mix', 'c12'], ['#rx-mov', 'c12'], ['#rx-big', 'c12']],                       /* both; complaints per month by type */
     ];
     let resized = false;
     const used = new Set(), groups = PARTS.map(list => list.map(([q, w]) => { const c = at(q); if (c && !used.has(c)) { used.add(c); if (!c.classList.contains(w)) { resized = true; c.classList.remove('c4', 'c5', 'c6', 'c7', 'c8', 'c12'); c.classList.add(w); } return c; } return null; }).filter(Boolean));
