@@ -206,7 +206,7 @@
     const mon = a => MALL[Math.max(0, lastIx(a))];
     const lab = a => MALL.slice(0, a.length);
     /* line under the number: YTD (Jan to the latest month) */
-    const sub = (a, f, u) => `Avg/month ${f(avg(a))}${u || ''}`;   /* Jan to the latest month, monthly average (was labelled YTD) */
+    const sub = (a, f, u) => `YTD ${f(avg(a))}${u || ''}`;   /* YTD = Jan to the latest month, monthly average */
     const last = a => (lastIx(a) >= 0 ? a[lastIx(a)] : null);
     const ls = N.ls26 || [], ls25 = N.ls25 || null;
     /* order: 01 availability · 02 load shedding · 03 fiber (OFC) cuts · 04 complaints · then outage minutes */
@@ -219,5 +219,27 @@
     ];
   }
 
-  window.KPI = { render, html, delta, PALETTE, octCards, momYoy };
+  /* Customer Experience page: CPM, CRR, CRS and L-3 TAT tickets. Big number = latest month, line under it = YTD (the monthly
+     average, Jan to the latest month), top-right = MoM. A month with no ticket at all in a sheet (L-3 TAT: Feb–Apr, Oct) is "no data",
+     not zero: it is left out of the average and gives no MoM. No YoY: no 2025 ticket file is loaded. */
+  function setCards(DATA, SETS) {
+    const fmt = v => (v == null ? '–' : Math.round(v).toLocaleString('en-US'));
+    const SETS_ = [['cpm', 'CPM', DATA, 'var(--m-complaints)'], ['crr', 'CRR', SETS && SETS.crr, '#2563EB'],
+      ['crs', 'CRS', SETS && SETS.crs, '#7B61FF'], ['tat', 'L-3 TAT', SETS && SETS.tat, '#0D9488']];
+    return SETS_.filter(s => s[2] && s[2].complaints).map(([k, name, P, c]) => {
+      const C = P.complaints, cx = C.cx && C.cx.complaints ? C.cx : null;
+      const raw = (cx ? cx.complaints : (C.monthly || {}).complaints) || [], lab = (cx ? cx.labels : C.labels) || [];
+      const gap = new Set(C.gap || []);
+      const ser = raw.map((v, i) => (gap.has(lab[i]) || !(v > 0) ? null : v));
+      const li = lastIx(ser), got = ser.filter(okv);
+      const tr = momYoy(ser, null, 'down', 1);
+      const noPrev = li > 0 && !okv(ser[li - 1]);
+      const t = tr ? tr.t : (noPrev ? `<i class="trq">MoM</i> –` : '');   /* no YoY: no 2025 ticket file is loaded */
+      const title = tr ? tr.title : noPrev ? `MoM: ${MALL[li - 1]}-26 has no tickets in this sheet` : '';
+      return { l: `${name} / ${MALL[li]}-26`, v: fmt(ser[li]), s: `YTD ${fmt(got.length ? got.reduce((a, b) => a + b, 0) / got.length : null)}`,
+        tr: t ? { t, tone: 'ink', title } : null, spark: ser, lab: MALL.slice(0, ser.length), c };
+    });
+  }
+
+  window.KPI = { render, html, delta, PALETTE, octCards, momYoy, setCards };
 })();

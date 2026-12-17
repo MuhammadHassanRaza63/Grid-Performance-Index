@@ -108,7 +108,7 @@ def home(request):
 ITEMS = [
     {'key': 'complaints', 'tab': 'Complaints', 'title': 'Complaints & Fiber Cuts', 'group': 'Complaints & Fiber',
      'p': 'Complaints against fiber cuts, month by month and sub-region by sub-region.'},
-    {'key': 'fops', 'tab': 'FOPs', 'title': 'FOPs C1 to C6', 'group': 'Complaints & Fiber',
+    {'key': 'fops', 'tab': 'Customer Experience', 'title': 'Customer Experience', 'group': 'Complaints & Fiber',
      'p': 'Share, trend, complaint type, cities and time of day for each FOPs team.'},
     {'key': 'drivers', 'tab': 'Network Impact', 'title': 'Network Impact', 'group': 'Complaints & Fiber',
      'p': 'What moves complaints: availability, load shedding and fiber cuts, team by team.'},

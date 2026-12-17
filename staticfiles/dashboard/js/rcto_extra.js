@@ -509,8 +509,8 @@
     const view = document.getElementById('view'); if (!view) return;
     const at = sel => { const e = view.querySelector(sel); return e && e.closest('.card'); };
     const PARTS = [
-      [['#mix', 'c8'], ['#cxsub', 'c4'], ['#minis', 'c12'], ['#rx-pie', 'c5'], ['#rx-tq3', 'c7']],          /* complaints */
-      [['#rx-nt', 'c12'], ['#yoy', 'c12'], ['#scatter', 'c12']],                                            /* fiber cuts */
+      [['#mix', 'c8'], ['#cxsub', 'c4'], ['#rx-pie', 'c5'], ['#rx-tq3', 'c7']],                             /* complaints */
+      [['#rx-nt', 'c12'], ['#yoy', 'c12'], ['#scatter', 'c12'], ['#minis', 'c12']],                         /* fiber cuts, then complaints vs cuts per sub-region */
       [['.rx-wall', 'c12'], ['#combo', 'c12'], ['#rx-mov', 'c12'], ['#rx-big', 'c12']],                     /* both */
     ];
     let resized = false;

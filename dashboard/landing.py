@@ -126,7 +126,7 @@ def build():
             {'k': 'complaints', 'n': '01', 'c': 'var(--m-complaints)', 'icon': 'bars', 't': 'Complaints & Fiber Cuts',
              'p': 'Every complaint against OFC cuts, month on month.',
              'li': ['Monthly correlation and trend line', 'By site region and by link type', 'Sites on a cut section vs the rest', '2025 vs 2026 cuts']},
-            {'k': 'fops', 'n': '02', 'c': 'var(--m-cuts)', 'icon': 'team', 't': 'FOPs C1 to C6',
+            {'k': 'fops', 'n': '02', 'c': 'var(--m-cuts)', 'icon': 'team', 't': 'Customer Experience',
              'p': 'The routing-team view of RCTO Central.',
              'li': ['Share and trend by FOPs team', 'Team × month heat map', 'Top cities and complaint types', 'When complaints arrive']},
             {'k': 'drivers', 'n': '03', 'c': 'var(--m-avail)', 'icon': 'signal', 't': 'Availability · LS · Fiber',
