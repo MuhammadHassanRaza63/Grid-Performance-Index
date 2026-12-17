@@ -271,14 +271,14 @@
       if (!S || !S.closed || i == null || i < 0) return null;
       const w = (S.closed.with || [])[i] || 0, wo = (S.closed.without || [])[i] || 0, cl = w + wo;
       const c = S.counts || {}, all = ['Satisfied', 'Not Satisfied', 'No Response', 'Other'].reduce((t, x) => t + ((c[x] || [])[i] || 0), 0);
-      return { lines: [`<i class="trq">Closed with satisfaction</i> ${pct1(w, cl)}`, `<i class="trq">Closed without satisfaction</i> ${pct1(wo, cl)}`],
+      return { lines: [`<i class="trq">With satisfaction</i> ${pct1(w, cl)}`, `<i class="trq">Without satisfaction</i> ${pct1(wo, cl)}`],
         title: `CRS ${mon}-26: ${cl} of ${all} tickets closed — ${w} with satisfaction, ${wo} without; ${all - cl} not closed yet` };
     }
     if (k === 'tat') {   /* closed L-3 TAT tickets of the month: closed within TAT vs closed after TAT (TAT Over), share of the closed ones */
       const S = DATA.tat_closed, i = S && (S.labels || []).indexOf(mon);
       if (!S || i == null || i < 0) return null;
       const c = S.counts || {}, w = (c.with || [])[i] || 0, o = (c.without || [])[i] || 0, op = (c.open || [])[i] || 0, cl = w + o;
-      return { lines: [`<i class="trq">Closed with TAT</i> ${pct1(w, cl)}`, `<i class="trq">Closed without TAT</i> ${pct1(o, cl)}`],
+      return { lines: [`<i class="trq">With TAT</i> ${pct1(w, cl)}`, `<i class="trq">Without TAT</i> ${pct1(o, cl)}`],
         title: `L-3 TAT ${mon}-26: ${cl} of ${cl + op} tickets closed — ${w} within TAT, ${o} after TAT; ${op} not closed yet` };
     }
     return null;
