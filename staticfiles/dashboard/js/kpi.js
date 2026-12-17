@@ -234,11 +234,53 @@
       const li = lastIx(ser), got = ser.filter(okv);
       const tr = momYoy(ser, null, 'down', 1);
       const noPrev = li > 0 && !okv(ser[li - 1]);
-      const t = tr ? tr.t : (noPrev ? `<i class="trq">MoM</i> –` : '');   /* no YoY: no 2025 ticket file is loaded */
-      const title = tr ? tr.title : noPrev ? `MoM: ${MALL[li - 1]}-26 has no tickets in this sheet` : '';
+      /* the month before has no tickets in this sheet (L-3 TAT: Oct): MoM against the last month that has tickets (Sep) */
+      let pi = li - 1; while (pi >= 0 && !okv(ser[pi])) pi--;
+      const alt = !tr && noPrev && pi >= 0 ? momYoy([ser[pi], ser[li]], null, 'down', 1) : null;
+      let t = tr ? tr.t : alt ? alt.t : (noPrev ? `<i class="trq">MoM</i> –` : '');   /* no YoY: no 2025 ticket file is loaded */
+      let title = tr ? tr.title : alt ? `MoM: ${MALL[li - 1]}-26 has no tickets in this sheet, so ${MALL[li]}-26 vs ${MALL[pi]}-26 (${fmt(ser[pi])} → ${fmt(ser[li])})`
+        : noPrev ? `MoM: ${MALL[li - 1]}-26 has no tickets in this sheet` : '';
+      /* under MoM: CRR closed ratio, CRS satisfaction, L-3 TAT within / over TAT, for the card's month */
+      const ex = setRatios(DATA, k, MALL[li]);
+      if (ex) { t += (t ? '<br>' : '') + ex.lines.join('<br>'); title += (title ? ' · ' : '') + ex.title; }
       return { l: `${name} / ${MALL[li]}-26`, v: fmt(ser[li]), s: `YTD ${fmt(got.length ? got.reduce((a, b) => a + b, 0) / got.length : null)}`,
         tr: t ? { t, tone: 'ink', title } : null, spark: ser, lab: MALL.slice(0, ser.length), c };
     });
+  }
+
+  /* month totals of a status block (DATA.closure / DATA.resolution: sets -> n[sub-region][status][month]) */
+  function statusTotals(B, ds, mon) {
+    const S = B && B.sets && B.sets[ds], i = B && (B.labels || []).indexOf(mon);
+    if (!S || !S.n || i == null || i < 0) return null;
+    const out = {};
+    Object.values(S.n).forEach(st => Object.keys(st).forEach(k => { out[k] = (out[k] || 0) + ((st[k] || [])[i] || 0); }));
+    return out;
+  }
+  const pct1 = (a, b) => (b ? (100 * a / b).toFixed(1) + '%' : '–');
+  function setRatios(DATA, k, mon) {
+    if (k === 'crr') {   /* CPM complaints opened in the month that are closed in CRR (same ticket SN): the closure set 'CPM' takes the CRR
+                            closure state of each CPM ticket. Closed = Closed by System + Closed with Timeline + Closed by Customer */
+      const T = statusTotals(DATA.closure, 'CPM', mon); if (!T) return null;
+      const all = Object.values(T).reduce((a, b) => a + b, 0);
+      const cl = (T['Closed by System'] || 0) + (T['Complaint Closed with Timeline'] || 0) + (T['Closed by Customer'] || 0);
+      return { lines: [`<i class="trq">Closed</i> ${pct1(cl, all)}`],
+        title: `Closed ratio ${mon}-26: ${cl} of ${all} CPM complaints opened in ${mon}-26 are closed in CRR (by system, with timeline or by customer); ${all - cl} still open` };
+    }
+    if (k === 'crs') {   /* closed CRS tickets of the month: closed with satisfaction ('Satisfied') vs closed without it, share of the closed ones */
+      const S = DATA.satisfaction, i = S && (S.labels || []).indexOf(mon);
+      if (!S || !S.closed || i == null || i < 0) return null;
+      const w = (S.closed.with || [])[i] || 0, wo = (S.closed.without || [])[i] || 0, cl = w + wo;
+      const c = S.counts || {}, all = ['Satisfied', 'Not Satisfied', 'No Response', 'Other'].reduce((t, x) => t + ((c[x] || [])[i] || 0), 0);
+      return { lines: [`<i class="trq">Closed with satisfaction</i> ${pct1(w, cl)}`, `<i class="trq">Closed without satisfaction</i> ${pct1(wo, cl)}`],
+        title: `CRS ${mon}-26: ${cl} of ${all} tickets closed — ${w} with satisfaction, ${wo} without; ${all - cl} not closed yet` };
+    }
+    if (k === 'tat') {                                       /* with TAT = Within TAT + Pending Within TAT, without = TAT Over */
+      const T = statusTotals(DATA.resolution, 'TAT', mon); if (!T) return null;
+      const w = (T['Within TAT'] || 0) + (T['Pending Within TAT'] || 0), o = T['TAT Over'] || 0, all = w + o;
+      return { lines: [`<i class="trq">With TAT</i> ${pct1(w, all)}`, `<i class="trq">Without TAT</i> ${pct1(o, all)}`],
+        title: `TAT ${mon}-26: ${w} within TAT (${T['Within TAT'] || 0} closed + ${T['Pending Within TAT'] || 0} pending), ${o} TAT over, of ${all} L-3 TAT tickets` };
+    }
+    return null;
   }
 
   window.KPI = { render, html, delta, PALETTE, octCards, momYoy, setCards };

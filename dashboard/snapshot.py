@@ -147,6 +147,45 @@ def closure_block():
     return {'labels': metrics.ALL_LABELS[:M], 'sets': out}
 
 
+SAT_FILES = ('dashboard/data/integrated_sources/Central-RCTO (1) NOV-26.xlsx', 'chat_agent/data/Central-RCTO (1) NOV-26.xlsx')
+
+
+def satisfaction_block():
+    """CRS 'Satisfaction' per month (Satisfied / Not Satisfied / No Response), from the 'CRS - NOMC' tab, month of ACCEPTTIME
+    (the same 370 tickets as the CRS card for Nov-26). Only for the Customer Experience CRS card. None when the file is missing."""
+    import datetime as dt
+    from pathlib import Path
+    import openpyxl
+    src = next((Path(settings.BASE_DIR) / f for f in SAT_FILES if (Path(settings.BASE_DIR) / f).exists()), None)
+    if src is None:
+        return None
+    wb = openpyxl.load_workbook(src, read_only=True, data_only=True)
+    it = wb['CRS - NOMC'].iter_rows(values_only=True)
+    h = [str(x).strip() if x is not None else '' for x in next(it)]
+    at, sc, ci = h.index('ACCEPTTIME'), h.index('Satisfaction'), h.index('Closure State')
+    keys = ['Satisfied', 'Not Satisfied', 'No Response']
+    out = {k: [0] * 12 for k in keys + ['Other']}
+    # closed CRS tickets (Closed by System / with Timeline / by Customer) with and without a 'Satisfied' answer
+    CLOSED = {'Closed by System', 'Complaint Closed with Timeline', 'Closed by Customer'}
+    closed = {'with': [0] * 12, 'without': [0] * 12}
+    for r in it:
+        a = r[at] if at < len(r) else None
+        if isinstance(a, str):
+            try:
+                a = dt.datetime.strptime(a[:10].replace('/', '-'), '%Y-%m-%d')
+            except ValueError:
+                a = None
+        if not isinstance(a, (dt.datetime, dt.date)):
+            continue
+        v = str(r[sc]).strip() if sc < len(r) and r[sc] is not None else ''
+        out[v if v in keys else 'Other'][a.month - 1] += 1
+        if ci < len(r) and str(r[ci] or '').strip() in CLOSED:
+            closed['with' if v == 'Satisfied' else 'without'][a.month - 1] += 1
+    wb.close()
+    M = max((i + 1 for i in range(12) if any(out[k][i] for k in out)), default=0)
+    return {'labels': metrics.ALL_LABELS[:M], 'counts': {k: v[:M] for k, v in out.items()}, 'closed': {k: v[:M] for k, v in closed.items()}}
+
+
 def compute_payload():
     p = metrics.compute(_complaints(), _sites(), _ofc(2026), _ofc(2025),
                         settings.CUTS_TARGET, settings.CUTS_TARGET_SOURCE)
@@ -158,6 +197,10 @@ def compute_payload():
         p['closure'] = closure_block()
     except Exception:
         p['closure'] = None
+    try:
+        p['satisfaction'] = satisfaction_block()
+    except Exception:
+        p['satisfaction'] = None
     return p
 
 
