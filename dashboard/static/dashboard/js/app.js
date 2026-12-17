@@ -170,13 +170,30 @@ function initCharts(P) {
 
   /* ------------------------------------------------------------ plain vertical bars */
   function bars(el, o) {
-    chart(el, { h: o.h || 260, m: { t: 26, r: 8, b: 34, l: 36 } }, (g, w, h, svg, anim) => {
+    chart(el, { h: o.h || 260, m: { t: 26, r: 8, b: o.wrap ? 48 : 34, l: 36 } }, (g, w, h, svg, anim) => {
       if (!o.values.length) return;
       const x = d3.scaleBand().domain(d3.range(o.labels.length)).range([0, w]).padding(0.28);
       const y = d3.scaleLinear().domain([0, d3.max(o.values) * 1.15]).nice().range([h, 0]);
       yAxis(g, y, w, { fmt: o.yfmt || fmt, ticks: 4 });
       const mc = Math.max(8, Math.floor(x.step() / 6.5));
-      xAxisBand(g, x, h, o.labels.map(l => (String(l).length > mc ? String(l).slice(0, mc - 1) + '…' : l)), { every: o.every });
+      const xa = xAxisBand(g, x, h, o.labels.map(l => (!o.wrap && String(l).length > mc ? String(l).slice(0, mc - 1) + '…' : l)), { every: o.every });
+      /* o.wrap: a label too long for its column goes on two lines (split at a space or after '/'), nothing cut off */
+      if (o.wrap) xa.selectAll('text').each(function () {
+        const t = d3.select(this), s = t.text();
+        /* measured width at the font the page ends up with: fit.js raises SVG text to 12 px on screen (12 / page zoom, 16.44 px at
+           zoom 0.73) after the chart is drawn; wrap only when the label is wider than its column at that size */
+        const cur = parseFloat(getComputedStyle(this).fontSize) || 12, fin = Math.max(cur, 12 / (window.__fitZ || 1));
+        if (!(this.getComputedTextLength && this.getComputedTextLength() * fin / cur > x.step() * 0.94)) return;
+        const parts = s.match(/[^\s/]+\/?/g) || [s];
+        if (parts.length < 2) return;
+        let a = '', b = '';
+        parts.forEach(p => { if (!b && (a + p).length <= Math.ceil(s.length / 2) + 2) a += (a && !a.endsWith('/') ? ' ' : '') + p; else b += (b && !b.endsWith('/') ? ' ' : '') + p; });
+        if (!a) { a = b; b = ''; }
+        if (!b) return;
+        const y0 = t.attr('y'); t.text(null);
+        t.append('tspan').attr('x', 0).attr('y', y0).text(a);
+        t.append('tspan').attr('x', 0).attr('dy', '1.15em').text(b);
+      });
       q3oct(g, o.labels, i => x(i) + x.bandwidth() / 2, x.step(), h);
       const col = i => (Array.isArray(o.colors) ? o.colors[i] : o.colors);
       g.selectAll('rect').data(o.values.map((v, i) => ({ v, i }))).join('rect')
@@ -1174,14 +1191,14 @@ pages.drivers = function (C) {
   drawNT();
 
   /* ------------------------------------------------ site attributes (2026 complaints, mapped by site ID) */
-  const attrBars = (sel, rows0, withSites) => attrSeg(sel, () => {   /* withSites: site count written under each bar label */
+  const attrBars = (sel, rows0, withSites, wrap) => attrSeg(sel, () => {   /* withSites: site count written under each bar label; wrap: two-line labels */
     const id = sel.slice(1), rows = [...rows0].sort((x, y) => aval(y, id) - aval(x, id) || String(x.label).localeCompare(String(y.label)));
     const tot = d3.sum(rows, r => aval(r, id)) || 1;
     C.barsLegend(sel, { h: 280, labels: rows.map(r => (withSites ? `${r.label} · ${fmt(r.sites)} sites` : r.label)), values: rows.map(r => aval(r, id)),
-      colors: rows.map((r, i) => shadeP(1 - i / Math.max(1, rows.length - 1))), yfmt: d3.format(',.0f'), vfmt: d3.format(',.0f'),
+      colors: rows.map((r, i) => shadeP(1 - i / Math.max(1, rows.length - 1))), yfmt: d3.format(',.0f'), vfmt: d3.format(',.0f'), wrap: !!wrap,
       tip: i => `<b>${rows[i].label}</b><br>${AFIRST}–${ALAST} 2026: <b>${fmt(rows[i].complaints)}</b> complaints<br>${ALAST} 2026: <b>${fmt(rows[i].last || 0)}</b> complaints<br>${fmt(rows[i].sites)} sites · ${f1(aval(rows[i], id) / tot * 100)}% of the complaints shown` });
   });
-  attrBars('#grpbars', AT.group); attrBars('#bbbars', AT.backup); attrBars('#chrbars', AT.chronic, true); attrBars('#dgbars', AT.dg);
+  attrBars('#grpbars', AT.group); attrBars('#bbbars', AT.backup); attrBars('#chrbars', AT.chronic, true); attrBars('#dgbars', AT.dg, false, true);
   attrSeg('#gridrank', () => {
     const top = [...AT.grids].sort((x, y) => aval(y, 'gridrank') - aval(x, 'gridrank') || x.grid.localeCompare(y.grid)).slice(0, 10);
     C.withLegend('#gridrank', [1, 2, 3, 4, 5, 6].map(t => ({ key: String(t), label: 'C' + t, color: teamCol[t - 1] })), hd =>
