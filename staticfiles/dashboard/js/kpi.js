@@ -274,11 +274,12 @@
       return { lines: [`<i class="trq">Closed with satisfaction</i> ${pct1(w, cl)}`, `<i class="trq">Closed without satisfaction</i> ${pct1(wo, cl)}`],
         title: `CRS ${mon}-26: ${cl} of ${all} tickets closed — ${w} with satisfaction, ${wo} without; ${all - cl} not closed yet` };
     }
-    if (k === 'tat') {                                       /* with TAT = Within TAT + Pending Within TAT, without = TAT Over */
-      const T = statusTotals(DATA.resolution, 'TAT', mon); if (!T) return null;
-      const w = (T['Within TAT'] || 0) + (T['Pending Within TAT'] || 0), o = T['TAT Over'] || 0, all = w + o;
-      return { lines: [`<i class="trq">With TAT</i> ${pct1(w, all)}`, `<i class="trq">Without TAT</i> ${pct1(o, all)}`],
-        title: `TAT ${mon}-26: ${w} within TAT (${T['Within TAT'] || 0} closed + ${T['Pending Within TAT'] || 0} pending), ${o} TAT over, of ${all} L-3 TAT tickets` };
+    if (k === 'tat') {   /* closed L-3 TAT tickets of the month: closed within TAT vs closed after TAT (TAT Over), share of the closed ones */
+      const S = DATA.tat_closed, i = S && (S.labels || []).indexOf(mon);
+      if (!S || i == null || i < 0) return null;
+      const c = S.counts || {}, w = (c.with || [])[i] || 0, o = (c.without || [])[i] || 0, op = (c.open || [])[i] || 0, cl = w + o;
+      return { lines: [`<i class="trq">Closed with TAT</i> ${pct1(w, cl)}`, `<i class="trq">Closed without TAT</i> ${pct1(o, cl)}`],
+        title: `L-3 TAT ${mon}-26: ${cl} of ${cl + op} tickets closed — ${w} within TAT, ${o} after TAT; ${op} not closed yet` };
     }
     return null;
   }

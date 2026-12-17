@@ -186,6 +186,40 @@ def satisfaction_block():
     return {'labels': metrics.ALL_LABELS[:M], 'counts': {k: v[:M] for k, v in out.items()}, 'closed': {k: v[:M] for k, v in closed.items()}}
 
 
+def tat_closed_block():
+    """L-3 TAT tickets closed in time vs late, per month (month of ACCEPTTIME), from the 'L-3 TAT' tab. Closed = the last state of
+    COMPLAINTSTATE is Closed by System / Complaint Closed with Timeline / Closed by Customer. 'with' = closed and TAT Status Within TAT
+    (or Pending Within TAT), 'without' = closed and TAT Over. Only for the Customer Experience L-3 TAT card. None when the file is missing."""
+    import datetime as dt
+    from pathlib import Path
+    import openpyxl
+    src = next((Path(settings.BASE_DIR) / f for f in SAT_FILES if (Path(settings.BASE_DIR) / f).exists()), None)
+    if src is None:
+        return None
+    wb = openpyxl.load_workbook(src, read_only=True, data_only=True)
+    it = wb['L-3 TAT'].iter_rows(values_only=True)
+    h = [str(x).strip() if x is not None else '' for x in next(it)]
+    at, ts, cs = h.index('ACCEPTTIME'), h.index('TAT Status'), h.index('COMPLAINTSTATE')
+    CLOSED = {'Closed by System', 'Complaint Closed with Timeline', 'Closed by Customer'}
+    out = {'with': [0] * 12, 'without': [0] * 12, 'open': [0] * 12}
+    for r in it:
+        a = r[at] if at < len(r) else None
+        if isinstance(a, str):
+            try:
+                a = dt.datetime.strptime(a[:10].replace('/', '-'), '%Y-%m-%d')
+            except ValueError:
+                a = None
+        if not isinstance(a, (dt.datetime, dt.date)):
+            continue
+        last = str(r[cs] or '').strip().rstrip('->').split('--->')[-1].strip() if cs < len(r) else ''
+        st = str(r[ts] or '').strip() if ts < len(r) else ''
+        k = 'open' if last not in CLOSED else ('without' if st == 'TAT Over' else 'with')
+        out[k][a.month - 1] += 1
+    wb.close()
+    M = max((i + 1 for i in range(12) if any(out[k][i] for k in out)), default=0)
+    return {'labels': metrics.ALL_LABELS[:M], 'counts': {k: v[:M] for k, v in out.items()}}
+
+
 def compute_payload():
     p = metrics.compute(_complaints(), _sites(), _ofc(2026), _ofc(2025),
                         settings.CUTS_TARGET, settings.CUTS_TARGET_SOURCE)
@@ -201,6 +235,10 @@ def compute_payload():
         p['satisfaction'] = satisfaction_block()
     except Exception:
         p['satisfaction'] = None
+    try:
+        p['tat_closed'] = tat_closed_block()
+    except Exception:
+        p['tat_closed'] = None
     return p
 
 
