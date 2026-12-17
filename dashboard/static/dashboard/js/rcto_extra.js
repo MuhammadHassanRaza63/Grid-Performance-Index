@@ -83,7 +83,7 @@
   /* the complaints & OFC cuts movers: one band per sub-region, a pink (complaints) and an orange (OFC cuts) bar,
      ▲ / ▼ and the % change at the end of each bar (green = down, red = up) */
   function moversPro(C, sel, rows, series, hide) {
-    const { tip, row } = C, n = rows.length, RH = 78;
+    const { tip, row } = C, n = rows.length, RH = 46;   /* compact rows */
     C.chart(sel, { h: n * RH + 44, m: { t: 6, r: 78, b: 30, l: 70 } }, (g, w, h, svg, anim) => {
       const all = rows.flatMap(r => series.map(s => r[s.k])).filter(v => v != null);
       const mx = Math.max(10, d3.max(all, v => Math.abs(v)) || 10) * 1.12;
@@ -102,24 +102,24 @@
       rows.forEach((r, i) => {
         /* sub-region chip */
         const cy = y(i) + y.bandwidth() / 2;
-        g.append('rect').attr('x', -60).attr('y', cy - 13).attr('width', 48).attr('height', 30).attr('rx', 15).style('fill', r.color).attr('opacity', 0.15);
-        g.append('text').attr('x', -36).attr('y', cy + 5.5).attr('text-anchor', 'middle').style('fill', r.color).style('font', '800 15px var(--font)').text(r.name);
+        g.append('rect').attr('x', -60).attr('y', cy - 12).attr('width', 48).attr('height', 24).attr('rx', 12).style('fill', r.color).attr('opacity', 0.15);
+        g.append('text').attr('x', -36).attr('y', cy + 5).attr('text-anchor', 'middle').style('fill', r.color).style('font', '800 14px var(--font)').text(r.name);
         series.forEach((s, j) => {
           const v = r[s.k]; if (v == null || hide.has('s' + j) || (v < 0 && hide.has('down')) || (v > 0 && hide.has('up'))) return;
           const yy = y(i) + sb(j), bh = sb.bandwidth(), dcol = Math.abs(v) < 0.05 ? MUTE : v < 0 ? GOOD : BAD;
-          const x0 = x(0), x1 = x(v), bw = Math.max(3, Math.abs(x1 - x0)), bx = v < 0 ? x0 - bw : x0;
-          const bar = g.append('rect').attr('y', yy).attr('height', bh).attr('rx', Math.min(7, bh / 2)).style('fill', s.color).attr('opacity', 0.95)
+          /* value written inside every bar, no arrow (+75.0%, -17.6%); a bar too short for its value is drawn just long enough to hold it */
+          const txt = `${v > 0 ? '+' : ''}${v.toFixed(1)}%`, tw = txt.length * 7.6 + 12;
+          const x0 = x(0), x1 = x(v), bw = Math.max(tw, Math.abs(x1 - x0)), bx = v < 0 ? x0 - bw : x0;
+          /* bar colour by direction: down (fewer) green, up (more) red */
+          const bar = g.append('rect').attr('y', yy).attr('height', bh).attr('rx', Math.min(7, bh / 2)).style('fill', dcol).attr('opacity', 0.92)
             .attr('x', anim ? x0 : bx).attr('width', anim ? 0 : bw);
           if (anim) bar.transition().delay(150 + i * 70 + j * 40).duration(650).ease(d3.easeCubicOut).attr('x', bx).attr('width', bw);
           bar.on('mousemove', ev => tip.show(`<b>${esc(r.name)} · ${s.name}</b>` + row(s.color, `${s.from}: <b>${C.fmt(Math.round(r[s.k + 'a']))}</b> → ${s.to}: <b>${C.fmt(Math.round(r[s.k + 'b']))}</b>`)
               + row(dcol, `Change: <b>${v > 0 ? '+' : ''}${v.toFixed(1)}%</b> · ${Math.abs(v) < 0.05 ? 'no change' : v < 0 ? 'down' : 'up'}`), ev))
             .on('mouseleave', tip.hide);
-          /* value at the end of the bar, in a soft pill */
-          const ar = Math.abs(v) < 0.05 ? '◆' : v < 0 ? '▼' : '▲', txt = `${ar} ${v > 0 ? '+' : ''}${v.toFixed(1)}%`, tw = txt.length * 7.8 + 14;
-          const lx = v < 0 ? bx - 6 - tw : bx + bw + 6;
-          const lab = g.append('g').attr('pointer-events', 'none');
-          lab.append('rect').attr('x', lx).attr('y', yy + bh / 2 - 11).attr('width', tw).attr('height', 22).attr('rx', 11).style('fill', dcol).attr('opacity', 0.12);
-          lab.append('text').attr('x', lx + tw / 2).attr('y', yy + bh / 2 + 4.5).attr('text-anchor', 'middle').style('fill', dcol).style('font', '800 13px var(--font)').text(txt);
+          g.append('text').attr('pointer-events', 'none').attr('y', yy + bh / 2 + 4.5).attr('x', bx + bw / 2).attr('text-anchor', 'middle')
+            .style('fill', '#fff').style('font', '800 13px var(--font)').attr('opacity', anim ? 0 : 1).text(txt)
+            .call(t => { if (anim) t.transition().delay(650 + i * 70).duration(300).attr('opacity', 1); });
         });
       });
     });
@@ -169,13 +169,18 @@
     sparkTips(C, ws);
 
     // ---- biggest movers + KPI heatmap
-    const s = section(card('c12', `Biggest movers · complaints &amp; OFC cuts by sub-region · ${P} → ${M}`, `% change per sub-region, ${P} 2026 to ${M} 2026`, '<div class="chart" id="rx-mov"></div>')
+    const s = section(card('c6', `Biggest movers · customer complaints by sub-region · ${P} → ${M}`, `% change per sub-region, ${P} 2026 to ${M} 2026`, '<div class="chart" id="rx-mov"></div>')
+      + card('c6', `Biggest movers · fiber cuts by sub-region · ${P} → ${M}`, `% change per sub-region, ${P} 2026 to ${M} 2026`, '<div class="chart" id="rx-movf"></div>')
       + card('c12', `Central A vs Central B · complaints &amp; OFC cuts · Jan–${M} 2026`, `Big region · ${P} vs ${M}`, '<div class="chart" id="rx-big"></div><div id="rx-bigt"></div>'));
     if (!s) return;
-    /* each row has two bars: pink = complaints, orange = OFC cuts; ▲ up / ▼ down. Legend hides a measure or a direction */
-    const MR = [...R].sort((a, b) => (a.cm ?? 0) - (b.cm ?? 0)), MS = [{ k: 'cm', name: 'Complaints', short: 'C', from: P, to: M, color: T.complaints }, { k: 'om', name: 'OFC cuts', short: 'F', from: P, to: M, color: T.cuts }];
-    C.withLegend('#rx-mov', [{ key: 's0', label: 'Complaints', color: T.complaints }, { key: 's1', label: 'OFC cuts', color: T.cuts },
-      { key: 'down', label: '▼ Down', color: '#CBD5E1' }, { key: 'up', label: '▲ Up', color: '#CBD5E1' }], hd => movers(C, '#rx-mov', MR, MS, hd));
+    /* two cards: customer complaints alone and fiber cuts alone, each sorted by its own change; ▲ up / ▼ down. Legend hides a direction */
+    const one = (sel, k, name, color) => {
+      const rows = [...R].sort((a, b) => (a[k] ?? 0) - (b[k] ?? 0)), ser = [{ k, name, short: name[0], from: P, to: M, color }];
+      C.withLegend(sel, [{ key: 'down', label: '▼ Down', color: GOOD }, { key: 'up', label: '▲ Up', color: BAD }],
+        hd => movers(C, sel, rows, ser, hd));
+    };
+    one('#rx-mov', 'cm', 'Customer complaints', T.complaints);
+    one('#rx-movf', 'om', 'Fiber cuts', T.cuts);
     bigRegion(C, R, L, io, q3, MN, q4);
   }
 
@@ -511,7 +516,7 @@
     const PARTS = [
       [['#combo', 'c8'], ['#cxsub', 'c4'], ['#rx-pie', 'c5'], ['#rx-tq3', 'c7']],                           /* complaints and fiber cuts month by month first */
       [['#rx-nt', 'c12'], ['#yoy', 'c12'], ['#scatter', 'c12'], ['#minis', 'c12']],                         /* fiber cuts, then complaints vs cuts per sub-region */
-      [['.rx-wall', 'c12'], ['#mix', 'c12'], ['#rx-mov', 'c12'], ['#rx-big', 'c12']],                       /* both; complaints per month by type */
+      [['.rx-wall', 'c12'], ['#mix', 'c12'], ['#rx-mov', 'c6'], ['#rx-movf', 'c6'], ['#rx-big', 'c12']],     /* both; complaints per month by type */
     ];
     let resized = false;
     const used = new Set(), groups = PARTS.map(list => list.map(([q, w]) => { const c = at(q); if (c && !used.has(c)) { used.add(c); if (!c.classList.contains(w)) { resized = true; c.classList.remove('c4', 'c5', 'c6', 'c7', 'c8', 'c12'); c.classList.add(w); } return c; } return null; }).filter(Boolean));
