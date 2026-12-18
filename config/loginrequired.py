@@ -26,7 +26,11 @@ class LoginRequiredMiddleware:
         path = request.path
         if request.user.is_authenticated or path in OPEN_PATHS or path.startswith(OPEN_PREFIXES) \
                 or path.startswith("/" + settings.STATIC_URL.lstrip("/")) or path in (reverse("login"), reverse("logout")):
-            return self.get_response(request)
+            response = self.get_response(request)
+            # signed-in pages are never kept by a browser or proxy: after sign-out the Back button asks for the sign-in again
+            if request.user.is_authenticated and "Cache-Control" not in response:
+                response["Cache-Control"] = "private, no-store"
+            return response
         if path == "/":   # the site address itself: the plain sign-in page (after sign-in: the landing page)
             return HttpResponseRedirect(reverse("login"))
         return redirect_to_login(request.get_full_path(), reverse("login"))

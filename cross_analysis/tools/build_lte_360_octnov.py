@@ -1,4 +1,4 @@
-"""Builds static/cross_analysis/js/lte_data.js for 360 Peer & Cluster as Oct-26 vs Nov-26
+"""Builds data/js/lte_data.js for 360 Peer & Cluster as Oct-26 vs Nov-26
 from LTE_Traffic_Migration_Analysis_Nov26.xlsx (same impacted sites, neighbours, zones and share weights as the workbook).
   baseline = Oct-26 (GB/day), current = Nov-26 (GB/day)
   loss = max(0, Oct - Nov) per impacted site
@@ -9,7 +9,7 @@ import json, sys, pathlib
 import pandas as pd
 
 src = sys.argv[1] if len(sys.argv) > 1 else "LTE_Traffic_Migration_Analysis_Nov26.xlsx"
-dst = pathlib.Path(__file__).resolve().parent.parent / "static" / "cross_analysis" / "js" / "lte_data.js"
+dst = pathlib.Path(__file__).resolve().parent.parent / "data" / "js" / "lte_data.js"
 
 # radius / thresholds come from the current lte_data.js (they do not change)
 old = json.loads(dst.read_text(encoding="utf-8").split("window.LTE_DATA = ", 1)[1].split(";\n", 1)[0])

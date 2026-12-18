@@ -6,7 +6,7 @@
   /* where this file was served from (…/static/cross_analysis/js/), used to fetch any map file that did not arrive */
   const BASE = ((document.currentScript && document.currentScript.src) || '').replace(/js\/geo3d\.js(\?.*)?$/, '');
   const NEED = [['maplibregl', 'vendor/maplibre-gl.js', 'map engine (maplibre-gl.js)'], ['deck', 'vendor/deckgl.min.js', '3D engine (deckgl.min.js)'],
-    ['GEO3D', 'js/geo3d_data.js', 'map data (geo3d_data.js)'], ['PAK_GEO', 'js/pak_geo.js', 'Pakistan outline (pak_geo.js)']];
+    ['GEO3D', '/cross/data/geo3d_data.js', 'map data (geo3d_data.js)'], ['PAK_GEO', 'js/pak_geo.js', 'Pakistan outline (pak_geo.js)']];
   const missing = () => NEED.filter(([g]) => !window[g]);
   const loadScript = (src, tries) => new Promise((ok, no) => {
     const el = document.createElement('script'); el.src = src + (src.includes('?') ? '&' : '?') + 'r=' + Date.now(); el.async = false;
@@ -17,7 +17,7 @@
   function loadMissing() {
     if (!reloading) reloading = (async () => {
       for (const [g, f, name] of missing()) {
-        try { await loadScript(BASE + f, 3); } catch (e) { throw name; }
+        try { await loadScript(f[0] === '/' ? f : BASE + f, 3); } catch (e) { throw name; }
         if (!window[g]) throw name;
       }
     })().finally(() => { reloading = null; });

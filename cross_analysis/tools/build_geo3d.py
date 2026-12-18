@@ -1,4 +1,4 @@
-"""Builds static/cross_analysis/js/geo3d_data.js for the 3D Network Map tab.
+"""Builds data/js/geo3d_data.js for the 3D Network Map tab.
 
 Site coordinates come from spatial_dashboard_data.js (site, lat, lon). Monthly values (Jan-Nov 2026; complaints, availability and LS run to Oct, so their Nov value is null):
   complaints per site       <- Central-RCTO.xlsx (CRR - NOMC), same loader as the Cross page
@@ -18,7 +18,7 @@ from cross_analysis import analysis as A
 
 ROOT = Path(__file__).resolve().parents[2]
 DATA = ROOT / "chat_agent" / "data"
-JS = ROOT / "cross_analysis" / "static" / "cross_analysis" / "js"
+JS = ROOT / "cross_analysis" / "data" / "js"   # served to signed-in users only (views.data_js)
 MON = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov"]
 N = len(MON)
 

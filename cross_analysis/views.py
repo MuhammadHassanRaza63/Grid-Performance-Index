@@ -244,3 +244,17 @@ def ctr_data(request):
     resp = _HttpResponse(CTR_FILE.read_bytes(), content_type="application/json")
     resp["Cache-Control"] = "private, max-age=600"
     return resp
+
+
+# ---------- site-level data of the LTE and 3D map tabs: kept out of /static/, which anyone can open without signing in ----------
+DATA_JS_DIR = Path(__file__).resolve().parent / "data" / "js"
+DATA_JS = {"geo3d_data", "lte_data", "lte_q3"}
+
+
+@_gzip_page
+def data_js(request, name):
+    if name not in DATA_JS:
+        raise Http404
+    resp = _HttpResponse((DATA_JS_DIR / f"{name}.js").read_bytes(), content_type="text/javascript; charset=utf-8")
+    resp["Cache-Control"] = "private, max-age=3600"
+    return resp

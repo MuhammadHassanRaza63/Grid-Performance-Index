@@ -41,7 +41,7 @@ class Command(BaseCommand):
         parser.add_argument("--sheet", default="CRR - E2E & REGIONS", help="complaints sheet to analyse")
         parser.add_argument("--out", default=str(Path(__file__).resolve().parents[2] / "data" / "cross.json"))
         parser.add_argument("--full", action="store_true", help="rebuild every block, including the ones normally kept")
-        parser.add_argument("--map", action="store_true", help="also rebuild static/cross_analysis/js/geo3d_data.js")
+        parser.add_argument("--map", action="store_true", help="also rebuild data/js/geo3d_data.js")
 
     def handle(self, *a, **o):
         out = Path(o["out"])
@@ -92,4 +92,4 @@ class Command(BaseCommand):
         if o["map"]:
             from cross_analysis.tools import build_geo3d
             build_geo3d.main()
-            self.stdout.write(self.style.SUCCESS("Rebuilt 3D map data: cross_analysis/static/cross_analysis/js/geo3d_data.js"))
+            self.stdout.write(self.style.SUCCESS("Rebuilt 3D map data: cross_analysis/data/js/geo3d_data.js"))

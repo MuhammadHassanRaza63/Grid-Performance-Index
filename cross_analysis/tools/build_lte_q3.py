@@ -1,4 +1,4 @@
-"""Builds static/cross_analysis/js/lte_q3.js: LTE Performance with the Q3-26 average (Jul/Aug/Sep) as the baseline.
+"""Builds data/js/lte_q3.js: LTE Performance with the Q3-26 average (Jul/Aug/Sep) as the baseline.
 
 Same method as LTE_Traffic_Migration_Analysis.xlsx, only the baseline month changes (Q1 -> Q3):
   - impacted sites, neighbours, zones (initial / extended radius) and share weights: as in the workbook
@@ -13,7 +13,7 @@ from grid_report.tracker import _tracker, _sid
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 SRC = ROOT / "chat_agent" / "data" / "LTE_Traffic_Migration_Analysis.xlsx"
-DST = ROOT / "cross_analysis" / "static" / "cross_analysis" / "js" / "lte_q3.js"
+DST = ROOT / "cross_analysis" / "data" / "js" / "lte_q3.js"
 Q3, HIGH, MOD = ("Jul-26", "Aug-26", "Sep-26"), 0.8, 0.5
 MONTHS, DAYS = ("Oct-26", "Nov-26"), {"Oct-26": 31, "Nov-26": 30}   # compared months (Nov when the Tracker has it)
 COL = {"High Observed Uplift": "#14B870", "Moderate Observed Uplift": "#8B5CF6", "Low Observed Uplift": "#FF9A1F",

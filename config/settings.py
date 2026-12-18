@@ -210,6 +210,10 @@ CACHES = {
 if "test" in sys.argv[1:2]:   # tests never touch the real cache
     CACHES = {"default": {"BACKEND": "django.core.cache.backends.locmem.LocMemCache"}}
 LOGIN_URL = "login"   # the one sign-in page for the whole site
+# a sign-in belongs to one browser: it ends when that browser is closed, and after 12 hours at the latest
+SESSION_EXPIRE_AT_BROWSER_CLOSE = True
+SESSION_COOKIE_AGE = 60 * 60 * 12
+SESSION_COOKIE_SECURE = CSRF_COOKIE_SECURE = not DEBUG   # live site: cookies travel over HTTPS only
 
 
 # Dashboard settings --------------------------------------------------------

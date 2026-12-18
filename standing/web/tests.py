@@ -183,6 +183,19 @@ class ImportAndApiTests(TestCase):
             r = self.client.get(url)
             self.assertEqual(r.status_code, 302, url)
             self.assertEqual(r["Location"], "/login/?next=" + url, url)
+
+    def test_site_data_needs_login(self):
+        """Site-level data files are served to signed-in users only and never sit in the public static folder."""
+        from django.contrib.staticfiles import finders
+        for name in ["geo3d_data", "lte_data", "lte_q3"]:
+            url = f"/cross/data/{name}.js"
+            self.assertEqual(self.client.get(url).status_code, 200, url)
+            self.assertIsNone(finders.find(f"cross_analysis/js/{name}.js"), name)
+        self.assertIsNone(finders.find("cross_analysis/js/spatial_dashboard_data.js"))
+        self.assertEqual(self.client.get("/cross/data/tracker.js").status_code, 404)
+        self.assertEqual(self.client.get("/standing/")["Cache-Control"], "private, no-store")
+        self.client.logout()
+        self.assertEqual(self.client.get("/cross/data/geo3d_data.js").status_code, 302)
         # the ElevenLabs voice webhooks check their own secret and are not sent to the sign-in page
         self.assertNotEqual(self.client.get("/chat/voice/health/").status_code, 302)
         User.objects.create_user("someone", password="pw-123456!")
