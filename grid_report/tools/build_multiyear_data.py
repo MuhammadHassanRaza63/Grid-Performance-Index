@@ -1,4 +1,4 @@
-"""Build data/multiyear.json (25 months ending in the report month, e.g. Nov-2024 .. Nov-2026) for the "3-Year" tab
+"""Build data/multiyear.json (25 months ending in the report month, e.g. Nov-2024 .. Nov-2026) for the "YoY Impact" tab
 of the Analysis page.
 
 Source: the monthly workbook "Network KPI Reports - Grid Excellence" (.xlsb / .xlsx, or its JSON export)

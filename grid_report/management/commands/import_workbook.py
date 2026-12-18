@@ -38,3 +38,13 @@ class Command(BaseCommand):
                 f"OK: 3-year data, {my['total_sites']} sites, {my['labels'][0]} to {my['labels'][-1]} -> {my_out}"
             )
         )
+
+        # Analysis: traffic x revenue, report month vs the month before. report.json names the workbook to read.
+        from grid_report import tracker
+        from grid_report.tools import build_trrev
+        tracker._tracker.cache_clear()
+        if tracker._workbook().name == src.name:
+            build_trrev.main()
+        else:
+            self.stdout.write(self.style.WARNING(
+                "trrev.json not rebuilt: copy the workbook to chat_agent/data/ and run python -m grid_report.tools.build_trrev"))

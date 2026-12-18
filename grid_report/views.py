@@ -100,7 +100,7 @@ _my_cache = {"mtime": None, "data": None}
 
 
 def _load_multiyear():
-    """3-year (25 months up to the report month) data for the Analysis > 3-Year tab, rebuilt by `manage.py import_workbook <json>`."""
+    """3-year (25 months up to the report month) data for the Analysis > YoY Impact tab, rebuilt by `manage.py import_workbook <json>`."""
     mtime = MY_FILE.stat().st_mtime
     if _my_cache["mtime"] != mtime:
         with MY_FILE.open(encoding="utf-8") as fh:

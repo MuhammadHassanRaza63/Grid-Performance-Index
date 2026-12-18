@@ -155,6 +155,7 @@ input[type=range]{width:100%;accent-color:var(--accent);height:28px;cursor:point
 .tr-head span{color:var(--muted);font-size:13px}
 .tr-card{--k:var(--accent);display:flex;flex-direction:column;gap:10px;padding:18px 18px 14px!important;
   background:linear-gradient(165deg,color-mix(in srgb,var(--k) 13%,var(--surface)) 0%,var(--surface) 58%)!important;border-color:color-mix(in srgb,var(--k) 38%,var(--line))!important}
+.per{font-size:12px;font-weight:600;color:var(--faint);font-family:var(--mono);white-space:nowrap}.tr-card .tt1 .per{margin-left:auto;padding-right:34px}
 .tr-card .tt1{display:flex;align-items:center;gap:12px;font-size:17px;font-weight:800}
 .tr-ic{width:42px;height:42px;flex:none;display:grid;place-items:center;border-radius:50%;color:var(--k);border:2px solid var(--k);
   background:color-mix(in srgb,var(--k) 12%,transparent);box-shadow:0 0 0 5px color-mix(in srgb,var(--k) 8%,transparent)}
@@ -212,22 +213,8 @@ input[type=range]{width:100%;accent-color:var(--accent);height:28px;cursor:point
 
 
 /* ---------- 3-year story ---------- */
-.y3-top{display:flex;flex-wrap:wrap;align-items:center;gap:12px 24px;padding:18px 20px!important;
-  background:linear-gradient(120deg,color-mix(in srgb,var(--accent) 15%,var(--surface)) 0%,var(--surface) 55%,color-mix(in srgb,var(--accent-2) 11%,var(--surface)) 100%)!important;
-  border-color:color-mix(in srgb,var(--accent) 30%,var(--line))!important}
-.y3-hl{flex:1;min-width:280px;display:flex;flex-direction:column;gap:5px}
-.y3-hl h2{font-size:22px;font-weight:800;line-height:1.3;margin:0;letter-spacing:-.01em}
-.y3-hl h2 b{background:linear-gradient(90deg,var(--accent),var(--accent-2) 60%,var(--s5));-webkit-background-clip:text;background-clip:text;color:transparent}
-.y3-hl span{color:var(--muted);font-size:12.5px;font-family:var(--mono)}
-.y3-ctl{display:flex;align-items:center;gap:8px}
-.y3-steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
-.y3-steps a{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--fg);text-decoration:none;font-weight:700;font-size:13px;transition:transform .15s,border-color .15s}
-.y3-steps a:hover{border-color:var(--accent);transform:translateY(-1px)}
-.y3-steps a b,.y3-ch>b{flex:none;width:30px;height:30px;display:grid;place-items:center;border-radius:50%;font-family:var(--mono);font-size:12.5px;font-weight:800;color:#fff;background:linear-gradient(135deg,var(--accent),var(--accent-2));box-shadow:0 6px 16px -8px var(--accent)}
-.y3-steps a small{display:block;font-weight:500;color:var(--faint);font-size:11px;font-family:var(--mono)}
-@media (max-width:900px){.y3-steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .y3-ch{display:flex;align-items:center;gap:12px;margin-top:16px;scroll-margin-top:90px}
-.y3-ch>b{width:36px;height:36px;font-size:14px}
+.y3-ch>b{flex:none;width:36px;height:36px;display:grid;place-items:center;border-radius:50%;font-family:var(--mono);font-size:14px;font-weight:800;color:#fff;background:linear-gradient(135deg,var(--accent),var(--accent-2))}
 .y3-ch h3{margin:0;font-size:18px;font-weight:800;letter-spacing:-.01em}
 .y3-ch span{color:var(--muted);font-size:12.5px}
 .y3-ch::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--line),transparent)}
@@ -248,20 +235,11 @@ input[type=range]{width:100%;accent-color:var(--accent);height:28px;cursor:point
 .y3-chg{display:flex;justify-content:space-between;gap:6px;font-family:var(--mono);font-size:12.5px;font-weight:800;border-top:1px dashed var(--line);padding-top:6px;margin-top:2px;white-space:nowrap}
 .y3-chg span{display:flex;flex-direction:column;align-items:center;line-height:1.25}
 .y3-chg i{font-style:normal;font-weight:600;color:var(--faint);font-size:10px;margin-left:0}
-.y3-ins ul{margin:4px 0 0;padding:0;list-style:none;display:grid;gap:11px}
-.y3-ins li{display:grid;grid-template-columns:10px 1fr;gap:9px;font-size:13px;line-height:1.45}
-.y3-ins li::before{content:"";width:8px;height:8px;border-radius:50%;margin-top:6px;background:var(--c,var(--accent))}
-.y3-ins li b{font-weight:800}
-.y3-seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;padding:2px;background:var(--surface2)}
-.y3-seg button{border:0;background:transparent;color:var(--muted);font:600 12px var(--font);padding:4px 12px;border-radius:999px;cursor:pointer}
-.y3-seg button[aria-pressed="true"]{color:#fff;background:linear-gradient(135deg,var(--accent),var(--accent-2))}
-.y3-pick{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;color:var(--faint);font-weight:700}
-.y3-pick select{padding:4px 8px;font-size:12px;width:auto}
-.y3-quad{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:8px}
-.y3-quad div{--c:var(--muted);border:1px solid color-mix(in srgb,var(--c) 40%,var(--line));border-radius:12px;padding:8px 10px;background:color-mix(in srgb,var(--c) 8%,var(--surface))}
-.y3-quad b{display:block;font-family:var(--mono);font-size:21px;color:var(--c)}
-.y3-quad span{font-size:11.5px;color:var(--muted);font-weight:600}
-@media (max-width:760px){.y3-quad{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.y3-kf{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 4px}
+.y3-kf button{--c:var(--accent);display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);background:var(--surface);color:var(--muted);font:700 12.5px var(--font);padding:6px 14px;border-radius:999px;cursor:pointer;transition:border-color .15s,background .15s}
+.y3-kf button i{width:8px;height:8px;border-radius:50%;background:var(--c)}
+.y3-kf button:hover{border-color:var(--c)}
+.y3-kf button[aria-pressed="true"]{color:var(--fg);border-color:var(--c);background:color-mix(in srgb,var(--c) 16%,var(--surface));box-shadow:0 6px 14px -10px var(--c)}
 .y3-hc{font-family:var(--mono);font-weight:700;text-align:right}
 
 /* compact stat cards (short label, one value, one short line) */
@@ -298,13 +276,8 @@ body{background-image:
 .card:nth-child(6n+1){--cc:var(--s1)}.card:nth-child(6n+2){--cc:var(--accent-2)}.card:nth-child(6n+3){--cc:var(--s3)}
 .card:nth-child(6n+4){--cc:var(--s2)}.card:nth-child(6n+5){--cc:var(--s5)}.card:nth-child(6n+6){--cc:var(--s4)}
 .hero .card{background:linear-gradient(180deg,color-mix(in srgb,var(--cc) 9%,var(--surface)) 0%,var(--surface) 44%)}
-  .y3-mom{display:flex;flex-wrap:wrap;gap:6px 22px;margin:2px 4px 0;font-size:11.5px}
-  .y3-mom>div{display:flex;align-items:center;gap:6px}
-  .y3-mom i{width:10px;height:3px;border-radius:2px;display:inline-block}
-  .y3-mom b{font-weight:700;color:var(--fg)}
-  .y3-mom small{color:var(--faint);font-size:10.5px;margin-right:2px}
-  .y3-mom span{display:inline-flex;align-items:center;gap:4px;padding:1px 8px;border-radius:999px;font-weight:700;font-family:var(--mono);color:var(--k);background:color-mix(in srgb,var(--k) 12%,transparent)}
-  .y3-mom span em{font-style:normal;font-weight:600;color:var(--muted);font-family:inherit}
+  .y3-duo{display:grid;grid-template-columns:1fr 1fr;gap:14px}.y3-duo h3{margin:2px 0 0;font-size:12.5px;font-weight:700;color:var(--muted)}
+  @media (max-width:800px){.y3-duo{grid-template-columns:1fr}}
 </style>
 <link rel="stylesheet" href="{% static 'grid_report/css/grid-theme.css' %}?v=4">
 <link rel="stylesheet" href="{% static 'grid_report/css/grid_cards.css' %}?v=9">
@@ -318,7 +291,7 @@ body{background-image:
     <div class="tabs" role="tablist" id="tabs">
       <button class="tab" role="tab" data-t="break" aria-selected="true">Breakdown</button>
       <button class="tab" role="tab" data-t="action" aria-selected="false">Grid actions</button>
-      <button class="tab" role="tab" data-t="three_yr" aria-selected="false">3-Year &amp; Impact</button>
+      <button class="tab" role="tab" data-t="three_yr" aria-selected="false">YoY Impact</button>
     </div>
     <div class="tools">
       <a class="iconbtn" data-nav href="{% url 'dashboards' %}" style="text-decoration:none" title="RCTO Central dashboards"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V11M12 21V4M19 21v-7"/></svg>RCTO</a>
@@ -340,26 +313,26 @@ body{background-image:
     <div class="tr-head"><h2 id="trH1"></h2><span id="trS1"></span></div>
     <div class="grid12" id="trCards"></div>
     <div class="grid12">
-      <div class="card c5"><h2>Sub-region mix <em>share of sites</em></h2><div class="tr-lg" id="trMixLg"></div><div class="tr-mix" id="trMix"></div></div>
-      <div class="card c7"><h2>Aligned movement by sub-region <em>Oct-26 vs Q1-26</em></h2><div class="tablewrap"><table class="tr-tbl" id="trTblA"><thead></thead><tbody></tbody></table></div></div>
+      <div class="card c4"><h2>Sub-region mix <em>share of sites</em> <em class="trPer"></em></h2><div class="tr-lg" id="trMixLg"></div><div class="tr-mix" id="trMix"></div></div>
+      <div class="card c8"><h2>Aligned movement by sub-region <em>revenue in Rs million a month</em> <em class="trPer"></em></h2><div class="tablewrap"><table class="tr-tbl" id="trTblA"><thead></thead><tbody></tbody></table></div></div>
     </div>
     <!-- traffic x revenue: divergence -->
     <div class="tr-head" style="margin-top:10px"><h2 id="trH2"></h2><span id="trS2"></span></div>
     <div class="grid12">
-      <div class="card c5"><h2>Traffic × revenue matrix <em>sites · Δ Rev/month</em></h2><div class="tr-mx" id="trMx"></div><div class="tr-lg" id="trMxLg" style="margin-top:10px"></div></div>
-      <div class="card c3"><h2 id="trDonutH">Revenue at traffic-drop sites</h2><div id="trDonut"></div><div class="tr-dlg" id="trDonutLg"></div></div>
-      <div class="card c4"><h2>Trend at traffic-drop sites <em>Q1 = 100</em></h2><div id="trTrend"></div></div>
+      <div class="card c5"><h2>Traffic × revenue matrix <em>sites · Δ Rev/month</em> <em class="trPer"></em></h2><div class="tr-mx" id="trMx"></div><div class="tr-lg" id="trMxLg" style="margin-top:10px"></div></div>
+      <div class="card c3"><h2><span id="trDonutH">Revenue at traffic-drop sites</span> <em class="trPer"></em></h2><div id="trDonut"></div><div class="tr-dlg" id="trDonutLg"></div></div>
+      <div class="card c4"><h2>Traffic-drop sites <em id="trBase"></em> <em class="trPer"></em></h2><div id="trTrend"></div></div>
     </div>
     <div class="grid12">
       <div class="c5" style="display:grid;gap:16px">
         <div class="card tr-call" id="trCallA"></div>
         <div class="card tr-call" id="trCallB"></div>
       </div>
-      <div class="card c7"><h2>Divergence by sub-region</h2><div class="tablewrap"><table class="tr-tbl" id="trTblB"><thead></thead><tbody></tbody></table></div></div>
+      <div class="card c7"><h2>Divergence by sub-region <em class="trPer"></em></h2><div class="tablewrap"><table class="tr-tbl" id="trTblB"><thead></thead><tbody></tbody></table></div></div>
     </div>
-    <div class="sechead"><h2>Sub-region wise</h2></div>
+    <div class="sechead"><h2>Sub-region wise · {{ report_data.meta.period|default:"Nov-26" }}</h2></div>
     <div class="grid12" id="smRow"></div>
-    <div class="card"><h2>Sub-region scorecard</h2><div class="tablewrap"><table id="tblReg"><thead></thead><tbody></tbody></table></div></div>
+    <div class="card"><h2>Sub-region scorecard <em>{{ report_data.meta.period|default:"Nov-26" }}</em></h2><div class="tablewrap"><table id="tblReg"><thead></thead><tbody></tbody></table></div></div>
   </section>
 
   <!-- ============ GRID ACTIONS ============ -->
@@ -368,14 +341,14 @@ body{background-image:
     <!-- both-down sites: availability vs traffic (measured values only) -->
     <div class="tr-head" style="margin-top:10px"><h2 id="bdH"></h2><span id="bdS"></span></div>
     <div class="grid12">
-      <div class="card c7"><h2>Availability change vs traffic change <em>each dot is a both-down site</em></h2><div id="bdScatter"></div></div>
+      <div class="card c7"><h2>Availability change vs traffic change <em>each dot is a both-down site</em> <em class="trPer"></em></h2><div id="bdScatter"></div></div>
       <div class="c5 bd-cards" id="bdCards"></div>
     </div>
     <div class="grid12">
-      <div class="card c5"><h2>Sub-region profile <em>share of both-down sites</em></h2><div class="tr-lg" id="bdSubLg"></div><div class="tr-mix" id="bdSub"></div></div>
-      <div class="card c7"><h2>Cities with the most traffic lost <em>both-down sites</em></h2><div class="tablewrap"><table class="tr-tbl" id="bdCity"><thead></thead><tbody></tbody></table></div><div class="bd-foot" id="bdNote"></div></div>
+      <div class="card c5"><h2>Sub-region profile <em>share of both-down sites</em> <em class="trPer"></em></h2><div class="tr-lg" id="bdSubLg"></div><div class="tr-mix" id="bdSub"></div></div>
+      <div class="card c7"><h2>Cities with the most traffic lost <em>both-down sites</em> <em class="trPer"></em></h2><div class="tablewrap"><table class="tr-tbl" id="bdCity"><thead></thead><tbody></tbody></table></div><div class="bd-foot" id="bdNote"></div></div>
     </div>
-    <div class="card"><h2>Grid action list <input class="field" id="q" type="search" placeholder="Search grid…" aria-label="Search grid"></h2>
+    <div class="card"><h2>Grid action list <em>{{ report_data.meta.period|default:"Nov-26" }}</em> <input class="field" id="q" type="search" placeholder="Search grid…" aria-label="Search grid"></h2>
       <div class="tablewrap scroll"><table id="tblGrid"><thead></thead><tbody></tbody></table></div></div>
   </section>
 
@@ -383,48 +356,26 @@ body{background-image:
 
   <!-- ============ 3-YEAR & FAULT IMPACT (2024 - 2026) ============ -->
   <section class="panel" id="p-three_yr" hidden>
-    <div class="card y3-top">
-      <div class="y3-hl"><h2 id="y3H"></h2><span id="y3S"></span></div>
-      <div class="y3-ctl"><span class="glab">KPI</span>
-        <select class="field" id="yr3-metric" aria-label="KPI" style="width:230px">
-          <option value="rev">Revenue / site / month</option>
-          <option value="data">Data traffic (GB/site/day)</option>
-          <option value="voice">Voice traffic (Erl/site/day)</option>
-          <option value="avl">Cell availability (%)</option>
-          <option value="ls">Load shedding (hrs)</option>
-          <option value="units">Power units / site / month</option>
-          <option value="fuel">Fuel, DG sites (Liter/day)</option>
-        </select></div>
-    </div>
-    <nav class="y3-steps" aria-label="Chapters">
-      <a href="#y3c1"><b>01</b><span>Three Novembers<small>Nov-24 · 25 · 26</small></span></a>
-      <a href="#y3c2"><b>02</b><span>January to November<small>2025 vs 2026</small></span></a>
-      <a href="#y3c3"><b>03</b><span>Impact<small>what moved the numbers</small></span></a>
-    </nav>
-
-    <div class="y3-ch" id="y3c1"><b>01</b><div><h3>Three Novembers</h3><span>Nov-24 · Nov-25 · Nov-26</span></div></div>
     <div class="y3-tiles" id="y3Tiles"></div>
     <div class="grid12">
-      <div class="card c8"><h2>Same month, three years <em id="yr3-ov-sub"></em></h2><div id="yr3-overlay"></div></div>
-      <div class="card c4 y3-ins"><h2>Highlights</h2><ul id="y3Ins1"></ul></div>
+      <div class="card c12"><h2>Oct-26 vs Nov-26 by sub-region <em id="yr3-ov-sub"></em></h2><div class="y3-kf" id="y3Kf" role="group" aria-label="KPI"></div><div id="yr3-overlay"></div></div>
     </div>
 
-    <div class="y3-ch" id="y3c2"><b>02</b><div><h3>January to November</h3><span>Jan–Nov 2025 vs Jan–Nov 2026</span></div></div>
+    <div class="y3-ch"><b>01</b><div><h3>October to November</h3><span>Oct-26 vs Nov-26 · grids and sub-regions</span></div></div>
     <div class="grid12">
-      <div class="card c6"><h2>Month by month <em id="y3MonSub"></em></h2><div id="y3Mon"></div></div>
-      <div class="card c6"><h2>Sub-regions × KPIs <em>Jan–Nov 26 vs 25</em></h2><div id="yr3-heat"></div></div>
+      <div class="card c6"><h2>Grids with the biggest change <em id="y3MonSub"></em></h2><div id="y3Mon"></div></div>
+      <div class="card c6"><h2>Sub-regions × KPIs <em>Oct-26 → Nov-26</em></h2><div id="yr3-heat"></div></div>
     </div>
 
-    <div class="y3-ch" id="y3c3"><b>03</b><div><h3>Impact</h3><span>Load shedding, availability, sub-regions and site classes</span></div></div>
+    <div class="y3-ch"><b>02</b><div><h3>Impact</h3><span>Load shedding, availability, sub-regions and site classes</span></div></div>
     <div class="grid12">
-      <div class="card c7"><h2>Availability and load shedding <em id="y3PulseSub"></em></h2><div id="y3Pulse"></div><div class="y3-mom" id="y3PulseMom"></div></div>
-      <div class="card c5 y3-ins"><h2>Highlights</h2><ul id="y3Ins4"></ul></div>
+      <div class="card c12"><h2>Availability and load shedding <em id="y3PulseSub"></em></h2><div class="y3-duo"><div><h3>Availability %</h3><div id="y3PulseA"></div></div><div><h3>Load shedding, hours a day</h3><div id="y3PulseL"></div></div></div></div>
     </div>
     <div class="grid12">
-      <div class="card c7"><h2>Load-shedding bands <em>Central · sites by Nov-26 LS</em></h2><div class="tablewrap"><table class="tr-tbl" id="y3Ls"></table></div></div>
+      <div class="card c7"><h2>Load-shedding bands <em>Central · Nov-26 · change vs Nov-25</em></h2><div class="tablewrap"><table class="tr-tbl" id="y3Ls"></table></div></div>
       <div class="card c5"><h2>Contribution to the change <em id="yr3-contrib-sub"></em></h2><div id="yr3-contrib"></div></div>
     </div>
-    <div class="card"><h2>Site class <em>Jan–Nov 26 vs 25</em></h2><div class="tablewrap"><table class="tr-tbl" id="y3Cls"></table></div></div>
+    <div class="card"><h2>Site class <em>Oct-26 → Nov-26</em></h2><div class="tablewrap"><table class="tr-tbl" id="y3Cls"></table></div></div>
 
   </section>
 
@@ -647,11 +598,19 @@ body{background-image:
         return w ? sum(P, g => g.sites * Y.grids[g.name][k][i]) / w : null; }); }); }
     } catch (e) { y25 = null; }
     GridCards.render({ el, row, grids: L, KD, sF, sU, M, META, TGT_FUEL, TGT_UNITS, draw, css, y25 });
+    /* this page names the exact months on every card: 'Nov-26' and 'YTD (Jan–Nov 26)' (units run one month behind) */
+    const YR = String(META.period || '').split('-')[1] || '26';
+    el.querySelectorAll('.kpi').forEach(c => { const lab = c.querySelector('.lab'), sb = c.querySelector('.sub'); if (!lab || !sb) return;
+      const hit = lab.textContent.match(/ - ([A-Z][a-z]{2})$/), mo = hit ? hit[1] : META.now;
+      lab.textContent = hit ? lab.textContent + '-' + YR : lab.textContent + ' - ' + META.period;
+      sb.textContent = sb.textContent.replace(/^YTD /, 'YTD (' + M[0] + '–' + mo + ' ' + YR + ') '); });
   }
 
 
-  /* ---------- traffic x revenue (Breakdown): Oct-26 vs Q1-26, bands ±50 GB/day and ±Rs 50K/month ---------- */
+  /* ---------- traffic x revenue (Breakdown): report month vs the month before (trrev.json), bands ±50 GB/day and ±Rs 50K/month ---------- */
   const TR = (() => { try { return JSON.parse(document.getElementById('trrev-data').textContent); } catch(e){ return null; } })();
+  const TR_PER = TR && TR.prev ? TR.prev + ' vs ' + TR.now : '';
+  if (TR_PER) { document.querySelectorAll('.trPer').forEach(e => e.textContent = TR_PER); $('trBase').textContent = TR.prev + ' = 100'; }
   const trM = v => (v<0?'−':v>0?'+':'') + 'Rs ' + (Math.abs(v)/1e6).toFixed(1) + 'M';
   const trK = v => (v<0?'−':v>0?'+':'') + (Math.abs(v)/1e3).toFixed(1) + 'K';
   const trP = (a,b) => b ? (a/b*100) : 0;
@@ -667,29 +626,33 @@ body{background-image:
   };
   function drawTrRev(){
     if (!TR || !TR.scopes) { ['trCards','trMix','trMx'].forEach(id => { const e=$(id); if (e) e.innerHTML = '<div class="empty">Traffic × revenue data not built. Run: python -m grid_report.tools.build_trrev</div>'; }); return; }
-    const key = state.region==='All' ? 'Central' : state.region, S = TR.scopes[key] || TR.scopes.Central, C = S.cls, M = TR.months;
+    const key = state.region==='All' ? 'Central' : state.region, S = TR.scopes[key] || TR.scopes.Central, C = S.cls;
     const subs = Object.keys(TR.scopes).filter(k => k!=='Central');
     const al = C.dd.n + C.uu.n + C.ff.n, ratio = C.uu.dr ? Math.abs(C.dd.dr / C.uu.dr) : 0;
     const scopeTxt = key==='Central' ? '' : ' in ' + key;
 
     /* --- moved together --- */
     $('trH1').innerHTML = 'Traffic and revenue moved together at <b>' + trN(al) + ' sites</b>' + esc(scopeTxt) + (ratio>=1 ? ' · losses outweigh gains ' + ratio.toFixed(1) + ' : 1' : ' · gains outweigh losses');
-    $('trS1').textContent = TR.period + ' · traffic band ±' + TR.band_data + ' GB/day, revenue band ±Rs ' + (TR.band_rev/1000) + 'K/month · ' + Math.round(trP(al, S.n)) + '% of ' + trN(S.n) + ' existing sites';
+    $('trS1').textContent = TR_PER + ' · traffic band ±' + TR.band_data + ' GB/day, revenue band ±Rs ' + (TR.band_rev/1000) + 'K/month · ' + Math.round(trP(al, S.n)) + '% of ' + trN(S.n) + ' existing sites';
     const cardDefs = [['dd','Traffic ↓ & Revenue ↓','dn','--crit'],['uu','Traffic ↑ & Revenue ↑','up','--s3'],['ff','Traffic & Revenue stagnant','fl','--faint']];
     $('trCards').innerHTML = cardDefs.map(([k,t,ic,col]) => { const b = C[k];
-      return '<div class="card c4 tr-card" style="--k:var('+col+')"><div class="tt1"><span class="tr-ic">'+TRI[ic]+'</span>'+t+'</div>'
+      return '<div class="card c4 tr-card" style="--k:var('+col+')"><div class="tt1"><span class="tr-ic">'+TRI[ic]+'</span>'+t+'<span class="per">'+TR_PER+'</span></div>'
         + '<div class="tr-big"><b>'+trN(b.n)+'</b><span>sites · '+Math.round(trP(b.n,S.n))+'%</span></div>'
-        + '<div class="tr-dl"><div><i>Δ Data</i><b>'+trK(b.dd)+' GB/d</b><small class="'+trTone(b.dd)+'">'+trPc(trP(b.dd,b.q1d))+'</small></div>'
-        + '<div><i>Δ Revenue</i><b>'+trM(b.dr)+'/mo</b><small class="'+trTone(b.dr)+'">'+trPc(trP(b.dr,b.q1r))+'</small></div></div>'
+        + '<div class="tr-dl"><div><i>Δ Data</i><b>'+trK(b.dd)+' GB/d</b><small class="'+trTone(b.dd)+'">'+trPc(trP(b.dd,b.pd))+'</small></div>'
+        + '<div><i>Δ Revenue</i><b>'+trM(b.dr)+'/mo</b><small class="'+trTone(b.dr)+'">'+trPc(trP(b.dr,b.pr))+'</small></div></div>'
         + '<div id="trSp-'+k+'"></div>'
-        + '<div class="tr-foot">Q1 = 100 · Avail '+(b.av_q1!=null?b.av_q1.toFixed(1)+'%':'–')+' → '+(b.av_oct!=null?b.av_oct.toFixed(1)+'%':'–')+'</div></div>'; }).join('');
-    cardDefs.forEach(([k]) => { const b = C[k];
-      const vals = b.tidx.concat(b.ridx).filter(v=>v!=null), lo = Math.floor((Math.min(...vals)-1)/10)*10, hi = Math.ceil((Math.max(...vals)+1)/10)*10;
-      draw('trSp-'+k, {chart:{type:'line', height:150, sparkline:{enabled:false}}, series:[{name:'Traffic idx', data:b.tidx},{name:'Revenue idx', data:b.ridx}],
-        colors:[css('--s1'), css('--s4')], stroke:{width:3, curve:'smooth'}, markers:{size:3.5, strokeWidth:0},
-        xaxis:{categories:M, labels:{style:{fontSize:'10.5px'}}, axisBorder:{show:false}, axisTicks:{show:false}}, yaxis:{min:lo, max:hi, tickAmount:Math.round((hi-lo)/10), labels:{formatter:v=>Math.round(v), style:{fontSize:'10.5px'}}},
-        grid:{padding:{left:2,right:6,top:-10,bottom:-6}}, legend:{show:true, position:'top', horizontalAlign:'right', fontSize:'11.5px', markers:{size:5}},
-        tooltip:{shared:true, y:{formatter:v=>v==null?'–':(+v).toFixed(1)}}}, 'auto'); });
+        + '<div class="tr-foot">'+TR.prev+' = 100 · Avail '+(b.av_p!=null?b.av_p.toFixed(1)+'%':'–')+' → '+(b.av_n!=null?b.av_n.toFixed(1)+'%':'–')+'</div></div>'; }).join('');
+    /* previous month vs report month; index = previous month 100 (traffic and revenue have different units), real totals in the tooltip */
+    const PN = TR.prev, NN = TR.now, ixN = (o, d) => o ? +((o + d) / o * 100).toFixed(1) : null;
+    const gb = v => trN(v) + ' GB/day', rs = v => 'Rs ' + (v / 1e6).toFixed(1) + 'M/month';
+    const pairIdx = (id, h, rows) => draw(id, {chart:{type:'bar', height:h},
+      series:[{name:PN, data:rows.map(r => ({x:r.n, y:r.o ? 100 : null, fillColor:css('--faint')}))}, {name:NN, data:rows.map(r => ({x:r.n, y:ixN(r.o, r.d), fillColor:css(r.d >= 0 ? '--s3' : '--crit')}))}],
+      colors:[css('--faint'), css('--s3')], plotOptions:{bar:{columnWidth:'62%', borderRadius:4, dataLabels:{position:'center'}}}, stroke:{show:true, width:2, colors:['transparent']},
+      dataLabels:{enabled:true, formatter:v => v == null ? '' : (+v).toFixed(1).replace('.0', ''), style:{fontSize:'12px', fontWeight:700, colors:['#fff']}, dropShadow:{enabled:false}},
+      xaxis:{categories:rows.map(r => r.n), axisBorder:{show:false}, axisTicks:{show:false}}, yaxis:{show:false, min:0}, grid:{padding:{left:2, right:6, top:-10, bottom:-6}, yaxis:{lines:{show:false}}},
+      legend:{show:true, position:'top', horizontalAlign:'left'},
+      tooltip:{custom:({dataPointIndex:i}) => { const r = rows[i]; return '<div class="tt"><b>' + esc([].concat(r.n).join(' ')) + '</b><br><span>' + PN + '</span> ' + r.f(r.o) + '<br><span>' + NN + '</span> ' + r.f(r.o + r.d) + '<br>' + trPc(trP(r.d, r.o)) + '</div>'; }}}, 'auto');
+    cardDefs.forEach(([k]) => { const b = C[k]; pairIdx('trSp-' + k, 170, [{n:'Traffic', o:b.pd, d:b.dd, f:gb}, {n:'Revenue', o:b.pr, d:b.dr, f:rs}]); });
 
     const mixCols = {dd:css('--crit'), uu:css('--s3'), ff:css('--faint'), dv:css('--line')};
     const mixL = {dd:'Both ↓', uu:'Both ↑', ff:'Both flat', dv:'Divergent'};
@@ -700,17 +663,19 @@ body{background-image:
         return '<i data-k="'+k+'" data-tt="<b>'+esc(sb)+'</b> · '+mixL[k]+'<br>'+trN(v)+' of '+trN(n)+' sites ('+p.toFixed(1)+'%)" style="flex-basis:'+p.toFixed(2)+'%;background:'+mixCols[k]+(k==='dv'?';color:var(--fg)':'')+'">'+(p>=7?Math.round(p)+'%':'')+'</i>'; }).join('')+'</div></div>'; }).join('');
     hlg('trMixLg', 'trMix', 'hide');
 
-    const rowA = (name, X, cls) => { const net = X.dd.dr+X.uu.dr+X.ff.dr, netD = X.dd.dd+X.uu.dd+X.ff.dd;
-      return '<tr class="'+cls+'"><td><b>'+esc(name)+'</b></td><td class="num mono tr-dn">'+trN(X.dd.n)+'</td><td class="num mono tr-dn">'+trM(X.dd.dr)+'</td>'
-        + '<td class="num mono tr-up">'+trN(X.uu.n)+'</td><td class="num mono tr-up">'+trM(X.uu.dr)+'</td><td class="num mono">'+trN(X.ff.n)+'</td>'
-        + '<td class="num mono '+trTone(net)+'">'+trM(net)+'</td><td class="num mono '+trTone(netD)+'">'+trK(netD)+'</td></tr>'; };
-    $('trTblA').querySelector('thead').innerHTML = '<tr><th>Sub-region</th><th class="num">Both ↓ sites</th><th class="num">Both ↓ Δ Rev</th><th class="num">Both ↑ sites</th><th class="num">Both ↑ Δ Rev</th><th class="num">Flat sites</th><th class="num">Aligned net Δ Rev</th><th class="num">Aligned net Δ Data</th></tr>';
+    /* revenue of each group in the two months (Rs million a month), then the net change of the three groups */
+    const rowA = (name, X, cls) => { const K = ['dd','uu','ff'], o = sum(K, k => X[k].pr), d = sum(K, k => X[k].dr), od = sum(K, k => X[k].pd), dd = sum(K, k => X[k].dd);
+      const mv = (k, c) => '<td class="num mono '+c+'">'+trN(X[k].n)+'</td><td class="num mono" style="white-space:nowrap">'+(X[k].pr/1e6).toFixed(1)+' → <b>'+((X[k].pr+X[k].dr)/1e6).toFixed(1)+'</b> <small class="'+trTone(X[k].dr)+'" style="font-weight:700">'+trPc(trP(X[k].dr,X[k].pr))+'</small></td>';
+      const net = (a, b, f) => '<td class="num mono '+trTone(b)+'" style="white-space:nowrap">'+f(b)+' <small style="font-weight:700">'+trPc(trP(b,a))+'</small></td>';
+      return '<tr class="'+cls+'"><td><b>'+esc(name)+'</b></td>'+mv('dd','tr-dn')+mv('uu','tr-up')+mv('ff','')+net(o, d, trM)+net(od, dd, trK)+'</tr>'; };
+    const PO = TR.prev.slice(0,3)+' → '+TR.now.slice(0,3);
+    $('trTblA').querySelector('thead').innerHTML = '<tr><th>Sub-region</th><th class="num">Both ↓ sites</th><th class="num">Rev '+PO+'</th><th class="num">Both ↑ sites</th><th class="num">Rev '+PO+'</th><th class="num">Flat sites</th><th class="num">Rev '+PO+'</th><th class="num">Net revenue</th><th class="num">Net data GB/d</th></tr>';
     $('trTblA').querySelector('tbody').innerHTML = subs.map(sb => rowA(sb, TR.scopes[sb].cls, sb===key?'on':'')).join('') + rowA('Central', TR.scopes.Central.cls, 'tot');
 
     /* --- divergence --- */
     const D = S.drop, held = C.du.n + C.df.n;
     $('trH2').innerHTML = 'Traffic fell at <b>' + trN(D.n) + ' sites</b>' + esc(scopeTxt) + ', yet revenue held or improved at ' + Math.round(trP(held, D.n)) + '% of them';
-    $('trS2').textContent = 'Divergence between traffic and revenue · ' + TR.period + ' · same ±' + TR.band_data + ' GB/day and ±Rs ' + (TR.band_rev/1000) + 'K/month bands';
+    $('trS2').textContent = 'Divergence between traffic and revenue · ' + TR_PER + ' · same ±' + TR.band_data + ' GB/day and ±Rs ' + (TR.band_rev/1000) + 'K/month bands';
     const tone = {du:'--s4', df:'--s4', dd:'--crit', fu:'--s1', ff:'--faint', fd:'--s5', uu:'--s3', uf:'--s1', ud:'--s5'};
     const cell = k => '<div class="tr-cell'+(k==='du'?' hl':'')+'" data-k="'+tone[k]+'" style="--k:var('+tone[k]+')"><b>'+trN(C[k].n)+'</b><span class="'+trTone(C[k].dr)+'">'+trM(C[k].dr)+'</span></div>';
     $('trMx').innerHTML = '<span></span><div class="ch">Traffic ↓</div><div class="ch">Traffic →</div><div class="ch">Traffic ↑</div>'
@@ -729,19 +694,13 @@ body{background-image:
     $('trDonutLg').onclick = ev => { const it = ev.target.closest('[data-k]'); if (!it) return; dHid[it.dataset.k] = !dHid[it.dataset.k]; it.classList.toggle('off', !!dHid[it.dataset.k]); drawDn(); };
     drawDn();
 
-    const tser = [{name:'Traffic (all drop sites)', data:D.tidx},{name:'Rev · rev ↑ group', data:C.du.ridx},{name:'Rev · rev flat group', data:C.df.ridx},{name:'Rev · rev ↓ group', data:C.dd.ridx}];
-    const tv = tser.flatMap(x=>x.data).filter(v=>v!=null);
-    draw('trTrend', {chart:{type:'line', height:300}, series:tser, colors:[css('--s1'), css('--s3'), css('--s4'), css('--crit')],
-      stroke:{width:[3,3,3,3], curve:'straight'}, markers:{size:4, strokeWidth:0},
-      xaxis:{categories:M, axisBorder:{show:false}, axisTicks:{show:false}}, yaxis:{min:Math.floor((Math.min(...tv)-1)/5)*5, max:Math.ceil((Math.max(...tv)+1)/5)*5, tickAmount:Math.round((Math.ceil((Math.max(...tv)+1)/5)*5-Math.floor((Math.min(...tv)-1)/5)*5)/5), labels:{formatter:v=>Math.round(v)}},
-      annotations:{yaxis:[{y:100, borderColor:css('--faint'), strokeDashArray:4}]}, legend:{show:true, position:'bottom', fontSize:'11.5px'},
-      tooltip:{shared:true, y:{formatter:v=>v==null?'–':(+v).toFixed(1)}}}, 'auto');
+    pairIdx('trTrend', 300, [{n:['Traffic', 'all sites'], o:D.pd, d:D.dd, f:gb}, {n:['Revenue', 'rev ↑ sites'], o:C.du.pr, d:C.du.dr, f:rs}, {n:['Revenue', 'rev flat'], o:C.df.pr, d:C.df.dr, f:rs}, {n:['Revenue', 'rev ↓ sites'], o:C.dd.pr, d:C.dd.dr, f:rs}]);
 
     const ra = C.fu.n + C.du.n, rb = C.uf.n + C.ud.n;
     $('trCallA').innerHTML = '<div class="ic" style="--k:var(--s1)">'+TRI.coin+'</div><div class="v" style="--k:var(--s1);color:var(--s1)">'+trN(ra)+'</div>'
-      + '<div><h3>Revenue ↑ without traffic growth</h3><p>'+trN(C.fu.n)+' flat-traffic + '+trN(C.du.n)+' traffic-drop sites · '+trM(C.fu.dr+C.du.dr)+'/mo</p></div>';
+      + '<div><h3>Revenue ↑ without traffic growth <span class="per">'+TR_PER+'</span></h3><p>'+trN(C.fu.n)+' flat-traffic + '+trN(C.du.n)+' traffic-drop sites · '+trM(C.fu.dr+C.du.dr)+'/mo</p></div>';
     $('trCallB').innerHTML = '<div class="ic" style="--k:var(--s5)">'+TRI.sig+'</div><div class="v" style="color:var(--s5)">'+trN(rb)+'</div>'
-      + '<div><h3>Traffic ↑ but revenue not up</h3><p>'+trN(C.uf.n)+' rev flat + '+trN(C.ud.n)+' rev down · '+trK(C.uf.dd+C.ud.dd)+' GB/d, '+trM(C.uf.dr+C.ud.dr)+'/mo</p></div>';
+      + '<div><h3>Traffic ↑ but revenue not up <span class="per">'+TR_PER+'</span></h3><p>'+trN(C.uf.n)+' rev flat + '+trN(C.ud.n)+' rev down · '+trK(C.uf.dd+C.ud.dd)+' GB/d, '+trM(C.uf.dr+C.ud.dr)+'/mo</p></div>';
 
     const rowB = (name, sc, cls) => { const X = sc.cls, d = sc.drop.n, h = X.du.n + X.df.n;
       return '<tr class="'+cls+'"><td><b>'+esc(name)+'</b></td><td class="num mono">'+trN(d)+'</td><td class="num mono tr-up">'+trN(X.du.n)+'</td><td class="num mono" style="color:var(--s4)">'+trN(X.df.n)+'</td>'
@@ -756,8 +715,8 @@ body{background-image:
     const rows = [CEN].concat(REG);
     /* order: Sites, Availability, Load shedding, Revenue, Data, Voice */
     const SMK = ['avl','ls','rev','data','voice'].filter(k => MK.includes(k));
-    $('smRow').innerHTML = '<div class="card c4"><h2>Sites per sub-region</h2><div id="sm-sites"></div></div>'
-      + SMK.map(k => '<div class="card c4"><h2>'+F[k].n+(F[k].good<0?' <em>lower is better</em>':'')+'</h2><div id="sm-'+k+'"></div></div>').join('');
+    $('smRow').innerHTML = '<div class="card c4"><h2>Sites per sub-region <em>'+META.period+'</em></h2><div id="sm-sites"></div></div>'
+      + SMK.map(k => '<div class="card c4"><h2>'+F[k].n+(F[k].good<0?' <em>lower is better</em>':'')+' <em>'+META.period+'</em></h2><div id="sm-'+k+'"></div></div>').join('');
     /* value written vertically inside each bar */
     const IN = {plotOptions:{bar:{borderRadius:4, columnWidth:'64%', distributed:true, dataLabels:{position:'center', orientation:'vertical', hideOverflowingLabels:false}}},
       dl:{enabled:true, offsetY:0, style:{fontSize:'11.5px', fontWeight:700, fontFamily:css('--mono'), colors:['#fff']}, dropShadow:{enabled:false}}};
@@ -787,22 +746,22 @@ body{background-image:
   }
 
 
-  /* ---------- both-down sites: availability fell (Oct >= 1% below Q1) vs held; measured values only ---------- */
+  /* ---------- both-down sites: availability fell (report month at least 1% below the month before) vs held; measured values only ---------- */
   function drawBd(){
     if (!TR || !TR.scopes || !TR.scopes.Central.bd) { const e=$('bdCards'); if (e) e.innerHTML = '<div class="empty">Run: python -m grid_report.tools.build_trrev</div>'; return; }
     const key = state.region==='All' ? 'Central' : state.region, S = TR.scopes[key] || TR.scopes.Central, B = S.bd, n = B.fell.n + B.held.n;
     const subs = Object.keys(TR.scopes).filter(k => k!=='Central'), pp = TR.avail_drop_pp;
     $('bdH').innerHTML = 'Both-down sites' + (key==='Central' ? '' : ' in ' + esc(key)) + ': availability fell at <b>' + trN(B.fell.n) + '</b> of ' + trN(n) + ' (' + Math.round(trP(B.fell.n, n)) + '%)';
-    $('bdS').textContent = trN(n) + ' sites lost >' + TR.band_data + ' GB/day and >Rs ' + (TR.band_rev/1000) + 'K/month · ' + TR.period + ' · availability fell = Oct-26 at least ' + Math.abs(pp) + '% below the site\'s Q1-26 average';
+    $('bdS').textContent = trN(n) + ' sites lost >' + TR.band_data + ' GB/day and >Rs ' + (TR.band_rev/1000) + 'K/month · ' + TR_PER + ' · availability fell = ' + TR.now + ' at least ' + Math.abs(pp) + '% below the site\'s ' + TR.prev + ' value';
 
     const groups = [['fell','Availability fell','--crit',TRI.dn],['held','Availability held','--s4',TRI.fl]];
     $('bdCards').innerHTML = groups.map(([k,t,col,ic]) => { const g = B[k];
-      return '<div class="card tr-card" style="--k:var('+col+');gap:8px"><div class="tt1"><span class="tr-ic">'+ic+'</span>'+t+'</div>'
+      return '<div class="card tr-card" style="--k:var('+col+');gap:8px"><div class="tt1"><span class="tr-ic">'+ic+'</span>'+t+'<span class="per">'+TR_PER+'</span></div>'
         + '<div class="tr-big"><b>'+trN(g.n)+'</b><span>sites · '+Math.round(trP(g.n,n))+'%</span></div>'
-        + '<div class="bd-row"><div><i>Δ Data</i><b>'+trK(g.dd)+' GB/d</b><small class="'+trTone(g.dd)+'" style="font-family:var(--mono);font-size:11.5px;font-weight:700;margin-left:5px">'+trPc(trP(g.dd,g.q1d))+'</small></div>'
+        + '<div class="bd-row"><div><i>Δ Data</i><b>'+trK(g.dd)+' GB/d</b><small class="'+trTone(g.dd)+'" style="font-family:var(--mono);font-size:11.5px;font-weight:700;margin-left:5px">'+trPc(trP(g.dd,g.pd))+'</small></div>'
         + '<div><i>Δ Revenue</i><b>'+trM(g.dr)+'/mo</b></div>'
-        + '<div><i>Median availability</i><b>'+(g.av_q1!=null?g.av_q1.toFixed(1):'–')+'% → '+(g.av_oct!=null?g.av_oct.toFixed(1):'–')+'%</b></div>'
-        + '<div><i>Load shedding (avg)</i><b>'+(g.ls_q1!=null?g.ls_q1.toFixed(1):'–')+' → '+(g.ls_oct!=null?g.ls_oct.toFixed(1):'–')+' h/day</b></div></div></div>'; }).join('');
+        + '<div><i>Median availability</i><b>'+(g.av_p!=null?g.av_p.toFixed(1):'–')+'% → '+(g.av_n!=null?g.av_n.toFixed(1):'–')+'%</b></div>'
+        + '<div><i>Load shedding (avg)</i><b>'+(g.ls_p!=null?g.ls_p.toFixed(1):'–')+' → '+(g.ls_n!=null?g.ls_n.toFixed(1):'–')+' h/day</b></div></div></div>'; }).join('');
 
     const pts = (TR.bd_points || []).filter(p => key==='Central' || p[1]===key);
     const clip = v => Math.max(-10, Math.min(3, v)), yc = v => Math.max(-100, v);
@@ -810,12 +769,12 @@ body{background-image:
     const ymin = Math.max(-100, Math.floor(Math.min(-10, ...pts.map(p=>p[3])) / 10) * 10);
     draw('bdScatter', {chart:{type:'scatter', height:420, zoom:{enabled:false}}, series:ser, colors:[css('--crit'), css('--s4')],
       markers:{size:4.5, strokeWidth:0, fillOpacity:.75},
-      xaxis:{type:'numeric', min:-10, max:3, tickAmount:13, title:{text:'Δ availability, Oct-26 vs Q1 (%, clipped at −10) · dashed line = '+sg(pp,0)+'%'}, labels:{formatter:v=>Math.round(v)}},
-      yaxis:{min:ymin, max:0, tickAmount:Math.round(-ymin/10), title:{text:'Δ site traffic, % of Q1'}, labels:{formatter:v=>Math.round(v)+'%'}},
+      xaxis:{type:'numeric', min:-10, max:3, tickAmount:13, title:{text:'Δ availability, '+TR_PER+' (%, clipped at −10) · dashed line = '+sg(pp,0)+'%'}, labels:{formatter:v=>Math.round(v)}},
+      yaxis:{min:ymin, max:0, tickAmount:Math.round(-ymin/10), title:{text:'Δ site traffic, % of '+TR.prev}, labels:{formatter:v=>Math.round(v)+'%'}},
       annotations:{xaxis:[{x:pp, borderColor:css('--fg'), strokeDashArray:5}]},
       legend:{show:true, position:'top', horizontalAlign:'left'},
       tooltip:{custom:({seriesIndex,dataPointIndex,w}) => { const d = w.config.series[seriesIndex].data[dataPointIndex];
-        return '<div class="tt"><b>'+esc(d.id)+'</b> · '+esc(d.c)+' · '+esc(d.s)+'<br><span>Δ availability</span> '+sg(d.ax,2)+'%<br><span>Δ traffic</span> '+sg(d.ay,1)+'% of Q1</div>'; }}}, 'auto');
+        return '<div class="tt"><b>'+esc(d.id)+'</b> · '+esc(d.c)+' · '+esc(d.s)+'<br><span>Δ availability</span> '+sg(d.ax,2)+'%<br><span>Δ traffic</span> '+sg(d.ay,1)+'% of '+TR.prev+'</div>'; }}}, 'auto');
 
     const cols = {fell:css('--crit'), held:css('--s4')};
     $('bdSubLg').innerHTML = '<span data-k="fell"><i style="background:'+cols.fell+'"></i>Availability fell</span><span data-k="held"><i style="background:'+cols.held+'"></i>Availability held</span>';
@@ -903,11 +862,11 @@ body{background-image:
 <script>
 (function(){
   'use strict';
-  /* 3-Year story: Nov-24 .. Nov-26 from the Tracker sheet (multiyear.json). Every value is a mean over site-month cells. */
+  /* YoY Impact tab: Nov-24 .. Nov-26 from the Tracker sheet (multiyear.json). Every value is a mean over site-month cells. */
   const el = document.getElementById('multi-year-json-data');
   if (!el) return;
   const MY = JSON.parse(el.textContent);
-  const LAB = MY.labels, J25 = MY.labels.indexOf('Jan-25'), J26 = MY.labels.indexOf('Jan-26');                                   // Nov-24 ... Nov-26 (25 months)
+  const LAB = MY.labels;                                   // Nov-24 ... Nov-26 (25 months)
   const MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
   const YC = { y24:'#8795AF', y25:'#3987e5', y26:'#199e70' };
   const PAL = ['#3987e5','#d95926','#199e70','#c98500','#d55181','#7C6CFF','#0ca30c'];
@@ -922,10 +881,8 @@ body{background-image:
     fuel: { n:'Fuel, DG sites',         s:'Fuel (DG)', u:'Liter/day', d:1, good:-1, col:'#7C6CFF' }
   };
   const ORDER = ['rev','data','voice','avl','ls','units','fuel'];
-  const CORE = ['avl','ls','voice','data','rev'];
   const $ = id => document.getElementById(id);
-  const mSel = $('yr3-metric'), xSel = $('y3X'), ySel = $('y3Y');
-  let corrMode = 'grid';
+  let selK = 'rev';   /* KPI picked on the cards or on the sub-region plot */
 
   const cv = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
   const GOOD = () => cv('--good') || '#0ca30c', BAD = () => cv('--crit') || '#d03b3b';
@@ -950,8 +907,6 @@ body{background-image:
   function dspan(m, dv){ return '<span class="mono ' + tone(m, dv) + '" style="font-weight:800">' + dtxt(m, dv) + '</span>'; }
   const BW = () => [{ key:'up', label:'Better', color:GOOD() }, { key:'dn', label:'Worse', color:BAD() }, { key:'', label:'No change', color:'#8795AF' }];
   const tcol = (m, dv) => tone(m, dv) === 'up' ? GOOD() : tone(m, dv) === 'dn' ? BAD() : '#8795AF';
-  const names = ks => ks.map(k => MET[k].s).join(', ');
-  const li = (c, html) => '<li style="--c:' + c + '"><span>' + html + '</span></li>';
 
   /* value on every bar, written vertically: inside the bar (white) when it fits, else just past the bar end (dark) */
   function vbarLabels(ctx, fmt){
@@ -960,7 +915,8 @@ body{background-image:
     const NS = 'http://www.w3.org/2000/svg', ink = dark() ? '#E6ECF5' : '#1F2A3D';
     el.querySelectorAll('path.apexcharts-bar-area').forEach(pth => {
       const v = parseFloat(pth.getAttribute('val')); if (isNaN(v)) return;
-      const b = pth.getBBox(); if (!b.width) return;
+      const bb = pth.getBBox(), gh = ctx.w.globals.gridHeight; if (!bb.width) return;
+      const b = { x:bb.x, y:bb.y, width:bb.width, height:Math.min(bb.y + bb.height, gh) - bb.y };   /* visible part: an axis that does not start at 0 cuts the bar */
       const tx = document.createElementNS(NS, 'text');
       tx.setAttribute('class', 'y3vl'); tx.textContent = fmt(v);
       tx.setAttribute('text-anchor', 'middle'); tx.setAttribute('dominant-baseline', 'central');
@@ -972,7 +928,30 @@ body{background-image:
       tx.setAttribute('fill', inside ? '#fff' : ink);
     });
   }
-  const vbarChart = fmt => ({ animations:{ enabled:false }, events:{ mounted: c => vbarLabels(c, fmt), updated: c => vbarLabels(c, fmt) } });
+  const vbarChart = (fmt, more) => { const f = c => { vbarLabels(c, fmt); if (more) more(c); }; return { animations:{ enabled:false }, events:{ mounted:f, updated:f } }; };
+  /* change badge over each Oct / Nov pair: a bracket joins the two bars, the pill gives % and the change in the KPI's unit */
+  function pairImpact(ctx, m, R){
+    const el = ctx && ctx.el, root = el && el.querySelector('.apexcharts-inner'); if (!root) return;
+    el.querySelectorAll('g.y3imp').forEach(n => n.remove());
+    const mk = (t, at, to) => { const n = document.createElementNS('http://www.w3.org/2000/svg', t); Object.keys(at).forEach(k => n.setAttribute(k, at[k])); to.appendChild(n); return n; };
+    const by = {};
+    el.querySelectorAll('path.apexcharts-bar-area').forEach(p => { const bb = p.getBBox(); if (bb.width && !isNaN(parseFloat(p.getAttribute('val')))) (by[p.getAttribute('j')] = by[p.getAttribute('j')] || []).push(bb); });
+    Object.keys(by).forEach(j => {
+      const B = by[j], r = R[+j]; if (B.length !== 2 || !r) return;
+      const d = mom(r.kpi, m); if (d === null) return;
+      const abs = nv(r.kpi, m) - pv(r.kpi, m), c = tcol(m, d), x1 = B[0].x + B[0].width / 2, x2 = B[1].x + B[1].width / 2, cx = (x1 + x2) / 2;
+      const top = Math.min(B[0].y, B[1].y), yb = top - 11, g = mk('g', { class:'y3imp', style:'pointer-events:none' }, root);
+      mk('path', { d:'M' + x1 + ' ' + (B[0].y - 3) + 'V' + yb + 'H' + x2 + 'V' + (B[1].y - 3), fill:'none', stroke:c, 'stroke-width':1.6, 'stroke-linejoin':'round' }, g);
+      const pill = mk('rect', { rx:11, height:22, fill:c }, g);
+      const tx = mk('text', { x:cx, y:yb - 16, 'text-anchor':'middle', 'dominant-baseline':'central', fill:'#fff', style:'font:800 13px Calibri, Carlito, Segoe UI, sans-serif' }, g);
+      const pct = (d > 0 ? '▲ ' : d < 0 ? '▼ ' : '') + dtxt(m, d), dif = m === 'avl' ? '' : ' · ' + (abs < 0 ? '-' : '+') + vf(m, Math.abs(abs));
+      tx.textContent = pct + dif;
+      const room = (B[1].x + B[1].width - B[0].x) * 1.3;
+      if (tx.getComputedTextLength() + 20 > room) tx.textContent = pct;
+      const w = tx.getComputedTextLength() + 20;
+      pill.setAttribute('x', cx - w / 2); pill.setAttribute('y', yb - 27); pill.setAttribute('width', w);
+    });
+  }
   function renderApex(id, opts){
     const host = $(id);
     if (!host || !window.ApexCharts) return;
@@ -1013,16 +992,30 @@ body{background-image:
     return f ? { name:f.name, kpi:f.kpi, sites:f.sites, region:f.name } : cen;
   }
   const gridsIn = sc => MY.grids.filter(g => !sc.region || g.region === sc.region);
-  const ytd = (k, m) => delta(m, k[m].jan_nov25, k[m].jan_nov26);
-
-  /* ---------- headline ---------- */
-  function drawHead(sc){
-    const two = m => delta(m, sc.kpi[m].nov24, sc.kpi[m].nov26);
-    $('y3H').innerHTML = esc(sc.name) + ' · Nov-24 → Nov-26: revenue <b>' + dtxt('rev', two('rev')) + '</b>, data <b>' + dtxt('data', two('data')) + '</b>, availability <b>' + vf('avl', sc.kpi.avl.nov24) + ' → ' + vf('avl', sc.kpi.avl.nov26) + '</b>';
-    $('y3S').textContent = nfmt(sc.sites, 0) + ' sites · ' + LAB[0] + ' to ' + LAB[LAB.length - 1] + ' · ' + LAB.length + ' months';
+  /* previous month (Oct-26) and report month (Nov-26) of one KPI, and the change */
+  const iP = LAB.length - 2, PL = LAB[iP], NL = LAB[iP + 1];
+  const pv = (k, m) => k[m].series[iP], nv = (k, m) => k[m].series[iP + 1], mom = (k, m) => delta(m, pv(k, m), nv(k, m));
+  const has = v => v !== null && v !== undefined;
+  const LIVE = ORDER.filter(m => has(nv(MY.network, m)));   /* KPIs that already have the report month (power units run a month behind) */
+  const AREAS = () => [{ name:'Central', kpi:MY.network }].concat(MY.regions);
+  const noNov = (id, m) => { const h = $(id), lb = $('lg-' + id); if (lb) lb.remove(); if (h._ax) { try { h._ax.destroy(); } catch (e) {} h._ax = null; } h.innerHTML = '<div class="empty">No ' + NL + ' value yet for ' + esc(MET[m].s) + '</div>'; };
+  /* previous month (grey) vs report month (green better, red worse) for Central and every sub-region */
+  function pairBars(id, m, h, impact){
+    if (!has(nv(MY.network, m))) return noNov(id, m);
+    const R = AREAS(), cats = R.map(r => r.name.replace('Central-', 'C-')), a = R.map(r => pv(r.kpi, m)), b = R.map(r => nv(r.kpi, m)), all = a.concat(b).filter(has);
+    const lo = m === 'avl' ? Math.floor((Math.min.apply(null, all) - .3) * 2) / 2 : 0, hi = Math.max.apply(null, all);   /* impact plot: free space on top for the change badges */
+    renderApex(id, {
+      chart:Object.assign({ type:'bar', height:h }, vbarChart(v => vf(m, v).replace('%', ''), impact && (c => pairImpact(c, m, R)))),
+      series:[{ name:PL, data:cats.map((x, i) => ({ x, y:a[i], fillColor:'#8795AF' })) }, { name:NL, data:R.map((r, i) => ({ x:cats[i], y:b[i], fillColor:tcol(m, mom(r.kpi, m)) })) }],
+      colors:['#8795AF', GOOD()],
+      plotOptions:{ bar:{ borderRadius:4, columnWidth:'70%' } }, stroke:{ show:true, width:2, colors:['transparent'] },
+      xaxis:{ categories:cats, axisBorder:{ show:false } },
+      yaxis:{ min:lo, max:impact ? hi + (hi - lo) * .26 : undefined, labels:{ formatter: v => m === 'rev' ? Math.round(v / 1000) + 'K' : nfmt(v, m === 'avl' || m === 'ls' ? 1 : 0) } },
+      tooltip:{ custom: ({ dataPointIndex:i }) => '<div class="tt"><b>' + esc(R[i].name) + '</b> · ' + esc(MET[m].n) + '<br><span>' + PL + '</span> ' + vf(m, a[i]) + '<br><span>' + NL + '</span> ' + vf(m, b[i]) + '<br>' + dspan(m, mom(R[i].kpi, m)) + '</div>' }
+    });
   }
 
-  /* ---------- 01 three Octobers ---------- */
+  /* ---------- three Novembers ---------- */
   function slope(vals, col){
     const W = 100, H = 44, pts = vals.map((v, i) => [i, v]).filter(p => p[1] !== null && p[1] !== undefined);
     if (pts.length < 2) return '<svg viewBox="0 0 100 44"></svg>';
@@ -1037,75 +1030,40 @@ body{background-image:
   function drawTiles(sc, sel){
     $('y3Tiles').innerHTML = ORDER.map(m => {
       const k = sc.kpi[m], c = MET[m], p = delta(m, k.nov24, k.nov25), y = delta(m, k.nov25, k.nov26), t = delta(m, k.nov24, k.nov26);
-      return '<div class="y3-t' + (m === sel ? ' on' : '') + '" data-y3k="' + m + '" style="--c:' + c.col + '" title="' + esc(c.n) + '">'
+      return '<div class="y3-t' + (m === sel ? ' on' : '') + '"' + (m === 'units' ? '' : ' data-y3k="' + m + '"') + ' style="' + (m === 'units' ? 'cursor:default;' : '') + '--c:' + c.col + '" title="' + esc(c.n) + '">'
         + '<div class="l">' + esc(c.s) + '</div><div class="v">' + vf(m, k.nov26) + '<small>' + esc(m === 'avl' ? '' : c.u) + '</small></div>'
         + slope([k.nov24, k.nov25, k.nov26], c.col)
         + '<div class="y3-yrs"><span>Nov-24<b>' + vf(m, k.nov24) + '</b></span><span>Nov-25<b>' + vf(m, k.nov25) + '</b></span><span>Nov-26<b>' + vf(m, k.nov26) + '</b></span></div>'
-        + '<div class="y3-chg"><span class="' + tone(m, p) + '">' + dtxt(m, p) + '<i>Nov-24 → 25</i></span><span class="' + tone(m, y) + '">' + dtxt(m, y) + '<i>Nov-25 → 26</i></span><span class="' + tone(m, t) + '">' + dtxt(m, t) + '<i>Nov-24 → 26</i></span></div></div>';
+        + '<div class="y3-chg"><span class="' + tone(m, p) + '">' + dtxt(m, p) + '<i>24 → 25</i></span><span class="' + tone(m, y) + '">' + dtxt(m, y) + '<i>25 → 26</i></span><span class="' + tone(m, t) + '">' + dtxt(m, t) + '<i>24 → 26</i></span></div></div>';
     }).join('');
   }
   function drawOverlay(sc, m){
-    const cfg = MET[m], s = sc.kpi[m].series;
-    const y24 = MON.map((_, i) => i >= 9 ? s[i - 9] : null);
-    const y25 = MON.map((_, i) => s[J25 + i]);
-    const y26 = MON.map((_, i) => i <= 10 ? s[J26 + i] : null);
-    $('yr3-ov-sub').textContent = cfg.n + ' · ' + sc.name;
-    renderApex('yr3-overlay', {
-      chart:{ type:'line', height:330 },
-      series:[{ name:'2024', data:y24 }, { name:'2025', data:y25 }, { name:'2026', data:y26 }],
-      colors:[YC.y24, YC.y25, YC.y26],
-      stroke:{ width:[3, 3, 3.5], curve:'smooth' },
-      markers:{ size:[5, 4, 4], strokeWidth:0 },
-      xaxis:{ categories:MON, axisBorder:{ show:false }, labels:{ style:{ colors:monCol(MON), fontWeight:600 } } },
-      yaxis:{ labels:{ formatter: v => vf(m, v) } },
-      annotations:{ xaxis: octNovBands('Oct', 'Nov') },   /* Oct and Nov highlighted */
-      tooltip:{ shared:true, y:{ formatter: v => v === null || v === undefined ? '–' : nfmt(v, cfg.d) } }
-    });
-  }
-  function drawIns1(sc, m){
-    const two = ORDER.map(k => ({ k, d:delta(k, sc.kpi[k].nov24, sc.kpi[k].nov26) }));
-    const up = two.filter(x => tone(x.k, x.d) === 'up').map(x => x.k), dn = two.filter(x => tone(x.k, x.d) === 'dn').map(x => x.k);
-    const rel = two.filter(x => !MET[x.k].dif && x.d !== null);
-    const big = rel.slice().sort((a, b) => b.d * MET[b.k].good - a.d * MET[a.k].good)[0], low = rel.slice().sort((a, b) => a.d * MET[a.k].good - b.d * MET[b.k].good)[0];
-    const k = sc.kpi[m], s = k.series, ok = s.map((v, i) => [v, i]).filter(p => p[0] !== null);
-    const hi = ok.reduce((a, b) => b[0] > a[0] ? b : a), lo = ok.reduce((a, b) => b[0] < a[0] ? b : a);
-    const out = [];
-    if (up.length) out.push(li(GOOD(), '<b>Better in two years:</b> ' + esc(names(up))));
-    if (dn.length) out.push(li(BAD(), '<b>Worse in two years:</b> ' + esc(names(dn))));
-    if (big) out.push(li(MET[big.k].col, '<b>Most improved:</b> ' + esc(MET[big.k].s) + ' ' + dtxt(big.k, big.d) + ' · <b>most declined:</b> ' + esc(MET[low.k].s) + ' ' + dtxt(low.k, low.d)));
-    out.push(li(MET[m].col, '<b>' + esc(MET[m].s) + ', Q4:</b> ' + vf(m, k.q4_24) + ' (' + MY.windows.q4_24.join('–') + ') → ' + vf(m, k.q4_25) + ' (' + MY.windows.q4_25.join('–') + '), ' + dspan(m, delta(m, k.q4_24, k.q4_25))));
-    out.push(li(MET[m].col, '<b>Highest month:</b> ' + LAB[hi[1]] + ' ' + vf(m, hi[0]) + ' · <b>lowest:</b> ' + LAB[lo[1]] + ' ' + vf(m, lo[0])));
-    $('y3Ins1').innerHTML = out.join('');
+    $('yr3-ov-sub').textContent = MET[m].n + ' · ' + PL + ' vs ' + NL;
+    $('y3Kf').innerHTML = ORDER.filter(k => k !== 'units').map(k => '<button type="button" data-y3k="' + k + '" aria-pressed="' + (k === m) + '" style="--c:' + MET[k].col + '"><i></i>' + esc(MET[k].s) + '</button>').join('');
+    pairBars('yr3-overlay', m, 380, true);
   }
 
-  /* ---------- 02 January to October ---------- */
-  const OCTC = () => (document.documentElement.getAttribute('data-theme') === 'light' ? '#3F7A0C' : '#B4F03C');
-  /* Oct (blue line) and Nov (green line) on a category x-axis; axis month names coloured the same */
-  const OCTB = () => (dark() ? '#5B9BFF' : '#2563EB');
-  const octNovBands = (oct, nov) => [[oct, OCTB()], [nov, OCTC()]].map(([x, c]) => ({ x, borderColor:c, strokeDashArray:0, borderWidth:2,
-      label:{ text:x.slice(0, 3), position:'top', orientation:'horizontal', offsetY:-2, borderWidth:0, style:{ background:'transparent', color:c, fontSize:'11px', fontWeight:800 } } }));
-  const monCol = cats => cats.map(x => x.startsWith('Nov') ? OCTC() : x.startsWith('Oct') ? OCTB() : (dark() ? '#93A3C2' : '#4E5F7D'));
+  /* ---------- 01 previous month to report month ---------- */
+  /* grids with the biggest change in the chosen KPI: up to 7 best and 7 weakest of the sub-region filter */
   function drawMon(sc, m){
-    const s = sc.kpi[m].series, d = MON.slice(0, 11).map((_, i) => delta(m, s[J25 + i], s[J26 + i]));
-    const better = d.filter(v => tone(m, v) === 'up').length;
-    $('y3MonSub').textContent = MET[m].s + ' · 2026 vs 2025 · ' + better + ' of 11 months better';
+    if (!has(nv(MY.network, m))) { $('y3MonSub').textContent = MET[m].s; return noNov('y3Mon', m); }
+    const G = gridsIn(sc).map(g => ({ g, d:mom(g.kpi, m) })).filter(x => x.d !== null).sort((x, y) => (y.d - x.d) * MET[m].good);
+    const L = G.length > 14 ? G.slice(0, 7).concat(G.slice(-7)) : G, up = G.filter(x => tone(m, x.d) === 'up').length;
+    $('y3MonSub').textContent = MET[m].s + ' · ' + PL + ' → ' + NL + ' · ' + up + ' of ' + G.length + ' grids better';
     renderApex('y3Mon', {
-      chart:Object.assign({ type:'bar', height:330 }, vbarChart(v => dtxt(m, v).replace(/<[^>]*>/g, ''))),
-      series:[{ name:'2026 vs 2025', data:d.map(v => v === null ? null : +v.toFixed(2)) }],
-      plotOptions:{ bar:{ distributed:true, borderRadius:4, columnWidth:'58%' } },
-      colors: d.map(v => tcol(m, v)),
-      legend:{ show:false }, lgPts:{ items:BW(), keys:d.map(v => tone(m, v)) },
-      dataLabels:{ enabled:false },
-      xaxis:{ categories:MON.slice(0, 11), axisBorder:{ show:false }, labels:{ style:{ colors:monCol(MON.slice(0, 11)), fontWeight:600 } } },
-      yaxis:{ labels:{ formatter: v => (+v).toFixed(MET[m].dif ? 1 : 0) + '%' } },
-      annotations:{ xaxis: octNovBands('Oct', 'Nov') },
-      tooltip:{ custom: ({ dataPointIndex:i }) => '<div class="tt"><b>' + MON[i] + '</b> · ' + esc(MET[m].s) + '<br><span>2025</span> ' + vf(m, s[J25 + i]) + '<br><span>2026</span> ' + vf(m, s[J26 + i]) + '<br>' + dtxt(m, d[i]) + '</div>' }
+      chart:{ type:'bar', height:330 },
+      series:[{ name:PL + ' → ' + NL, data:L.map(x => +x.d.toFixed(2)) }],
+      plotOptions:{ bar:{ horizontal:true, distributed:true, borderRadius:3, barHeight:'74%' } },
+      colors:L.map(x => tcol(m, x.d)), legend:{ show:false }, lgPts:{ items:BW(), keys:L.map(x => tone(m, x.d)) },
+      dataLabels:{ enabled:true, formatter: v => dtxt(m, v), style:{ fontSize:'11px', fontWeight:700, colors:[dark() ? '#E6ECF5' : '#1F2A3D'] }, dropShadow:{ enabled:false } },
+      xaxis:{ categories:L.map(x => x.g.name), labels:{ formatter: v => (+v).toFixed(MET[m].dif ? 1 : 0) + '%' } },
+      tooltip:{ custom: ({ dataPointIndex:i }) => { const x = L[i]; return '<div class="tt"><b>' + esc(x.g.name) + '</b> · ' + esc(x.g.region) + ' · ' + x.g.sites + ' sites<br><span>' + PL + '</span> ' + vf(m, pv(x.g.kpi, m)) + '<br><span>' + NL + '</span> ' + vf(m, nv(x.g.kpi, m)) + '<br>' + dspan(m, x.d) + '</div>'; } }
     });
   }
   function drawHeat(){
-    const mets = ORDER, raw = {};
+    const mets = LIVE, raw = {};
     const rows = [{ name:'Central', kpi:MY.network }].concat(MY.regions);
-    rows.forEach(r => { raw[r.name] = mets.map(m => ytd(r.kpi, m)); });
+    rows.forEach(r => { raw[r.name] = mets.map(m => mom(r.kpi, m)); });
     const maxAbs = mets.map((m, j) => Math.max.apply(null, rows.map(r => Math.abs(raw[r.name][j] || 0))) || 1);
     const series = rows.map(r => ({ name:r.name, data:mets.map((m, j) => ({ x:MET[m].s, y: raw[r.name][j] === null ? null : Math.round(raw[r.name][j] * MET[m].good / maxAbs[j] * 100) })) })).reverse();
     renderApex('yr3-heat', {
@@ -1118,49 +1076,16 @@ body{background-image:
       dataLabels:{ enabled:true, style:{ fontSize:'11px', fontWeight:600, colors:['#fff'] },
         formatter: (val, o) => dtxt(mets[o.dataPointIndex], raw[series[o.seriesIndex].name][o.dataPointIndex]) },
       tooltip:{ custom: ({ seriesIndex, dataPointIndex }) => { const n = series[seriesIndex].name, m = mets[dataPointIndex], r = rows.find(x => x.name === n);
-        return '<div class="tt"><b>' + esc(n) + '</b> · ' + esc(MET[m].n) + '<br><span>Jan–Nov 25</span> ' + vf(m, r.kpi[m].jan_nov25) + '<br><span>Jan–Nov 26</span> ' + vf(m, r.kpi[m].jan_nov26) + '<br>' + dtxt(m, raw[n][dataPointIndex]) + '</div>'; } },
+        return '<div class="tt"><b>' + esc(n) + '</b> · ' + esc(MET[m].n) + '<br><span>' + PL + '</span> ' + vf(m, pv(r.kpi, m)) + '<br><span>' + NL + '</span> ' + vf(m, nv(r.kpi, m)) + '<br>' + dtxt(m, raw[n][dataPointIndex]) + '</div>'; } },
       legend:{ show:true, position:'bottom' },
       xaxis:{ labels:{ style:{ fontSize:'11px' } } }
     });
   }
 
-  /* ---------- 03 impact ---------- */
-  function drawPulse(sc){
-    /* 2026 only (Jan-26 .. latest month) */
-    const J = Math.max(0, LAB.indexOf('Jan-26')), LB = LAB.slice(J);
-    const a = sc.kpi.avl.series.slice(J), l = sc.kpi.ls.series.slice(J);
-    const lows = a.map((v, i) => [v, i]).filter(p => p[0] !== null).sort((x, y) => x[0] - y[0]).slice(0, 2);
-    $('y3PulseSub').textContent = sc.name + ' · Jan–' + LB[LB.length - 1] + ' · Oct-26 and Nov-26 highlighted';
-    const av = a.filter(v => v !== null), lv = l.filter(v => v !== null);
-    const aLo = Math.floor(Math.min.apply(null, av) - 0.3), aHi = Math.ceil(Math.max.apply(null, av) + 0.1), lLo = Math.max(0, Math.floor(Math.min.apply(null, lv) - 0.5)), lHi = Math.ceil(Math.max.apply(null, lv) + 0.5);
-    /* MoM: a small strip under the chart for Jul-26 .. Nov-26 (every month is in the tooltip), so the chart stays light */
-    const mom = (s, i) => i > 0 ? delta('x', s[i - 1], s[i]) : null;
-    const pill = (m, s, i, yAx, up) => { const d = mom(s, i); if (d === null || s[i] === null) return null;
-      return { x:LB[i], y:s[i], yAxisIndex:yAx, marker:{ size:3, fillColor:tcol(m, d), strokeColor:'#fff', strokeWidth:1 },
-        label:{ text:dtxt(m, d), offsetY:up ? -6 : 30, borderWidth:0, borderRadius:8, textAnchor:'middle',
-          style:{ background:tcol(m, d), color:'#fff', fontSize:'10.5px', fontWeight:700, padding:{ left:5, right:5, top:1, bottom:2 } } } }; };
-    const momIdx = ['Jul-26', 'Aug-26', 'Sep-26', 'Oct-26', 'Nov-26'].map(x => LB.indexOf(x)).filter(i => i > 0);
-    /* values every 3rd month back from Nov-26 (so Jul-26 and Nov-26 are labelled): availability above its line, LS below; months already marked as lows are skipped */
-    const lowI = lows.map(p => p[1]), every3 = LB.map((_, i) => i).filter(i => (LB.length - 1 - i) % 3 === 0);
-    const vlab = (s, i, yAx, col, dec, up) => s[i] === null || s[i] === undefined ? null : { x:LB[i], y:s[i], yAxisIndex:yAx, marker:{ size:3, fillColor:col, strokeColor:'#fff', strokeWidth:1 },
-      label:{ text:(+s[i]).toFixed(dec), offsetY:up ? -4 : 26, borderWidth:0, textAnchor:'middle', style:{ background:'transparent', color:col, fontSize:'10.5px', fontWeight:700 } } };
-    const valPts = every3.filter(i => !lowI.includes(i)).map(i => vlab(a, i, 0, MET.avl.col, 2, true)).concat(every3.map(i => vlab(l, i, 1, MET.ls.col, 1, false))).filter(Boolean);
-    const chip = (m, s, i) => { const d = mom(s, i); return '<span style="--k:' + (d === null ? '#8795AF' : tcol(m, d)) + '"><em>' + LB[i].slice(0, 3) + '</em>' + (d === null ? '–' : dtxt(m, d)) + '</span>'; };
-    $('y3PulseMom').innerHTML = [['avl', a, 'Availability'], ['ls', l, 'Load shedding']].map(([m, s, n]) =>
-      '<div><i style="background:' + MET[m].col + '"></i><b>' + n + '</b><small>MoM</small>' + momIdx.map(i => chip(m, s, i)).join('') + '</div>').join('');
-    renderApex('y3Pulse', {
-      chart:{ type:'line', height:330 },
-      series:[{ name:'Availability (%)', data:a }, { name:'Load shedding (hrs)', data:l }],
-      colors:[MET.avl.col, MET.ls.col],
-      stroke:{ width:[3, 2.6], curve:'smooth', dashArray:[0, 4] },
-      markers:{ size:0, hover:{ size:5 } },
-      xaxis:{ categories:LB, axisBorder:{ show:false }, labels:{ rotate:0, style:{ fontSize:'11px', fontWeight:600, colors:monCol(LB) } } },
-      yaxis:[{ title:{ text:'Availability %' }, min:aLo, max:aHi, tickAmount:5, labels:{ formatter: v => (+v).toFixed(1) } }, { opposite:true, title:{ text:'LS hrs' }, min:lLo, max:lHi, tickAmount:5, labels:{ formatter: v => (+v).toFixed(1) } }],
-      annotations:{ xaxis: octNovBands('Oct-26', 'Nov-26'), points: lows.map((p, k) => ({ x:LB[p[1]], y:p[0], yAxisIndex:0, marker:{ size:5, fillColor:BAD(), strokeColor:'#fff' }, label:{ text:LB[p[1]] + ' · ' + p[0].toFixed(2) + '%', offsetY:k ? 40 : -2, borderWidth:0, style:{ background:'transparent', color:BAD(), fontSize:'11px', fontWeight:700 } } })).concat(valPts) },
-      tooltip:{ shared:true, y:{ formatter: (v, o) => { if (v === null || v === undefined) return '–'; const s = o.seriesIndex ? l : a, d = mom(s, o.dataPointIndex);
-        return (+v).toFixed(2) + (d === null ? '' : '  <span style="color:' + tcol(o.seriesIndex ? 'ls' : 'avl', d) + ';font-weight:700">MoM ' + dtxt(o.seriesIndex ? 'ls' : 'avl', d) + '</span>'); } } }
-    });
-    return lows.map(p => [p[0], p[1] + J]);   /* index on the full 25-month series, as the insights use */
+  /* ---------- 02 impact ---------- */
+  function drawPulse(){
+    $('y3PulseSub').textContent = PL + ' vs ' + NL + ' · Central and sub-regions';
+    pairBars('y3PulseA', 'avl', 300); pairBars('y3PulseL', 'ls', 300);
   }
   function drawLs(){
     const B = MY.ls_bands || [];
@@ -1168,19 +1093,6 @@ body{background-image:
     $('y3Ls').innerHTML = '<thead><tr><th>LS band</th><th class="num">Sites</th><th class="num">Availability</th><th class="num">Data</th><th class="num">Voice</th><th class="num">Revenue</th><th class="num">Availability vs Nov-25</th><th class="num">Revenue vs Nov-25</th></tr></thead><tbody>'
       + B.map(b => { const k = b.kpi;
         return '<tr><td><b>' + esc(lab(b.name)) + '</b> <span style="color:var(--faint)">' + vf('ls', k.ls.nov26) + ' h</span></td><td class="num mono">' + nfmt(b.sites, 0) + '</td><td class="num mono"><b>' + vf('avl', k.avl.nov26) + '</b></td><td class="num mono">' + vf('data', k.data.nov26) + '</td><td class="num mono">' + vf('voice', k.voice.nov26) + '</td><td class="num mono">' + vf('rev', k.rev.nov26) + '</td><td class="num">' + dspan('avl', delta('avl', k.avl.nov25, k.avl.nov26)) + '</td><td class="num">' + dspan('rev', delta('rev', k.rev.nov25, k.rev.nov26)) + '</td></tr>'; }).join('') + '</tbody>';
-    return B;
-  }
-  function drawIns4(sc, lows, B){
-    const out = [], a = sc.kpi.avl.series, l = sc.kpi.ls.series, d = sc.kpi.data.series, r = sc.kpi.rev.series;
-    lows.forEach(p => { const i = p[1]; if (i < 1) return;
-      out.push(li(BAD(), '<b>' + LAB[i] + ':</b> availability ' + vf('avl', a[i - 1]) + ' → ' + vf('avl', a[i]) + ' · LS ' + vf('ls', l[i - 1]) + ' → ' + vf('ls', l[i]) + ' h · data ' + dspan('data', delta('data', d[i - 1], d[i])) + ' · revenue ' + dspan('rev', delta('rev', r[i - 1], r[i])) + ' vs ' + LAB[i - 1]));
-    });
-    if (B.length > 1) { const lo = B[0], hi = B[B.length - 1];
-      out.push(li(MET.ls.col, '<b>' + esc(hi.name.replace('h LS', ' h LS')) + ' vs ' + esc(lo.name.replace('<=', '≤ ').replace('h LS', ' h LS')) + ' (Nov-26):</b> availability ' + vf('avl', hi.kpi.avl.nov26) + ' vs ' + vf('avl', lo.kpi.avl.nov26) + ' · revenue ' + vf('rev', hi.kpi.rev.nov26) + ' vs ' + vf('rev', lo.kpi.rev.nov26)));
-    }
-    const ls = delta('ls', sc.kpi.ls.jan_nov25, sc.kpi.ls.jan_nov26), av = delta('avl', sc.kpi.avl.jan_nov25, sc.kpi.avl.jan_nov26);
-    out.push(li(MET.ls.col, '<b>Jan–Nov 26 vs 25:</b> load shedding ' + vf('ls', sc.kpi.ls.jan_nov25) + ' → ' + vf('ls', sc.kpi.ls.jan_nov26) + ' h (' + dspan('ls', ls) + ') · availability ' + dspan('avl', av)));
-    $('y3Ins4').innerHTML = out.join('');
   }
   function drawContrib(m){
     const cfg = MET[m];
@@ -1211,113 +1123,22 @@ body{background-image:
     const C = MY.classes || [];
     const cell = (m, dv) => { const t = tone(m, dv), c = t === 'up' ? GOOD() : t === 'dn' ? BAD() : 'transparent';
       return '<td class="y3-hc" style="background:color-mix(in srgb,' + c + ' ' + (t ? Math.min(34, 8 + Math.abs(dv) * (MET[m].dif ? 30 : 2)) : 0) + '%,transparent)"><span class="' + t + '">' + dtxt(m, dv) + '</span></td>'; };
-    $('y3Cls').innerHTML = '<thead><tr><th>Site class</th><th class="num">Sites</th><th class="num">Revenue Jan–Nov 26</th>' + ORDER.map(m => '<th class="num">' + esc(MET[m].s) + '</th>').join('') + '</tr></thead><tbody>'
-      + C.map(c => '<tr><td><b>' + esc(c.name) + '</b></td><td class="num mono">' + nfmt(c.sites, 0) + '</td><td class="num mono">' + vf('rev', c.kpi.rev.jan_nov26) + '</td>' + ORDER.map(m => cell(m, ytd(c.kpi, m))).join('') + '</tr>').join('')
-      + '<tr class="tot"><td>Central</td><td class="num mono">' + nfmt(MY.total_sites, 0) + '</td><td class="num mono">' + vf('rev', MY.network.rev.jan_nov26) + '</td>' + ORDER.map(m => cell(m, ytd(MY.network, m))).join('') + '</tr></tbody>';
-  }
-
-  /* ---------- 05 cross analysis ---------- */
-  function pearson(xs, ys){
-    const p = xs.map((x, i) => [x, ys[i]]).filter(q => q[0] !== null && q[1] !== null && q[0] !== undefined && q[1] !== undefined);
-    const n = p.length; if (n < 3) return { r:null, n };
-    const mx = p.reduce((a, q) => a + q[0], 0) / n, my = p.reduce((a, q) => a + q[1], 0) / n;
-    let sxy = 0, sxx = 0, syy = 0;
-    p.forEach(q => { sxy += (q[0] - mx) * (q[1] - my); sxx += (q[0] - mx) ** 2; syy += (q[1] - my) ** 2; });
-    return { r: sxx && syy ? sxy / Math.sqrt(sxx * syy) : null, n };
-  }
-  function vectors(sc){
-    if (corrMode === 'month') { const v = {}; ORDER.forEach(m => { v[m] = sc.kpi[m].series; }); return v; }
-    const G = gridsIn(sc), v = {}; ORDER.forEach(m => { v[m] = G.map(g => ytd(g.kpi, m)); }); return v;
-  }
-  function drawCorr(sc){
-    const V = vectors(sc), R = {};
-    ORDER.forEach(a => { R[a] = ORDER.map(b => a === b ? { r:1, n:0 } : pearson(V[a], V[b])); });
-    const series = ORDER.map(a => ({ name:MET[a].s, data:ORDER.map((b, j) => ({ x:MET[b].s, y: R[a][j].r === null ? null : +R[a][j].r.toFixed(2) })) })).reverse();
-    const n = corrMode === 'month' ? LAB.length + ' months' : gridsIn(sc).length + ' grids';
-    renderApex('y3Corr', {
-      chart:{ type:'heatmap', height:380 },
-      series:series,
-      plotOptions:{ heatmap:{ radius:4, enableShades:false, colorScale:{ ranges:[
-        { from:-1, to:-0.6, color:'#c0521f', name:'Strong opposite' }, { from:-0.6, to:-0.3, color:'#e0915f', name:'Opposite' },
-        { from:-0.3, to:0.3, color:'#5f6f8f', name:'Weak' },
-        { from:0.3, to:0.6, color:'#5c9be0', name:'Together' }, { from:0.6, to:1, color:'#2563b8', name:'Strong together' } ] } } },
-      dataLabels:{ enabled:true, style:{ fontSize:'11px', fontWeight:700, colors:['#fff'] }, formatter: v => v === null ? '–' : (+v).toFixed(2) },
-      legend:{ show:true, position:'bottom', fontSize:'11px' },
-      xaxis:{ labels:{ style:{ fontSize:'10.5px' } } },
-      title:{ text:n + (sc.region ? ' · ' + sc.name : ''), align:'right', style:{ fontSize:'11px', fontWeight:600, color:'#8795AF' } },
-      tooltip:{ custom: ({ seriesIndex, dataPointIndex }) => { const a = ORDER[ORDER.length - 1 - seriesIndex], b = ORDER[dataPointIndex], x = R[a][dataPointIndex];
-        return '<div class="tt"><b>' + esc(MET[a].s) + ' ↔ ' + esc(MET[b].s) + '</b><br><span>Correlation</span> ' + (x.r === null ? '–' : x.r.toFixed(2)) + (x.n ? ' · ' + x.n + (corrMode === 'month' ? ' months' : ' grids') : '') + '</div>'; } }
-    });
-  }
-  const q3o = (k, m) => delta(m, k[m].q3_26, k[m].nov26);   /* Q3-26 (Jul–Sep avg) -> Nov-26 */
-  function quadCount(G, x, y, fn){
-    const q = { bb:0, xo:0, yo:0, ww:0 }, ch = fn || ytd;
-    G.forEach(g => { const dx = ch(g.kpi, x), dy = ch(g.kpi, y); if (dx === null || dy === null) return;
-      const bx = tone(x, dx), by = tone(y, dy); if (!bx || !by) return;
-      if (bx === 'up' && by === 'up') q.bb++; else if (bx === 'up') q.xo++; else if (by === 'up') q.yo++; else q.ww++; });
-    return q;
-  }
-  function drawPair(sc){
-    if (!xSel || !ySel || !$('y3Pair')) return;   /* Pair view plot removed from the page */
-    const x = xSel.value, y = ySel.value, G = gridsIn(sc);
-    const regs = Array.from(new Set(G.map(g => g.region))).sort(), pts = {};
-    G.forEach(g => { const dx = q3o(g.kpi, x), dy = q3o(g.kpi, y); if (dx === null || dy === null) return;
-      (pts[g.region] = pts[g.region] || []).push({ x:+dx.toFixed(3), y:+dy.toFixed(3), g }); });
-    const series = regs.filter(r => pts[r]).map(r => ({ name:r, data:pts[r].map(p => [p.x, p.y]) }));
-    const pr = pearson(G.map(g => q3o(g.kpi, x)), G.map(g => q3o(g.kpi, y)));
-    renderApex('y3Pair', {
-      chart:{ type:'scatter', height:330, zoom:{ enabled:false } },
-      series:series, colors:PAL,
-      markers:{ size:8, strokeWidth:0, hover:{ sizeOffset:3 } },
-      xaxis:{ type:'numeric', tickAmount:8, title:{ text:MET[x].s + ' · Q3-26 → Nov-26 (%)' }, labels:{ formatter: v => (+v).toFixed(MET[x].dif ? 2 : 0) } },
-      yaxis:{ title:{ text:MET[y].s + ' · Q3-26 → Nov-26 (%)' }, labels:{ formatter: v => (+v).toFixed(MET[y].dif ? 2 : 0) } },
-      annotations:{ xaxis:[{ x:0, borderColor:'#8795AF', strokeDashArray:4 }], yaxis:[{ y:0, borderColor:'#8795AF', strokeDashArray:4 }] },
-      title:{ text:'Q3-26 avg vs Nov-26 · ' + pr.n + ' grids', align:'right', style:{ fontSize:'11px', fontWeight:600, color:'#8795AF' } },
-      tooltip:{ custom: ({ seriesIndex, dataPointIndex }) => { const p = pts[series[seriesIndex].name][dataPointIndex], g = p.g;
-        return '<div class="tt"><b>' + esc(g.name) + '</b> · ' + esc(g.region) + ' · ' + g.sites + ' sites<br><span>' + esc(MET[x].s) + '</span> ' + 'Q3 ' + vf(x, g.kpi[x].q3_26) + ' → Oct ' + vf(x, g.kpi[x].nov26) + ' (' + dtxt(x, p.x) + ')<br><span>' + esc(MET[y].s) + '</span> ' + 'Q3 ' + vf(y, g.kpi[y].q3_26) + ' → Oct ' + vf(y, g.kpi[y].nov26) + ' (' + dtxt(y, p.y) + ')</div>'; } }
-    });
-    const q = quadCount(G, x, y, q3o);
-    $('y3Quad').innerHTML = [['bb', 'Both better', GOOD()], ['xo', MET[x].s + ' better only', MET[x].col], ['yo', MET[y].s + ' better only', MET[y].col], ['ww', 'Both worse', BAD()]]
-      .map(([k, t, c]) => '<div style="--c:' + c + '"><b>' + q[k] + '</b><span>' + esc(t) + '</span></div>').join('');
-  }
-  function drawCombo(sc){
-    const G = gridsIn(sc), rows = [];
-    for (let i = 0; i < CORE.length; i++) for (let j = i + 1; j < CORE.length; j++) {
-      const a = CORE[i], b = CORE[j], q = quadCount(G, a, b), pr = pearson(G.map(g => ytd(g.kpi, a)), G.map(g => ytd(g.kpi, b)));
-      rows.push({ a, b, q, r:pr.r });
-    }
-    rows.sort((u, v) => v.q.bb - u.q.bb);
-    const bar = (v, t, c) => '<td class="num"><div style="display:flex;align-items:center;gap:8px;justify-content:flex-end"><div class="bd-mini" style="width:70px;min-width:70px"><i style="width:' + (t ? v / t * 100 : 0).toFixed(1) + '%;background:' + c + '"></i></div><b class="mono" style="min-width:22px">' + v + '</b></div></td>';
-    $('y3ComboSub').textContent = G.length + ' grids · Jan–Nov 26 vs 25' + (sc.region ? ' · ' + sc.name : '');
-    $('y3Combo').innerHTML = '<thead><tr><th>KPI pair</th><th class="num">Both better</th><th class="num">First better only</th><th class="num">Second better only</th><th class="num">Both worse</th></tr></thead><tbody>'
-      + rows.map(x => { const t = x.q.bb + x.q.xo + x.q.yo + x.q.ww;
-        return '<tr data-pair="' + x.a + ',' + x.b + '" style="cursor:pointer"><td><b>' + esc(MET[x.a].s) + '</b> × <b>' + esc(MET[x.b].s) + '</b></td>' + bar(x.q.bb, t, GOOD()) + bar(x.q.xo, t, MET[x.a].col) + bar(x.q.yo, t, MET[x.b].col) + bar(x.q.ww, t, BAD())
-          + '</tr>'; }).join('') + '</tbody>';
+    $('y3Cls').innerHTML = '<thead><tr><th>Site class</th><th class="num">Sites</th><th class="num">Revenue ' + PL + '</th><th class="num">Revenue ' + NL + '</th>' + LIVE.map(m => '<th class="num">' + esc(MET[m].s) + '</th>').join('') + '</tr></thead><tbody>'
+      + C.map(c => '<tr><td><b>' + esc(c.name) + '</b></td><td class="num mono">' + nfmt(c.sites, 0) + '</td><td class="num mono">' + vf('rev', pv(c.kpi, 'rev')) + '</td><td class="num mono">' + vf('rev', nv(c.kpi, 'rev')) + '</td>' + LIVE.map(m => cell(m, mom(c.kpi, m))).join('') + '</tr>').join('')
+      + '<tr class="tot"><td>Central</td><td class="num mono">' + nfmt(MY.total_sites, 0) + '</td><td class="num mono">' + vf('rev', pv(MY.network, 'rev')) + '</td><td class="num mono">' + vf('rev', nv(MY.network, 'rev')) + '</td>' + LIVE.map(m => cell(m, mom(MY.network, m))).join('') + '</tr></tbody>';
   }
 
   /* ---------- wiring ---------- */
-  const opt = (sel, v) => ORDER.map(m => '<option value="' + m + '"' + (m === v ? ' selected' : '') + '>' + esc(MET[m].s) + '</option>').join('');
-  if (xSel && ySel) { xSel.innerHTML = opt(xSel, 'avl'); ySel.innerHTML = opt(ySel, 'rev'); }
-  [mSel].forEach(s => s && s.addEventListener('change', () => { if (isOpen()) drawThreeYr(); }));
-  [xSel, ySel].forEach(s => s && s.addEventListener('change', () => { if (isOpen()) drawPair(scopeData()); }));
   document.addEventListener('click', e => {
-    const t = e.target.closest('#p-three_yr [data-y3k]'); if (t) { mSel.value = t.dataset.y3k; drawThreeYr(); return; }
-    const c = e.target.closest('#y3CorrMode [data-cm]');
-    if (c) { corrMode = c.dataset.cm; document.querySelectorAll('#y3CorrMode [data-cm]').forEach(b => b.setAttribute('aria-pressed', b === c)); drawCorr(scopeData()); return; }
-    const pr = e.target.closest('#y3Combo [data-pair]');
-    if (pr && xSel && ySel && $('y3Pair')) { const [a, b] = pr.dataset.pair.split(','); xSel.value = a; ySel.value = b; drawPair(scopeData()); $('y3Pair').scrollIntoView({ behavior:'smooth', block:'center' }); return; }
-    const st = e.target.closest('.y3-steps a');
-    if (st) { e.preventDefault(); const tg = $(st.getAttribute('href').slice(1)); if (tg) tg.scrollIntoView({ behavior:'smooth', block:'start' }); }
+    const t = e.target.closest('#p-three_yr [data-y3k]'); if (t) { selK = t.dataset.y3k; drawThreeYr(); return; }
   });
 
   window.drawThreeYr = function(){
     if (!$('y3Tiles')) return;
-    const sc = scopeData(), m = (mSel && mSel.value) || 'rev';
-    drawHead(sc);
-    drawTiles(sc, m); drawOverlay(sc, m); drawIns1(sc, m);
+    const sc = scopeData(), m = selK;
+    drawTiles(sc, m); drawOverlay(sc, m);
     drawMon(sc, m); drawHeat();
-    const lows = drawPulse(sc), B = drawLs(); drawIns4(sc, lows, B); drawContrib(m); drawCls();
-    /* chapter 05 (Cross analysis: KPI correlation, KPI combinations) removed */
+    drawPulse(); drawLs(); drawContrib(m); drawCls();
   };
 
   // redraw when the theme is switched while this tab is open
