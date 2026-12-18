@@ -187,10 +187,12 @@ function initCharts(P) {
         let a = '', b = '';
         const dot = s.indexOf(' · ');   /* 'Chronic below target · 170 sites': name on line 1, the site count on line 2 */
         if (dot > 0) { a = s.slice(0, dot); b = s.slice(dot + 3); }
-        const parts = dot > 0 ? [] : (s.match(/[^\s/]+\/?/g) || [s]);
-        if (dot < 0 && parts.length < 2) return;
-        parts.forEach(p => { if (!b && (a + p).length <= Math.ceil(s.length / 2) + 2) a += (a && !a.endsWith('/') ? ' ' : '') + p; else b += (b && !b.endsWith('/') ? ' ' : '') + p; });
-        if (!a) { a = b; b = ''; }
+        /* otherwise: the split that leaves the two lines closest in length */
+        else [...s].forEach((c, i) => {
+          if (!i || !/[\s/]/.test(s[i - 1]) || /[\s/]/.test(c)) return;
+          const l = s.slice(0, i).trim(), r = s.slice(i);
+          if (!a || Math.max(l.length, r.length) < Math.max(a.length, b.length)) { a = l; b = r; }
+        });
         if (!b) return;
         const y0 = t.attr('y'); t.text(null);
         t.append('tspan').attr('x', 0).attr('y', y0).text(a);
@@ -1200,7 +1202,10 @@ pages.drivers = function (C) {
       colors: rows.map((r, i) => shadeP(1 - i / Math.max(1, rows.length - 1))), yfmt: d3.format(',.0f'), vfmt: d3.format(',.0f'), wrap: !!wrap,
       tip: i => `<b>${rows[i].label}</b><br>${AFIRST}–${ALAST} 2026: <b>${fmt(rows[i].complaints)}</b> complaints<br>${ALAST} 2026: <b>${fmt(rows[i].last || 0)}</b> complaints<br>${fmt(rows[i].sites)} sites · ${f1(aval(rows[i], id) / tot * 100)}% of the complaints shown` });
   });
-  attrBars('#grpbars', AT.group); attrBars('#bbbars', AT.backup, false, true); attrBars('#chrbars', AT.chronic, true, true); attrBars('#dgbars', AT.dg, false, true);
+  attrBars('#grpbars', AT.group); attrBars('#bbbars', AT.backup, false, true); attrBars('#chrbars', AT.chronic, true, true); 
+  /* the Tracker's DG column in plain words */
+  const DGL = { 'Yes': 'DG operational', 'Not Operational': 'DG not operational', 'Dismantled/Locked': 'DG dismantled / locked', 'Not filled': 'No DG status' };
+  attrBars('#dgbars', (AT.dg || []).map(r => ({ ...r, label: DGL[r.label] || r.label })), false, true);
   attrSeg('#gridrank', () => {
     const top = [...AT.grids].sort((x, y) => aval(y, 'gridrank') - aval(x, 'gridrank') || x.grid.localeCompare(y.grid)).slice(0, 10);
     C.withLegend('#gridrank', [1, 2, 3, 4, 5, 6].map(t => ({ key: String(t), label: 'C' + t, color: teamCol[t - 1] })), hd =>

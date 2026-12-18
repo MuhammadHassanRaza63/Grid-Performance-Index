@@ -13,7 +13,7 @@ const RETITLE = {
   avbars: 'Complaints at sites with low vs high availability', lsbars: 'Complaints at sites with little vs much load shedding', grid2d: 'Availability and load shedding together: which mix hurts most',
   availyoy: 'Network availability, month by month', lsyoy: 'Load shedding, month by month', outyoy: 'Outage minutes, month by month: 2025 vs 2026', cutscatter: 'Do fiber cuts pull network availability down?',
   ntable: 'Fiber cuts vs network, by team', grpbars: 'Complaints by site group', bbbars: 'Complaints by power-backup type', chrbars: 'Number of complaints at chronic below-target sites vs other sites',
-  dgbars: 'Complaints by generator (DG) status', gridrank: 'Grids with the most complaints',
+  dgbars: 'Customer complaints by DG status', gridrank: 'Grids with the most complaints',
 };
 const QKEYS = ['crr', 'crs', 'tat'];
 
