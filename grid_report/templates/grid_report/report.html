@@ -262,7 +262,7 @@ body{background-image:
 .rg-side{display:flex;flex-direction:column;align-items:center;gap:10px}
 .rg-side h3{margin:0;font:700 13px var(--font);color:var(--fg)}
 .rg-ring{position:relative;width:150px;height:150px}.rg-ring svg{width:100%;height:100%;transform:rotate(-90deg)}
-.rg-ring span{position:absolute;inset:0;display:grid;place-items:center;font:800 30px var(--font);color:#1F6FBF}
+.rg-ring span{position:absolute;inset:0;display:grid;place-items:center;font:800 27px var(--font);color:#1F6FBF}
 .rg-dq{font:600 12.5px var(--font);color:var(--muted)}.rg-dq b{font-size:16px;color:#1F6FBF;margin-right:4px}
 .rg-tblwrap{overflow-x:auto}
 .rg-row{cursor:pointer;transition:opacity .18s}
@@ -317,7 +317,7 @@ body{background-image:
       <a class="iconbtn" data-nav href="{% url 'chat_agent:chat' %}" style="text-decoration:none" title="Z Chatbot"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6.5A2.5 2.5 0 0 1 6.5 4h11A2.5 2.5 0 0 1 20 6.5v8a2.5 2.5 0 0 1-2.5 2.5H10l-4 3.5V17h0A2.5 2.5 0 0 1 4 14.5z"/></svg></a>
       <a class="iconbtn" data-nav href="{% url 'grid_report:analysis' %}" style="text-decoration:none" title="Cross-metric analysis dashboard"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/></svg>Analysis</a>
       <button class="iconbtn" id="fsBtn" type="button" aria-label="Fullscreen"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3M16 3h3a2 2 0 0 1 2 2v3M8 21H5a2 2 0 0 1-2-2v-3M16 21h3a2 2 0 0 0 2-2v-3"/></svg></button>
-      <span class="periodchip" id="periodLbl"></span><a class="iconbtn" data-nav href="{% url 'home' %}" aria-label="Home" title="Home"><svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9.5 10 4l7 5.5V16a1 1 0 0 1-1 1h-3.5v-5h-5v5H4a1 1 0 0 1-1-1z"/></svg></a><button type="button" class="iconbtn theme-toggle" data-theme-toggle id="themeBtn" aria-label="Switch theme" title="Switch theme"><svg class="sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M5.3 5.3 7 7M17 17l1.7 1.7M5.3 18.7 7 17M17 7l1.7-1.7"/></svg><svg class="moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 14.2A8.6 8.6 0 0 1 9.8 3.5a8.6 8.6 0 1 0 10.7 10.7z"/></svg></button>
+      <a class="iconbtn" data-nav href="{% url 'home' %}" aria-label="Home" title="Home"><svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9.5 10 4l7 5.5V16a1 1 0 0 1-1 1h-3.5v-5h-5v5H4a1 1 0 0 1-1-1z"/></svg></a><button type="button" class="iconbtn theme-toggle" data-theme-toggle id="themeBtn" aria-label="Switch theme" title="Switch theme"><svg class="sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M5.3 5.3 7 7M17 17l1.7 1.7M5.3 18.7 7 17M17 7l1.7-1.7"/></svg><svg class="moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 14.2A8.6 8.6 0 0 1 9.8 3.5a8.6 8.6 0 1 0 10.7 10.7z"/></svg></button>
     </div>
   </div>
   <div class="row2" id="filters"></div>
@@ -565,7 +565,6 @@ body{background-image:
   if (['overview','grids','kpis','perf'].indexOf(h)>=0) state.tab = h;
 
   const $ = id => document.getElementById(id);
-  $('periodLbl').textContent = META.period + ' · ' + META.title.replace(/.*\(/,'').replace(')','');
   /* KPI comparisons: Q3 (Jul–Sep average) vs the latest month. Grid score: previous month vs latest month when the
      workbook has no Q3 score (from Nov-26), otherwise Q3 vs latest */
   const SC = META.score || {target:90, max:108, bins:[95,90,80]}, TGT = SC.target, SMAX = SC.max, BIN = SC.bins;
@@ -726,7 +725,7 @@ body{background-image:
       + `<div class="rg-ring"><svg viewBox="0 0 150 150"><defs><linearGradient id="rgG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5FB04B"/><stop offset="1" stop-color="#3B8FD8"/></linearGradient></defs>`
       + `<circle cx="75" cy="75" r="62" fill="none" stroke="var(--line)" stroke-width="16"/><circle class="rg-arc" cx="75" cy="75" r="62" fill="none" stroke="url(#rgG)" stroke-width="16" stroke-linecap="round" stroke-dasharray="0 ${C.toFixed(1)}"/></svg>`
       + `<span>0%</span></div>`
-      + (dq == null ? '' : `<div class="rg-dq"><b>${dq >= 0 ? '' : '−'}${Math.round(Math.abs(dq))}%</b>vs ${BASEA}</div>`) + `</div>`;
+      + (dq == null ? '' : `<div class="rg-dq"><b>${dq >= 0 ? '' : '−'}${f1(Math.abs(dq))}%</b>vs ${BASEA}</div>`) + `</div>`;
     const COLS = [['s_avl','Cell AVL',SMAX-65,'#2F6FE0','#1E3A8A'],['s_fuel','Fuel Efficiency',5,'#22B14C','#15803D'],['s_underu','UnderU DGs',5,'#F28C28','#C2410C'],
                   ['s_units','Unit Efficiency',5,'#E5304A','#B91C1C'],['s_basics','3 Basics + TXN',50,'#7C4DDB','#4C1D95']];
     hostC.innerHTML = '<table class="rg-tbl"><thead><tr><th class="sr">Sub Region</th>' + COLS.map((c, j) => `<th data-c="${j}" style="background:${c[3]}">${c[1]}<small>(${c[2]}%)</small></th>`).join('') + '</tr></thead><tbody>'
@@ -741,7 +740,7 @@ body{background-image:
       const arc = hostR.querySelector('.rg-arc'), num = hostR.querySelector('.rg-ring span');
       if (arc) arc.setAttribute('stroke-dasharray', `${(C * fill).toFixed(1)} ${C.toFixed(1)}`);
       if (num) { const t0 = performance.now(), to = cen.score;
-        const step = t => { const p = Math.min(1, (t - t0) / 900), e = 1 - Math.pow(1 - p, 3); num.textContent = Math.round(to * e) + '%'; if (p < 1) requestAnimationFrame(step); };
+        const step = t => { const p = Math.min(1, (t - t0) / 900), e = 1 - Math.pow(1 - p, 3); num.textContent = f1(to * e) + '%'; if (p < 1) requestAnimationFrame(step); };
         requestAnimationFrame(step); }
     }));
 
