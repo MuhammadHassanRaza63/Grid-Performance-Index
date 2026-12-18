@@ -145,9 +145,9 @@ def _fe_trend():
 
 
 def _kpi_change():
-    """Report > Performance change cards, from multiyear.json (Grid Tracker): per KPI the Jan..<report month> average of both
-    years, and the report month and the month before it in both years. Central and each sub-region. Fuel of the report month and
-    its average come from the Grid Performance sheet (report.json), the same values as the Fuel card on that page."""
+    """Report > Performance "Sub-regions, <prev> -> <now>" card, from multiyear.json (Grid Tracker): every KPI in the report month and
+    the month before it, both years, for Central and each sub-region. Fuel of the report month comes from the Grid Performance
+    sheet (report.json), the same value as the Fuel card on that page."""
     try:
         my = _load_multiyear()
         labs = my["labels"]
@@ -156,17 +156,14 @@ def _kpi_change():
             return None
         now, prev = MON[n - 1], MON[n - 2]
         at = {k: labs.index(lab) for k, lab in (("p25", f"{prev}-25"), ("n25", f"{now}-25"), ("p26", f"{prev}-26"), ("n26", f"{now}-26"))}
-        ytd = f"jan_{now.lower()}"
-
         rep = {r["name"]: r for r in _load()["regions"]}
 
         def pick(name, kpi):
-            out = {k: {"y25": kpi[k].get(ytd + "25"), "y26": kpi[k].get(ytd + "26"), **{a: kpi[k]["series"][i] for a, i in at.items()}}
-                    for k in ("rev", "data", "voice", "avl", "ls", "units", "fuel")}
+            out = {k: {a: kpi[k]["series"][i] for a, i in at.items()}
+                   for k in ("rev", "data", "voice", "avl", "ls", "units", "fuel")}
             row = rep.get(name) or {}
-            for a, f in (("n26", "fuel"), ("y26", "fuel_ytd")):
-                if row.get(f) is not None:
-                    out["fuel"][a] = row[f]
+            if row.get("fuel") is not None:
+                out["fuel"]["n26"] = row["fuel"]
             return out
         return {"now": now, "prev": prev, "Central": pick("Central", my["network"]), "regions": {r["name"]: pick(r["name"], r["kpi"]) for r in my["regions"]}}
     except Exception:

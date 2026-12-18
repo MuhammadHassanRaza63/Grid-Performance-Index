@@ -163,15 +163,32 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .gr .nv.ok{color:var(--good)}.gr .nv.bad{color:var(--crit)}
 @media (prefers-reduced-motion: no-preference){.gr{transition:background .15s}}
 
-/* change cards on Performance, leaders & laggards on Grid Scorecard */
+/* Performance: sub-region change rows, leaders & laggards */
 .ldn{font-size:12.5px;color:var(--fg);font-weight:600;margin:2px 0 8px}
-.chg-tbl th{white-space:normal;line-height:1.25;vertical-align:bottom;font-size:10.5px;cursor:default}.chg-tbl td{padding-left:8px;padding-right:8px}
-.chg-ins ul{margin:4px 0 0;padding:0;list-style:none;display:grid;gap:11px}
-.chg-ins li{display:grid;grid-template-columns:10px 1fr;gap:9px;font-size:13px;line-height:1.45}
-.chg-ins li::before{content:"";width:8px;height:8px;border-radius:50%;margin-top:6px;background:var(--c,var(--accent))}
-.chg-strip{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
-.chg-strip span{--c:var(--accent);font-size:12px;padding:5px 10px;border-radius:999px;border:1px solid color-mix(in srgb,var(--c) 40%,var(--line));background:color-mix(in srgb,var(--c) 9%,transparent)}
-.chg-strip b{font-family:var(--mono);color:var(--c)}
+.sr{display:grid;grid-template-columns:minmax(230px,3fr) 9fr;gap:20px;align-items:stretch;margin-top:6px}
+.sr-hd{--c:var(--faint);display:flex;flex-direction:column;justify-content:center;gap:5px;padding:18px 20px;border-radius:14px;border:1px solid color-mix(in srgb,var(--c) 35%,var(--line));background:linear-gradient(150deg,color-mix(in srgb,var(--c) 15%,var(--surface)),var(--surface) 75%)}
+.sr-hd .k{font-size:12.5px;color:var(--muted);font-weight:600}
+.sr-hd .big{font-size:42px;line-height:1.05;font-weight:800;color:var(--c);letter-spacing:-.02em}
+.sr-hd .fl{font-size:16px;font-weight:700;color:var(--fg)}.sr-hd .fl i{font-style:normal;color:var(--faint);padding:0 5px}
+.sr-hd .s{font-size:12.5px;color:var(--muted);line-height:1.5}.sr-hd .s b{color:var(--fg)}
+.sr-dots{display:flex;gap:5px;margin:4px 0 1px}.sr-dots i{flex:1;height:7px;border-radius:4px;background:var(--c)}
+.sr-rows{display:flex;flex-direction:column}
+.sr-r{display:grid;grid-template-columns:118px 178px 1fr;gap:14px;align-items:center;padding:7px 10px;border-radius:10px;flex:1;transition:background .15s,opacity .15s}
+.sr-r+.sr-r{border-top:1px solid var(--line)}
+.sr-r:hover{background:var(--surface2)}.sr-r.dim{opacity:.35}
+.sr-n{display:flex;align-items:center;gap:8px;font-weight:700;font-size:14px}.sr-n i{width:10px;height:10px;border-radius:50%;flex:none}
+.sr-v{font-family:var(--mono);font-size:13.5px;color:var(--muted);white-space:nowrap}.sr-v b{color:var(--fg);font-size:15px}.sr-v i{font-style:normal;color:var(--faint);padding:0 5px}
+.sr-t{position:relative;height:38px}
+.sr-t::before{content:"";position:absolute;top:-8px;bottom:-8px;left:var(--z);border-left:1.5px solid color-mix(in srgb,var(--fg) 28%,transparent)}
+.sr-t .b{position:absolute;border-radius:6px;min-width:3px}
+.sr-t .b.now{top:2px;height:20px}.sr-t .b.py{top:26px;height:9px;border-radius:4px;background:color-mix(in srgb,var(--faint) 55%,transparent)}
+.sr-t .l{position:absolute;white-space:nowrap;font-family:var(--mono);line-height:1}
+.sr-t .l.now{top:4px;font-size:15px;font-weight:800}.sr-t .l.py{top:25px;font-size:11.5px;font-weight:600;color:var(--muted)}
+.sr-r,.sr-hd{cursor:default}
+/* own base style: the shared .nd-tip one is only added once a donut is drawn (Overview) */
+.nd-tip.sr-tip{position:fixed;z-index:9999;pointer-events:none;opacity:0;transition:opacity .12s;line-height:1.55;max-width:340px!important;white-space:nowrap}
+@media (max-width:1000px){.sr{grid-template-columns:1fr}}
+@media (max-width:640px){.sr-r{grid-template-columns:1fr auto}.sr-t{grid-column:1/-1}}
 
 /* tables */
 .tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px}
@@ -434,12 +451,6 @@ body{background-image:
       <div class="card c7"><h2>Score vs availability <em>{{ report_data.meta.period|default:"Oct-26" }}</em></h2><div id="chBub"></div></div>
       <div class="card c5"><h2>Biggest movers · grid score <em>{{ report_data.meta.last|default:"Sep" }} → {{ report_data.meta.period|default:"Oct-26" }}, points</em></h2><div id="chMovers"></div></div>
     </div>
-    <div class="card"><h2>Grid-wise leaders &amp; laggards <em>{{ report_data.meta.period|default:"Nov-26" }}</em> <span class="grp" id="ldChips"></span></h2>
-      <div class="grid12">
-        <div class="c6"><div class="ldn" id="ldBestH">Best 10</div><div id="chBest"></div></div>
-        <div class="c6"><div class="ldn" id="ldWorstH">Weakest 10</div><div id="chWorst"></div></div>
-      </div>
-    </div>
     <div class="card"><h2>KPI heatmap <em>{{ report_data.meta.period|default:"Oct-26" }}</em> <span class="legend"><span><i class="sw" style="background:var(--good)"></i>5</span><span><i class="sw" style="background:color-mix(in srgb,var(--good) 40%,var(--surface))"></i>4+</span><span><i class="sw" style="background:var(--warn)"></i>2.5+</span><span><i class="sw" style="background:var(--crit)"></i>&lt;2.5</span></span></h2><div class="tablewrap scroll"><table class="heat" id="heat"></table></div></div>
     <div class="card"><h2>Scorecard <em>{{ report_data.meta.period|default:"Oct-26" }} · vs {{ report_data.meta.last|default:"Sep" }}</em> <em id="rowCount"></em></h2><div class="tablewrap scroll"><table id="tbl"><thead></thead><tbody></tbody></table></div></div>
     <div class="card" id="gmapCard"><h2>Grid score map <em>{{ report_data.meta.period|default:"Oct-26" }} · {{ report_data.meta.last|default:"Sep" }} → {{ report_data.meta.now|default:"Oct" }}</em> <em id="gmapN"></em></h2>
@@ -534,17 +545,12 @@ body{background-image:
 
   <section class="panel" id="p-perf" hidden>
     <div class="card"><h2>Trend by sub-region <em>Jan–{{ report_data.meta.now|default:"Oct" }} 2026 · {{ report_data.meta.last|default:"Sep" }} and {{ report_data.meta.now|default:"Oct" }} highlighted</em> <span class="grp" id="pmChips"></span></h2><div id="chPerf"></div></div>
-    <div class="grid12">
-      <div class="card c7"><h2>Change by KPI <em>Jan–{{ report_data.meta.now|default:"Nov" }} 26 vs 25</em> <em class="chgScope"></em></h2><div id="chgYtd"></div></div>
-      <div class="card c5"><h2>Jan–{{ report_data.meta.now|default:"Nov" }} averages <em class="chgScope"></em></h2><div class="tablewrap"><table class="chg-tbl" id="chgYtdTbl"></table></div><div class="chg-strip" id="chgYtdStrip"></div></div>
-    </div>
-    <div class="grid12">
-      <div class="card c7"><h2>{{ report_data.meta.last|default:"Oct" }} → {{ report_data.meta.now|default:"Nov" }} change <em>2025 and 2026</em> <em class="chgScope"></em></h2><div id="chgMon"></div></div>
-      <div class="card c5"><h2>{{ report_data.meta.last|default:"Oct" }} and {{ report_data.meta.now|default:"Nov" }} <em class="chgScope"></em></h2><div class="tablewrap"><table class="chg-tbl" id="chgMonTbl"></table></div></div>
-    </div>
-    <div class="grid12">
-      <div class="card c7"><h2>Sub-regions, {{ report_data.meta.last|default:"Oct" }} → {{ report_data.meta.now|default:"Nov" }} <em>2025 and 2026</em> <span class="grp" id="chgChips"></span></h2><div id="chgReg"></div></div>
-      <div class="card c5 chg-ins"><h2>Highlights <em>{{ report_data.meta.last|default:"Oct" }} → {{ report_data.meta.now|default:"Nov" }}</em> <em class="chgScope"></em></h2><ul id="chgIns"></ul></div>
+    <div class="card" data-dl-all><h2>Sub-region performance: {{ report_data.meta.last|default:"Oct" }} vs {{ report_data.meta.period|default:"Nov-26" }} <em>with the same months of 2025</em> <span class="grp" id="chgChips"></span></h2><div class="lgbar" id="chgLg" style="margin-top:4px"></div><div class="sr" id="chgReg"></div></div>
+    <div class="card"><h2>Grid-wise leaders &amp; laggards <em>{{ report_data.meta.period|default:"Nov-26" }}</em> <span class="grp" id="ldChips"></span></h2>
+      <div class="grid12">
+        <div class="c6"><div class="ldn" id="ldBestH">Best 10</div><div id="chBest"></div></div>
+        <div class="c6"><div class="ldn" id="ldWorstH">Weakest 10</div><div id="chWorst"></div></div>
+      </div>
     </div>
     <div class="grid12">
       <div class="card c4"><h2>Revenue / site / month <em><span data-q3b="chYoy">{{ report_data.meta.last|default:"Sep" }}</span> vs <span data-q3m="chYoy">{{ report_data.meta.now|default:"Oct" }}</span> 2026</em></h2><div id="chYoy"></div></div>
@@ -1886,7 +1892,7 @@ body{background-image:
       xaxis:{categories:REG.map(r=>r.name.replace('Central-','C-'))},legend:{position:'top',horizontalAlign:'left'}}, 'auto');
   }
 
-  /* ---------- Grid-wise leaders & laggards (Grid Scorecard): latest month value of one KPI, best and weakest grids ---------- */
+  /* ---------- Grid-wise leaders & laggards (Performance): latest month value of one KPI, best and weakest grids ---------- */
   const LD = { avl:{n:'Availability', good:1, f:v=>v.toFixed(2)+'%', ax:v=>v.toFixed(1)+'%'}, ls:{n:'Load shedding', good:-1, f:v=>v.toFixed(2)+' hrs', ax:v=>v.toFixed(1)},
     voice:{n:'Voice', good:1, f:v=>v.toFixed(0)+' ERL', ax:v=>v.toFixed(0)}, data:{n:'Data', good:1, f:v=>v.toFixed(0)+' GB', ax:v=>v.toFixed(0)},
     rev:{n:'Revenue', good:1, f:v=>(v/1000).toFixed(0)+' K', ax:v=>(v/1000).toFixed(0)+'K'} };
@@ -1907,7 +1913,7 @@ body{background-image:
   }
   $('ldChips').addEventListener('click', e=>{ const b = e.target.closest('.chip'); if (b){ state.ld = b.dataset.m; cLeaders(); } });
 
-  /* ---------- KPI change cards (Performance): Jan–latest month 26 vs 25, and previous month vs latest month in both years (Grid Tracker) ---------- */
+  /* ---------- Sub-regions, previous month → latest month in both years (Performance) ---------- */
   let CHG = null; try { CHG = JSON.parse(document.getElementById('chg-data').textContent); } catch (e) { CHG = null; }
   const CM = {   /* good: 1 higher is better, -1 lower is better */
     rev:{n:'Revenue / site / month', s:'Revenue', u:'PKR', d:0, good:1}, data:{n:'Data traffic', s:'Data', u:'GB/site/d', d:1, good:1},
@@ -1919,87 +1925,52 @@ body{background-image:
   const cVal = (m, v) => v == null ? '–' : m === 'rev' ? (v >= 1e6 ? (v/1e6).toFixed(2)+'M' : (v/1000).toFixed(1)+'K') : m === 'avl' ? v.toFixed(2)+'%' : Number(v).toLocaleString('en-US', {minimumFractionDigits:CM[m].d, maximumFractionDigits:CM[m].d});
   const cTxt = (m, d) => { if (d == null) return '–'; const t = d.toFixed(CM[m].p || 1); return (/^-0\.0+$/.test(t) ? t.slice(1) : (d >= 0 ? '+' : '') + t) + '%'; };
   const cTone = (m, d) => d == null || Math.abs(d) < (CM[m].p ? .005 : .05) ? '' : d * CM[m].good > 0 ? 'up' : 'dn';
-  const cSpan = (m, d) => '<span class="mono '+cTone(m,d)+'" style="font-weight:800">'+cTxt(m,d)+'</span>';
-  const cCol = (m, d) => ({up:css('--good'), dn:css('--crit')})[cTone(m,d)] || '#8795AF';
-  const cR = v => v == null ? null : +v.toFixed(2);
-  /* value on every bar, written vertically: inside the bar (white) when it fits, else just past the bar end */
-  /* drawn on the chart's own events, so the values come back after every redraw (KPI chip, legend, resize) */
-  const onDraw = fn => ({mounted:c=>fn(c,c.el), updated:c=>fn(c,c.el)});
-  const vLabels = fmt => (c, el) => {
-    el.querySelectorAll('text.vlab').forEach(n => n.remove());
-    const host = el.querySelector('.apexcharts-inner'); if (!host) return;
-    el.querySelectorAll('path.apexcharts-bar-area').forEach(p => {
-      const v = parseFloat(p.getAttribute('val')); if (isNaN(v)) return;
-      const b = p.getBBox(); if (!b.width) return;
-      const t = document.createElementNS('http://www.w3.org/2000/svg', 'text');
-      t.setAttribute('class', 'vlab'); t.textContent = fmt(v); t.setAttribute('text-anchor', 'middle'); t.setAttribute('dominant-baseline', 'central');
-      t.setAttribute('style', 'font:700 16px Calibri, Carlito, Segoe UI, sans-serif;pointer-events:none'); host.appendChild(t);
-      const len = t.getComputedTextLength(), cx = b.x + b.width/2, inside = b.height >= len + 8;
-      const cy = inside ? b.y + b.height/2 : v >= 0 ? b.y - 5 - len/2 : b.y + b.height + 5 + len/2;
-      t.setAttribute('x', cx); t.setAttribute('y', cy); t.setAttribute('transform', 'rotate(-90 '+cx+' '+cy+')'); t.setAttribute('fill', inside ? '#fff' : css('--fg'));
-    });
-  };
-  /* two series of % changes (last year, this year); axis room is left for the labels that sit past the bar ends */
-  function chgBars(id, cats, a, b, fmt, tip){
-    const all = a.concat(b).filter(v => v != null), hi = Math.max(0, ...all), lo = Math.min(0, ...all), pad = (hi - lo || 1) * .32;
-    const st = [.1,.2,.5,1,2,5,10,20,50,100].find(x => (hi - lo + 2*pad) / x <= 8) || 200;
-    const min = lo < 0 ? Math.floor((lo - pad)/st)*st : 0, max = hi > 0 ? Math.ceil((hi + pad)/st)*st : 0;
-    draw(id, {chart:{type:'bar',height:330,animations:{enabled:false},events:onDraw(vLabels(fmt))},
-      series:[{name:CHG.prev+'-25 → '+CHG.now+'-25',data:a.map(cR)},{name:CHG.prev+'-26 → '+CHG.now+'-26',data:b.map(cR)}],colors:[css('--accent'),'#199e70'],
-      plotOptions:{bar:{borderRadius:3,columnWidth:'72%'}},dataLabels:{enabled:false},stroke:{show:true,width:2,colors:['transparent']},
-      xaxis:{categories:cats,axisBorder:{show:false},labels:{style:{fontSize:'11px'}}},yaxis:{min,max,tickAmount:Math.round((max-min)/st),labels:{formatter:v=>(Math.abs(v)<1e-9?0:+v).toFixed(st<1?1:0)+'%'}},
-      annotations:{yaxis:[{y:0,borderColor:'#8795AF',strokeDashArray:0}]},legend:{show:true,position:'top',horizontalAlign:'left'},tooltip:tip}, 'auto');
-  }
+  /* Sub-regions, previous month → latest month: one row each, Central-1 to Central-6. Wide bar = this year (green better, red worse), thin bar = same months last year */
+  const srHid = {};   /* legend keys switched off: up, dn, py */
   function cChange(){
-    if (!CHG) { ['chgYtd','chgMon','chgReg'].forEach(noData); return; }
-    const K = state.region==='All' ? CHG.Central : CHG.regions[state.region], scope = state.region==='All' ? 'Central' : state.region;
-    document.querySelectorAll('.chgScope').forEach(e => e.textContent = scope);
-    const P = CHG.prev, N = CHG.now, good = css('--good'), crit = css('--crit');
-    /* Jan–latest month average, 26 vs 25 */
-    const Y = CMK.map(m => ({m, d:cPct(K[m].y25, K[m].y26)})), yv = Y.map(r => r.d).filter(v => v != null), yl = Math.min(0, ...yv), yh = Math.max(0, ...yv), yp = (yh - yl || 1) * .14, ys = [.5,1,2,5,10,20,50].find(x=>(yh-yl+2*yp)/x<=8)||100,
-      y0 = yl<0?Math.floor((yl-yp)/ys)*ys:0, y1 = Math.ceil((yh+yp)/ys)*ys;
-    draw('chgYtd', {chart:{type:'bar',height:330,animations:{enabled:false},events:onDraw(hLabels)}, series:[{name:'Jan–'+N+' 26 vs 25',data:Y.map(r=>cR(r.d))}], colors:Y.map(r=>cCol(r.m,r.d)),
-      plotOptions:{bar:{horizontal:true,distributed:true,borderRadius:4,barHeight:'62%',dataLabels:{position:'center',hideOverflowingLabels:false}}}, legend:{show:false}, dataLabels:{enabled:false},
-      xaxis:{categories:Y.map(r=>CM[r.m].s),min:y0,max:y1,tickAmount:Math.round((y1-y0)/ys),labels:{formatter:v=>(+v).toFixed(0)+'%'}}, yaxis:{labels:{style:mono}},
-      tooltip:{custom:({dataPointIndex:i})=>{ const r = Y[ix('chgYtd',i)]; if (!r) return ''; return '<div style="padding:8px 11px;font-size:12px;line-height:1.55"><b>'+esc(CM[r.m].n)+'</b> · '+esc(scope)+'<br>Jan–'+N+' 25: <b>'+cVal(r.m,K[r.m].y25)+'</b><br>Jan–'+N+' 26: <b>'+cVal(r.m,K[r.m].y26)+'</b><br>'+cSpan(r.m,r.d)+'</div>'; }}},
-      {items:[{key:'up',label:'Better',color:good},{key:'dn',label:'Worse',color:crit}].filter(x=>Y.some(r=>cTone(r.m,r.d)===x.key)), n:Y.length, group:i=>cTone(Y[i].m,Y[i].d)});
-    $('chgYtdTbl').innerHTML = '<thead><tr><th>KPI</th><th class="num">Jan–'+N+' 25</th><th class="num">Jan–'+N+' 26</th><th class="num">Change</th></tr></thead><tbody>'
-      + Y.map(r=>'<tr><td><b>'+esc(CM[r.m].s)+'</b> <span style="color:var(--faint)">'+esc(CM[r.m].u)+'</span></td><td class="num mono">'+cVal(r.m,K[r.m].y25)+'</td><td class="num mono"><b>'+cVal(r.m,K[r.m].y26)+'</b></td><td class="num">'+cSpan(r.m,r.d)+'</td></tr>').join('')+'</tbody>';
-    const cnt = t => Y.filter(r=>cTone(r.m,r.d)===t).length;
-    $('chgYtdStrip').innerHTML = '<span style="--c:'+good+'"><b>'+cnt('up')+'</b> KPIs better</span><span style="--c:'+crit+'"><b>'+cnt('dn')+'</b> KPIs worse</span>';
-    /* previous month → latest month, both years */
-    const Q = CMK.map(m => { const k = K[m]; return {m, a:cPct(k.p25,k.n25), b:cPct(k.p26,k.n26), p:cPct(k.p25,k.p26)}; });
-    chgBars('chgMon', Q.map(r=>CM[r.m].s), Q.map(r=>r.a), Q.map(r=>r.b), v=>(v>0?'+':'')+v.toFixed(1)+'%', {shared:true,intersect:false,
-      custom:({dataPointIndex:i})=>{ const r = Q[i], k = K[r.m]; return '<div style="padding:8px 11px;font-size:12px;line-height:1.55"><b>'+esc(CM[r.m].n)+'</b> · '+esc(scope)+'<br>2025: '+cVal(r.m,k.p25)+' → '+cVal(r.m,k.n25)+' '+cSpan(r.m,r.a)+'<br>2026: '+cVal(r.m,k.p26)+' → '+cVal(r.m,k.n26)+' '+cSpan(r.m,r.b)+'</div>'; }});
-    $('chgMonTbl').innerHTML = '<thead><tr><th>KPI</th><th class="num">'+P+'-25</th><th class="num">'+N+'-25</th><th class="num">'+P+'-26</th><th class="num">'+N+'-26</th><th class="num">'+P+'-26 vs '+P+'-25</th></tr></thead><tbody>'
-      + Q.map(r=>{ const k = K[r.m]; return '<tr><td><b>'+esc(CM[r.m].s)+'</b></td><td class="num mono">'+cVal(r.m,k.p25)+'</td><td class="num mono">'+cVal(r.m,k.n25)+' '+cSpan(r.m,r.a)+'</td><td class="num mono">'+cVal(r.m,k.p26)+'</td><td class="num mono"><b>'+cVal(r.m,k.n26)+'</b>'+(r.b==null?'':' '+cSpan(r.m,r.b))+'</td><td class="num">'+cSpan(r.m,r.p)+'</td></tr>'; }).join('')+'</tbody>';
-    cChangeReg(K, Q);
-  }
-  /* horizontal bars: value just past the bar end */
-  function hLabels(c, el){
-    const host = el.querySelector('.apexcharts-inner'); if (!host) return;
-    el.querySelectorAll('text.vlab').forEach(n => n.remove());
-    el.querySelectorAll('path.apexcharts-bar-area').forEach(p => { const v = parseFloat(p.getAttribute('val')); if (isNaN(v)) return; const b = p.getBBox(), t = document.createElementNS('http://www.w3.org/2000/svg','text');
-      t.setAttribute('class','vlab'); t.textContent = (v>0?'+':'')+v.toFixed(Math.abs(v)<1?2:1)+'%'; t.setAttribute('style','font:700 16px Calibri, Carlito, Segoe UI, sans-serif;pointer-events:none'); t.setAttribute('fill',css('--fg')); t.setAttribute('dominant-baseline','central');
-      t.setAttribute('x', v>=0 ? b.x+b.width+6 : b.x-6); t.setAttribute('y', b.y+b.height/2); t.setAttribute('text-anchor', v>=0?'start':'end'); host.appendChild(t); });
-  }
-  function cChangeReg(K, Q){
-    const m = state.cm, P = CHG.prev, N = CHG.now, o = CM[m], rows = [['Central',CHG.Central]].concat(Object.entries(CHG.regions));
-    /* only KPIs whose latest month is in the Tracker can be compared here */
-    $('chgChips').innerHTML = CMK.filter(k=>CHG.Central[k].n26!=null||CHG.Central[k].n25!=null).map(k=>'<button type="button" class="chip" data-m="'+k+'" aria-pressed="'+(m===k)+'">'+CM[k].s+'</button>').join('');
-    const a = rows.map(r=>cPct(r[1][m].p25,r[1][m].n25)), b = rows.map(r=>cPct(r[1][m].p26,r[1][m].n26));
-    chgBars('chgReg', rows.map(r=>r[0].replace('Central-','C-')), a, b, v=>(v>0?'+':'')+v.toFixed(o.p||1)+'%', {shared:true,intersect:false,
-      custom:({dataPointIndex:i})=>{ const k = rows[i][1][m]; return '<div style="padding:8px 11px;font-size:12px;line-height:1.55"><b>'+esc(rows[i][0])+'</b> · '+esc(o.n)+'<br>2025: '+cVal(m,k.p25)+' → '+cVal(m,k.n25)+' '+cSpan(m,a[i])+'<br>2026: '+cVal(m,k.p26)+' → '+cVal(m,k.n26)+' '+cSpan(m,b[i])+'</div>'; }});
-    const nm = t => Q.filter(r=>cTone(r.m,r.b)===t).map(r=>CM[r.m].s).join(', '), no = Q.filter(r=>r.b==null).map(r=>CM[r.m].s).join(', ');
-    const sub = rows.slice(1).map((r,i)=>({n:r[0],d:b[i+1]})).filter(x=>x.d!=null).sort((x,y)=>(y.d-x.d)*o.good), k = K[m];
-    const li = (c,t) => '<li style="--c:'+c+'"><span>'+t+'</span></li>', acc = css('--accent'), out = [];
-    if (nm('up')) out.push(li(css('--good'),'<b>'+N+'-26 better than '+P+'-26:</b> '+esc(nm('up'))));
-    if (nm('dn')) out.push(li(css('--crit'),'<b>'+N+'-26 worse than '+P+'-26:</b> '+esc(nm('dn'))));
-    if (no) out.push(li('#8795AF','<b>No '+N+'-26 value yet:</b> '+esc(no)));
-    out.push(li(acc,'<b>'+esc(o.s)+', '+P+' → '+N+':</b> 2025 '+cSpan(m,cPct(k.p25,k.n25))+' · 2026 '+cSpan(m,cPct(k.p26,k.n26))));
-    out.push(li(acc,'<b>'+esc(o.s)+', '+P+'-26 vs '+P+'-25:</b> '+cVal(m,k.p25)+' → '+cVal(m,k.p26)+', '+cSpan(m,cPct(k.p25,k.p26))));
-    if (sub.length>1) out.push(li(acc,'<b>'+esc(o.s)+', best '+P+' → '+N+'-26:</b> '+esc(sub[0].n)+' '+cSpan(m,sub[0].d)+' · <b>weakest:</b> '+esc(sub[sub.length-1].n)+' '+cSpan(m,sub[sub.length-1].d)));
-    $('chgIns').innerHTML = out.join('');
+    const host = $('chgReg');
+    /* only KPIs whose latest month is in the data (power units run a month behind) */
+    const keys = CHG ? CMK.filter(k => CHG.Central[k].n26 != null) : [];
+    if (!keys.length) { host.innerHTML = '<div class="empty">No data</div>'; return; }
+    if (keys.indexOf(state.cm) < 0) state.cm = keys[0];
+    const m = state.cm, o = CM[m], P = CHG.prev, N = CHG.now, cols = regColors(), col = d => ({up:'var(--good)', dn:'var(--crit)'})[cTone(m,d)] || 'var(--faint)';
+    $('chgChips').innerHTML = keys.map(k=>'<button type="button" class="chip" data-m="'+k+'" aria-pressed="'+(m===k)+'">'+CM[k].s+'</button>').join('');
+    const mk = (n, k, c) => ({n, c, k:k[m], a:cPct(k[m].p25,k[m].n25), b:cPct(k[m].p26,k[m].n26)});
+    const rows = REG.map((r,i) => mk(r.name, CHG.regions[r.name], cols[i]));   /* always C-1 … C-6 */
+    const best = rows.slice().sort((x,y) => ((y.b==null?-1e9:y.b*o.good) - (x.b==null?-1e9:x.b*o.good)));
+    const all = state.region==='All', H = all ? mk('Central', CHG.Central) : rows.find(r => r.n===state.region);
+    const cnt = t => rows.filter(r => cTone(m,r.b)===t).length, up = cnt('up'), dn = cnt('dn');
+    host.innerHTML = '<div class="sr-hd" style="--c:'+col(H.b)+'"><span class="k">'+esc(H.n)+' · '+esc(o.n)+'</span><span class="big">'+cTxt(m,H.b)+'</span>'
+      + '<span class="fl">'+cVal(m,H.k.p26)+'<i>→</i>'+cVal(m,H.k.n26)+(m==='avl'?'':' <small style="font-weight:500;color:var(--muted)">'+esc(o.u)+'</small>')+'</span>'
+      + '<span class="s">Same months in 2025: <b>'+cTxt(m,H.a)+'</b></span>'
+      + '<span class="sr-dots">'+rows.map(r=>'<i style="--c:'+col(r.b)+'"></i>').join('')+'</span><span class="s"><b>'+up+'</b> of '+rows.length+' sub-regions better'+(dn?', <b>'+dn+'</b> worse':'')+'</span></div>'
+      + '<div class="sr-rows"></div>';
+    /* one scale for both years; room is left on each side for the value past the bar end */
+    const v = rows.flatMap(r => [r.a, r.b]).filter(x => x != null), lo = Math.min(0,...v), hi = Math.max(0,...v), sp = (hi-lo)||1, p = sp*.16, L = lo<0?lo-p:0, U = hi+p, X = x => (x-L)/(U-L)*100;
+    const bar = (d, c, t) => d==null ? '<span class="l '+t+'" style="left:calc('+X(0)+'% + 8px)">–</span>' : '<span class="b '+t+'" style="left:'+X(Math.min(0,d))+'%;width:'+Math.abs(X(d)-X(0))+'%'+(c?';background:'+c:'')+'"></span>'
+      + '<span class="l '+t+'" style="'+(d>=0?'left:calc('+X(d)+'% + 8px)':'right:calc('+(100-X(d))+'% + 8px)')+(c?';color:'+c:'')+'">'+cTxt(m,d)+'</span>';
+    host.lastElementChild.innerHTML = rows.filter(r => !srHid[cTone(m,r.b)]).map(r => '<div class="sr-r'+(all||r.n===state.region?'':' dim')+'" data-n="'+esc(r.n)+'">'
+      + '<span class="sr-n"><i style="background:'+r.c+'"></i>'+esc(r.n)+'</span><span class="sr-v">'+cVal(m,r.k.p26)+'<i>→</i><b>'+cVal(m,r.k.n26)+'</b></span>'
+      + '<span class="sr-t" style="--z:'+X(0)+'%">'+bar(r.b,col(r.b),'now')+(srHid.py?'':bar(r.a,'','py'))+'</span></div>').join('') || '<div class="empty">All rows are hidden. Click the legend to show them.</div>';
+    /* legend: click hides / shows, hover lists the sub-regions behind it */
+    const py = 'color-mix(in srgb,var(--faint) 55%,transparent)', LG = [['up','Better in '+N,'var(--good)'],['dn','Worse in '+N,'var(--crit)'],['py','Same months 2025',py]].filter(x => x[0]==='py' || cnt(x[0]));
+    $('chgLg').innerHTML = LG.map(x => '<button type="button" class="lgi" data-lk="'+x[0]+'" aria-pressed="'+!srHid[x[0]]+'"><i class="sw" style="background:'+x[2]+'"></i>'+x[1]+(x[0]==='py'?'':' ('+cnt(x[0])+')')+'</button>').join('')+(o.good<0?'<span style="padding:2px 7px">'+esc(o.s)+': lower is better</span>':'');
+    /* hover tooltip, same look as the other charts */
+    let tip = document.querySelector('.nd-tip.sr-tip');
+    if (!tip) { tip = document.createElement('div'); tip.className = 'nd-tip sr-tip'; document.body.appendChild(tip); }
+    const hide = () => { tip.style.opacity = '0'; }, dot = c => '<i style="display:inline-block;width:9px;height:9px;border-radius:50%;background:'+c+';margin-right:6px"></i>';
+    const bind = (el, html) => { if (!el) return; el.onmousemove = ev => { tip.innerHTML = html; tip.style.opacity = '1'; const w = tip.offsetWidth, h = tip.offsetHeight; let x = ev.clientX+14, y = ev.clientY+14;
+      if (x+w > innerWidth-8) x = ev.clientX-w-14; if (y+h > innerHeight-8) y = ev.clientY-h-14; tip.style.left = x+'px'; tip.style.top = y+'px'; }; el.onmouseleave = hide; };
+    const word = d => ({up:'better', dn:'worse'})[cTone(m,d)] || 'no change';
+    const full = (r, rank) => '<b>'+esc(r.n)+'</b> · '+esc(o.n)+(rank?' · rank '+rank+' of '+rows.length:'')
+      + '<br>'+dot(col(r.b))+P+' → '+N+' 2026: <b>'+cVal(m,r.k.p26)+' → '+cVal(m,r.k.n26)+'</b> ('+cTxt(m,r.b)+', '+word(r.b)+')'
+      + '<br>'+dot(py)+P+' → '+N+' 2025: <b>'+cVal(m,r.k.p25)+' → '+cVal(m,r.k.n25)+'</b> ('+cTxt(m,r.a)+', '+word(r.a)+')'
+      + '<br>'+N+'-26 vs '+N+'-25: <b>'+cTxt(m,cPct(r.k.n25,r.k.n26))+'</b> ('+word(cPct(r.k.n25,r.k.n26))+')';
+    hide(); bind(host.firstElementChild, full(H));
+    host.querySelectorAll('.sr-r').forEach(el => { const i = rows.findIndex(r => r.n===el.dataset.n); bind(el, full(rows[i], best.indexOf(rows[i])+1)); });
+    $('chgLg').querySelectorAll('.lgi').forEach(b => { const k = b.dataset.lk, l = k==='py' ? rows : rows.filter(r => cTone(m,r.b)===k), c = LG.find(x => x[0]===k);
+      bind(b, '<b>'+c[1]+'</b><br>'+l.map(r => dot(r.c)+esc(r.n)+': <b>'+cTxt(m,k==='py'?r.a:r.b)+'</b>').join('<br>'));
+      b.onclick = () => { srHid[k] = !srHid[k]; cChange(); }; });
   }
   $('chgChips').addEventListener('click', e=>{ const b = e.target.closest('.chip'); if (b){ state.cm = b.dataset.m; cChange(); } });
 
@@ -2061,9 +2032,9 @@ body{background-image:
   function drawTab(){
     const t = state.tab;
     if (t==='overview'){ cRegionalScore(); cGauge(); cRegion(); cDonuts(); cRank(); drawLists(); cAvl(); cQ3(); cBands('chBand50',500); cBands('chBand100',1000); }
-    else if (t==='grids'){ drawWall(); cBub(); cMovers(); cLeaders(); drawHeat(); drawTable(); cGridMap(); }
+    else if (t==='grids'){ drawWall(); cBub(); cMovers(); drawHeat(); drawTable(); cGridMap(); }
     else if (t==='kpis'){ cRadar(); cKpiOpen(); cIssue(); cLoss(); cType(); cTopOpen(); }
-    else { cPerf(); cChange(); cYoy(); cLossSites(); cUnits(); cFuel(); cDG(); cLsBackup(); }
+    else { cPerf(); cChange(); cLeaders(); cYoy(); cLossSites(); cUnits(); cFuel(); cDG(); cLsBackup(); }
   }
   function renderAll(){ drawFilters(); drawKpis(); drawTab(); }
   themeIcon(); setTab(state.tab); drawFilters(); drawKpis();
