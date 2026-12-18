@@ -92,7 +92,7 @@ def _tracker_charts():
 @xframe_options_sameorigin
 def report(request):
     loss, lsbk = _tracker_charts()
-    return render(request, "grid_report/report.html", {"report_data": _load(), "fe_data": _fe_trend(), "cmap_data": _complaints_map(), "loss_data": loss, "y25_data": _y25(), "lsbk_data": lsbk})
+    return render(request, "grid_report/report.html", {"report_data": _load(), "fe_data": _fe_trend(), "cmap_data": _complaints_map(), "loss_data": loss, "chg_data": _kpi_change(), "y25_data": _y25(), "lsbk_data": lsbk})
 
 
 MY_FILE = Path(__file__).resolve().parent / "data" / "multiyear.json"
@@ -142,6 +142,35 @@ def _fe_trend():
     out["regions"] = {r["name"]: pick(r) for r in my["regions"]}
     out["grids"] = {g["name"]: pick(g) for g in my["grids"]}
     return out
+
+
+def _kpi_change():
+    """Report > Performance change cards, from multiyear.json (Grid Tracker): per KPI the Jan..<report month> average of both
+    years, and the report month and the month before it in both years. Central and each sub-region. Fuel of the report month and
+    its average come from the Grid Performance sheet (report.json), the same values as the Fuel card on that page."""
+    try:
+        my = _load_multiyear()
+        labs = my["labels"]
+        n = _months_this_year(labs)
+        if n < 2:
+            return None
+        now, prev = MON[n - 1], MON[n - 2]
+        at = {k: labs.index(lab) for k, lab in (("p25", f"{prev}-25"), ("n25", f"{now}-25"), ("p26", f"{prev}-26"), ("n26", f"{now}-26"))}
+        ytd = f"jan_{now.lower()}"
+
+        rep = {r["name"]: r for r in _load()["regions"]}
+
+        def pick(name, kpi):
+            out = {k: {"y25": kpi[k].get(ytd + "25"), "y26": kpi[k].get(ytd + "26"), **{a: kpi[k]["series"][i] for a, i in at.items()}}
+                    for k in ("rev", "data", "voice", "avl", "ls", "units", "fuel")}
+            row = rep.get(name) or {}
+            for a, f in (("n26", "fuel"), ("y26", "fuel_ytd")):
+                if row.get(f) is not None:
+                    out["fuel"][a] = row[f]
+            return out
+        return {"now": now, "prev": prev, "Central": pick("Central", my["network"]), "regions": {r["name"]: pick(r["name"], r["kpi"]) for r in my["regions"]}}
+    except Exception:
+        return None
 
 
 @xframe_options_sameorigin
