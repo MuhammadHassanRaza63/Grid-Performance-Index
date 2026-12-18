@@ -1184,13 +1184,18 @@ body{background-image:
   }
   function drawContrib(m){
     const cfg = MET[m];
-    /* each sub-region's share of the Central change from Q3-26 (Jul–Sep average) to Nov-26: site share × its own change */
+    /* each sub-region's share of the Central change from Oct-26 to Nov-26: site share × its own change */
+    const iO = LAB.indexOf('Oct-26'), oct = k => k.series[iO], nt = MY.network[m], has = v => v !== null && v !== undefined;
     const rows = MY.regions.map(r => { const k = r.kpi[m];
-      return { n:r.name, v:(k.nov26 !== null && k.q3_26 !== null) ? (r.sites / MY.total_sites) * (k.nov26 - k.q3_26) : 0 }; })
+      return { n:r.name, v:has(k.nov26) && has(oct(k)) ? (r.sites / MY.total_sites) * (k.nov26 - oct(k)) : 0 }; })
       .sort((a, b) => b.v * cfg.good - a.v * cfg.good);
-    const nt = MY.network[m];
-    $('yr3-contrib-sub').textContent = cfg.s + ' · Q3-26 → Nov-26 · Central ' + vf(m, nt.q3_26) + ' → ' + vf(m, nt.nov26);
+    $('yr3-contrib-sub').textContent = cfg.s + ' · Oct-26 → Nov-26 · Central ' + vf(m, oct(nt)) + ' → ' + vf(m, nt.nov26);
     const dec = m === 'avl' ? 3 : cfg.d === 0 ? 0 : 2;
+    if (!has(nt.nov26)) {   /* power units run a month behind */
+      const h = $('yr3-contrib'), lb = $('lg-yr3-contrib'); if (lb) lb.remove();
+      if (h._ax) { try { h._ax.destroy(); } catch (e) {} h._ax = null; }
+      h.innerHTML = '<div class="empty">No Nov-26 value yet for ' + esc(cfg.s) + '</div>'; return;
+    }
     renderApex('yr3-contrib', {
       chart:{ type:'bar', height:300 },
       series:[{ name:'Contribution', data:rows.map(r => +r.v.toFixed(m === 'avl' ? 4 : 2)) }],
