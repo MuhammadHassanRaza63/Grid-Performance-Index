@@ -595,7 +595,7 @@ body{background-image:
   const G = D.grids, R = D.regions, S = D.summary, M = D.months, META = D.meta, CEN = R[0], REG = R.slice(1);
   const TGT_FUEL = (META.targets||{}).fuel || 182, TGT_UNITS = (META.targets||{}).units || 3425;
   const reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const state = {tab:'overview', region:'All', band:'all', move:'all', q:'', sort:{key:'score',dir:-1}, open:null, metric:'t_avl', pm:'t_avl', ld:'rev', cm:'rev', showRes:false};
+  const state = {tab:'overview', region:'All', band:'all', move:'all', q:'', sort:{key:'score',dir:-1}, open:null, metric:'t_avl', pm:'t_avl', ld:'rev', cm:'avl', showRes:false};
   const h = (location.hash||'').replace('#','');
   if (['overview','grids','kpis','perf'].indexOf(h)>=0) state.tab = h;
 
@@ -1916,10 +1916,9 @@ body{background-image:
   /* ---------- Sub-regions, previous month → latest month in both years (Performance) ---------- */
   let CHG = null; try { CHG = JSON.parse(document.getElementById('chg-data').textContent); } catch (e) { CHG = null; }
   const CM = {   /* good: 1 higher is better, -1 lower is better */
-    rev:{n:'Revenue / site / month', s:'Revenue', u:'PKR', d:0, good:1}, data:{n:'Data traffic', s:'Data', u:'GB/site/d', d:1, good:1},
-    voice:{n:'Voice traffic', s:'Voice', u:'Erl/site/d', d:1, good:1}, avl:{n:'Cell availability', s:'Availability', u:'%', d:2, good:1, p:2},
-    ls:{n:'Load shedding', s:'Load shedding', u:'hrs', d:2, good:-1}, units:{n:'Power units / site / month', s:'Power units', u:'units', d:0, good:-1},
-    fuel:{n:'Fuel, DG sites', s:'Fuel (DG)', u:'Liter/day', d:1, good:-1} };
+    avl:{n:'Cell availability', s:'Availability', u:'%', d:2, good:1, p:2}, ls:{n:'Load shedding', s:'Load shedding', u:'hrs', d:2, good:-1},
+    voice:{n:'Voice traffic', s:'Voice', u:'Erl/site/d', d:1, good:1}, data:{n:'Data traffic', s:'Data', u:'GB/site/d', d:1, good:1},
+    rev:{n:'Revenue / site / month', s:'Revenue', u:'PKR', d:0, good:1} };   /* button order = same as Trend and Leaders & laggards */
   const CMK = Object.keys(CM);
   const cPct = (a, b) => a == null || b == null || !a ? null : (b - a) / Math.abs(a) * 100;
   const cVal = (m, v) => v == null ? '–' : m === 'rev' ? (v >= 1e6 ? (v/1e6).toFixed(2)+'M' : (v/1000).toFixed(1)+'K') : m === 'avl' ? v.toFixed(2)+'%' : Number(v).toLocaleString('en-US', {minimumFractionDigits:CM[m].d, maximumFractionDigits:CM[m].d});
@@ -1929,7 +1928,7 @@ body{background-image:
   const srHid = {};   /* legend keys switched off: up, dn, py */
   function cChange(){
     const host = $('chgReg');
-    /* only KPIs whose latest month is in the data (power units run a month behind) */
+    /* only KPIs whose latest month is in the data */
     const keys = CHG ? CMK.filter(k => CHG.Central[k].n26 != null) : [];
     if (!keys.length) { host.innerHTML = '<div class="empty">No data</div>'; return; }
     if (keys.indexOf(state.cm) < 0) state.cm = keys[0];
