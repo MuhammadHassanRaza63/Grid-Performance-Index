@@ -358,16 +358,16 @@ body{background-image:
   <section class="panel" id="p-three_yr" hidden>
     <div class="y3-tiles" id="y3Tiles"></div>
     <div class="grid12">
-      <div class="card c12"><h2>Oct-26 vs Nov-26 by sub-region <em id="yr3-ov-sub"></em></h2><div class="y3-kf" id="y3Kf" role="group" aria-label="KPI"></div><div id="yr3-overlay"></div></div>
+      <div class="card c12"><h2>Nov-25 vs Nov-26 by sub-region <em id="yr3-ov-sub"></em></h2><div class="y3-kf" id="y3Kf" role="group" aria-label="KPI"></div><div id="yr3-overlay"></div></div>
     </div>
 
-    <div class="y3-ch"><b>01</b><div><h3>October to November</h3><span>Oct-26 vs Nov-26 · grids and sub-regions</span></div></div>
+    <div class="y3-ch"><b>01</b><div><h3>Year on year</h3><span>Nov-25 vs Nov-26 · grids and sub-regions</span></div></div>
     <div class="grid12">
       <div class="card c6"><h2>Grids with the biggest change <em id="y3MonSub"></em></h2><div id="y3Mon"></div></div>
-      <div class="card c6"><h2>Sub-regions × KPIs <em>Oct-26 → Nov-26</em></h2><div id="yr3-heat"></div></div>
+      <div class="card c6"><h2>Sub-regions × KPIs <em>Nov-25 → Nov-26</em></h2><div id="yr3-heat"></div></div>
     </div>
 
-    <div class="y3-ch"><b>02</b><div><h3>Impact</h3><span>Load shedding, availability, sub-regions and site classes</span></div></div>
+    <div class="y3-ch"><b>02</b><div><h3>Impact</h3><span>Nov-25 vs Nov-26 · load shedding, availability, sub-regions and site classes</span></div></div>
     <div class="grid12">
       <div class="card c12"><h2>Availability and load shedding <em id="y3PulseSub"></em></h2><div class="y3-duo"><div><h3>Availability %</h3><div id="y3PulseA"></div></div><div><h3>Load shedding, hours a day</h3><div id="y3PulseL"></div></div></div></div>
     </div>
@@ -375,7 +375,7 @@ body{background-image:
       <div class="card c7"><h2>Load-shedding bands <em>Central · Nov-26 · change vs Nov-25</em></h2><div class="tablewrap"><table class="tr-tbl" id="y3Ls"></table></div></div>
       <div class="card c5"><h2>Contribution to the change <em id="yr3-contrib-sub"></em></h2><div id="yr3-contrib"></div></div>
     </div>
-    <div class="card"><h2>Site class <em>Oct-26 → Nov-26</em></h2><div class="tablewrap"><table class="tr-tbl" id="y3Cls"></table></div></div>
+    <div class="card"><h2>Site class <em>Nov-25 → Nov-26</em></h2><div class="tablewrap"><table class="tr-tbl" id="y3Cls"></table></div></div>
 
   </section>
 
@@ -929,7 +929,7 @@ body{background-image:
     });
   }
   const vbarChart = (fmt, more) => { const f = c => { vbarLabels(c, fmt); if (more) more(c); }; return { animations:{ enabled:false }, events:{ mounted:f, updated:f } }; };
-  /* change badge over each Oct / Nov pair: a bracket joins the two bars, the pill gives % and the change in the KPI's unit */
+  /* change badge over each pair of bars: a bracket joins the two bars, the pill gives % and the change in the KPI's unit */
   function pairImpact(ctx, m, R){
     const el = ctx && ctx.el, root = el && el.querySelector('.apexcharts-inner'); if (!root) return;
     el.querySelectorAll('g.y3imp').forEach(n => n.remove());
@@ -992,14 +992,14 @@ body{background-image:
     return f ? { name:f.name, kpi:f.kpi, sites:f.sites, region:f.name } : cen;
   }
   const gridsIn = sc => MY.grids.filter(g => !sc.region || g.region === sc.region);
-  /* previous month (Oct-26) and report month (Nov-26) of one KPI, and the change */
-  const iP = LAB.length - 2, PL = LAB[iP], NL = LAB[iP + 1];
-  const pv = (k, m) => k[m].series[iP], nv = (k, m) => k[m].series[iP + 1], mom = (k, m) => delta(m, pv(k, m), nv(k, m));
+  /* year on year: the same month last year (Nov-25) and the report month (Nov-26) of one KPI, and the change */
+  const iN = LAB.length - 1, iP = iN - 12, PL = LAB[iP], NL = LAB[iN];
+  const pv = (k, m) => k[m].series[iP], nv = (k, m) => k[m].series[iN], mom = (k, m) => delta(m, pv(k, m), nv(k, m));
   const has = v => v !== null && v !== undefined;
   const LIVE = ORDER.filter(m => has(nv(MY.network, m)));   /* KPIs that already have the report month (power units run a month behind) */
   const AREAS = () => [{ name:'Central', kpi:MY.network }].concat(MY.regions);
   const noNov = (id, m) => { const h = $(id), lb = $('lg-' + id); if (lb) lb.remove(); if (h._ax) { try { h._ax.destroy(); } catch (e) {} h._ax = null; } h.innerHTML = '<div class="empty">No ' + NL + ' value yet for ' + esc(MET[m].s) + '</div>'; };
-  /* previous month (grey) vs report month (green better, red worse) for Central and every sub-region */
+  /* last year (grey) vs report month (green better, red worse) for Central and every sub-region */
   function pairBars(id, m, h, impact){
     if (!has(nv(MY.network, m))) return noNov(id, m);
     const R = AREAS(), cats = R.map(r => r.name.replace('Central-', 'C-')), a = R.map(r => pv(r.kpi, m)), b = R.map(r => nv(r.kpi, m)), all = a.concat(b).filter(has);
@@ -1043,7 +1043,7 @@ body{background-image:
     pairBars('yr3-overlay', m, 380, true);
   }
 
-  /* ---------- 01 previous month to report month ---------- */
+  /* ---------- 01 year on year ---------- */
   /* grids with the biggest change in the chosen KPI: up to 7 best and 7 weakest of the sub-region filter */
   function drawMon(sc, m){
     if (!has(nv(MY.network, m))) { $('y3MonSub').textContent = MET[m].s; return noNov('y3Mon', m); }
@@ -1085,7 +1085,7 @@ body{background-image:
   /* ---------- 02 impact ---------- */
   function drawPulse(){
     $('y3PulseSub').textContent = PL + ' vs ' + NL + ' · Central and sub-regions';
-    pairBars('y3PulseA', 'avl', 300); pairBars('y3PulseL', 'ls', 300);
+    pairBars('y3PulseA', 'avl', 330, true); pairBars('y3PulseL', 'ls', 330, true);
   }
   function drawLs(){
     const B = MY.ls_bands || [];
@@ -1096,12 +1096,12 @@ body{background-image:
   }
   function drawContrib(m){
     const cfg = MET[m];
-    /* each sub-region's share of the Central change from Oct-26 to Nov-26: site share × its own change */
-    const iO = LAB.indexOf('Oct-26'), oct = k => k.series[iO], nt = MY.network[m], has = v => v !== null && v !== undefined;
+    /* each sub-region's share of the Central change from Nov-25 to Nov-26: site share × its own change */
+    const was = k => k.series[iP], nt = MY.network[m], has = v => v !== null && v !== undefined;
     const rows = MY.regions.map(r => { const k = r.kpi[m];
-      return { n:r.name, v:has(k.nov26) && has(oct(k)) ? (r.sites / MY.total_sites) * (k.nov26 - oct(k)) : 0 }; })
+      return { n:r.name, v:has(k.nov26) && has(was(k)) ? (r.sites / MY.total_sites) * (k.nov26 - was(k)) : 0 }; })
       .sort((a, b) => b.v * cfg.good - a.v * cfg.good);
-    $('yr3-contrib-sub').textContent = cfg.s + ' · Oct-26 → Nov-26 · Central ' + vf(m, oct(nt)) + ' → ' + vf(m, nt.nov26);
+    $('yr3-contrib-sub').textContent = cfg.s + ' · ' + PL + ' → ' + NL + ' · Central ' + vf(m, was(nt)) + ' → ' + vf(m, nt.nov26);
     const dec = m === 'avl' ? 3 : cfg.d === 0 ? 0 : 2;
     if (!has(nt.nov26)) {   /* power units run a month behind */
       const h = $('yr3-contrib'), lb = $('lg-yr3-contrib'); if (lb) lb.remove();
