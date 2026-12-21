@@ -218,9 +218,7 @@ input[type=range]{width:100%;accent-color:var(--accent);height:28px;cursor:point
 .y3-ch h3{margin:0;font-size:18px;font-weight:800;letter-spacing:-.01em}
 .y3-ch span{color:var(--muted);font-size:12.5px}
 .y3-ch::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--line),transparent)}
-.y3-tiles{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:12px}
-@media (max-width:1300px){.y3-tiles{grid-template-columns:repeat(4,minmax(0,1fr))}}
-@media (max-width:760px){.y3-tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.y3-tiles{display:grid;grid-template-columns:repeat(7,minmax(230px,1fr));gap:12px;overflow-x:auto;padding:4px 3px 8px;margin:-4px -3px -8px}   /* always one row: a narrow screen scrolls it sideways */
 .y3-t{--c:var(--accent);cursor:pointer;display:flex;flex-direction:column;gap:4px;padding:12px 13px;border-radius:16px;min-width:0;
   border:1px solid color-mix(in srgb,var(--c) 35%,var(--line));background:linear-gradient(165deg,color-mix(in srgb,var(--c) 12%,var(--surface)),var(--surface) 62%);transition:transform .15s,box-shadow .15s}
 .y3-t:hover{transform:translateY(-2px)}
@@ -235,6 +233,40 @@ input[type=range]{width:100%;accent-color:var(--accent);height:28px;cursor:point
 .y3-chg{display:flex;justify-content:space-between;gap:6px;font-family:var(--mono);font-size:12.5px;font-weight:800;border-top:1px dashed var(--line);padding-top:6px;margin-top:2px;white-space:nowrap}
 .y3-chg span{display:flex;flex-direction:column;align-items:center;line-height:1.25}
 .y3-chg i{font-style:normal;font-weight:600;color:var(--faint);font-size:10px;margin-left:0}
+/* YoY story: month-by-month gap, grid scorecard, load-shedding map */
+.ys-tip{position:fixed;z-index:9999;pointer-events:none;opacity:0;transition:opacity .12s;padding:10px 13px;border-radius:12px;font-size:15px;line-height:1.55;white-space:nowrap;background:var(--surface);color:var(--fg);border:1px solid var(--line);box-shadow:0 10px 28px rgba(15,23,42,.2)}
+.ys-tip table{border-collapse:collapse}.ys-tip td{padding:1px 0}.ys-tip td+td{padding-left:14px;text-align:right;font-family:var(--mono)}
+.ys-svg{display:block;width:100%;height:auto;overflow:visible}
+.ys-svg text{font-family:var(--font);fill:var(--muted);font-size:16px}
+.ys-svg .v{font-family:var(--mono);font-weight:800}
+.ys-gap{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:26px;align-items:stretch}
+.ys-side{display:grid;grid-template-rows:auto 1fr 1fr 1fr;gap:10px}
+.ys-big{--c:var(--muted);border-radius:16px;padding:16px 18px;background:linear-gradient(140deg,color-mix(in srgb,var(--c) 20%,var(--surface)),var(--surface) 90%);border:1px solid color-mix(in srgb,var(--c) 35%,var(--line))}
+.ys-big b{display:block;font:800 44px/1.05 var(--mono);color:var(--c);letter-spacing:-.03em}
+.ys-big span,.ys-f span{font-size:15px;color:var(--muted)}
+.ys-f{display:flex;align-items:center;justify-content:space-between;gap:12px;border:1px solid var(--line);border-radius:14px;padding:8px 16px}
+.ys-f b{font:800 20px var(--mono);white-space:nowrap}
+.ys-f .mono,.ys-tip .mono{font-size:inherit}.ys-f .up,.ys-tip .up{color:var(--good)}.ys-f .dn,.ys-tip .dn{color:var(--crit)}
+.ys-focus{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--accent);background:color-mix(in srgb,var(--accent) 14%,var(--surface));color:var(--fg);border-radius:999px;padding:6px 14px;font:700 12.5px var(--font);cursor:pointer;margin-left:auto}
+.ys-hit{fill:transparent}.ys-m:hover .ys-hit{fill:color-mix(in srgb,var(--fg) 6%,transparent)}
+@media (prefers-reduced-motion:no-preference){
+  .ys-line{stroke-dasharray:1;stroke-dashoffset:1;animation:ysDraw 1.1s ease-out forwards}.ys-band{opacity:0;animation:ysIn .7s .7s ease-out forwards}
+  @keyframes ysDraw{to{stroke-dashoffset:0}}@keyframes ysIn{to{opacity:1}}
+}
+.ys-wall{display:grid;gap:6px;margin-top:10px}
+.ys-row{display:grid;grid-template-columns:104px minmax(0,1fr);align-items:center;gap:8px;border-top:1px solid var(--line);padding-top:6px}
+.ys-row>b{font-size:14px;display:flex;align-items:center;gap:7px}.ys-row>b i{width:10px;height:10px;border-radius:50%;background:var(--c)}
+.ys-row>div{display:flex;flex-wrap:wrap;gap:4px}
+.ys-g{width:80px;border:1px solid transparent;background:none;border-radius:12px;padding:4px 2px 3px;cursor:pointer;text-align:center;color:var(--fg)}
+.ys-g:hover{background:color-mix(in srgb,var(--fg) 6%,transparent)}
+.ys-g[aria-pressed="true"]{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 16%,var(--surface))}
+.ys-g svg{width:52px;height:52px;display:block;margin:0 auto}.ys-g small{display:block;font:700 13px var(--font);color:var(--muted);margin-top:1px}
+.ys-key{display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;font-size:14px;color:var(--muted);margin-top:8px}
+.ys-key i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.ys-b{cursor:pointer}
+@media (max-width:1100px){.ys-gap{grid-template-columns:1fr}}
+@media (max-width:1300px){.ys-pair>.card{grid-column:span 12}}
+#p-three_yr .card{scroll-margin-top:130px}
 .y3-kf{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 4px}
 .y3-kf button{--c:var(--accent);display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);background:var(--surface);color:var(--muted);font:700 12.5px var(--font);padding:6px 14px;border-radius:999px;cursor:pointer;transition:border-color .15s,background .15s}
 .y3-kf button i{width:8px;height:8px;border-radius:50%;background:var(--c)}
@@ -276,8 +308,6 @@ body{background-image:
 .card:nth-child(6n+1){--cc:var(--s1)}.card:nth-child(6n+2){--cc:var(--accent-2)}.card:nth-child(6n+3){--cc:var(--s3)}
 .card:nth-child(6n+4){--cc:var(--s2)}.card:nth-child(6n+5){--cc:var(--s5)}.card:nth-child(6n+6){--cc:var(--s4)}
 .hero .card{background:linear-gradient(180deg,color-mix(in srgb,var(--cc) 9%,var(--surface)) 0%,var(--surface) 44%)}
-  .y3-duo{display:grid;grid-template-columns:1fr 1fr;gap:14px}.y3-duo h3{margin:2px 0 0;font-size:12.5px;font-weight:700;color:var(--muted)}
-  @media (max-width:800px){.y3-duo{grid-template-columns:1fr}}
 </style>
 <link rel="stylesheet" href="{% static 'grid_report/css/grid-theme.css' %}?v=4">
 <link rel="stylesheet" href="{% static 'grid_report/css/grid_cards.css' %}?v=9">
@@ -358,24 +388,28 @@ body{background-image:
   <section class="panel" id="p-three_yr" hidden>
     <div class="y3-tiles" id="y3Tiles"></div>
     <div class="grid12">
-      <div class="card c12"><h2>Nov-25 vs Nov-26 by sub-region <em id="yr3-ov-sub"></em></h2><div class="y3-kf" id="y3Kf" role="group" aria-label="KPI"></div><div id="yr3-overlay"></div></div>
+      <div class="card c12"><h2>The year, month by month: where 2026 beat 2025 <em id="ysGapSub"></em></h2><div class="y3-kf" id="ysKf" role="group" aria-label="KPI"></div>
+        <div class="ys-gap"><div id="ysGap"></div><div class="ys-side" id="ysSide"></div></div></div>
     </div>
+    <div class="grid12 ys-pair">
+      <div class="card c7"><h2>Grid scorecard: KPIs better than last year <em>Jan–Nov 25 vs Jan–Nov 26 · click a grid</em></h2><div class="ys-key" id="ysKey"></div><div class="ys-wall" id="ysWall"></div></div>
+      <div class="card c5"><h2><span id="ysMapT"></span> <em>Jan–Nov 25 vs Jan–Nov 26 · each dot is a grid</em></h2><div id="ysMap"></div><div class="ys-key" id="ysMapLg"></div></div>
+    </div>
+    <div class="y3-ch"><b>01</b><div><h3>Sub-regions</h3><span>Jan–Nov 25 vs Jan–Nov 26 · one plot per KPI</span></div></div>
+    <div class="grid12" id="y3Subs"></div>
 
-    <div class="y3-ch"><b>01</b><div><h3>Year on year</h3><span>Nov-25 vs Nov-26 · grids and sub-regions</span></div></div>
+    <div class="y3-ch"><b>02</b><div><h3>Year on year</h3><span>Jan–Nov 25 vs Jan–Nov 26 · grids and sub-regions</span></div></div>
     <div class="grid12">
       <div class="card c6"><h2>Grids with the biggest change <em id="y3MonSub"></em></h2><div id="y3Mon"></div></div>
-      <div class="card c6"><h2>Sub-regions × KPIs <em>Nov-25 → Nov-26</em></h2><div id="yr3-heat"></div></div>
+      <div class="card c6"><h2>Sub-regions × KPIs <em>Jan–Nov 25 → Jan–Nov 26</em></h2><div id="yr3-heat"></div></div>
     </div>
 
-    <div class="y3-ch"><b>02</b><div><h3>Impact</h3><span>Nov-25 vs Nov-26 · load shedding, availability, sub-regions and site classes</span></div></div>
+    <div class="y3-ch"><b>03</b><div><h3>Impact</h3><span>Jan–Nov 25 vs Jan–Nov 26 · load-shedding bands, sub-region contribution and site classes</span></div></div>
     <div class="grid12">
-      <div class="card c12"><h2>Availability and load shedding <em id="y3PulseSub"></em></h2><div class="y3-duo"><div><h3>Availability %</h3><div id="y3PulseA"></div></div><div><h3>Load shedding, hours a day</h3><div id="y3PulseL"></div></div></div></div>
-    </div>
-    <div class="grid12">
-      <div class="card c7"><h2>Load-shedding bands <em>Central · Nov-26 · change vs Nov-25</em></h2><div class="tablewrap"><table class="tr-tbl" id="y3Ls"></table></div></div>
+      <div class="card c7"><h2>Load-shedding bands <em>Central · Jan–Nov 26 vs Jan–Nov 25 · sites grouped by Nov-26 load shedding</em></h2><div class="tablewrap"><table class="tr-tbl" id="y3Ls"></table></div></div>
       <div class="card c5"><h2>Contribution to the change <em id="yr3-contrib-sub"></em></h2><div id="yr3-contrib"></div></div>
     </div>
-    <div class="card"><h2>Site class <em>Nov-25 → Nov-26</em></h2><div class="tablewrap"><table class="tr-tbl" id="y3Cls"></table></div></div>
+    <div class="card"><h2>Site class <em>Jan–Nov 25 → Jan–Nov 26</em></h2><div class="tablewrap"><table class="tr-tbl" id="y3Cls"></table></div></div>
 
   </section>
 
@@ -992,14 +1026,14 @@ body{background-image:
     return f ? { name:f.name, kpi:f.kpi, sites:f.sites, region:f.name } : cen;
   }
   const gridsIn = sc => MY.grids.filter(g => !sc.region || g.region === sc.region);
-  /* year on year: the same month last year (Nov-25) and the report month (Nov-26) of one KPI, and the change */
-  const iN = LAB.length - 1, iP = iN - 12, PL = LAB[iP], NL = LAB[iN];
-  const pv = (k, m) => k[m].series[iP], nv = (k, m) => k[m].series[iN], mom = (k, m) => delta(m, pv(k, m), nv(k, m));
+  /* year on year: the January-to-report-month average of last year and of this year for one KPI, and the change */
+  const [RM, RY] = LAB[LAB.length - 1].split('-'), PL = 'Jan–' + RM + ' ' + (RY - 1), NL = 'Jan–' + RM + ' ' + RY;
+  const pv = (k, m) => k[m].jan_nov25, nv = (k, m) => k[m].jan_nov26, mom = (k, m) => delta(m, pv(k, m), nv(k, m));
   const has = v => v !== null && v !== undefined;
-  const LIVE = ORDER.filter(m => has(nv(MY.network, m)));   /* KPIs that already have the report month (power units run a month behind) */
+  const LIVE = ORDER.filter(m => has(MY.network[m].nov26));   /* KPIs whose Jan–Nov is complete (power units run a month behind) */
   const AREAS = () => [{ name:'Central', kpi:MY.network }].concat(MY.regions);
   const noNov = (id, m) => { const h = $(id), lb = $('lg-' + id); if (lb) lb.remove(); if (h._ax) { try { h._ax.destroy(); } catch (e) {} h._ax = null; } h.innerHTML = '<div class="empty">No ' + NL + ' value yet for ' + esc(MET[m].s) + '</div>'; };
-  /* last year (grey) vs report month (green better, red worse) for Central and every sub-region */
+  /* last year (grey) vs this year (green better, red worse) for Central and every sub-region */
   function pairBars(id, m, h, impact){
     if (!has(nv(MY.network, m))) return noNov(id, m);
     const R = AREAS(), cats = R.map(r => r.name.replace('Central-', 'C-')), a = R.map(r => pv(r.kpi, m)), b = R.map(r => nv(r.kpi, m)), all = a.concat(b).filter(has);
@@ -1037,10 +1071,11 @@ body{background-image:
         + '<div class="y3-chg"><span class="' + tone(m, p) + '">' + dtxt(m, p) + '<i>24 → 25</i></span><span class="' + tone(m, y) + '">' + dtxt(m, y) + '<i>25 → 26</i></span><span class="' + tone(m, t) + '">' + dtxt(m, t) + '<i>24 → 26</i></span></div></div>';
     }).join('');
   }
-  function drawOverlay(sc, m){
-    $('yr3-ov-sub').textContent = MET[m].n + ' · ' + PL + ' vs ' + NL;
-    $('y3Kf').innerHTML = ORDER.filter(k => k !== 'units').map(k => '<button type="button" data-y3k="' + k + '" aria-pressed="' + (k === m) + '" style="--c:' + MET[k].col + '"><i></i>' + esc(MET[k].s) + '</button>').join('');
-    pairBars('yr3-overlay', m, 380, true);
+  /* one plot per KPI: Central and every sub-region, last year against this year */
+  function drawSubs(){
+    const host = $('y3Subs');
+    if (!host.firstElementChild) host.innerHTML = KP.map(k => '<div class="card c6"><h2>' + esc(MET[k].s) + ' by sub-region <em>' + (unit(k) ? esc(unit(k)) + ' · ' : '') + PL + ' vs ' + NL + '</em></h2><div id="y3S-' + k + '"></div></div>').join('');
+    KP.forEach(k => pairBars('y3S-' + k, k, 330, true));
   }
 
   /* ---------- 01 year on year ---------- */
@@ -1083,27 +1118,23 @@ body{background-image:
   }
 
   /* ---------- 02 impact ---------- */
-  function drawPulse(){
-    $('y3PulseSub').textContent = PL + ' vs ' + NL + ' · Central and sub-regions';
-    pairBars('y3PulseA', 'avl', 330, true); pairBars('y3PulseL', 'ls', 330, true);
-  }
   function drawLs(){
     const B = MY.ls_bands || [];
     const lab = n => n.replace('<=', '≤ ').replace('>', '> ').replace('h LS', ' h');
-    $('y3Ls').innerHTML = '<thead><tr><th>LS band</th><th class="num">Sites</th><th class="num">Availability</th><th class="num">Data</th><th class="num">Voice</th><th class="num">Revenue</th><th class="num">Availability vs Nov-25</th><th class="num">Revenue vs Nov-25</th></tr></thead><tbody>'
+    $('y3Ls').innerHTML = '<thead><tr><th>LS band</th><th class="num">Sites</th><th class="num">Availability</th><th class="num">Data</th><th class="num">Voice</th><th class="num">Revenue</th><th class="num">Availability vs ' + PL + '</th><th class="num">Revenue vs ' + PL + '</th></tr></thead><tbody>'
       + B.map(b => { const k = b.kpi;
-        return '<tr><td><b>' + esc(lab(b.name)) + '</b> <span style="color:var(--faint)">' + vf('ls', k.ls.nov26) + ' h</span></td><td class="num mono">' + nfmt(b.sites, 0) + '</td><td class="num mono"><b>' + vf('avl', k.avl.nov26) + '</b></td><td class="num mono">' + vf('data', k.data.nov26) + '</td><td class="num mono">' + vf('voice', k.voice.nov26) + '</td><td class="num mono">' + vf('rev', k.rev.nov26) + '</td><td class="num">' + dspan('avl', delta('avl', k.avl.nov25, k.avl.nov26)) + '</td><td class="num">' + dspan('rev', delta('rev', k.rev.nov25, k.rev.nov26)) + '</td></tr>'; }).join('') + '</tbody>';
+        return '<tr><td><b>' + esc(lab(b.name)) + '</b> <span style="color:var(--faint)">' + vf('ls', k.ls.jan_nov26) + ' h</span></td><td class="num mono">' + nfmt(b.sites, 0) + '</td><td class="num mono"><b>' + vf('avl', k.avl.jan_nov26) + '</b></td><td class="num mono">' + vf('data', k.data.jan_nov26) + '</td><td class="num mono">' + vf('voice', k.voice.jan_nov26) + '</td><td class="num mono">' + vf('rev', k.rev.jan_nov26) + '</td><td class="num">' + dspan('avl', delta('avl', k.avl.jan_nov25, k.avl.jan_nov26)) + '</td><td class="num">' + dspan('rev', delta('rev', k.rev.jan_nov25, k.rev.jan_nov26)) + '</td></tr>'; }).join('') + '</tbody>';
   }
   function drawContrib(m){
     const cfg = MET[m];
-    /* each sub-region's share of the Central change from Nov-25 to Nov-26: site share × its own change */
-    const was = k => k.series[iP], nt = MY.network[m], has = v => v !== null && v !== undefined;
+    /* each sub-region's share of the Central change from last year to this year: site share × its own change */
+    const was = k => k.jan_nov25, nt = MY.network[m], has = v => v !== null && v !== undefined;
     const rows = MY.regions.map(r => { const k = r.kpi[m];
-      return { n:r.name, v:has(k.nov26) && has(was(k)) ? (r.sites / MY.total_sites) * (k.nov26 - was(k)) : 0 }; })
+      return { n:r.name, v:has(k.jan_nov26) && has(was(k)) ? (r.sites / MY.total_sites) * (k.jan_nov26 - was(k)) : 0 }; })
       .sort((a, b) => b.v * cfg.good - a.v * cfg.good);
-    $('yr3-contrib-sub').textContent = cfg.s + ' · ' + PL + ' → ' + NL + ' · Central ' + vf(m, was(nt)) + ' → ' + vf(m, nt.nov26);
+    $('yr3-contrib-sub').textContent = cfg.s + ' · ' + PL + ' → ' + NL + ' · Central ' + vf(m, was(nt)) + ' → ' + vf(m, nt.jan_nov26);
     const dec = m === 'avl' ? 3 : cfg.d === 0 ? 0 : 2;
-    if (!has(nt.nov26)) {   /* power units run a month behind */
+    if (!has(MY.network[m].nov26)) {   /* power units run a month behind */
       const h = $('yr3-contrib'), lb = $('lg-yr3-contrib'); if (lb) lb.remove();
       if (h._ax) { try { h._ax.destroy(); } catch (e) {} h._ax = null; }
       h.innerHTML = '<div class="empty">No Nov-26 value yet for ' + esc(cfg.s) + '</div>'; return;
@@ -1128,17 +1159,123 @@ body{background-image:
       + '<tr class="tot"><td>Central</td><td class="num mono">' + nfmt(MY.total_sites, 0) + '</td><td class="num mono">' + vf('rev', pv(MY.network, 'rev')) + '</td><td class="num mono">' + vf('rev', nv(MY.network, 'rev')) + '</td>' + LIVE.map(m => cell(m, mom(MY.network, m))).join('') + '</tr></tbody>';
   }
 
+  /* ---------- YoY story ---------- */
+  const KP = ORDER.filter(k => k !== 'units'), RN = MY.regions.map(r => r.name), rcol = n => 'var(--s' + (RN.indexOf(n) + 1) + ')';
+  const NM = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'].indexOf(RM) + 1, I26 = LAB.length - NM, I25 = I26 - 12;   /* months Jan .. report month */
+  let focus = null;   /* grid picked on the scorecard or the map: the month-by-month plot shows this grid */
+  const kChips = m => KP.map(k => '<button type="button" data-y3k="' + k + '" aria-pressed="' + (k === m) + '" style="--c:' + MET[k].col + '"><i></i>' + esc(MET[k].s) + '</button>').join('');
+  const unit = m => m === 'avl' ? '' : m === 'rev' ? 'PKR / site / month' : MET[m].u;
+  /* one tooltip for the story plots: elements carry data-ys */
+  const ysTip = document.createElement('div'); ysTip.className = 'ys-tip'; document.body.appendChild(ysTip);
+  document.addEventListener('mousemove', e => {
+    const el = e.target.closest && e.target.closest('[data-ys]'); if (!el) { ysTip.style.opacity = '0'; return; }
+    ysTip.innerHTML = el.dataset.ys; ysTip.style.opacity = '1';
+    const z = window.__fitZ || 1, r = ysTip.getBoundingClientRect(); let x = e.clientX + 14, y = e.clientY + 14;
+    if (x + r.width > innerWidth - 8) x = e.clientX - r.width - 14; if (y + r.height > innerHeight - 8) y = e.clientY - r.height - 14;
+    ysTip.style.left = Math.max(4, x) / z + 'px'; ysTip.style.top = Math.max(4, y) / z + 'px';
+  });
+
+  function drawGap(sc, m){
+    const g = focus && MY.grids.find(x => x.name === focus), T = g ? { name:g.name, kpi:g.kpi } : sc, k = T.kpi[m], A = k.series.slice(I25, I25 + NM), B = k.series.slice(I26, I26 + NM);
+    $('ysGapSub').textContent = T.name + ' · ' + MET[m].n + ' · ' + PL + ' vs ' + NL;
+    $('ysKf').innerHTML = kChips(m) + (g ? '<button type="button" class="ys-focus" data-ysx>' + esc(g.name) + ' · ' + esc(g.region) + ' &nbsp;✕ back to ' + esc(sc.name) + '</button>' : '');
+    const host = $('ysGap'), W = Math.max(640, host.clientWidth || 1200), L = 84, R = 92, T0 = 34, Y1 = 306, BH = 46;
+    const all = A.concat(B).filter(has), lo0 = Math.min(...all), hi0 = Math.max(...all), pad = (hi0 - lo0) * .16 || 1, lo = lo0 - pad, hi = hi0 + pad;
+    const st = (W - L - R) / (NM - 1), X = i => L + i * st, Y = v => Y1 - (v - lo) / (hi - lo) * (Y1 - T0);
+    const line = a => a.map((v, i) => (i ? 'L' : 'M') + X(i).toFixed(1) + ' ' + Y(v).toFixed(1)).join('');
+    const back = a => a.map((v, i) => 'L' + X(NM - 1 - i).toFixed(1) + ' ' + Y(a[NM - 1 - i]).toFixed(1)).join('');
+    const above = MET[m].good > 0 ? GOOD() : BAD(), below = MET[m].good > 0 ? BAD() : GOOD(), D = A.map((v, i) => delta(m, v, B[i])), mx = Math.max(...D.map(d => Math.abs(d || 0))) || 1;
+    /* YoY bars sit under the month names; room above / below the zero line only where a month needs it */
+    const Z = Y1 + (D.some(d => d >= 0) ? 62 + BH : 44), H = Z + (D.some(d => d < 0) ? BH + 28 : 14);
+    const top = line(A) + 'L' + X(NM - 1) + ' 0L' + X(0) + ' 0Z', bot = line(A) + 'L' + X(NM - 1) + ' ' + H + 'L' + X(0) + ' ' + H + 'Z', band = line(B) + back(A) + 'Z';
+    const ax = v => vf(m, v).replace(m === 'rev' ? /\.\d(?=K)/ : /^$/, ''), mon = i => LAB[I26 + i].split('-')[0];
+    let s = '<svg class="ys-svg" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + esc(T.name + ', ' + MET[m].n + ' by month, 2025 and 2026') + '"><defs><clipPath id="ysA"><path d="' + top + '"/></clipPath><clipPath id="ysB"><path d="' + bot + '"/></clipPath></defs>';
+    for (let i = 0; i < 4; i++) { const v = lo + (hi - lo) * i / 3; s += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + Y(v) + '" y2="' + Y(v) + '" stroke="var(--line)"/><text x="' + (L - 12) + '" y="' + (Y(v) + 5) + '" text-anchor="end">' + ax(v) + '</text>'; }
+    s += '<g class="ys-band"><path d="' + band + '" fill="' + above + '" fill-opacity=".26" clip-path="url(#ysA)"/><path d="' + band + '" fill="' + below + '" fill-opacity=".26" clip-path="url(#ysB)"/></g>'
+      + '<path d="' + line(A) + '" fill="none" stroke="var(--faint)" stroke-width="2.5" stroke-dasharray="7 6"/><path class="ys-line" pathLength="1" d="' + line(B) + '" fill="none" stroke="var(--fg)" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>';
+    B.forEach((v, i) => { s += '<circle cx="' + X(i) + '" cy="' + Y(v) + '" r="5.5" fill="' + tcol(m, D[i]) + '" stroke="var(--surface)" stroke-width="2"/>'; });
+    /* line names at the right end, kept apart when the lines meet */
+    let ya = Y(A[NM - 1]), yb = Y(B[NM - 1]); if (Math.abs(ya - yb) < 24) { const c = (ya + yb) / 2, u = yb <= ya ? -12 : 12; yb = c + u; ya = c - u; }
+    s += '<text class="v" style="fill:var(--fg);font-size:19px" x="' + (X(NM - 1) + 16) + '" y="' + (yb + 6) + '">2026</text><text class="v" x="' + (X(NM - 1) + 16) + '" y="' + (ya + 6) + '">2025</text>';
+    s += '<text x="' + (L - 40) + '" y="' + (Z + 5) + '" text-anchor="end">YoY</text><line x1="' + (L - 32) + '" x2="' + (W - R + 20) + '" y1="' + Z + '" y2="' + Z + '" stroke="var(--faint)"/>';
+    D.forEach((d, i) => { const h = Math.max(2, Math.abs(d || 0) / mx * BH), up = d >= 0, bw = Math.min(46, st * .5);
+      s += '<g class="ys-m" data-ys="' + esc('<b>' + T.name + ' · ' + mon(i) + '</b><table><tr><td>2025</td><td>' + vf(m, A[i]) + '</td></tr><tr><td>2026</td><td><b>' + vf(m, B[i]) + '</b></td></tr><tr><td>Impact</td><td>' + dspan(m, d) + '</td></tr></table>') + '">'
+        + '<rect class="ys-hit" x="' + (X(i) - st / 2) + '" y="' + (T0 - 14) + '" width="' + st + '" height="' + (H - T0 + 6) + '" rx="8"/>'
+        + '<rect x="' + (X(i) - bw / 2) + '" y="' + (up ? Z - h : Z) + '" width="' + bw + '" height="' + h + '" rx="4" fill="' + tcol(m, d) + '"/>'
+        + '<text class="v" style="fill:var(--fg)" x="' + X(i) + '" y="' + (up ? Z - h - 7 : Z + h + 18) + '" text-anchor="middle">' + dtxt(m, d) + '</text>'
+        + '<text x="' + X(i) + '" y="' + (Y1 + 24) + '" text-anchor="middle">' + mon(i) + '</text></g>'; });
+    host.innerHTML = s + '</svg>';
+    const avg = mom(T.kpi, m), G = D.map((d, i) => ({ d, i })).filter(x => x.d !== null).sort((a, b) => (b.d - a.d) * MET[m].good), nb = G.filter(x => tone(m, x.d) === 'up').length, best = G[0], worst = G[G.length - 1];
+    const f = (l, v) => '<div class="ys-f"><span>' + l + '</span><b>' + v + '</b></div>';
+    $('ysSide').innerHTML = '<div class="ys-big" style="--c:' + tcol(m, avg) + '"><span>Impact, ' + PL + ' → ' + NL + '</span><b>' + dtxt(m, avg) + '</b><span>' + vf(m, pv(T.kpi, m)) + ' → ' + vf(m, nv(T.kpi, m)) + ' ' + esc(unit(m)) + '</span></div>'
+      + f('Months better than 2025', nb + ' of ' + NM) + f('Best month · ' + mon(best.i), dspan(m, best.d)) + f('Weakest month · ' + mon(worst.i), dspan(m, worst.d));
+  }
+
+  /* ring of 6 equal parts, one per KPI (clockwise from the top): green = better than last year, red = worse */
+  const arc = (i, r0, r1) => { const g = .06, a = i * Math.PI / 3 - Math.PI / 2 + g, b = (i + 1) * Math.PI / 3 - Math.PI / 2 - g, P = (r, t) => (30 + r * Math.cos(t)).toFixed(2) + ' ' + (30 + r * Math.sin(t)).toFixed(2);
+    return 'M' + P(r1, a) + 'A' + r1 + ' ' + r1 + ' 0 0 1 ' + P(r1, b) + 'L' + P(r0, b) + 'A' + r0 + ' ' + r0 + ' 0 0 0 ' + P(r0, a) + 'Z'; };
+  const better = g => KP.filter(k => tone(k, mom(g.kpi, k)) === 'up').length;
+  const gridTip = g => '<b>' + g.name + '</b> · ' + g.region + ' · ' + g.sites + ' sites<table>' + KP.map(k => '<tr><td>' + esc(MET[k].s) + '</td><td>' + vf(k, pv(g.kpi, k)) + ' → ' + vf(k, nv(g.kpi, k)) + '</td><td>' + dspan(k, mom(g.kpi, k)) + '</td></tr>').join('') + '</table>';
+  function drawWall(sc){
+    const G = gridsIn(sc), n = c => G.filter(g => better(g) >= c).length;
+    $('ysKey').innerHTML = '<span><i style="background:var(--good)"></i>Better</span><span><i style="background:var(--crit)"></i>Worse</span><span>Clockwise from the top: ' + KP.map(k => esc(MET[k].s)).join(' · ') + '</span><span><b style="color:var(--fg)">' + n(4) + ' of ' + G.length + '</b> grids improved in 4 or more</span>';
+    $('ysWall').innerHTML = RN.filter(r => !sc.region || r === sc.region).map(r => '<div class="ys-row" style="--c:' + rcol(r) + '"><b><i></i>' + esc(r) + '</b><div>'
+      + MY.grids.filter(g => g.region === r).sort((a, b) => better(b) - better(a) || a.name.localeCompare(b.name)).map(g => '<button type="button" class="ys-g" data-ysg="' + g.name + '" aria-pressed="' + (g.name === focus) + '" aria-label="' + g.name + ': ' + better(g) + ' of 6 KPIs better" data-ys="' + esc(gridTip(g)) + '"><svg viewBox="0 0 60 60" aria-hidden="true">'
+        + KP.map((k, i) => { const t = tone(k, mom(g.kpi, k)); return '<path d="' + arc(i, 17, 28) + '" fill="' + (t === 'up' ? 'var(--good)' : t === 'dn' ? 'var(--crit)' : 'var(--faint)') + '"/>'; }).join('')
+        + '<text x="30" y="37" text-anchor="middle" style="font:800 20px var(--mono);fill:var(--fg)">' + better(g) + '</text></svg><small>' + g.name + '</small></button>').join('') + '</div></div>').join('');
+  }
+
+  /* every grid: change in load shedding (hours a day) against the change of the chosen KPI */
+  function drawMap(sc, m0){
+    const m = m0 === 'ls' ? 'rev' : m0, G = gridsIn(sc).map(g => ({ g, x:nv(g.kpi, 'ls') - pv(g.kpi, 'ls'), y:mom(g.kpi, m) })).filter(p => p.y !== null);
+    const all = MY.grids.map(g => ({ x:nv(g.kpi, 'ls') - pv(g.kpi, 'ls'), y:mom(g.kpi, m) })).filter(p => p.y !== null);
+    const W = Math.max(520, $('ysMap').clientWidth || 700), H = 560, L = 74, R = 18, T0 = 20, B0 = 62, pad = (a, b) => (b - a) * .09;
+    let x0 = Math.min(0, ...all.map(p => p.x)), x1 = Math.max(0, ...all.map(p => p.x)), y0 = Math.min(0, ...all.map(p => p.y)), y1 = Math.max(0, ...all.map(p => p.y)); const px = pad(x0, x1), py = pad(y0, y1); x0 -= px; x1 += px; y0 -= py; y1 += py * 1.6;
+    const X = v => L + (v - x0) / (x1 - x0) * (W - L - R), Y = v => H - B0 - (v - y0) / (y1 - y0) * (H - B0 - T0), gd = MET[m].good;
+    const ok = p => p.y * gd > 0, hard = G.filter(p => p.x > 0 && ok(p)).length, lost = G.filter(p => p.x > 0 && p.y * gd < 0).length;
+    $('ysMapT').textContent = MET[m].s + ' against load shedding';
+    const gy = gd > 0 ? [T0, Y(0)] : [Y(0), H - B0], ry = gd > 0 ? [Y(0), H - B0] : [T0, Y(0)];
+    let s = '<svg class="ys-svg" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Change in load shedding against change in ' + esc(MET[m].s) + ', by grid">'
+      + '<rect x="' + X(0) + '" y="' + gy[0] + '" width="' + (W - R - X(0)) + '" height="' + (gy[1] - gy[0]) + '" fill="var(--good)" fill-opacity=".09"/><rect x="' + X(0) + '" y="' + ry[0] + '" width="' + (W - R - X(0)) + '" height="' + (ry[1] - ry[0]) + '" fill="var(--crit)" fill-opacity=".09"/>';
+    const tk = (a, b, n) => d3.ticks(a, b, n);
+    tk(y0, y1, 5).forEach(v => { s += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + Y(v) + '" y2="' + Y(v) + '" stroke="var(' + (v ? '--line' : '--faint') + ')"/><text x="' + (L - 10) + '" y="' + (Y(v) + 5) + '" text-anchor="end">' + (v > 0 ? '+' : '') + +v.toFixed(2) + '%</text>'; });
+    tk(x0, x1, 6).forEach(v => { s += '<text x="' + X(v) + '" y="' + (H - B0 + 24) + '" text-anchor="middle">' + (v > 0 ? '+' : '') + +v.toFixed(2) + '</text>'; });
+    s += '<line x1="' + X(0) + '" x2="' + X(0) + '" y1="' + T0 + '" y2="' + (H - B0) + '" stroke="var(--faint)"/><text x="' + (L + (W - L - R) / 2) + '" y="' + (H - 10) + '" text-anchor="middle">Change in load shedding, hours a day</text>';
+    const cap = (y, n, t, c) => '<text class="v" style="font-size:19px;fill:var(--fg)" x="' + (W - R - 10) + '" y="' + y + '" text-anchor="end"><tspan fill="var(' + c + ')">' + n + '</tspan> ' + t + '</text>';
+    s += cap(gd > 0 ? T0 + 24 : H - B0 - 12, hard, 'better despite more load shedding', '--good') + cap(gd > 0 ? H - B0 - 12 : T0 + 24, lost, 'worse with more load shedding', '--crit');
+    /* names: the picked grid, the 2 best and the 3 weakest */
+    const by = G.slice().sort((a, b) => (b.y - a.y) * gd), nm = new Set(by.slice(0, 2).concat(by.slice(-3)).map(p => p.g.name)); if (focus) nm.add(focus);
+    const rad = p => 5 + Math.sqrt(p.g.sites) * .55;
+    G.slice().sort((a, b) => (a.g.name === focus) - (b.g.name === focus) || b.g.sites - a.g.sites).forEach(p => { const on = p.g.name === focus, dim = focus && !on;
+      s += '<g class="ys-b" data-ysg="' + p.g.name + '" data-ys="' + esc(gridTip(p.g)) + '" opacity="' + (dim ? .35 : 1) + '"><circle cx="' + X(p.x) + '" cy="' + Y(p.y) + '" r="' + rad(p) + '" fill="' + rcol(p.g.region) + '" stroke="var(' + (on ? '--fg' : '--surface') + ')" stroke-width="' + (on ? 3.5 : 2) + '"/></g>'; });
+    const put = [];   /* a name goes right, left, above or below its dot: the first place no other name uses */
+    G.filter(p => nm.has(p.g.name)).sort((a, b) => (b.g.name === focus) - (a.g.name === focus)).forEach(p => { const x = X(p.x), y = Y(p.y), r = rad(p) + 6, w = 52;
+      const at = [[x + r, y + 5], [x - r - w, y + 5], [x - w / 2, y - r - 1], [x - w / 2, y + r + 13]].filter(c => c[0] > L && c[0] + w < W - R), hit = c => put.some(q => Math.abs(q[0] - c[0]) < w + 4 && Math.abs(q[1] - c[1]) < 18) || G.some(q => q !== p && X(q.x) > c[0] - 6 && X(q.x) < c[0] + w + 6 && Math.abs(Y(q.y) - c[1] + 5) < 13), c = at.find(q => !hit(q)) || at[0]; put.push(c);
+      s += '<text class="v" style="fill:var(--fg);pointer-events:none;paint-order:stroke;stroke:var(--surface);stroke-width:4px" x="' + c[0] + '" y="' + c[1] + '">' + p.g.name + '</text>'; });
+    $('ysMap').innerHTML = s + '</svg>';
+    $('ysMapLg').innerHTML = RN.filter(r => !sc.region || r === sc.region).map(r => '<span><i style="border-radius:50%;background:' + rcol(r) + '"></i>' + esc(r) + '</span>').join('') + '<span>Dot size = sites</span>';
+  }
+  function drawStory(sc, m){
+    if (focus && !gridsIn(sc).some(g => g.name === focus)) focus = null;
+    ysTip.style.opacity = '0';
+    drawGap(sc, m); drawWall(sc); drawMap(sc, m);
+  }
+  let ysT; window.addEventListener('resize', () => { clearTimeout(ysT); ysT = setTimeout(() => { if (isOpen()) drawStory(scopeData(), selK); }, 200); });
+
   /* ---------- wiring ---------- */
   document.addEventListener('click', e => {
     const t = e.target.closest('#p-three_yr [data-y3k]'); if (t) { selK = t.dataset.y3k; drawThreeYr(); return; }
+    const g = e.target.closest('#p-three_yr [data-ysg]'), x = e.target.closest('[data-ysx]'); if (!g && !x) return;
+    focus = x || g.dataset.ysg === focus ? null : g.dataset.ysg; drawStory(scopeData(), selK);
+    if (focus) { const c = $('ysGap').closest('.card'), r = c.getBoundingClientRect(); if (r.top < 90) c.scrollIntoView({ behavior:'smooth', block:'start' }); }
   });
 
   window.drawThreeYr = function(){
     if (!$('y3Tiles')) return;
     const sc = scopeData(), m = selK;
-    drawTiles(sc, m); drawOverlay(sc, m);
+    drawTiles(sc, m); drawStory(sc, m); drawSubs();
     drawMon(sc, m); drawHeat();
-    drawPulse(); drawLs(); drawContrib(m); drawCls();
+    drawLs(); drawContrib(m); drawCls();
   };
 
   // redraw when the theme is switched while this tab is open
