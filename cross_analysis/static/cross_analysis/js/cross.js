@@ -176,14 +176,14 @@
       return a.filter(v => v != null).length > 1 ? { spark: a, sparkLabels: (a.length > GM.length ? MALL : GM).slice(0, a.length), sparkFmt: f, sparkName: `${name} 2026`, sparkColor: color, tone,
         ...(p && p.some(v => v != null) ? { sparkPrev: p, sparkPrevName: `${name} 2025` } : {}) } : { sparkColor: color, tone };
     };
-    /* every card: big number = latest month (Oct), line under it = Q3 (Jul–Sep average), badge = Q3 → Oct and YoY (same as the Grid page) */
+    /* every card: big number = latest month, line under it = Q3 (Jul–Sep average), badge = Q3 → latest and YoY */
     const MALL = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
     const lastIx = a => { a = a || []; for (let i = a.length - 1; i >= 0; i--) if (n(a[i]) != null) return i; return -1; };
     const lastOf = a => { a = a || []; for (let i = a.length - 1; i >= 0; i--) if (n(a[i]) != null) return n(a[i]); return null; };
     const Q3I = ['Jul', 'Aug', 'Sep'].map(m => GM.indexOf(m)).filter(i => i >= 0);
     const q3of = a => { const v = Q3I.map(i => n((a || [])[i])).filter(x => x != null); return v.length ? v.reduce((x, y) => x + y, 0) / v.length : null; };
     const NOW = GM[GM.length - 1] || 'Oct';
-    /* line under the Oct number: Jan–Oct 2026 monthly average */
+    /* YTD line under the latest monthly value. */
     const ytdOf = a => { const v = (a || []).slice(0, GM.length).map(n).filter(x => x != null); return v.length ? v.reduce((x, y) => x + y, 0) / v.length : null; };
     const GRIDK = ['avl', 'ls', 'fuel', 'units', 'rev', 'data', 'voice', 'cp', 'cuts'];   /* every card: MoM + YoY */
     const badge = (key, ser, lowerBetter, yoy) => {
@@ -196,7 +196,11 @@
       };
       if (GRIDK.includes(key)) {   /* Grid KPI cards: MoM (previous month -> latest) and YoY, same as the Grid pages */
         const li = lastIx(ser), pv = li > 0 ? n(ser[li - 1]) : null;
-        return `<div class="k-dl" title="MoM: ${MALL[li - 1] || ''}-26 vs ${MALL[li]}-26 · YoY: ${MALL[li]}-25 vs ${MALL[li]}-26">${one('MoM', pv, lastOf(ser))}${o.oct26 != null ? one('YoY', o.oct25, o.oct26) : ''}</div>`;
+        const nov25Units = key === 'units' ? lastOf(Y25.units) : null;
+        const yoyPrev = nov25Units != null ? nov25Units : o.oct25;
+        const yoyNow = key === 'units' ? lastOf(ser) : o.oct26;
+        const hasYoY = key === 'units' ? nov25Units != null && yoyNow != null : o.oct26 != null;
+        return `<div class="k-dl" title="MoM: ${MALL[li - 1] || ''}-26 vs ${MALL[li]}-26 · YoY: ${MALL[li]}-25 vs ${MALL[li]}-26">${one('MoM', pv, lastOf(ser))}${hasYoY ? one('YoY', yoyPrev, yoyNow) : ''}</div>`;
       }
       if (lastIx(ser) >= 10)   /* complaints and fiber cuts run to Nov: Q3 average vs Nov */
         return `<div class="k-dl" title="Q3: Jul–Sep 26 average vs ${MALL[lastIx(ser)]}-26 · YoY: ${MALL[lastIx(ser)]}-25 vs ${MALL[lastIx(ser)]}-26">${one('Q3→' + MALL[lastIx(ser)], q3of(ser), lastOf(ser))}${o.oct26 != null ? one('YoY', o.oct25, o.oct26) : ''}</div>`;
@@ -205,7 +209,7 @@
     const TG = K.score_target || 90, sc = K.scores || [], n90 = sc.filter(s => s >= TG).length, onT = sc.length ? n90 / sc.length * 100 : 0;
     const fe = K.fe || {};
     const YR = ((/(\d{4})\s*$/.exec((D.meta && D.meta.labels && D.meta.labels.all) || '') || [])[1] || '2026').slice(2);
-    const nowOf = ser => (lastIx(ser) >= 0 && MALL[lastIx(ser)] ? MALL[lastIx(ser)] : NOW);   /* units run a month behind: their card names the month they have */
+    const nowOf = ser => (lastIx(ser) >= 0 && MALL[lastIx(ser)] ? MALL[lastIx(ser)] : NOW);
     const avgOf = ser => (lastIx(ser) >= GM.length ? mean_(ser) : ytdOf(ser));
     const mean_ = a => { const v = (a || []).map(n).filter(x => x != null); return v.length ? v.reduce((x, y) => x + y, 0) / v.length : null; };
     const TGT = { fuel: n((K.targets || {}).fuel) || 182, units: n((K.targets || {}).units) || 3425 };

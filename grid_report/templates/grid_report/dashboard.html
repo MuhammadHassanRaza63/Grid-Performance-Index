@@ -886,7 +886,7 @@ html{scroll-behavior:smooth}
     one('chElecYtd', 'units_ytd', 'units', 'Units / site', 0, TGT_UNITS);
   }
 
-  /* Fuel & Electricity month-on-month trend (Jan..Oct) with yellow target line */
+  /* Fuel & Electricity month-on-month trend (Jan..Nov) with yellow target line */
   function cFuelElecTrend(){
     const FE = JSON.parse(document.getElementById('fe-data').textContent);
     const byReg = state.region === 'All', cols = regColors();

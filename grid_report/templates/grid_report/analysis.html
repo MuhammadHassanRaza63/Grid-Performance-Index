@@ -632,7 +632,7 @@ body{background-image:
         return w ? sum(P, g => g.sites * Y.grids[g.name][k][i]) / w : null; }); }); }
     } catch (e) { y25 = null; }
     GridCards.render({ el, row, grids: L, KD, sF, sU, M, META, TGT_FUEL, TGT_UNITS, draw, css, y25 });
-    /* this page names the exact months on every card: 'Nov-26' and 'YTD (Jan–Nov 26)' (units run one month behind) */
+    /* this page names the exact months on every card: 'Nov-26' and 'YTD (Jan–Nov 26)' */
     const YR = String(META.period || '').split('-')[1] || '26';
     el.querySelectorAll('.kpi').forEach(c => { const lab = c.querySelector('.lab'), sb = c.querySelector('.sub'); if (!lab || !sb) return;
       const hit = lab.textContent.match(/ - ([A-Z][a-z]{2})$/), mo = hit ? hit[1] : META.now;
@@ -1030,7 +1030,7 @@ body{background-image:
   const [RM, RY] = LAB[LAB.length - 1].split('-'), PL = 'Jan–' + RM + ' ' + (RY - 1), NL = 'Jan–' + RM + ' ' + RY;
   const pv = (k, m) => k[m].jan_nov25, nv = (k, m) => k[m].jan_nov26, mom = (k, m) => delta(m, pv(k, m), nv(k, m));
   const has = v => v !== null && v !== undefined;
-  const LIVE = ORDER.filter(m => has(MY.network[m].nov26));   /* KPIs whose Jan–Nov is complete (power units run a month behind) */
+  const LIVE = ORDER.filter(m => has(MY.network[m].nov26)), CLASS_LIVE = LIVE.filter(m => m !== 'units');   /* Units Trend has no site-class breakdown */
   const AREAS = () => [{ name:'Central', kpi:MY.network }].concat(MY.regions);
   const noNov = (id, m) => { const h = $(id), lb = $('lg-' + id); if (lb) lb.remove(); if (h._ax) { try { h._ax.destroy(); } catch (e) {} h._ax = null; } h.innerHTML = '<div class="empty">No ' + NL + ' value yet for ' + esc(MET[m].s) + '</div>'; };
   /* last year (grey) vs this year (green better, red worse) for Central and every sub-region */
@@ -1134,7 +1134,7 @@ body{background-image:
       .sort((a, b) => b.v * cfg.good - a.v * cfg.good);
     $('yr3-contrib-sub').textContent = cfg.s + ' · ' + PL + ' → ' + NL + ' · Central ' + vf(m, was(nt)) + ' → ' + vf(m, nt.jan_nov26);
     const dec = m === 'avl' ? 3 : cfg.d === 0 ? 0 : 2;
-    if (!has(MY.network[m].nov26)) {   /* power units run a month behind */
+    if (!has(MY.network[m].nov26)) {
       const h = $('yr3-contrib'), lb = $('lg-yr3-contrib'); if (lb) lb.remove();
       if (h._ax) { try { h._ax.destroy(); } catch (e) {} h._ax = null; }
       h.innerHTML = '<div class="empty">No Nov-26 value yet for ' + esc(cfg.s) + '</div>'; return;
@@ -1154,13 +1154,13 @@ body{background-image:
     const C = MY.classes || [];
     const cell = (m, dv) => { const t = tone(m, dv), c = t === 'up' ? GOOD() : t === 'dn' ? BAD() : 'transparent';
       return '<td class="y3-hc" style="background:color-mix(in srgb,' + c + ' ' + (t ? Math.min(34, 8 + Math.abs(dv) * (MET[m].dif ? 30 : 2)) : 0) + '%,transparent)"><span class="' + t + '">' + dtxt(m, dv) + '</span></td>'; };
-    $('y3Cls').innerHTML = '<thead><tr><th>Site class</th><th class="num">Sites</th><th class="num">Revenue ' + PL + '</th><th class="num">Revenue ' + NL + '</th>' + LIVE.map(m => '<th class="num">' + esc(MET[m].s) + '</th>').join('') + '</tr></thead><tbody>'
-      + C.map(c => '<tr><td><b>' + esc(c.name) + '</b></td><td class="num mono">' + nfmt(c.sites, 0) + '</td><td class="num mono">' + vf('rev', pv(c.kpi, 'rev')) + '</td><td class="num mono">' + vf('rev', nv(c.kpi, 'rev')) + '</td>' + LIVE.map(m => cell(m, mom(c.kpi, m))).join('') + '</tr>').join('')
-      + '<tr class="tot"><td>Central</td><td class="num mono">' + nfmt(MY.total_sites, 0) + '</td><td class="num mono">' + vf('rev', pv(MY.network, 'rev')) + '</td><td class="num mono">' + vf('rev', nv(MY.network, 'rev')) + '</td>' + LIVE.map(m => cell(m, mom(MY.network, m))).join('') + '</tr></tbody>';
+    $('y3Cls').innerHTML = '<thead><tr><th>Site class</th><th class="num">Sites</th><th class="num">Revenue ' + PL + '</th><th class="num">Revenue ' + NL + '</th>' + CLASS_LIVE.map(m => '<th class="num">' + esc(MET[m].s) + '</th>').join('') + '</tr></thead><tbody>'
+      + C.map(c => '<tr><td><b>' + esc(c.name) + '</b></td><td class="num mono">' + nfmt(c.sites, 0) + '</td><td class="num mono">' + vf('rev', pv(c.kpi, 'rev')) + '</td><td class="num mono">' + vf('rev', nv(c.kpi, 'rev')) + '</td>' + CLASS_LIVE.map(m => cell(m, mom(c.kpi, m))).join('') + '</tr>').join('')
+      + '<tr class="tot"><td>Central</td><td class="num mono">' + nfmt(MY.total_sites, 0) + '</td><td class="num mono">' + vf('rev', pv(MY.network, 'rev')) + '</td><td class="num mono">' + vf('rev', nv(MY.network, 'rev')) + '</td>' + CLASS_LIVE.map(m => cell(m, mom(MY.network, m))).join('') + '</tr></tbody>';
   }
 
   /* ---------- YoY story ---------- */
-  const KP = ORDER.filter(k => k !== 'units'), RN = MY.regions.map(r => r.name), rcol = n => 'var(--s' + (RN.indexOf(n) + 1) + ')';
+  const KP = ORDER, RN = MY.regions.map(r => r.name), rcol = n => 'var(--s' + (RN.indexOf(n) + 1) + ')';
   const NM = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'].indexOf(RM) + 1, I26 = LAB.length - NM, I25 = I26 - 12;   /* months Jan .. report month */
   let focus = null;   /* grid picked on the scorecard or the map: the month-by-month plot shows this grid */
   const kChips = m => KP.map(k => '<button type="button" data-y3k="' + k + '" aria-pressed="' + (k === m) + '" style="--c:' + MET[k].col + '"><i></i>' + esc(MET[k].s) + '</button>').join('');

@@ -940,7 +940,7 @@ body{background-image:
   }
 
 
-  /* Fuel & Electricity (Units): previous month vs latest month with data (units have no report-month value yet), from the monthly series */
+  /* Fuel & Electricity (Units): previous month vs latest month with data, from the monthly series */
   function cFuelElecYtdOct(){
     const byReg = state.region === 'All';
     const rows = byReg ? R.map(r => ({n: r.name === 'Central' ? 'Central' : r.name.replace('Central-', 'C-'), r: r}))
@@ -981,7 +981,7 @@ body{background-image:
     one('chElecYtd', 'units', 'Units / site', 0, TGT_UNITS, 'feHdUnits');
   }
 
-  /* Fuel & Electricity month-on-month trend (Jan..Oct) with yellow target line */
+  /* Fuel & Electricity month-on-month trend (Jan..Nov) with yellow target line */
   function cFuelElecTrend(){
     const FE = JSON.parse(document.getElementById('fe-data').textContent);
     const byReg = state.region === 'All', cols = regColors();
@@ -1783,7 +1783,7 @@ body{background-image:
   function q3Bars(id, ser, o){
     const cats = REG.map(r => r.name.replace('Central-','C-'));
     const sc = v => v == null || isNaN(v) ? null : +(o.scale ? v / o.scale : v).toFixed(o.dec || 0);
-    /* latest month that has data for this KPI (units run a month behind the others) and the month before it */
+    /* latest month that has data for this KPI and the month before it */
     const li = Math.max(-1, ...REG.map(r => (ser(r) || []).reduce((p, v, j) => v == null || isNaN(v) ? p : j, -1)));
     const LM = li >= 0 ? M[li] : (META.now || 'Oct'), BM = li > 0 ? M[li - 1] : (META.last || 'Sep');
     /* o.nowRow: the latest month from the report's own row (same value as the Grid cards) when it is the report month */

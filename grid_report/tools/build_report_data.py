@@ -299,7 +299,10 @@ def build(src, out):
             end += 1
         return start, end
 
-    blocks = {"t_avl": "avail% trend", "t_ls": "ls trend", "t_voice": "voice trend", "t_data": "data trend", "t_rev": "revenue trend"}
+    blocks = {
+        "t_avl": "avail% trend", "t_ls": "ls trend", "t_voice": "voice trend",
+        "t_data": "data trend", "t_rev": "revenue trend", "t_units": "units trend",
+    }
     pos = {}
     for k, title in blocks.items():
         s, e = trend(title)
@@ -315,6 +318,9 @@ def build(src, out):
             vals = [clean(r[i]) if i < len(r) else None for i in range(s, e + 1)]
             vals += [None] * (n_months - len(vals))
             d[k] = vals
+        latest_units = next((v for v in reversed(d["t_units"]) if v is not None), None)
+        if latest_units is not None:
+            d["units"] = latest_units
         return d
 
     region_rows = [rec(rows[i]) for i in range(5, 12)]

@@ -96,16 +96,57 @@ def report(request):
 
 
 MY_FILE = Path(__file__).resolve().parent / "data" / "multiyear.json"
-_my_cache = {"mtime": None, "data": None}
+_my_cache = {"mtime": None, "report_mtime": None, "data": None}
+
+
+def _merge_units_trend(my, report):
+    """Use Grid Performance's Units Trend for 2026 aggregates where Tracker lacks November."""
+    period = (report.get("meta") or {}).get("period")
+    labels = my.get("labels") or []
+    if not period or period not in labels:
+        return
+    year = period.rsplit("-", 1)[-1]
+    label_ix = {label: i for i, label in enumerate(labels)}
+    by_name = {
+        row["name"]: row["t_units"]
+        for row in report.get("regions", []) + report.get("grids", [])
+        if row.get("t_units")
+    }
+    targets = {"Central": my.get("network")}
+    targets.update({row["name"]: row["kpi"] for row in my.get("regions", [])})
+    targets.update({row["name"]: row["kpi"] for row in my.get("grids", [])})
+
+    for name, kpi in targets.items():
+        values = by_name.get(name)
+        if not values or not kpi or "units" not in kpi:
+            continue
+        metric = kpi["units"]
+        monthly = list(metric.get("series") or [None] * len(labels))
+        monthly += [None] * (len(labels) - len(monthly))
+        for month, value in zip(report.get("months", []), values):
+            index = label_ix.get(f"{month}-{year}")
+            if index is not None:
+                monthly[index] = value
+        metric["series"] = monthly
+        for key, bounds in my.get("windows", {}).items():
+            if key not in metric or bounds[0] not in label_ix or bounds[1] not in label_ix:
+                continue
+            start, end = label_ix[bounds[0]], label_ix[bounds[1]]
+            if start <= label_ix[period] <= end:
+                window = [v for v in monthly[start:end + 1] if v is not None]
+                metric[key] = round(sum(window) / len(window), 4) if window else None
 
 
 def _load_multiyear():
-    """3-year (25 months up to the report month) data for the Analysis > YoY Impact tab, rebuilt by `manage.py import_workbook <json>`."""
+    """3-year Tracker data with the report's Units Trend overlay for Analysis and card plots."""
     mtime = MY_FILE.stat().st_mtime
-    if _my_cache["mtime"] != mtime:
+    report_mtime = DATA_FILE.stat().st_mtime
+    if _my_cache["mtime"] != mtime or _my_cache["report_mtime"] != report_mtime:
         with MY_FILE.open(encoding="utf-8") as fh:
             _my_cache["data"] = json.load(fh)
+        _merge_units_trend(_my_cache["data"], _load())
         _my_cache["mtime"] = mtime
+        _my_cache["report_mtime"] = report_mtime
     return _my_cache["data"]
 
 
@@ -134,7 +175,7 @@ def _months_this_year(labs):
 
 
 def _fe_trend():
-    """Monthly Fuel & Electricity (units) per site: Jan-26 .. report month, per sub-region and grid (from multiyear.json)."""
+    """Monthly fuel trend and CP units trend for Central, sub-regions, and grids."""
     my = _load_multiyear()
     n = _months_this_year(my["labels"])
     pick = lambda k: {"fuel": (k["kpi"]["fuel"]["series"] or [])[-n:], "units": (k["kpi"]["units"]["series"] or [])[-n:]}
