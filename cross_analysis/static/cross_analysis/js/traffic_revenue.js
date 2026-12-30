@@ -286,8 +286,13 @@
     }
   }
 
+  function destroy() {
+    destroyCharts();
+    data = null;
+  }
+
   /* Cross Analysis "Traffic & Revenue" tab calls TrafficRevenue.init() each time it draws its markup. */
-  window.TrafficRevenue = { init };
+  window.TrafficRevenue = { init, destroy };
 
   /* Stand-alone page: start straight away. In the tab the markup does not exist yet, so nothing runs until init() is called. */
   if (document.getElementById("tr-kpis")) {
