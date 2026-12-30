@@ -17,13 +17,15 @@ const $ = (selector) => root?.querySelector(selector);
 
 async function reload() {
   if (!root) return;
-  setParams({ segment: state.segment, area: state.area, metric: "" });
+  const metric = state.metric === "all" ? "" : state.metric;
+  setParams({ segment: state.segment, area: state.area, metric });
   try {
     const url = new URL(window.FUEL_CP_API_URL, location.origin);
-    url.search = qs({ segment: state.segment, area: state.area });
+    url.search = qs({ segment: state.segment, area: state.area, metric });
     data = await api(url.href);
     state.area = data.selected_area || "";
     $("#segmentSelect").value = data.segment || state.segment;
+    $("#metricSelect").value = state.metric;
     $("#areaSelect").innerHTML = data.areas.length
       ? data.areas.map((area) => `<option value="${esc(area)}">${esc(area)}</option>`).join("")
       : `<option value="">No areas available</option>`;
@@ -112,15 +114,15 @@ function renderAreaChart(containerId, metric, color) {
     },
     series: [{ name: metric.label, data: rows.map((row) => ({ x: row.area, y: row.value })) }],
     colors: [color],
-    plotOptions: { bar: { horizontal: true, distributed: true, borderRadius: 4, barHeight: "52%", dataLabels: { position: "right" } } },
+    plotOptions: { bar: { horizontal: true, distributed: true, borderRadius: 4, barHeight: "52%", dataLabels: { position: "center" } } },
     dataLabels: {
       enabled: true,
       formatter: (value) => num(value, metric.decimals),
-      offsetX: 6,
-      style: { fontSize: "10px", fontWeight: 650, colors: [muted] },
+      offsetX: 0,
+      style: { fontSize: "10px", fontWeight: 750, colors: ["#000"] },
       background: { enabled: false },
     },
-    grid: { borderColor: grid, strokeDashArray: 4, padding: { left: 8, right: 24 } },
+    grid: { borderColor: grid, strokeDashArray: 4, padding: { left: 8, right: 8 } },
     xaxis: {
       labels: { formatter: (value) => num(value, metric.decimals), style: { colors: muted, fontSize: "9px" } },
       axisBorder: { color: grid },
@@ -168,6 +170,33 @@ function renderTrendMetric(metric) {
   const dark = document.documentElement.dataset.theme === "dark";
   const months = points.map((point) => monthLabel(point.month).split("-")[0]);
   const monthNumbers = points.map((point) => Number(point.month.slice(5, 7)));
+  const valueLabels = points.flatMap((point, index) => {
+    if (point.value === null || point.value === undefined) return [];
+    const previous = points[index - 1]?.value;
+    const next = points[index + 1]?.value;
+    const peak = previous !== null && previous !== undefined && next !== null && next !== undefined
+      && point.value >= previous && point.value >= next;
+    const trough = previous !== null && previous !== undefined && next !== null && next !== undefined
+      && point.value <= previous && point.value <= next;
+    const labelColor = monthNumbers[index] === 10 ? "#f59e0b" : monthNumbers[index] === 11 ? "#10b981" : surface;
+    return [{
+      x: months[index],
+      y: point.value,
+      marker: { size: 0 },
+      label: {
+        text: num(point.value, metric.decimals),
+        borderColor: labelColor,
+        offsetX: index === 0 ? 15 : index === points.length - 1 ? -20 : 0,
+        offsetY: peak ? 17 : trough ? -13 : index % 2 ? 17 : -13,
+        style: {
+          background: labelColor,
+          color: monthNumbers[index] >= 10 ? "#fff" : metric.color,
+          fontSize: "8px",
+          fontWeight: 750,
+        },
+      },
+    }];
+  });
   const highlights = monthNumbers.flatMap((month, dataPointIndex) => {
     if (month !== 10 && month !== 11) return [];
     return [{
@@ -192,20 +221,15 @@ function renderTrendMetric(metric) {
     },
     series: [{ name: metric.label, data: points.map((point) => point.value) }],
     colors: [metric.color],
-    dataLabels: {
-      enabled: true,
-      formatter: (value, { dataPointIndex }) => monthNumbers[dataPointIndex] >= 10 ? num(value, metric.decimals) : "",
-      offsetY: -6,
-      style: { fontSize: "10px", fontWeight: 750, colors: [metric.color] },
-      background: { enabled: false },
-    },
+    dataLabels: { enabled: false },
     stroke: { curve: "smooth", width: 2.5 },
     fill: {
       type: "gradient",
       gradient: { shade: dark ? "dark" : "light", opacityFrom: 0.16, opacityTo: 0.015, stops: [0, 100] },
     },
     markers: { size: 3, discrete: highlights, strokeWidth: 2, strokeColors: surface, hover: { size: 6 } },
-    grid: { borderColor: grid, strokeDashArray: 4, padding: { left: 6, right: 10, top: 8 } },
+    grid: { borderColor: grid, strokeDashArray: 4, padding: { left: 8, right: 56, top: 32, bottom: 8 } },
+    annotations: { points: valueLabels },
     xaxis: {
       categories: months,
       tickAmount: points.length,
@@ -233,7 +257,11 @@ function renderTrends() {
   const periodYear = data.period ? data.period.slice(0, 4) : "";
   const segment = $("#segmentSelect").selectedOptions[0]?.textContent || "";
   $("#trendSub").textContent = `${data.selected_area} · ${segment} · Jan–Nov ${periodYear}`;
-  METRICS.forEach(renderTrendMetric);
+  METRICS.forEach((metric) => {
+    const card = $(`#trend-${metric.field}`).closest(".fc-trend-card");
+    card.hidden = state.metric !== "all" && state.metric !== metric.field;
+    if (!card.hidden) renderTrendMetric(metric);
+  });
 }
 
 function renderSummary() {
@@ -284,7 +312,9 @@ function init(target) {
   root = target;
   Object.assign(state, params());
   if (!["combined", "access", "core"].includes(state.segment)) state.segment = "combined";
+  if (state.metric !== "all" && !METRICS.some((metric) => metric.field === state.metric)) state.metric = "all";
   $("#segmentSelect").value = state.segment;
+  $("#metricSelect").value = state.metric;
   reload();
 }
 
@@ -300,6 +330,7 @@ document.addEventListener("change", (event) => {
   if (!root || !root.contains(event.target)) return;
   if (event.target.id === "segmentSelect") state.segment = event.target.value;
   else if (event.target.id === "areaSelect") state.area = event.target.value;
+  else if (event.target.id === "metricSelect") state.metric = event.target.value;
   else return;
   reload();
 });
