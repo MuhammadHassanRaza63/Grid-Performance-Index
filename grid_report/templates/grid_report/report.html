@@ -324,7 +324,7 @@ body{background-image:
 
 
 <link rel="stylesheet" href="{% static 'grid_report/css/grid-theme.css' %}?v=4">
-<link rel="stylesheet" href="{% static 'grid_report/css/grid_cards.css' %}?v=9">
+<link rel="stylesheet" href="{% static 'grid_report/css/grid_cards.css' %}?v=10">
 <link rel="stylesheet" href="{% static 'site/css/white.css' %}?v=6">
 <link rel="stylesheet" href="{% static 'site/css/fit.css' %}?v=13"><script src="{% static 'site/js/fit.js' %}?v=9"></script>
 </head>
@@ -354,7 +354,7 @@ body{background-image:
   <section class="kpis" id="kpis" aria-label="Headline KPIs"></section>
 
   <section class="panel" id="p-overview">
-    <div class="card" id="q3Card"><h2 class="q3h"><span class="q3t">{{ report_data.meta.last|default:"Sep"|upper }} vs {{ report_data.meta.now|default:"Oct"|upper }} Score <small style="font-weight:600;color:var(--muted);font-size:12px;letter-spacing:.3px">· Quadrant view</small></span><span class="q3mid"><b id="q3Cnt">15</b> Grid having uplifted through strategic intervention</span><em id="q3Note"></em></h2>
+    <div class="card" id="q3Card"><h2 class="q3h"><span class="q3t">{{ report_data.meta.base|default:"Sep"|upper }} vs {{ report_data.meta.now|default:"Oct"|upper }} Score <small style="font-weight:600;color:var(--muted);font-size:12px;letter-spacing:.3px">· Quadrant view</small></span><span class="q3mid"><b id="q3Cnt">15</b> Grid having uplifted through strategic intervention</span><em id="q3Note"></em></h2>
       <div id="chQ3"></div></div>
     <div class="grid12">
       <div class="card c5"><h2>Regional ranking vs scoring <em>out of {{ report_data.meta.score.max|default:108 }}%</em></h2><div id="rgRank" class="rg-wrap"></div></div>
@@ -363,7 +363,7 @@ body{background-image:
     <div class="hero">
     <div class="grid12">
       <div class="card c3"><h2>Central score <em>{{ report_data.meta.period|default:"Oct-26" }}</em></h2><div id="chGauge"></div></div>
-      <div class="card c5"><h2>Sub-region score <em>{{ report_data.meta.last|default:"Sep" }} vs {{ report_data.meta.now|default:"Oct" }}</em></h2><div id="chRegion"></div></div>
+      <div class="card c5"><h2>Sub-region score <em>{{ report_data.meta.base|default:"Sep" }} vs {{ report_data.meta.now|default:"Oct" }}</em></h2><div id="chRegion"></div></div>
       <div class="card c4"><div class="duo"><div><h3>Movement</h3><div id="chMove"></div></div><div><h3>Score band</h3><div id="chBand"></div></div></div></div>
     </div>
     <div class="grid12">
@@ -446,14 +446,14 @@ body{background-image:
   </section>
 
   <section class="panel" id="p-grids" hidden>
-    <div class="card"><h2>Grid wall <em>{{ report_data.meta.last|default:"Sep" }} vs {{ report_data.meta.now|default:"Oct" }}</em> <em id="wallN"></em></h2><div class="wall" id="wall"></div></div>
+    <div class="card"><h2>Grid wall <em>{{ report_data.meta.base|default:"Sep" }} vs {{ report_data.meta.now|default:"Oct" }}</em> <em id="wallN"></em></h2><div class="wall" id="wall"></div></div>
     <div class="grid12">
       <div class="card c7"><h2>Score vs availability <em>{{ report_data.meta.period|default:"Oct-26" }}</em></h2><div id="chBub"></div></div>
-      <div class="card c5"><h2>Biggest movers · grid score <em>{{ report_data.meta.last|default:"Sep" }} → {{ report_data.meta.period|default:"Oct-26" }}, points</em></h2><div id="chMovers"></div></div>
+      <div class="card c5"><h2>Biggest movers · grid score <em>{{ report_data.meta.base|default:"Sep" }} → {{ report_data.meta.period|default:"Oct-26" }}, points</em></h2><div id="chMovers"></div></div>
     </div>
     <div class="card"><h2>KPI heatmap <em>{{ report_data.meta.period|default:"Oct-26" }}</em> <span class="legend"><span><i class="sw" style="background:var(--good)"></i>5</span><span><i class="sw" style="background:color-mix(in srgb,var(--good) 40%,var(--surface))"></i>4+</span><span><i class="sw" style="background:var(--warn)"></i>2.5+</span><span><i class="sw" style="background:var(--crit)"></i>&lt;2.5</span></span></h2><div class="tablewrap scroll"><table class="heat" id="heat"></table></div></div>
-    <div class="card"><h2>Scorecard <em>{{ report_data.meta.period|default:"Oct-26" }} · vs {{ report_data.meta.last|default:"Sep" }}</em> <em id="rowCount"></em></h2><div class="tablewrap scroll"><table id="tbl"><thead></thead><tbody></tbody></table></div></div>
-    <div class="card" id="gmapCard"><h2>Grid score map <em>{{ report_data.meta.period|default:"Oct-26" }} · {{ report_data.meta.last|default:"Sep" }} → {{ report_data.meta.now|default:"Oct" }}</em> <em id="gmapN"></em></h2>
+    <div class="card"><h2>Scorecard <em>{{ report_data.meta.period|default:"Oct-26" }} · vs {{ report_data.meta.base|default:"Sep" }}</em> <em id="rowCount"></em></h2><div class="tablewrap scroll"><table id="tbl"><thead></thead><tbody></tbody></table></div></div>
+    <div class="card" id="gmapCard"><h2>Grid score map <em>{{ report_data.meta.period|default:"Oct-26" }} · {{ report_data.meta.base|default:"Sep" }} → {{ report_data.meta.now|default:"Oct" }}</em> <em id="gmapN"></em></h2>
       <style>
         .gmap{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:22px;align-items:start}
         @media (max-width:1000px){.gmap{grid-template-columns:1fr}}
@@ -517,14 +517,14 @@ body{background-image:
       </style>
       <div class="gmap-bar">
         <span class="gmap-glab">Colour</span>
-        <span class="gmap-seg" id="gmapMode"><button type="button" data-m="band" aria-pressed="true">{{ report_data.meta.now|default:"Oct" }} score</button><button type="button" data-m="chg" aria-pressed="false">{{ report_data.meta.last|default:"Sep" }} → {{ report_data.meta.now|default:"Oct" }} change</button><button type="button" data-m="reg" aria-pressed="false">Sub-region</button></span>
+        <span class="gmap-seg" id="gmapMode"><button type="button" data-m="band" aria-pressed="true">{{ report_data.meta.now|default:"Oct" }} score</button><button type="button" data-m="chg" aria-pressed="false">{{ report_data.meta.base|default:"Sep" }} → {{ report_data.meta.now|default:"Oct" }} change</button><button type="button" data-m="reg" aria-pressed="false">Sub-region</button></span>
         <span class="gmap-glab">Show</span>
         <span class="gmap-lay" id="gmapLay"><label><input type="checkbox" data-l="reg" checked>Sub-region borders</label><label><input type="checkbox" data-l="grid" checked>Grid borders</label><label><input type="checkbox" data-l="site" checked>Sites</label><label><input type="checkbox" data-l="lab" checked>Labels</label></span>
       </div>
       <div class="gmap">
         <div><div class="gmap-wrap" id="gmapWrap"></div><div class="gmap-leg" id="gmapLeg"></div></div>
         <div><div class="gmap-h">Grids by {{ report_data.meta.now|default:"Oct" }} score · {{ report_data.meta.period|default:"Oct-26" }}</div><div class="gmap-kpis" id="gmapKpis"></div>
-          <div class="gmap-h">Sub-regions · {{ report_data.meta.period|default:"Oct-26" }} vs {{ report_data.meta.last|default:"Sep" }}</div><table class="gmap-rt" id="gmapReg"></table>
+          <div class="gmap-h">Sub-regions · {{ report_data.meta.period|default:"Oct-26" }} vs {{ report_data.meta.base|default:"Sep" }}</div><table class="gmap-rt" id="gmapReg"></table>
           <div class="gmap-h">Lowest grid scores · {{ report_data.meta.period|default:"Oct-26" }}</div><div id="gmapList"></div></div>
       </div>
     </div>
@@ -544,8 +544,8 @@ body{background-image:
   </section>
 
   <section class="panel" id="p-perf" hidden>
-    <div class="card"><h2>Trend by sub-region <em>Jan–{{ report_data.meta.now|default:"Oct" }} 2026 · {{ report_data.meta.last|default:"Sep" }} and {{ report_data.meta.now|default:"Oct" }} highlighted</em> <span class="grp" id="pmChips"></span></h2><div id="chPerf"></div></div>
-    <div class="card" data-dl-all><h2>Sub-region performance: {{ report_data.meta.last|default:"Oct" }} vs {{ report_data.meta.period|default:"Nov-26" }} <em>with the same months of 2025</em> <span class="grp" id="chgChips"></span></h2><div class="lgbar" id="chgLg" style="margin-top:4px"></div><div class="sr" id="chgReg"></div></div>
+    <div class="card"><h2>Trend by sub-region <em>Jan–{{ report_data.meta.now|default:"Oct" }} 2026 · {{ chg_data.prev|default:"Oct" }} and {{ chg_data.now|default:"Nov" }} highlighted</em> <span class="grp" id="pmChips"></span></h2><div id="chPerf"></div></div>
+    <div class="card" data-dl-all><h2>Sub-region performance: {{ chg_data.prev|default:"Oct" }} vs {{ chg_data.now|default:"Nov" }}-26 <em>with the same months of 2025</em> <span class="grp" id="chgChips"></span></h2><div class="lgbar" id="chgLg" style="margin-top:4px"></div><div class="sr" id="chgReg"></div></div>
     <div class="card"><h2>Grid-wise leaders &amp; laggards <em>{{ report_data.meta.period|default:"Nov-26" }}</em> <span class="grp" id="ldChips"></span></h2>
       <div class="grid12">
         <div class="c6"><div class="ldn" id="ldBestH">Best 10</div><div id="chBest"></div></div>
@@ -554,7 +554,7 @@ body{background-image:
     </div>
     <div class="grid12">
       <div class="card c4"><h2>Revenue / site / month <em><span data-q3b="chYoy">{{ report_data.meta.last|default:"Sep" }}</span> vs <span data-q3m="chYoy">{{ report_data.meta.now|default:"Oct" }}</span> 2026</em></h2><div id="chYoy"></div></div>
-      <div class="card c4"><h2>Degradation loss sites <em>{{ report_data.meta.last|default:"Sep" }} vs {{ report_data.meta.now|default:"Oct" }} 2026 · sites down &gt;100 from their {{ report_data.meta.last|default:"Sep" }} value</em></h2><div id="chLossSites"></div></div>
+      <div class="card c4"><h2>Degradation loss sites <em>{{ loss_data.base|default:"Sep" }} vs {{ loss_data.now|default:"Oct" }} 2026 · sites down &gt;100 from their {{ loss_data.base|default:"Sep" }} value</em></h2><div id="chLossSites"></div></div>
       <div class="card c4"><h2>CP Units per site <em><span data-q3b="chUnits">{{ report_data.meta.last|default:"Sep" }}</span> vs <span data-q3m="chUnits">{{ report_data.meta.now|default:"Oct" }}</span> 2026</em> <em>target {{ report_data.meta.targets.units|floatformat:0|default:3425 }}</em></h2><div id="chUnits"></div></div>
     </div>
     <div class="grid12">
@@ -586,7 +586,8 @@ body{background-image:
 <script src="https://cdnjs.cloudflare.com/ajax/libs/apexcharts/3.45.1/apexcharts.min.js"></script>
 <script src="{% static 'dashboard/js/d3.min.js' %}"></script>
 <script src="{% static 'site/js/donut.js' %}?v=2"></script>
-<script src="{% static 'grid_report/js/grid_cards.js' %}?v=16"></script>
+<script src="{% static 'site/js/period.js' %}?v=1"></script>
+<script src="{% static 'grid_report/js/grid_cards.js' %}?v=17"></script>
 <script>window.ApexCharts||document.write('<script src="https://cdn.jsdelivr.net/npm/apexcharts@3.45.1/dist/apexcharts.min.js"><\/script>');</script>
 <script>window.ApexCharts||document.write('<script src="{% static "grid_report/js/apexcharts.min.js" %}"><\/script>');</script>
 <script>
@@ -940,7 +941,7 @@ body{background-image:
   }
 
 
-  /* Fuel & Electricity (Units): previous month vs latest month with data, from the monthly series */
+  /* Fuel & Electricity (Units): the comparison of the latest month with data (units have no report-month value yet), from the monthly series */
   function cFuelElecYtdOct(){
     const byReg = state.region === 'All';
     const rows = byReg ? R.map(r => ({n: r.name === 'Central' ? 'Central' : r.name.replace('Central-', 'C-'), r: r}))
@@ -952,10 +953,9 @@ body{background-image:
     const one = (id, k, unit, dec, tgt, hd) => {
       const cs = FE.Central && FE.Central[k] || [], li = cs.reduce((p, v, j) => v == null || isNaN(v) ? p : j, -1);
       if (li < 1) return noData(id);
-      const PM = M[li - 1] + '-26', CM = M[li] + '-26';
-      const h = document.getElementById(hd); if (h) h.textContent = (k === 'fuel' ? 'Fuel: ' : 'Electricity (Units): ') + M[li - 1] + ' vs ' + M[li];
-      const at = (a, i) => a && a[i] != null && !isNaN(a[i]) ? Number(a[i]) : null;
-      const ok = rows.map(x => ({ n: x.n, q: at(serOf(x, k), li - 1), v: at(serOf(x, k), li) })).filter(x => x.q != null && x.v != null);
+      const PR = Period.rule(li), PM = PR.from + (PR.base.length > 1 ? ' avg' : '-26'), CM = PR.to + (PR.cur.length > 1 ? ' avg' : '-26');   /* what is compared: site/js/period.js */
+      const h = document.getElementById(hd); if (h) h.textContent = (k === 'fuel' ? 'Fuel: ' : 'Electricity (Units): ') + PR.from + ' vs ' + PR.to;
+      const ok = rows.map(x => ({ n: x.n, q: Period.mean(serOf(x, k), PR.base), v: Period.mean(serOf(x, k), PR.cur) })).filter(x => x.q != null && x.v != null);
       if (!ok.length) return noData(id);
       const b = ok.map(x => +x.q.toFixed(dec)), o = ok.map(x => +x.v.toFixed(dec));
       draw(id, {
@@ -981,7 +981,7 @@ body{background-image:
     one('chElecYtd', 'units', 'Units / site', 0, TGT_UNITS, 'feHdUnits');
   }
 
-  /* Fuel & Electricity month-on-month trend (Jan..Nov) with yellow target line */
+  /* Fuel & Electricity month-on-month trend (Jan..Oct) with yellow target line */
   function cFuelElecTrend(){
     const FE = JSON.parse(document.getElementById('fe-data').textContent);
     const byReg = state.region === 'All', cols = regColors();
@@ -1771,25 +1771,25 @@ body{background-image:
     draw('chPerf',{chart:{type:'line',height:340},series:REG.map(r=>({name:r.name,data:r[state.pm].map(nz)})).concat([{name:'Central',data:CEN[state.pm].map(nz)}]),colors:cols.concat([css('--fg')]),
       stroke:{width:REG.map(r=>state.region===r.name?4.5:2.5).concat([2]),dashArray:REG.map(()=>0).concat([5]),curve:'smooth'},markers:{size:0,hover:{size:5}},
       xaxis:{categories:M,axisBorder:{show:false},axisTicks:{show:false},labels:{style:{colors:M.map((x,i)=>i===M.length-1?css('--good'):i===M.length-2?css('--accent'):css('--faint')),fontWeight:600}}},yaxis:{labels:{formatter:PM[state.pm][1]}},legend:{position:'top',horizontalAlign:'left'},
-      /* the last two months (Oct and Nov) highlighted, each with its own band */
-      annotations:{xaxis:[[M.length-2,css('--accent')],[M.length-1,css('--good')]].filter(([i])=>i>=0).map(([i,c])=>({x:M[i],borderColor:c,borderWidth:2,strokeDashArray:0,fillColor:c,opacity:0.12,
+      /* the months compared highlighted, each with its own band */
+      annotations:{xaxis:(PR=>PR.base.map(i=>[i,css('--accent')]).concat(PR.cur.map(i=>[i,css('--good')])))(Period.rule(M.length-1)).map(([i,c])=>({x:M[i],borderColor:c,borderWidth:2,strokeDashArray:0,fillColor:c,opacity:0.12,
         label:{text:M[i],position:'top',orientation:'horizontal',textAnchor:'middle',offsetX:i===M.length-1?-14:0,offsetY:-2,borderWidth:0,style:{background:'transparent',color:c,fontSize:'11px',fontWeight:800}}}))},
       tooltip:{shared:true,intersect:false,y:{formatter:v=>PM[state.pm][1](v)}}}, 'auto');
   }
   $('pmChips').addEventListener('click', e=>{ const b = e.target.closest('.chip'); if (b){ state.pm = b.dataset.m; cPerf(); } });
-  /* Performance tab: every bar chart is previous month vs latest month per sub-region (e.g. Oct vs Nov), from the monthly series */
+  /* Performance tab: every bar chart compares by the rule of site/js/period.js (Oct vs Nov, Q3 vs Oct, Q3 vs Q4), from the monthly series */
   const FE_ = () => JSON.parse(document.getElementById('fe-data').textContent);
-  /* two bars per sub-region (previous month, latest month) and the change in the tooltip; colour of the latest bar = better / worse */
+  /* two bars per sub-region (base, latest) and the change in the tooltip; colour of the latest bar = better / worse */
   function q3Bars(id, ser, o){
     const cats = REG.map(r => r.name.replace('Central-','C-'));
     const sc = v => v == null || isNaN(v) ? null : +(o.scale ? v / o.scale : v).toFixed(o.dec || 0);
-    /* latest month that has data for this KPI and the month before it */
+    /* latest month that has data for this KPI (units run a month behind the others) and the month before it */
     const li = Math.max(-1, ...REG.map(r => (ser(r) || []).reduce((p, v, j) => v == null || isNaN(v) ? p : j, -1)));
-    const LM = li >= 0 ? M[li] : (META.now || 'Oct'), BM = li > 0 ? M[li - 1] : (META.last || 'Sep');
+    const PR = Period.rule(Math.max(0, li)), LM = PR.to, BM = PR.from;   /* what is compared: site/js/period.js */
     /* o.nowRow: the latest month from the report's own row (same value as the Grid cards) when it is the report month */
-    const cur = r => { const a = ser(r) || []; if (o.nowRow && LM === META.now && r[o.nowRow] != null && !isNaN(r[o.nowRow])) return Number(r[o.nowRow]); return li >= 0 ? a[li] : null; };
-    const q = REG.map(r => sc(li > 0 ? (ser(r) || [])[li - 1] : null));
-    const n = REG.map(r => sc(cur(r)));
+    const cur = r => { const a = (ser(r) || []).slice(); if (o.nowRow && M[li] === META.now && r[o.nowRow] != null && !isNaN(r[o.nowRow])) a[li] = Number(r[o.nowRow]); return a; };
+    const q = REG.map(r => sc(li >= 0 ? Period.mean(cur(r), PR.base) : null));
+    const n = REG.map(r => sc(li >= 0 ? Period.mean(cur(r), PR.cur) : null));
     const hm = document.querySelector('[data-q3m="' + id + '"]'); if (hm) hm.textContent = LM;
     const hb = document.querySelector('[data-q3b="' + id + '"]'); if (hb) hb.textContent = BM;
     if (!q.some(v => v != null) && !n.some(v => v != null)) return noData(id);

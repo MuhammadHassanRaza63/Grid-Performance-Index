@@ -100,7 +100,8 @@ def _sets():
 @xframe_options_sameorigin   # fullscreen mode opens pages inside the fullscreen page (see _fs.html)
 def home(request):
     """The one landing page: RCTO Central and the sibling modules shown as cards."""
-    return render(request, 'site/portal.html', landing.portal())
+    from monthly_update.views import can_upload
+    return render(request, 'site/portal.html', {**landing.portal(), 'can_upload': can_upload(request)})
 
 
 # The dashboards of the RCTO Central module. Each one has its own page (/dashboards/<key>/): opening one shows only that one.

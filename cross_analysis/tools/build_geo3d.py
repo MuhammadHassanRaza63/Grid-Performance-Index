@@ -1,6 +1,6 @@
 """Builds data/js/geo3d_data.js for the 3D Network Map tab.
 
-Site coordinates come from spatial_dashboard_data.js (site, lat, lon). Monthly values (Jan-Nov 2026; complaints, availability and LS run to Oct, so their Nov value is null):
+Site coordinates come from spatial_dashboard_data.js (site, lat, lon). Monthly values (January to the report month; availability and LS after Oct-26 come from the Grid Tracker):
   complaints per site       <- Central-RCTO.xlsx (CRR - NOMC), same loader as the Cross page
   availability / LS per site <- Network_Availability_with_LS_..._LABELED.xlsx
   fiber cut arcs             <- OFC register: each 'A --- B' section joined to the first known site id on each side
@@ -15,11 +15,11 @@ from pathlib import Path
 import pandas as pd
 
 from cross_analysis import analysis as A
+from monthly_update import sources
 
 ROOT = Path(__file__).resolve().parents[2]
-DATA = ROOT / "chat_agent" / "data"
 JS = ROOT / "cross_analysis" / "data" / "js"   # served to signed-in users only (views.data_js)
-MON = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov"]
+MON = A.MON                                    # jan .. report month
 N = len(MON)
 
 
@@ -41,21 +41,22 @@ def dismantled_locked():
 
 def main():
     S = coords()
-    av = pd.read_excel(DATA / "Network_Availability_with_LS_Jan25_-_Oct26_LABELED.xlsx",
+    av = pd.read_excel(sources.path("availability"),
                        usecols=lambda c: c in ("site_id", "sub_region", "grid", "district") or c.endswith("_2026"))
     # Aug-26 load shedding from the Grid Excellence Tracker, the same data as the Grid dashboard
     from grid_report.tracker import apply_grid_ls
     apply_grid_ls(av)
+    sources.add_tracker_months(av)                 # months after the availability file
     av["sid"] = av.site_id.map(A._sid)
     av = av.drop_duplicates("sid").set_index("sid")
     site_grid = av["grid"].to_dict()
 
-    c = A.load_complaints(DATA / "Central-RCTO (1) NOV-26.xlsx", "CRR - NOMC", site_grid)
+    c = A.load_complaints(sources.path("complaints"), "CRR - NOMC", site_grid)
     cp = c.groupby(["sid", "m"]).size()
-    CM = int(c.m.max())   # last month with complaints (Nov)
+    CM = A.LC             # last month of the complaints file
 
     # the 3D map counts each cut by analysis.ofc_month, the same months as every other page (Apr 554 ... Nov 510)
-    o = A.load_ofc(DATA / "OFC_Breaks_Detail_2025_2026_Merged_Updated_Nov2026.xlsx", site_grid)
+    o = A.load_ofc(sources.path("ofc"), site_grid)
 
     ids = [s for s in S if s in av.index]
     sites = []
@@ -133,8 +134,9 @@ def main():
                                                [int(g.hrs[(g.m == m) & (g.t == tp)].notna().sum()) for m in range(1, N + 1)]] for tp in sorted(g.t.unique())}
                                      for sr, g in o.assign(t=o["Network Type (LH/Metro/FTTS)"].astype(str).str.strip(), sr=o["Sub-Region"].astype(str).str.strip()).groupby("sr")},
                         "dl": dismantled_locked(),   # Grid Tracker sites marked Dismantled/Locked: left out of repeated complaints
-                        "complaints": A._monthly_all(DATA / "Central-RCTO (1) NOV-26.xlsx", "CRR - NOMC")},   # every complaint, with or without a site ID
-           "meta": {"sites": len(sites), "complaints": int(c.m.between(1, 11).sum()), "complaints_on_map": int(sum(sum(v or 0 for v in s[6]) for s in sites)),
+                        "complaints": A._monthly_all(sources.path("complaints"), "CRR - NOMC")},   # every complaint, with or without a site ID
+           "cuts_to": A.LO,   # last month of the OFC file: later months have no fiber cuts to show
+           "meta": {"sites": len(sites), "complaints": int(c.m.between(1, N).sum()), "complaints_on_map": int(sum(sum(v or 0 for v in s[6]) for s in sites)),
                     "cuts": int(len(o)), "cuts_on_map": int(sum(sum(a[3]) for a in arc_rows)), "cuts_unplaced": int(miss),
                     "arcs": sum(1 for a in arc_rows if a[1]), "one_end": sum(1 for a in arc_rows if not a[1])}}
     dst = JS / "geo3d_data.js"

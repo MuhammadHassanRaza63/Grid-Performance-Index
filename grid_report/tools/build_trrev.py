@@ -1,5 +1,5 @@
-"""Builds grid_report/data/trrev.json: traffic vs revenue movement per site, report month vs the month before it
-(e.g. Nov-26 vs Oct-26).
+"""Builds grid_report/data/trrev.json: traffic vs revenue movement per site, compared by the rule of all dashboards
+(monthly_update.sources.compare): Nov-26 vs Oct-26, Dec: Q4-26 vs Q3-26 (monthly averages of each site).
 
 Used by the Breakdown tab of /grid/analysis/ ("Traffic and revenue moved together" and "Divergence") and by Grid actions.
 Source: sheet "Tracker" of the Grid Excellence workbook report.json was built from (one row per site).
@@ -136,19 +136,24 @@ def main():
     if len(ym) < 2:
         raise SystemExit("needs two months of the report year")
     col = {k: [[num(v) for v in df.iloc[:, blocks[k][i]]] for i in ym] for k in ("data", "rev", "avl", "ls")}
-    months, prev, now = [labels[i].split("-")[0] for i in ym], labels[ym[-2]], labels[ym[-1]]
+    from monthly_update.sources import compare, mean_of
+    bm, cm, bl, cl = compare(len(ym))
+    was, new = (lambda s: mean_of(s, bm)), (lambda s: mean_of(s, cm))
+    months, prev, now = [labels[i].split("-")[0] for i in ym], f"{bl}-{yr}", f"{cl}-{yr}"
     text = lambda name: ["" if v is None or v != v else str(v).strip() for v in df[name]]  # noqa: E731
     ids, sub_, city, grid = [_sid(v) for v in df["Site"]], text("Sub-Region"), text("City"), text("Grid")
     sites = []
     for n in range(len(df)):
         md, mr = [m[n] for m in col["data"]], [m[n] for m in col["rev"]]
-        if not all(v and v > 0 for v in (md[-2], md[-1], mr[-2], mr[-1])):
+        pd_, nd, pr, nr = was(md), new(md), was(mr), new(mr)
+        if not all(v and v > 0 for v in (pd_, nd, pr, nr)):
             continue
-        dd, dr = md[-1] - md[-2], mr[-1] - mr[-2]
+        dd, dr = nd - pd_, nr - pr
+        av, ls = [m[n] for m in col["avl"]], [m[n] for m in col["ls"]]
         sites.append({
             "sub": sub_[n], "c": band(dd, BAND_DATA) + band(dr, BAND_REV),
-            "dd": dd, "dr": dr, "pd": md[-2], "pr": mr[-2], "md": md, "mr": mr,
-            "avp": col["avl"][-2][n], "avn": col["avl"][-1][n], "lsp": col["ls"][-2][n], "lsn": col["ls"][-1][n],
+            "dd": dd, "dr": dr, "pd": pd_, "pr": pr, "md": md, "mr": mr,
+            "avp": was(av), "avn": new(av), "lsp": was(ls), "lsn": new(ls),
             "id": ids[n], "city": city[n], "grid": grid[n], "spike": spike(mr),
         })
     subs = sorted({s["sub"] for s in sites if s["sub"].startswith("Central-")})

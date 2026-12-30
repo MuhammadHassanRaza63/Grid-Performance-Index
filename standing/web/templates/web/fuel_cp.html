@@ -1,0 +1,51 @@
+{% extends "web/base.html" %}{% load static %}
+{% block subtitle %}Nationwide, regional and sub-region Fuel &amp; CP summaries with monthly trends{% endblock %}
+{% block toolbar %}
+<div class="filters">
+  <select class="select" id="segmentSelect" aria-label="Network segment">
+    <option value="combined">Access + Core</option>
+    <option value="access">Access Only</option>
+    <option value="core">Core Only</option>
+  </select>
+  <select class="select" id="areaSelect" aria-label="Area"></select>
+  <select class="select" id="metricSelect" aria-label="Trend metric">
+    <option value="fuel_ltrs_site">Fuel Ltrs/site</option>
+    <option value="cp_units_kwh_site">CP Units KWh/site</option>
+    <option value="fuel_pkr_site">Fuel PKR/site</option>
+    <option value="cp_units_pkr_site">CP Units PKR/site</option>
+  </select>
+</div>
+{% endblock %}
+{% block content %}
+<section class="grid cols-4" id="fuelCpCards" aria-label="Selected area summary"></section>
+
+<section class="card trend-card">
+  <div class="card-h">
+    <h2>Monthly trend</h2><span class="sub" id="trendSub"></span>
+  </div>
+  <div class="card-b">
+    <div class="chart" id="trendChart" style="height:300px"></div>
+  </div>
+</section>
+
+<section class="card">
+  <div class="card-h"><h2>Area comparison</h2><span class="sub" id="summarySub"></span></div>
+  <div class="card-b" style="padding:12px 0 0">
+    <div class="table-wrap" style="max-height:calc(100vh / var(--az) - 250px)">
+      <table class="data" id="summaryTable">
+        <thead>
+          <tr>
+            <th>Area</th>
+            <th class="r">Fuel Ltrs/site</th><th class="r">Fuel Δ%</th>
+            <th class="r">CP Units KWh/site</th><th class="r">CP Units Δ%</th>
+            <th class="r">Fuel PKR/site</th><th class="r">Fuel Δ%</th>
+            <th class="r">CP Units PKR/site</th><th class="r">CP PKR Δ%</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </div>
+</section>
+{% endblock %}
+{% block scripts %}<script type="module" src="{% static 'web/js/fuel_cp.js' %}"></script>{% endblock %}

@@ -16,7 +16,8 @@
     ['map3d', '3D Network Map'],
     ['cluster360', '360° Peer & Cluster'],
     ['profit', 'Cost to Revenue Profitability'],
-    ['ctr', 'CTR Savings']
+    ['ctr', 'CTR Savings'],
+    ['alarms', 'Critical Alarms']
   ];
   const HEAD = {
     executive: ['', ''],
@@ -25,6 +26,7 @@
     cluster360: ['', ''],
     profit: ['', ''],
     ctr: ['', ''],
+    alarms: ['', ''],
   };
 
   /* ---------- KPI card helpers: month-by-month sparkline + hover breakdowns ---------- */
@@ -148,6 +150,13 @@
     CtrTab.mount(C, view);
   };
 
+  /* ---------- Critical Alarms: weekly Huawei alarms, packet loss, TNL drops (alarms.js) ---------- */
+  pages.alarms = function () {
+    const view = document.getElementById('view');
+    if (!window.AlarmsTab) { view.innerHTML = '<div class="empty-note">Critical Alarms module did not load. Hard refresh the page.</div>'; return; }
+    AlarmsTab.mount(view);
+  };
+
   /* ---------- 360° Peer & Cluster = LTE Traffic Migration Analysis (replaces the former 360° page) ---------- */
   /* ---------- 3D Network Map: complaint columns x availability + fiber cut arcs ---------- */
   pages.map3d = function (C) {
@@ -176,16 +185,13 @@
       return a.filter(v => v != null).length > 1 ? { spark: a, sparkLabels: (a.length > GM.length ? MALL : GM).slice(0, a.length), sparkFmt: f, sparkName: `${name} 2026`, sparkColor: color, tone,
         ...(p && p.some(v => v != null) ? { sparkPrev: p, sparkPrevName: `${name} 2025` } : {}) } : { sparkColor: color, tone };
     };
-    /* every card: big number = latest month, line under it = Q3 (Jul–Sep average), badge = Q3 → latest and YoY */
+    /* every card: big number = latest month, line under it = YTD, badge = the comparison of site/js/period.js and YoY (same as the Grid page) */
     const MALL = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
     const lastIx = a => { a = a || []; for (let i = a.length - 1; i >= 0; i--) if (n(a[i]) != null) return i; return -1; };
     const lastOf = a => { a = a || []; for (let i = a.length - 1; i >= 0; i--) if (n(a[i]) != null) return n(a[i]); return null; };
-    const Q3I = ['Jul', 'Aug', 'Sep'].map(m => GM.indexOf(m)).filter(i => i >= 0);
-    const q3of = a => { const v = Q3I.map(i => n((a || [])[i])).filter(x => x != null); return v.length ? v.reduce((x, y) => x + y, 0) / v.length : null; };
     const NOW = GM[GM.length - 1] || 'Oct';
-    /* YTD line under the latest monthly value. */
+    /* line under the Oct number: Jan–Oct 2026 monthly average */
     const ytdOf = a => { const v = (a || []).slice(0, GM.length).map(n).filter(x => x != null); return v.length ? v.reduce((x, y) => x + y, 0) / v.length : null; };
-    const GRIDK = ['avl', 'ls', 'fuel', 'units', 'rev', 'data', 'voice', 'cp', 'cuts'];   /* every card: MoM + YoY */
     const badge = (key, ser, lowerBetter, yoy) => {
       const o0 = yoy || dl[key] || {};
       const o = { oct25: o0.py !== undefined ? o0.py : o0.oct25, oct26: o0.now !== undefined ? o0.now : o0.oct26 };   /* Grid report: py / now (same month last year / this year) */
@@ -194,22 +200,13 @@
         const p = (b - a) / Math.abs(a) * 100, up = p >= 0, good = lowerBetter ? !up : up;
         return `<span class="${Math.abs(p) < 0.005 ? '' : good ? 'g' : 'b'}"><i>${lab}</i>${up ? '▲' : '▼'} ${Math.abs(p).toFixed(key === 'avl' ? 2 : 1)}%</span>`;
       };
-      if (GRIDK.includes(key)) {   /* Grid KPI cards: MoM (previous month -> latest) and YoY, same as the Grid pages */
-        const li = lastIx(ser), pv = li > 0 ? n(ser[li - 1]) : null;
-        const nov25Units = key === 'units' ? lastOf(Y25.units) : null;
-        const yoyPrev = nov25Units != null ? nov25Units : o.oct25;
-        const yoyNow = key === 'units' ? lastOf(ser) : o.oct26;
-        const hasYoY = key === 'units' ? nov25Units != null && yoyNow != null : o.oct26 != null;
-        return `<div class="k-dl" title="MoM: ${MALL[li - 1] || ''}-26 vs ${MALL[li]}-26 · YoY: ${MALL[li]}-25 vs ${MALL[li]}-26">${one('MoM', pv, lastOf(ser))}${hasYoY ? one('YoY', yoyPrev, yoyNow) : ''}</div>`;
-      }
-      if (lastIx(ser) >= 10)   /* complaints and fiber cuts run to Nov: Q3 average vs Nov */
-        return `<div class="k-dl" title="Q3: Jul–Sep 26 average vs ${MALL[lastIx(ser)]}-26 · YoY: ${MALL[lastIx(ser)]}-25 vs ${MALL[lastIx(ser)]}-26">${one('Q3→' + MALL[lastIx(ser)], q3of(ser), lastOf(ser))}${o.oct26 != null ? one('YoY', o.oct25, o.oct26) : ''}</div>`;
-      return `<div class="k-dl" title="Q3: Jul–Sep 26 average vs ${NOW}-26 · YoY: ${NOW}-25 vs ${NOW}-26">${one('Q3', q3of(ser), lastOf(ser))}${o.oct26 != null ? one('YoY', o.oct25, o.oct26) : ''}</div>`;
+      const T = Period.of(ser);
+      return `<div class="k-dl${T && T.r.quarter ? ' q' : ''}" title="${T ? `${T.r.tag}: ${T.note || T.r.title} · YoY: ${MALL[T.li]}-25 vs ${MALL[T.li]}-26` : ''}">${one(T ? T.r.tag : 'MoM', T && T.a, T && T.b)}${o.oct26 != null ? one('YoY', o.oct25, o.oct26) : ''}</div>`;
     };
     const TG = K.score_target || 90, sc = K.scores || [], n90 = sc.filter(s => s >= TG).length, onT = sc.length ? n90 / sc.length * 100 : 0;
     const fe = K.fe || {};
     const YR = ((/(\d{4})\s*$/.exec((D.meta && D.meta.labels && D.meta.labels.all) || '') || [])[1] || '2026').slice(2);
-    const nowOf = ser => (lastIx(ser) >= 0 && MALL[lastIx(ser)] ? MALL[lastIx(ser)] : NOW);
+    const nowOf = ser => (lastIx(ser) >= 0 && MALL[lastIx(ser)] ? MALL[lastIx(ser)] : NOW);   /* units run a month behind: their card names the month they have */
     const avgOf = ser => (lastIx(ser) >= GM.length ? mean_(ser) : ytdOf(ser));
     const mean_ = a => { const v = (a || []).map(n).filter(x => x != null); return v.length ? v.reduce((x, y) => x + y, 0) / v.length : null; };
     const TGT = { fuel: n((K.targets || {}).fuel) || 182, units: n((K.targets || {}).units) || 3425 };
@@ -220,7 +217,7 @@
     /* fiber-cut YoY on the same basis as the card (OFC cuts only); no YoY when the build has no OFC-only 2025 series */
     const c25 = ((((D.executive || {}).ofc_yoy) || []).find(y => y.year === 2025) || {}).ofc_monthly || [];
     if (c25.length) Y25.cuts = c25;   /* OFC cuts per month, 2025: the 2025 line on the Fiber Cuts card */
-    const cutYoY = !c25.length ? null : cuS.length >= 11 ? { oct25: n(c25[10]), oct26: n(cuS[10]) }   /* Nov-25 vs Nov-26 */
+    const cutYoY = !c25.length ? null : cuS.length >= 11 ? { oct25: n(c25[cuS.length - 1]), oct26: n(cuS[cuS.length - 1]) }   /* report month, last year vs this year */
       : { oct25: n(c25[cuS.length - 1]), oct26: lastOf(cuS) };
     const k1 = v => (v == null ? '–' : f1(v / 1000));
     /* fuel: latest month = the Grid report's own Central value (Nov 145), the trend sheet's other months as they are */
@@ -228,7 +225,7 @@
     if (fLi >= 0 && n(c.fuel) != null) fuelS[fLi] = n(c.fuel);
     const fuelYoY = dl.fuel && fLi >= 0 ? { py: dl.fuel.py, now: fuelS[fLi] } : null;
     return [
-      { v: `${n90}`, unit: `/ ${sc.length}`, l: `Grids ≥ ${TG}%`, sub: `${Math.round(onT)}% on target`, progress: onT, marker: 90, tone: 't-green', sparkColor: '#16A34A' },
+      ...(!sc.length ? [] : [{ v: `${n90}`, unit: `/ ${sc.length}`, l: `Grids ≥ ${TG}%`, sub: `${Math.round(onT)}% on target`, progress: onT, marker: 90, tone: 't-green', sparkColor: '#16A34A' }]),
       row('avl', c.t_avl, 'Cell Availability%', '%', f2, '#2563EB', 't-blue', 0, v => f2(v) + '%'),
       row('ls', c.t_ls, 'Load Shedding (h)', ' hrs/day', f2, '#CA8A04', 't-gold', 1, v => f2(v) + ' hrs/day'),
       row('fuel', fuelS, 'Fuel Ltrs /site', ' Liter', int, '#16A34A', 't-green', 1, v => int(v) + ' Liter', fuelYoY),
@@ -248,20 +245,20 @@
     const card = K => {
       const ix = d3.max(rows, g => { const s = g[K.k] || []; for (let i = s.length - 1; i >= 0; i--) if (s[i] != null) return i; return -1; });
       if (ix == null || ix < 0) return '';
-      const LM = MALL[ix], PM = MALL[ix - 1];
-      const R = rows.map(g => ({ g, v: g[K.k][ix], p: ix > 0 ? g[K.k][ix - 1] : null })).filter(r => r.v != null);
+      const PR = Period.rule(ix), LM = PR.to, PM = PR.from, fmt = v => d3.format(',')(PR.quarter ? Math.round(v * 10) / 10 : v);   /* what is compared: site/js/period.js */
+      const R = rows.map(g => ({ g, v: Period.mean(g[K.k], PR.cur), p: Period.mean(g[K.k], PR.base) })).filter(r => r.v != null);
       const rate = r => (r.g.sites ? r.v / r.g.sites : 0);
       const best = [...R].sort((a, b) => a.v - b.v || rate(a) - rate(b)).slice(0, 5);
       const worst = [...R].sort((a, b) => b.v - a.v || rate(b) - rate(a)).slice(0, 5);
       const mx = d3.max(R, r => r.v) || 1;
       const chip = r => {
-        if (r.p == null || !r.p) return `<span class="kc-chip sm nt" title="MoM: ${PM}-26 vs ${LM}-26">–</span>`;
+        if (r.p == null || !r.p) return `<span class="kc-chip sm nt" title="${PR.title}">–</span>`;
         const d = (r.v - r.p) / r.p * 100, cl = Math.abs(d) < 0.05 ? 'nt' : d < 0 ? 'g' : 'b';
-        return `<span class="kc-chip sm ${cl}" title="MoM: ${PM}-26 ${fmt(r.p)} → ${LM}-26 ${fmt(r.v)}">${cl === 'nt' ? '0%' : `${d > 0 ? '▲' : '▼'} ${Math.abs(d).toFixed(1)}%`}</span>`;
+        return `<span class="kc-chip sm ${cl}" title="${PR.title}: ${fmt(r.p)} → ${fmt(r.v)}">${cl === 'nt' ? '0%' : `${d > 0 ? '▲' : '▼'} ${Math.abs(d).toFixed(1)}%`}</span>`;
       };
       const li = (r, i, tone) => `<li><span class="kc-rk">${i + 1}</span><span class="kc-gn"><b>${esc(r.g.grid)}</b><small>${esc(r.g.sub)} · ${r.g.sites || '–'} sites</small></span>
         <span class="kc-bar"><i class="${tone}" style="width:${Math.max(4, r.v / mx * 100)}%"></i></span><span class="kc-v">${fmt(r.v)}</span>${chip(r)}</li>`;
-      return `<article class="card c6 kc-rcard" style="--c:${K.color}"><div class="head"><div><h2>${K.n} · Top / Bottom 5 grids · ${LM}-26</h2></div><span class="badge">MoM ${PM} → ${LM}</span></div>
+      return `<article class="card c6 kc-rcard" style="--c:${K.color}"><div class="head"><div><h2>${K.n} · Top / Bottom 5 grids · ${LM}-26</h2></div><span class="badge">${PR.quarter ? '' : 'MoM '}${PM} → ${LM}${PR.quarter ? ' · per month' : ''}</span></div>
         <div class="kc-rank"><div><h4 class="g">Top 5 · fewest</h4><ol>${best.map((r, i) => li(r, i, 'g')).join('')}</ol></div>
         <div><h4 class="b">Bottom 5 · most</h4><ol>${worst.map((r, i) => li(r, i, 'b')).join('')}</ol></div></div></article>`;
     };
@@ -308,9 +305,9 @@
       const C = initCharts({ theme: THEME, data: D });
       const need = ['chart', 'combo', 'bars', 'hbars', 'donut', 'scatter', 'kpis', 'story', 'withLegend', 'tip', 'row'].filter(n => !C[n]);
       if (need.length) throw new Error('Your app.js is older than this module needs; missing: ' + need.join(', ') + '. Replace dashboard/static/dashboard/js/app.js with the latest version.');
-      /* every tab except Profitability and CTR shows the same 10 headline cards as Insights (MoM and YoY badges); a page's own kpis() call is ignored.
+      /* every tab except Profitability, CTR and Critical Alarms shows the same 10 headline cards as Insights (MoM and YoY badges); a page's own kpis() call is ignored.
          Profitability has no headline cards; CTR keeps its own. */
-      if (k === 'profit' || k === 'ctr') { const kp = document.getElementById('hero-kpis'); if (kp) kp.innerHTML = ''; pages[k](C); }
+      if (k === 'profit' || k === 'ctr' || k === 'alarms') { const kp = document.getElementById('hero-kpis'); if (kp) kp.innerHTML = ''; pages[k](C); }
       else { C.kpis(gridKpis()); pages[k](Object.assign({}, C, { kpis: () => {} })); }
     } catch (err) {
       console.error(err);

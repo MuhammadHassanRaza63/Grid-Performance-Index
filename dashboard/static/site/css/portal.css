@@ -104,7 +104,7 @@ body.lp { min-height: 100vh; display: flex; flex-direction: column; }
 .lp-user i { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font-style: normal; font-weight: 800; color: #06210F; background: linear-gradient(135deg, var(--lime), var(--emerald)); }
 @media (max-width: 560px) { .lp-user { display: none; } .lp-auth { padding: 0 14px; } }
 
-/* ---------- Standard Database bar: one full-width bar above the module cards ---------- */
+/* ---------- Standing Database bar: one full-width bar above the module cards ---------- */
 .lp-db { --db: linear-gradient(90deg, var(--m-avail), var(--m-complaints), var(--m-cuts), var(--m-ls));
   position: relative; overflow: hidden; display: flex; align-items: center; gap: 22px; padding: 22px 26px; border-radius: 24px; color: var(--ink); text-decoration: none;
   /* soft colour washes (green at the icon, violet at the button) over the same glass as the cards */
@@ -189,7 +189,7 @@ body.lp { min-height: 100vh; display: flex; flex-direction: column; }
 /* ---------- network picture tiles ---------- */
 .lp-tiles { display: grid; gap: 22px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr)); }
 @media (min-width: 1120px) { .lp-tiles { grid-template-columns: repeat(4, 1fr); } }
-.lp-tiles-mid { margin-bottom: 34px; }   /* the four network tiles sit between the Standard Database bar and the module cards */
+.lp-tiles-mid { margin-bottom: 34px; }   /* the four network tiles sit between the Standing Database bar and the module cards */
 .lp-tile { position: relative; overflow: hidden; display: flex; flex-direction: column; border-radius: 24px; color: var(--ink); text-decoration: none; transition: transform .4s var(--ease), box-shadow .4s, border-color .3s; }
 .lp-tile:hover { transform: translateY(-8px); border-color: color-mix(in srgb, var(--c) 70%, var(--lp-glass-line)); box-shadow: var(--shadow-lg), 0 30px 70px -30px var(--c); }
 .lp-timg { display: block; aspect-ratio: 16 / 10; overflow: hidden; border-bottom: 2px solid var(--c); }

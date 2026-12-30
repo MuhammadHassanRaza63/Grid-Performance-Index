@@ -80,7 +80,7 @@
   /* everything about one site, in plain words: used by map labels and the top-sites list */
   const lineA = x => `${plural(x.cp, 'complaint')} · ${x.fc ? plural(x.fc, 'fiber cut') + ' on its links' + (x.rfc ? ` (${fmt(x.rfc)} repeated)` : '') : 'no fiber cut on its links'}`;
   const lineB = x => [x.out != null ? `Outage ${hrs(x.out)}` : '', x.avl != null ? `${f2(x.avl)}% avail` : '', x.mtr != null ? `MTTR ${hrs(x.mtr)}` : ''].filter(Boolean).join(' · ');
-  const DAYS = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30];   /* Jan–Nov 2026 */
+  const DAYS = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];   /* days of the 2026 months */
   /* fiber cuts run to Nov; complaints, availability and LS to Oct (CM = index of their last month) */
   const CMI = () => (GEO && GEO.R && GEO.R.complaints ? GEO.R.complaints.length - 1 : 9);
   const noCp = () => st.m !== 'all' && st.m > CMI();
@@ -106,7 +106,7 @@
     const uniq = k => [...new Set(S.map(s => s[k]).filter(Boolean))].sort();
     /* every register section (drawn or not): fiber totals for Central / a sub-region */
     const Q = (G.secs || []).map(r => ({ a: null, b: null, sec: r[0], ts: r[1] }));
-    return { S, A, Q, M: G.months, R: G.register, at, dists: uniq('dist'), grids: uniq('grid'), subs: uniq('sub') };
+    return { S, A, Q, CE: G.cuts_to || 0, M: G.months, R: G.register, at, dists: uniq('dist'), grids: uniq('grid'), subs: uniq('sub') };
   }
   const inFocus = s => !st.focus || s[st.focus.k] === st.focus.v;
   const secIn = x => !st.focus || inFocus(x.a) || (x.b && inFocus(x.b));
@@ -423,7 +423,9 @@
   /* ---------------------------------------------------------------- side panels + KPIs */
   function side() {
     const P = perLabel(), M = METRIC[st.metric];
-    document.getElementById('g3-per').textContent = (st.focus ? st.focus.v + ' · ' : '') + P;
+    const ce = GEO.CE, short = ce && ce < GEO.M.length && (st.m === 'all' || st.m >= ce);   /* the OFC file ends before the other files */
+    document.getElementById('g3-per').textContent = (st.focus ? st.focus.v + ' · ' : '') + P + (short ? ` · ${st.m === 'all' ? 'fiber cuts to' : 'no fiber cuts after'} ${GEO.M[ce - 1]}` : '')
+      + (CMI() < GEO.M.length - 1 && (st.m === 'all' || noCp()) ? ` · ${st.m === 'all' ? 'complaints to' : 'no complaints after'} ${GEO.M[CMI()]}` : '');
     /* colour key above the map: complaints vs fiber cuts in "All", the measure's colour for one measure, availability scale for gap / hex */
     const avKey = false;   /* availability is in the summary panel, not on the map */
     document.getElementById('g3-lgavsc').hidden = !avKey;

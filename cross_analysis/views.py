@@ -26,7 +26,19 @@ def index(request):
         data = json.dumps(_load(), ensure_ascii=False).replace("</", "<\\/")
     except Http404:
         return render(request, "site/empty.html", status=503)
-    return render(request, "cross_analysis/index.html", {"cross_json": data, "grid_kpis": _grid_kpis(), "chain_data": _chain_data()})
+    return render(request, "cross_analysis/index.html", {"cross_json": data, "grid_kpis": _grid_kpis(), "chain_data": _chain_data(),
+                                                         "data_key": _data_key()})
+
+
+def _data_key():
+    """Changes with every rebuild of data/js/, so a browser never keeps the files of the build before."""
+    return "-".join(f"{f.stat().st_size:x}{int(f.stat().st_mtime) & 0xFFFFFF:x}" for f in (DATA_JS_DIR / f"{n}.js" for n in sorted(DATA_JS)))
+
+
+def _months_shown():
+    """Months of this year in the Grid workbook on show."""
+    from monthly_update import sources
+    return sources.month_no("grid")
 
 
 def _chain_data():
@@ -35,9 +47,11 @@ def _chain_data():
     try:
         from grid_report.views import _load_multiyear
         my = _load_multiyear()
-        pick = lambda o: {k: ((o.get("kpi") or {}).get(k) or {}).get("series") or [] for k in ("avl", "ls")}
+        labels = my.get("labels") or []
+        n = min(len(labels), labels.index("Jan-26") + _months_shown())
+        pick = lambda o: {k: (((o.get("kpi") or {}).get(k) or {}).get("series") or [])[:n] for k in ("avl", "ls")}
         return {
-            "labels": my.get("labels") or [],
+            "labels": labels[:n],
             "central": pick(my.get("network") and {"kpi": my["network"]} or {}),
             "regions": [{"name": r.get("name"), "sites": r.get("sites"), **pick(r)} for r in my.get("regions", [])],
             "grids": [{"name": g.get("name"), "region": g.get("region"), "sites": g.get("sites"), **pick(g)} for g in my.get("grids", [])],
@@ -56,16 +70,28 @@ def _grid_kpis():
             fe = _fe_trend().get("Central") or {}
         except Exception:
             fe = {}
+        n, delta = _months_shown(), (rep.get("kpi_delta") or {}).get("Central") or {}
+        y25 = (_gr_y25() or {}).get("Central") or {}
+        if n < len(rep.get("months") or []):
+            # a test on an older month: the monthly values up to it; the workbook's own month / YTD figures do not apply
+            keys = ("avl", "ls", "voice", "data", "rev")
+            fe = {k: v[:n] if isinstance(v, list) else v for k, v in fe.items()}
+            cen = {**{k: v for k, v in cen.items() if not k.endswith("_ytd") and k not in (*keys, "fuel", "units")},
+                   **{f"t_{k}": (cen.get(f"t_{k}") or [])[:n] for k in keys}}
+            ser = {**{k: cen[f"t_{k}"] for k in keys}, "fuel": fe.get("fuel") or [], "units": fe.get("units") or []}
+            last = {k: max((i for i, x in enumerate(v) if x is not None), default=None) for k, v in ser.items()}
+            delta = {k: {"py": (y25.get(k) or [None] * 12)[i], "now": ser[k][i]} for k, i in last.items() if i is not None}
+            rep = {**rep, "months": rep["months"][:n], "grids": []}      # grid scores exist only for the workbook's own month
         return {
             "cen": cen,
-            "delta": (rep.get("kpi_delta") or {}).get("Central") or {},
+            "delta": delta,
             "scores": [g.get("score") for g in rep.get("grids", []) if g.get("score") is not None],
             "months": rep.get("months") or [],
             "rev_months": (rep.get("meta") or {}).get("rev_months"),
             "targets": (rep.get("meta") or {}).get("targets") or {},
             "score_target": ((rep.get("meta") or {}).get("score") or {}).get("target") or 90,
             "fe": fe,
-            "y25": (_gr_y25() or {}).get("Central") or {},
+            "y25": y25,
         }
     except Exception:
         return None
@@ -243,6 +269,19 @@ def ctr_data(request):
         return JsonResponse({"error": "ctr.json is missing. Run python cross_analysis/tools/build_ctr.py"}, status=503)
     resp = _HttpResponse(CTR_FILE.read_bytes(), content_type="application/json")
     resp["Cache-Control"] = "private, max-age=600"
+    return resp
+
+
+# ---------- Critical Alarms tab: weekly Huawei alarms, packet loss and TNL drops (built by cross_analysis/tools/build_alarms.py) ----------
+ALARMS_FILE = Path(__file__).resolve().parent / "data" / "alarms.json"
+
+
+@_gzip_page
+def alarms_data(request):
+    if not ALARMS_FILE.exists():
+        return JsonResponse({"error": "alarms.json is missing. Run python -m cross_analysis.tools.build_alarms"}, status=503)
+    resp = _HttpResponse(ALARMS_FILE.read_bytes(), content_type="application/json")
+    resp["Cache-Control"] = "private, no-cache"      # a new week shows at once
     return resp
 
 

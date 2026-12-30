@@ -13,6 +13,8 @@ import re
 import numpy as np
 import pandas as pd
 
+from monthly_update import sources
+
 ALL_LABELS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
 CAT_ORDER = ['Coverage', 'Data speed', 'Call quality']
 WEEKDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
@@ -24,7 +26,9 @@ MIN_ATTR_SITES = 10
 
 
 def pearson(x, y):
-    x = np.asarray(x, float); y = np.asarray(y, float)
+    """r over the months both series have (None = no data for the month)."""
+    both = [(p, q) for p, q in zip(x, y) if p is not None and q is not None]
+    x = np.asarray([p for p, _ in both], float); y = np.asarray([q for _, q in both], float)
     if len(x) < 3 or np.std(x) == 0 or np.std(y) == 0:
         return None
     return float(np.corrcoef(x, y)[0, 1])
@@ -32,6 +36,8 @@ def pearson(x, y):
 
 def strength(r):
     """Words under the correlation KPI: |r| < 0.3 weak, < 0.5 moderate, otherwise strong."""
+    if r is None:
+        return 'needs 3 months of data'
     a = abs(r)
     w = 'weak' if a < 0.3 else 'moderate' if a < 0.5 else 'strong'
     return f"{w} {'positive' if r >= 0 else 'negative'}"
@@ -64,14 +70,20 @@ def _grid_avl_override(cav, labels):
 
 
 def compute(c, a, o26, o25, cuts_target, cuts_target_source):
-    # complaints can run past availability / load shedding (complaints Jan-Nov, availability Jan-Oct):
-    # every availability-linked number stays on the shared months (N); the complaint-only series run to NC (block 'cx')
+    # each source has its own last month: NC complaints, NA availability / load shedding, NO the OFC report (its own 'Month'
+    # column, so the 2 Nov cuts dated 1 Dec do not open a Dec month). The series run to the latest of them (N); a source has
+    # None after its own last month, and everything that links two sources uses the months both have
     c_all = c
     NC = int(c['m'].max())
-    NA = sum(1 for i in range(12) if f'av{i}' in a.columns and a[f'av{i}'].notna().any())
-    if NA and NC > NA:
-        c = c[c['m'] <= NA]
-    N = int(c['m'].max())                      # months with complaint data (Jan..N)
+    NA = max((i + 1 for i in range(12) if f'av{i}' in a.columns and a[f'av{i}'].notna().any()), default=0)
+    rm_ = o26['rm'] if 'rm' in o26 else o26['m']
+    NO = int(rm_.max()) if len(rm_) else NC
+    N = max(NC, NA, NO)
+    a = a.copy()
+    for i in range(NA, N):
+        a[f'av{i}'] = a[f'ls{i}'] = np.nan
+    upto = lambda v, n: [x if i < n else None for i, x in enumerate(v)]  # noqa: E731
+    tot = lambda v: int(sum(x or 0 for x in v))  # noqa: E731
     months = range(1, N + 1)
     labels = ALL_LABELS[:N]
     AV = [f'av{i}' for i in range(N)]
@@ -94,10 +106,12 @@ def compute(c, a, o26, o25, cuts_target, cuts_target_source):
 
     def prs(x, y):
         return pearson([x[i] for i in ok_s], [y[i] for i in ok_s])
-    cuts = [int((f26['m'] == m).sum()) for m in months]
+    cuts = upto([int((f26['m'] == m).sum()) for m in months], NO)
     cuts25_12 = [int((f25['m'] == m).sum()) for m in range(1, 13)]
     r = pr(comp, cuts)
-    slope, intercept = np.polyfit([cuts[i] for i in ok_m], [comp[i] for i in ok_m], 1)
+    ok_a = [i for i in range(NA) if i in ok_m or i >= NC]   # availability on its own: also the months after the complaints file
+    ok_c = [i for i in ok_m if i < NO]           # months with complaints and fiber cuts
+    slope, intercept = np.polyfit([cuts[i] for i in ok_c], [comp[i] for i in ok_c], 1)
     # outage minutes = sum of the 'Duration' (break to restoration, minutes) of that month's OFC cuts
     RM26 = f26['rm'] if 'rm' in f26 else f26['m']   # outage minutes by the register's 'Month' column; the last month by Date (Nov-26 = 149,227)
     # the last month of the OFC log (Nov-26) counts the cuts DATED in that month, like the OFC cuts card (510 cuts, 149,227 min,
@@ -106,19 +120,19 @@ def compute(c, a, o26, o25, cuts_target, cuts_target_source):
     outm = lambda mm: (int(float(f26.loc[f26['m'] == mm, 'dur'].sum())) if mm == LASTO else int(round(float(f26.loc[RM26 == mm, 'dur'].sum()))))
     out_min = [outm(mm) for mm in months]
     out_timed = [int(f26.loc[RM26 == mm, 'dur'].notna().sum()) for mm in months]
-    slope_min, intercept_min = np.polyfit([cuts[i] for i in ok_m], [out_min[i] for i in ok_m], 1)
-    team_cuts = {t: [int(((f26['m'] == m) & (f26['team'] == t)).sum()) for m in months] for t in range(1, 7)}
+    slope_min, intercept_min = np.polyfit([cuts[i] for i in ok_c], [out_min[i] for i in ok_c], 1)
+    team_cuts = {t: upto([int(((f26['m'] == m) & (f26['team'] == t)).sum()) for m in months], NO) for t in range(1, 7)}
     # OFC cuts per sub-region by Date month, like every other OFC count
     rmon = f26['m']
-    sub_cuts = {t: [int(((rmon == m) & (f26['team'] == t)).sum()) for m in months] for t in range(1, 7)}
+    sub_cuts = {t: upto([int(((rmon == m) & (f26['team'] == t)).sum()) for m in months], NO) for t in range(1, 7)}
     geo_comp = {t: by_month(c, 'geo', t) for t in range(1, 7)}
     fops_comp = {t: by_month(c, 'fops', t) for t in range(1, 7)}
 
     link = []
     for lt in ['FTTS', 'Metro', 'LH']:
         s = f26[f26['net'] == lt]
-        lc = [int((s['m'] == m).sum()) for m in months]
-        link.append({'link': lt, 'r': pr(comp, lc), 'cuts': int(sum(lc))})
+        lc = upto([int((s['m'] == m).sum()) for m in months], NO)
+        link.append({'link': lt, 'r': pr(comp, lc), 'cuts': tot(lc)})
 
     mix = {k: [int(((c['m'] == m) & (c['cat'] == k)).sum()) for m in months] for k in CAT_ORDER}
 
@@ -141,9 +155,10 @@ def compute(c, a, o26, o25, cuts_target, cuts_target_source):
     def per100(df):
         return round(100 * df['comp'].sum() / len(df), 2)
 
-    site_link = [{'label': l, 'per100': per100(sm[sm['cut'] == f]), 'n': int((sm['cut'] == f).sum())}
+    smc, svc = sm[sm['m'] <= NO], sv[sv['m'] <= NO]         # site-months the OFC file covers
+    site_link = [{'label': l, 'per100': per100(smc[smc['cut'] == f]), 'n': int((smc['cut'] == f).sum())}
                  for f, l in [(False, 'No cut on section'), (True, 'On a cut section')]]
-    fiber_site = [{'label': l, 'per100': per100(sv[sv['cut'] == f])}
+    fiber_site = [{'label': l, 'per100': per100(svc[svc['cut'] == f])}
                   for f, l in [(False, 'No cut on section'), (True, 'On a cut section')]]
 
     A_EDGES = [(-INF, 95), (95, 98), (98, 99), (99, INF)]
@@ -151,7 +166,7 @@ def compute(c, a, o26, o25, cuts_target, cuts_target_source):
     L_EDGES = [(-INF, 2), (2, 3), (3, 4), (4, 6), (6, INF)]
     L_LABELS = ['< 2 h', '2 – 3 h', '3 – 4 h', '4 – 6 h', '6 h +']
 
-    LMS = max(ok_s) + 1 if ok_s else N   # latest month with site-mapped complaints (e.g. 11 = Nov)
+    LMS = max((i for i in ok_s if i < NA), default=N - 1) + 1   # latest month with site-mapped complaints (e.g. 11 = Nov)
 
     def bucket(col, edges, labs):
         # complaints = Jan..latest month total (site-months in the band); last / last_n = the latest month only
@@ -185,19 +200,20 @@ def compute(c, a, o26, o25, cuts_target, cuts_target_source):
         cells.append(row)
 
     # ---------------- team series (two bases: routing team, site region) ----------------
+    r3n = lambda v: None if pd.isna(v) else round(float(v), 3)  # noqa: E731
     def team_series(comp_by, pr=pr):
         teams = []
         for t in range(1, 7):
             s = a[a['team'] == t]
-            av = [round(float(s[x].mean()), 3) for x in AV]
-            ls = [round(float(s[x].mean()), 3) for x in LS]
+            av = [r3n(s[x].mean()) for x in AV]
+            ls = [r3n(s[x].mean()) for x in LS]
             n = len(s); cp = comp_by[t]
             teams.append({'team': t, 'complaints': cp, 'avail': av, 'ls': ls, 'cuts': team_cuts[t], 'sites': n,
                           'per100': [round(100 * x / n, 2) for x in cp],
                           'r_avail': pr(cp, av), 'r_ls': pr(cp, ls), 'r_cuts': pr(cp, team_cuts[t])})
-        cav = [round(float(a[x].mean()), 3) for x in AV]
+        cav = [r3n(a[x].mean()) for x in AV]
         _grid_avl_override(cav, labels)   # Nov-26: the Grid Excellence workbook's Central figure (99.02), like the Grid module
-        cls_ = [round(float(a[x].mean()), 3) for x in LS]
+        cls_ = [r3n(a[x].mean()) for x in LS]
         central = {'complaints': comp, 'avail': cav, 'ls': cls_, 'cuts': cuts,
                    'r_avail': pr(comp, cav), 'r_ls': pr(comp, cls_), 'r_cuts': r}
         return {'teams': teams, 'central': central}
@@ -210,8 +226,8 @@ def compute(c, a, o26, o25, cuts_target, cuts_target_source):
     matrix = [fops_comp[t] for t in range(1, 7)]
     team_mix = [{k: int(((c['fops'] == t) & (c['cat'] == k)).sum()) for k in CAT_ORDER} for t in range(1, 7)]
     # the same mix for the last two months on their own (e.g. Oct vs Nov), per FOPs team
-    team_mix_m = {'labels': labels[-2:], 'mix': [[{k: int(((c['m'] == mm) & (c['fops'] == t) & (c['cat'] == k)).sum()) for k in CAT_ORDER}
-                                                  for t in range(1, 7)] for mm in range(max(1, N - 1), N + 1)]}
+    team_mix_m = {'labels': labels[max(0, NC - 2):NC], 'mix': [[{k: int(((c['m'] == mm) & (c['fops'] == t) & (c['cat'] == k)).sum()) for k in CAT_ORDER}
+                                                  for t in range(1, 7)] for mm in range(max(1, NC - 1), NC + 1)]}
     city = c[c['city'] != ''].groupby('city').size().sort_values(ascending=False, kind='stable')
     cities = []
     for ct, n in city.head(12).items():
@@ -221,7 +237,7 @@ def compute(c, a, o26, o25, cuts_target, cuts_target_source):
         cities.append({'city': ct, 'n': int(n), 'team': int(tt.idxmax())})
     classes = [{'label': k, 'n': int(v)} for k, v in c['site_class'].value_counts().head(6).items()]
     # the same top cities for the latest month only (Oct): complaints of that month, team = the FOPs team with most of them
-    cN = c[c['m'] == N]
+    cN = c[c['m'] == NC]
     cities_last = []
     for ct, n in cN[cN['city'] != ''].groupby('city').size().sort_values(ascending=False, kind='stable').head(12).items():
         tt = cN[cN['city'] == ct]['fops'].dropna().value_counts().sort_index()
@@ -234,7 +250,7 @@ def compute(c, a, o26, o25, cuts_target, cuts_target_source):
     pk = np.unravel_index(np.argmax(wh), wh.shape)
     # the latest month only (Oct): same complaints as the monthly count of that month, by weekday x hour of ACCEPTTIME
     wh_last = np.zeros((7, 24), int)
-    cl = c[c['m'] == N]
+    cl = c[c['m'] == NC]
     for wd, hr in zip(cl['ts'].dt.weekday, cl['ts'].dt.hour):
         wh_last[wd, hr] += 1
     top_m = int(np.argmax(comp)); top_t = int(np.argmax(team_total)) + 1
@@ -254,7 +270,7 @@ def compute(c, a, o26, o25, cuts_target, cuts_target_source):
         s_ = a[a['team'] == t]
         ta25 = [r3(s_[x].mean()) for x in A25]; tl25 = [r3(s_[x].mean()) for x in L25]
         tc25 = cuts25_t(t); tt = fops_b['teams'][t - 1]
-        net_teams.append({'team': t, 'cuts25': int(sum(tc25)), 'cuts26': int(sum(team_cuts[t])),
+        net_teams.append({'team': t, 'cuts25': int(sum(tc25)), 'cuts26': tot(team_cuts[t]),
                           'r_av25': pearson(ta25, tc25), 'r_av26': pearson(tt['avail'], team_cuts[t]),
                           'r_ls25': pearson(tl25, tc25), 'r_ls26': pearson(tt['ls'], team_cuts[t])})
     net = {'labels': ALL_LABELS, 'avail25': av25, 'avail26': av26, 'ls25': ls25, 'ls26': ls26,
@@ -290,10 +306,7 @@ def compute(c, a, o26, o25, cuts_target, cuts_target_source):
             'chronic': by_attr('chronic', lambda v: 'Chronic below target' if v else 'Other sites'),
             'grids': gr, 'last_label': labels[LMN - 1], 'first_label': labels[0]}
 
-    # the OFC log can run past the complaints (complaints Jan-Oct, OFC Jan-Nov): NO = last month of the OFC report
-    # (its own 'Month' column, so the 2 Nov cuts dated 1 Dec do not open a Dec month)
-    rm_ = o26['rm'] if 'rm' in o26 else o26['m']
-    NO = max(N, int(rm_.max()) if len(rm_) else N)
+    # the OFC report on its own: Jan..NO
     mo = range(1, NO + 1)
     cuts_o = [int((f26['m'] == m).sum()) for m in mo]
     RM25 = f25['rm'] if 'rm' in f25 else f25['m']
@@ -339,6 +352,12 @@ def compute(c, a, o26, o25, cuts_target, cuts_target_source):
         net_by['blocks'][str(m)] = _net_block(f26[f26['m'] == m], prv, MN_[m - 1], MN_[m - 2] if m > 1 else 'Dec 2025')
     net_by['blocks']['all'] = _net_block(f26[f26['m'] <= NO], f25[f25['m'] <= NO], f'Jan–{MN_[NO - 1]}', f'Jan–{MN_[NO - 1]} 2025')
     y2026 = cuts_o
+    if NC < N:                                   # no complaints file for the last months: no value, not 0
+        for b_ in (fops_b, geo_b):
+            for s_ in (*b_['teams'], b_['central']):
+                s_['complaints'] = upto(s_['complaints'], NC)
+                if 'per100' in s_:
+                    s_['per100'] = upto(s_['per100'], NC)
     mc = range(1, NC + 1)
     cx = {'labels': ALL_LABELS[:NC],
           'complaints': [int((c_all['m'] == m).sum()) for m in mc],
@@ -349,23 +368,23 @@ def compute(c, a, o26, o25, cuts_target, cuts_target_source):
     return {
         'complaints': {
             'labels': labels,
-            'kpis': {'complaints': int(sum(comp)), 'cuts': int(sum(cuts)), 'r': r, 'strength': strength(r),
-                     'peak_complaints': labels[top_m], 'peak_cuts': labels[int(np.argmax(cuts))],
-                     'peak_complaints_n': comp[top_m], 'peak_cuts_n': int(max(cuts)),
-                     'cuts_py': int(sum(cuts25_12[:N]))},
-            'monthly': {'complaints': comp, 'cuts': cuts, 'cuts25': cuts25_12[:N]},
+            'kpis': {'complaints': int(sum(comp)), 'cuts': tot(cuts), 'r': r, 'strength': strength(r),
+                     'peak_complaints': labels[top_m], 'peak_cuts': labels[int(np.argmax(cuts_o))],
+                     'peak_complaints_n': comp[top_m], 'peak_cuts_n': int(max(cuts_o)),
+                     'cuts_py': int(sum(cuts25_12[:NO]))},
+            'monthly': {'complaints': upto(comp, NC), 'cuts': cuts, 'cuts25': cuts25_12[:N]},
             # fiber cuts to the last OFC month (Nov), for the cards and charts that show cuts on their own
             'ofc': {'labels': ALL_LABELS[:NO], 'cuts': cuts_o, 'cuts25': cuts25_12[:NO], 'outage': out_o, 'outage25': out25_o,
                     'subs': {t: team_cuts_o[t] for t in range(1, 7)}, 'subs_rm': {t: sub_cuts_o[t] for t in range(1, 7)},
                     'net_last': net_last, 'net_by': net_by},
             'target': {'cuts': cuts_target, 'source': cuts_target_source},
             'gap': gap,
-            'scatter': {'points': [{'m': labels[i], 'cuts': cuts[i], 'complaints': comp[i], 'minutes': out_min[i], 'timed': out_timed[i]} for i in ok_m],
+            'scatter': {'points': [{'m': labels[i], 'cuts': cuts[i], 'complaints': comp[i], 'minutes': out_min[i], 'timed': out_timed[i]} for i in ok_c],
                         'slope': float(slope), 'intercept': float(intercept),
                         'slope_min': float(slope_min), 'intercept_min': float(intercept_min)},
-            'subs': [{'team': t, 'complaints': geo_comp[t], 'cuts': team_cuts[t], 'r': prs(geo_comp[t], team_cuts[t]),
-                      'total': sum(geo_comp[t]), 'cuts_total': sum(team_cuts[t]),
-                      'cuts_rm': sub_cuts[t], 'cuts_rm_total': sum(sub_cuts[t])} for t in range(1, 7)],
+            'subs': [{'team': t, 'complaints': upto(geo_comp[t], NC), 'cuts': team_cuts[t], 'r': prs(geo_comp[t], team_cuts[t]),
+                      'total': sum(geo_comp[t]), 'cuts_total': tot(team_cuts[t]),
+                      'cuts_rm': sub_cuts[t], 'cuts_rm_total': tot(sub_cuts[t])} for t in range(1, 7)],
             'link_r': link, 'mix': mix,
             'yoy': {'labels': ALL_LABELS, 'y2025': cuts25_12, 'y2026': y2026, 'partial_month': None},
             'site_link': site_link,
@@ -376,14 +395,14 @@ def compute(c, a, o26, o25, cuts_target, cuts_target_source):
                  'geo_matrix': [geo_comp[t] for t in range(1, 7)],
                  'team_mix': team_mix, 'team_mix_m': team_mix_m, 'cats': CAT_ORDER, 'monthly_total': comp, 'cities': cities, 'classes': classes,
                  'weekday_hour': wh.tolist(), 'weekdays': WEEKDAYS,
-                 'weekday_hour_last': wh_last.tolist(), 'last_label': labels[-1], 'cities_last': cities_last},
-        'scorecard': scorecard(c, a, comp_site, N, labels, comp, cuts, fops_b, f26, cuts_target, f25, ok_m, ok_s, c_all=c_all),
+                 'weekday_hour_last': wh_last.tolist(), 'last_label': labels[NC - 1], 'cities_last': cities_last},
+        'scorecard': scorecard(c, a, comp_site, N, labels, comp, cuts, fops_b, f26, cuts_target, f25, ok_m, ok_s, NC, NA, NO),
         'drivers': {'labels': labels, 'fops': fops_b, 'geo': geo_b, 'net': net, 'attr': attr, 'avail_buckets': ab, 'ls_buckets': lb, 'ls_story': ls_story,
                     'grid': {'rows': A_LABELS, 'cols': L_LABELS, 'cells': cells}, 'fiber_site': fiber_site,
-                    'kpis': {'avail_avg': round(float(np.nanmean(a[[AV[i] for i in ok_m]].values)), 2),
-                             'ls_avg': round(float(np.nanmean(a[[LS[i] for i in ok_m]].values)), 2),
-                             'avail_avg_py': round(float(np.nanmean(a[[A25[i] for i in ok_m]].values)), 2),
-                             'ls_avg_py': round(float(np.nanmean(a[[L25[i] for i in ok_m]].values)), 2),
+                    'kpis': {'avail_avg': round(float(np.nanmean(a[[AV[i] for i in ok_a]].values)), 2),
+                             'ls_avg': round(float(np.nanmean(a[[LS[i] for i in ok_a]].values)), 2),
+                             'avail_avg_py': round(float(np.nanmean(a[[A25[i] for i in ok_a]].values)), 2),
+                             'ls_avg_py': round(float(np.nanmean(a[[L25[i] for i in ok_a]].values)), 2),
                              'multiple': round(ab[0]['per100'] / ab[3]['per100'], 1),
                              'low_avail': ab[0]['per100'], 'high_avail': ab[3]['per100']}},
     }
@@ -398,54 +417,78 @@ CITY_ALIASES = {'DG Khan': 'Dera Ghazi Khan'}
 
 
 def _pct(a, b):
-    return None if not b else round(100 * (a - b) / b, 1)
+    """Change in %; None when one side has no data (a quarter with a missing month) or the base is 0."""
+    return None if a is None or not b else round(100 * (a - b) / b, 1)
 
 
-def scorecard(c, a, comp_site, N, labels, comp, cuts, fops_b, f26, cuts_target, f25, ok_m=None, ok_s=None, c_all=None):
+def scorecard(c, a, comp_site, N, labels, comp, cuts, fops_b, f26, cuts_target, f25, ok_m=None, ok_s=None, NC=None, NA=None, NO=None):
+    NC, NA, NO = NC or N, NA or N, NO or N    # last month of complaints, availability / load shedding, OFC cuts
     ok_m = list(range(N)) if ok_m is None else ok_m
     ok_s = ok_m if ok_s is None else ok_s
     AV = [f'av{i}' for i in range(N)]
     LS = [f'ls{i}' for i in range(N)]
-    L, P = N - 1, N - 2                       # latest month / previous month (0-based)
+    L = NC - 1                                # latest month of the complaints (0-based)
+    # what is compared (monthly_update.sources.compare): two months, a quarter with the month after it, or two quarters.
+    # Several months = their monthly average; a month without data gives no value instead of a wrong average.
+    # Complaints, availability and OFC cuts each follow the last month of their own file.
+    def rule(last):
+        b, n, bl_, cl_ = sources.compare(last)
+        return b, n, bl_ or '–', cl_              # January: no month before it, every change is a dash
+    bm, cm_, bl, cl = rule(NC)
+    abm, acm, abl, acl = rule(NA)
+    obm, ocm, obl, ocl = rule(NO)
+    def avg(series, ms, ok=None):
+        if len(ms) == 1:
+            return series[ms[0] - 1]
+        return sources.mean_of([v if ok is None or i in ok else None for i, v in enumerate(series)], ms)
+    n0 = lambda v: v if v is None or isinstance(v, int) else int(round(v))  # noqa: E731   counts are shown whole
+    r3 = lambda v: None if v is None else round(v, 3)  # noqa: E731
+    now, was = (lambda s: avg(s, cm_, ok_m)), (lambda s: avg(s, bm, ok_m))
+    anow, awas = (lambda s: avg(s, acm)), (lambda s: avg(s, abm))
+    onow, owas = (lambda s: avg(s, ocm)), (lambda s: avg(s, obm))
+    site_mean = lambda d, col: round(float(np.mean([d[f'{col}_{i - 1}'].mean() for i in acm])), 3)  # noqa: E731
+    cuts_in = lambda d, ms: sum(int((d['m'] == i).sum()) for i in ms) / len(ms)  # noqa: E731
     ix1 = [i for i in ok_m if i < 6]              # January-June months that have data (all six, except for sets with gaps)
-    h1_avg = sum(comp[i] for i in ix1) / len(ix1) if N >= 6 and ix1 else None
+    h1_avg = sum(comp[i] for i in ix1) / len(ix1) if NC >= 6 and ix1 else None
     cen = fops_b['central']
 
     # --- headline numbers
     head = {
-        'label': labels[L], 'prev_label': labels[P],
-        'complaints': comp[L], 'complaints_prev': comp[P], 'complaints_mom': _pct(comp[L], comp[P]),
-        'complaints_vs_h1': _pct(comp[L], h1_avg) if h1_avg else None,
-        'cuts': cuts[L], 'cuts_prev': cuts[P], 'cuts_target': cuts_target,
-        'avail': cen['avail'][L], 'avail_prev': cen['avail'][P], 'ls': cen['ls'][L], 'ls_prev': cen['ls'][P],
+        'label': cl, 'prev_label': bl, 'last_month': labels[L], 'averages': len(cm_) > 1,
+        # availability / load shedding and OFC cuts: their own months (the same as above when every file ends in the same month)
+        'av_label': acl, 'av_prev_label': abl, 'cuts_label': ocl, 'cuts_prev_label': obl, 'cuts_last': ALL_LABELS[NO - 1], 'cuts_averages': len(ocm) > 1,
+        'complaints': n0(now(comp)), 'complaints_prev': n0(was(comp)), 'complaints_mom': _pct(now(comp), was(comp)),
+        'complaints_vs_h1': _pct(now(comp), h1_avg) if h1_avg else None,
+        'cuts': n0(onow(cuts)), 'cuts_prev': n0(owas(cuts)), 'cuts_target': cuts_target,
+        'avail': r3(anow(cen['avail'])), 'avail_prev': r3(awas(cen['avail'])), 'ls': r3(anow(cen['ls'])), 'ls_prev': r3(awas(cen['ls'])),
         # same month of 2025 (OFC logs and availability file cover 2025; complaints do not)
-        'cuts_py': int((f25['m'] == L + 1).sum()), 'avail_py': round(float(a[f'av25_{L}'].mean()), 3), 'ls_py': round(float(a[f'ls25_{L}'].mean()), 3),
-        'cuts_ytd': int(sum(cuts)), 'cuts_ytd_py': int((f25['m'] <= N).sum()),
+        'cuts_py': n0(cuts_in(f25, ocm)), 'avail_py': site_mean(a, 'av25'), 'ls_py': site_mean(a, 'ls25'),
+        'cuts_ytd': int(sum(x or 0 for x in cuts)), 'cuts_ytd_py': int((f25['m'] <= NO).sum()),
     }
 
     # --- one row per FOPs team
     rows = []
     for t in fops_b['teams']:
         cp = t['complaints']
-        rows.append({'team': t['team'], 'complaints': cp[L], 'mom': _pct(cp[L], cp[P]),
-                     'vs_h1': _pct(cp[L], sum(cp[i] for i in ix1) / len(ix1)) if N >= 6 and ix1 else None,
-                     'ytd': int(sum(cp)), 'share': round(100 * sum(cp) / sum(comp), 1),
-                     'avail': t['avail'][L], 'avail_prev': t['avail'][P], 'ls': t['ls'][L], 'ls_prev': t['ls'][P],
-                     'cuts': t['cuts'][L], 'per100': t['per100'][L], 'sites': t['sites'],
-                     'avail_py': round(float(a[a['team'] == t['team']][f'av25_{L}'].mean()), 3),
-                     'ls_py': round(float(a[a['team'] == t['team']][f'ls25_{L}'].mean()), 3),
-                     'cuts_py': int(((f25['m'] == L + 1) & (f25['team'] == t['team'])).sum())})
-    total = {'complaints': comp[L], 'mom': head['complaints_mom'], 'vs_h1': head['complaints_vs_h1'], 'ytd': int(sum(comp)),
-             'avail': cen['avail'][L], 'ls': cen['ls'][L], 'cuts': cuts[L],
+        mine = a[a['team'] == t['team']]
+        rows.append({'team': t['team'], 'complaints': n0(now(cp)), 'mom': _pct(now(cp), was(cp)),
+                     'vs_h1': _pct(now(cp), sum(cp[i] for i in ix1) / len(ix1)) if NC >= 6 and ix1 else None,
+                     'ytd': sum(v or 0 for v in cp), 'share': round(100 * sum(v or 0 for v in cp) / sum(comp), 1),
+                     'avail': r3(anow(t['avail'])), 'avail_prev': r3(awas(t['avail'])), 'ls': r3(anow(t['ls'])), 'ls_prev': r3(awas(t['ls'])),
+                     'cuts': n0(onow(t['cuts'])), 'per100': r3(now(t['per100'])), 'sites': t['sites'],
+                     'avail_py': site_mean(mine, 'av25'), 'ls_py': site_mean(mine, 'ls25'),
+                     'cuts_py': n0(cuts_in(f25[f25['team'] == t['team']], ocm))})
+    total = {'complaints': head['complaints'], 'mom': head['complaints_mom'], 'vs_h1': head['complaints_vs_h1'], 'ytd': int(sum(comp)),
+             'avail': head['avail'], 'ls': head['ls'], 'cuts': head['cuts'],
              'avail_py': head['avail_py'], 'ls_py': head['ls_py'], 'cuts_py': head['cuts_py']}
 
-    # --- city movers, previous month -> latest month (absolute change in complaints)
+    # --- city movers, base -> latest (absolute change in complaints; per month when a quarter is compared)
     cty = c['city'].replace(CITY_ALIASES)
-    cp_, cl_ = cty[c['m'] == P + 1].value_counts(), cty[c['m'] == L + 1].value_counts()
-    mv = pd.DataFrame({'prev': cp_, 'now': cl_}).fillna(0).astype(int)
+    cp_, cl_ = cty[c['m'].isin(bm)].value_counts() / max(1, len(bm)), cty[c['m'].isin(cm_)].value_counts() / len(cm_)
+    mv = pd.DataFrame({'prev': cp_, 'now': cl_}).fillna(0).round().astype(int)
     mv['diff'] = mv['now'] - mv['prev']
     mv = mv.rename_axis('city').reset_index()
-    no_city = (P not in ok_s) or (L not in ok_s)   # the sheet has no city for one of the two months
+    no_city = not bm or any(i - 1 not in ok_s for i in bm + cm_)   # the sheet has no city for one of the months compared
     if no_city:
         mv = mv.iloc[0:0]
     up = mv[mv['diff'] > 0].sort_values(['diff', 'city'], ascending=[False, True]).head(5)
@@ -461,15 +504,21 @@ def scorecard(c, a, comp_site, N, labels, comp, cuts, fops_b, f26, cuts_target, 
     # --- sites with most complaints (sites present in the availability file)
     top = s.sort_values(['comp', 'site'], ascending=[False, True]).head(10)
     city_of = c[c['site'].notna()].assign(city=cty).groupby('site')['city'].agg(lambda x: x.value_counts().sort_index().idxmax())
+    def per_month(site, ms):   # complaints of a site per month
+        if not ms:
+            return None
+        n = sum(int(comp_site.get((site, i), 0)) for i in ms)
+        return n if len(ms) == 1 else round(n / len(ms), 1)
+    def site_val(r, cols, ms):
+        v = [float(getattr(r, cols[i - 1])) for i in ms if not pd.isna(getattr(r, cols[i - 1]))]
+        return round(sum(v) / len(v), 2) if v else None
     sites = [{'site': int(r.site), 'grid': r.grid, 'team': int(r.team), 'city': city_of.get(r.site, ''),
               'complaints': int(r.comp), 'avail': round(float(np.nanmean(getattr(r, 'avail_avg'))), 2),
               'ls': round(float(r.ls_avg), 2),
-              'avail_last': None if pd.isna(getattr(r, AV[L])) else round(float(getattr(r, AV[L])), 2),
-              'ls_last': None if pd.isna(getattr(r, LS[L])) else round(float(getattr(r, LS[L])), 2),
-              # previous month (e.g. Oct) and latest month (Nov): complaints, availability and load shedding of the site
-              'c_prev': int(comp_site.get((r.site, P + 1), 0)), 'c_last': int(comp_site.get((r.site, L + 1), 0)),
-              'avail_prev': None if pd.isna(getattr(r, AV[P])) else round(float(getattr(r, AV[P])), 2),
-              'ls_prev': None if pd.isna(getattr(r, LS[P])) else round(float(getattr(r, LS[P])), 2)} for r in top.itertuples()]
+              # base (e.g. Oct, or Q2) and latest (Nov, or Q3): complaints, availability and load shedding of the site
+              'avail_last': site_val(r, AV, acm), 'ls_last': site_val(r, LS, acm),
+              'c_prev': per_month(r.site, bm), 'c_last': per_month(r.site, cm_),
+              'avail_prev': site_val(r, AV, abm), 'ls_prev': site_val(r, LS, abm)} for r in top.itertuples()]
 
     # --- fiber restoration: median hours from fiber break to restoration (OFC cuts, Jan..latest)
     f = f26[f26['m'] <= N].copy()
@@ -478,7 +527,7 @@ def scorecard(c, a, comp_site, N, labels, comp, cuts, fops_b, f26, cuts_target, 
     def stat(df):
         d = df['dur'].dropna()
         return {'cuts': int(len(df)), 'with_time': int(len(d)), 'median_h': round(float(d.median()) / 60, 1) if len(d) else None}
-    g25 = f25[f25['m'] <= N].copy(); g25['vkey'] = g25['vendor'].astype(str).str.strip().str.casefold()
+    g25 = f25[f25['m'] <= NO].copy(); g25['vkey'] = g25['vendor'].astype(str).str.strip().str.casefold()
     def py(df):
         s_ = stat(df); return {'cuts_py': s_['cuts'], 'median_h_py': s_['median_h']}
     vend = []
@@ -488,9 +537,10 @@ def scorecard(c, a, comp_site, N, labels, comp, cuts, fops_b, f26, cuts_target, 
     vend.sort(key=lambda x: (-x['cuts'], x['vendor']))
     link = [{'link': k, **stat(f[f['net'] == k]), **py(g25[g25['net'] == k])} for k in ['FTTS', 'Metro', 'LH']]
     fiber = {'overall': {**stat(f), **py(g25)}, 'vendors': vend, 'links': link, 'min_cuts': 100}
-    # MTTR in Q3 (Jul-Sep): mean hours from fiber break to restoration = total Duration / OFC cuts that have a Duration,
-    # Q3-2026 against Q3-2025, for the same vendors (100+ OFC cuts Jan..latest 2026) and link types
-    Q3 = [7, 8, 9]
+    # MTTR in the last complete quarter (Q3 = Jul-Sep in Nov): mean hours from fiber break to restoration = total Duration / OFC cuts
+    # that have a Duration, against the same quarter of 2025, for the same vendors (100+ OFC cuts Jan..latest 2026) and link types
+    qn = max(1, NO // 3)
+    Q3 = [3 * qn - 2, 3 * qn - 1, 3 * qn]
     q26 = f[f['m'].isin(Q3)]; q25 = g25[g25['m'].isin(Q3)]
     def mt(df):
         d = df['dur'].dropna()
@@ -499,52 +549,25 @@ def scorecard(c, a, comp_site, N, labels, comp, cuts, fops_b, f26, cuts_target, 
         s_ = mt(df); return {'cuts_py': s_['cuts'], 'mttr_h_py': s_['mttr_h']}
     vk = lambda df, v: df[df['vkey'] == v['vendor'].casefold()]
     fiber['q3'] = {
+        'label': f'Q{qn}', 'months': f'{ALL_LABELS[Q3[0] - 1]}–{ALL_LABELS[Q3[2] - 1]}',
         'overall': {**mt(q26), **mt_py(q25)},
         'vendors': [{'vendor': v['vendor'], **mt(vk(q26, v)), **mt_py(vk(q25, v))} for v in vend],
         'links': [{'link': k, **mt(q26[q26['net'] == k]), **mt_py(q25[q25['net'] == k])} for k in ['FTTS', 'Metro', 'LH']],
     }
 
-    # MTTR previous month vs latest month (e.g. Oct vs Nov 2026), same vendors and link types
-    pm_, lm_ = P + 1, L + 1
-    m26, p26 = f[f['m'] == lm_], f[f['m'] == pm_]
+    # MTTR base vs latest (e.g. Oct vs Nov 2026, or Q2 vs Q3), same vendors and link types; cuts per month when a quarter is compared
+    m26, p26 = f[f['m'].isin(ocm)], f[f['m'].isin(obm)]
+    def mt_nw(df):
+        s_ = mt(df); return {**s_, 'cuts': int(round(s_['cuts'] / len(ocm)))}
     def mt_pv(df):
-        s_ = mt(df); return {'cuts_prev': s_['cuts'], 'mttr_h_prev': s_['mttr_h']}
+        s_ = mt(df); return {'cuts_prev': int(round(s_['cuts'] / len(obm))) if obm else None, 'mttr_h_prev': s_['mttr_h']}
     fiber['mom'] = {
-        'prev': labels[P], 'now': labels[L],
-        'overall': {**mt(m26), **mt_pv(p26)},
-        'vendors': [{'vendor': v['vendor'], **mt(vk(m26, v)), **mt_pv(vk(p26, v))} for v in vend],
-        'links': [{'link': k, **mt(m26[m26['net'] == k]), **mt_pv(p26[p26['net'] == k])} for k in ['FTTS', 'Metro', 'LH']],
+        'prev': obl, 'now': ocl, 'per_month': len(obm) > 1,
+        'overall': {**mt_nw(m26), **mt_pv(p26)},
+        'vendors': [{'vendor': v['vendor'], **mt_nw(vk(m26, v)), **mt_pv(vk(p26, v))} for v in vend],
+        'links': [{'link': k, **mt_nw(m26[m26['net'] == k]), **mt_pv(p26[p26['net'] == k])} for k in ['FTTS', 'Metro', 'LH']],
     }
 
-    # --- complaints (and OFC cuts) past the availability months: the next month (Nov) on its own, per FOPs team, and city movers Oct -> Nov
-    nxt = None
-    if c_all is not None and int(c_all['m'].max()) == N + 1:
-        M = N + 1
-        cm = lambda d, m: int((d['m'] == m).sum())
-        cty_a = c_all['city'].replace(CITY_ALIASES)
-        a_, b_ = cty_a[c_all['m'] == N].value_counts(), cty_a[c_all['m'] == M].value_counts()
-        mv2 = pd.DataFrame({'prev': a_, 'now': b_}).fillna(0).astype(int)
-        mv2['diff'] = mv2['now'] - mv2['prev']
-        mv2 = mv2.rename_axis('city').reset_index()
-        if not len(b_):
-            mv2 = mv2.iloc[0:0]
-        tot_m = cm(c_all, M)
-        nxt = {'label': ALL_LABELS[M - 1],
-               'rows': [{'team': t['team'], 'complaints': cm(c_all[c_all['fops'] == t['team']], M),
-                         'mom': _pct(cm(c_all[c_all['fops'] == t['team']], M), cm(c_all[c_all['fops'] == t['team']], N)),
-                         'ytd': int((c_all['fops'] == t['team']).sum()),
-                         'share': round(100 * int((c_all['fops'] == t['team']).sum()) / max(1, len(c_all)), 1),
-                         'cuts': int(((f26['m'] == M) & (f26['team'] == t['team'])).sum()),
-                         'cuts_py': int(((f25['m'] == M) & (f25['team'] == t['team'])).sum())} for t in fops_b['teams']],
-               'total': {'complaints': tot_m, 'mom': _pct(tot_m, cm(c_all, N)), 'ytd': int(len(c_all)),
-                         'vs_h1': _pct(tot_m, h1_avg) if h1_avg else None,
-                         'cuts': int((f26['m'] == M).sum()), 'cuts_py': int((f25['m'] == M).sum()),
-                         'cuts_ytd': int((f26['m'] <= M).sum()), 'cuts_ytd_py': int((f25['m'] <= M).sum())},
-               'movers': {'prev': labels[L], 'now': ALL_LABELS[M - 1],
-                          'up': fmt_mv(mv2[mv2['diff'] > 0].sort_values(['diff', 'city'], ascending=[False, True]).head(5)),
-                          'down': fmt_mv(mv2[mv2['diff'] < 0].sort_values(['diff', 'city'], ascending=[True, True]).head(5)),
-                          'aliases': CITY_ALIASES, 'unavailable': not len(b_)}}
-
-    return {'head': head, 'rows': rows, 'total': total, 'next': nxt,
-            'movers': {'prev': labels[P], 'now': labels[L], 'up': fmt_mv(up), 'down': fmt_mv(down), 'aliases': CITY_ALIASES, 'unavailable': bool(no_city)},
+    return {'head': head, 'rows': rows, 'total': total,
+            'movers': {'prev': bl, 'now': cl, 'up': fmt_mv(up), 'down': fmt_mv(down), 'aliases': CITY_ALIASES, 'unavailable': bool(no_city)},
             'sites': sites, 'fiber': fiber, 'labels': labels}

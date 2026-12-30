@@ -1,0 +1,18 @@
+{
+  "period": "Nov-26",
+  "months": {
+    "complaints": "Nov-26",
+    "ofc": "Nov-26",
+    "grid": "Nov-26"
+  },
+  "files": {
+    "complaints": "Central-RCTO (1) NOV-26.xlsx",
+    "ofc": "OFC_Breaks_Detail_2025_2026_Merged_Updated_Nov2026.xlsx",
+    "grid": "Network KPIs Report - Grid Excellence Till Nov26.xlsb",
+    "availability": "Network_Availability_with_LS_Jan25_-_Oct26_LABELED.xlsx",
+    "lte": "LTE_Traffic_Migration_Analysis.xlsx",
+    "ctr": "CTR Saving Activities Aug25 to Y2026_Final.xlsx",
+    "alarms": "Central A Huawei Critical Alarms_Week_51_2026.xlsx",
+    "land": "Huawei Land Transmission Issues_Week_51_2026.xlsx"
+  }
+}

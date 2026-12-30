@@ -2,6 +2,7 @@ from django.conf import settings
 from django.core.management.base import BaseCommand
 from dashboard import ingest, central_snapshot, integrated_snapshot, quality, snapshot, metrics
 from dashboard.models import Snapshot
+from monthly_update import sources
 
 
 class Command(BaseCommand):
@@ -9,7 +10,7 @@ class Command(BaseCommand):
             "then recompute the Complaints & Fiber snapshots (CPM and the CRR / CRS / TAT sets).")
 
     def add_arguments(self, parser):
-        parser.add_argument("--complaints", default="dashboard/data/integrated_sources/Central-RCTO (1) NOV-26.xlsx")
+        parser.add_argument("--complaints", default=str(sources.path("complaints")))
 
     def handle(self, *args, **opts):
         got = ingest.extend_availability()

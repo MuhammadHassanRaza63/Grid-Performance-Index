@@ -14,7 +14,7 @@
   const raw = D => window.LTE_Q3 || (D.gpi_dash && D.gpi_dash.lte) || (window.GpiDash && GpiDash.DEFAULT && GpiDash.DEFAULT.lte) || null;
   const data = D => { const L = raw(D); return L && L.months && st.m && L.months[st.m] ? L.months[st.m] : L; };
   const B = () => { const L = data(window.CROSS || {}); return (L && L.base) || 'Q1'; };
-  const BA = () => (/^Q\d$/.test(B()) ? B() + ' avg' : B());   /* 'Q3 avg' for a quarter baseline, 'Oct-26' for a month */
+  const BA = () => (/^Q\d/.test(B()) ? B() + ' avg' : B());   /* 'Q3 avg' for a quarter baseline, 'Oct-26' for a month */
   const ok = D => { const L = data(D); return !!(L && L.subs && L.terrain); };
 
   function calc(L) {

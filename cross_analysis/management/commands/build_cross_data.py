@@ -23,6 +23,7 @@ from cross_analysis.cluster360 import build_cluster_360
 from cross_analysis.executive import build_executive
 from cross_analysis.network import build_network
 from cross_analysis.traffic_revenue_compare import build_traffic_revenue_compare
+from monthly_update import sources
 
 REFRESHED = ("meta", "complaints", "ofc", "ranking", "executive")
 KEPT = ("gridlink", "network", "cluster360", "traffic_revenue")
@@ -33,9 +34,9 @@ class Command(BaseCommand):
 
     def add_arguments(self, parser):
         d = Path(settings.BASE_DIR) / "chat_agent" / "data"
-        parser.add_argument("--complaints", default=str(d / "Central-RCTO (1) NOV-26.xlsx"))
-        parser.add_argument("--ofc", default=str(d / "OFC_Breaks_Detail_2025_2026_Merged_Updated_Nov2026.xlsx"))
-        parser.add_argument("--availability", default=str(d / "Network_Availability_with_LS_Jan25_-_Oct26_LABELED.xlsx"))
+        parser.add_argument("--complaints", default=str(sources.path("complaints")))
+        parser.add_argument("--ofc", default=str(sources.path("ofc")))
+        parser.add_argument("--availability", default=str(sources.path("availability")))
         parser.add_argument("--kpi", default=str(d / "Network KPI Reports - Grid Excellence v1.1 (1).xlsb"), help="Grid Excellence .xlsb workbook (needs: pip install pyxlsb)")
         parser.add_argument("--migration", default=str(d / "LTE_Traffic_Migration_Analysis.xlsx"), help="LTE Traffic Migration / Site Lat-Long workbook")
         parser.add_argument("--sheet", default="CRR - E2E & REGIONS", help="complaints sheet to analyse")

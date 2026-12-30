@@ -14,6 +14,7 @@ urlpatterns = [
     path('grid-report/', RedirectView.as_view(pattern_name='grid_report:report', permanent=False)),  # old link
     path('chat/', include('chat_agent.urls')),    # Z Chatbot
     path('cross/', include('cross_analysis.urls')),  # Cross Analysis module
-    path('standing/', include('standing.web.urls')),  # Standard Database (own sign-in page)
+    path('standing/', include('standing.web.urls')),  # Standing Database (own sign-in page)
+    path('update/', include('monthly_update.urls')),  # Monthly update page (staff, only on the PC that holds the Excel files)
     path('', include('dashboard.urls')),
 ]

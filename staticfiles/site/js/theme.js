@@ -3,7 +3,7 @@
    Each keeps its own saved choice, so switching on one does not change the other. */
 (function () {
   var root = document.documentElement;
-  var landing = location.pathname === '/' || location.pathname === '';
+  var landing = location.pathname === '/' || location.pathname === '' || location.pathname.indexOf('/update') === 0;   /* the upload page follows the landing page */
   var KEY = landing ? 'rcto-theme' : 'rcto-theme-modules', DEF = landing ? 'dark' : 'light';
   function saved() { try { return localStorage.getItem(KEY); } catch (e) { return null; } }
   function apply(t) {

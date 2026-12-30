@@ -310,7 +310,7 @@ body{background-image:
 .hero .card{background:linear-gradient(180deg,color-mix(in srgb,var(--cc) 9%,var(--surface)) 0%,var(--surface) 44%)}
 </style>
 <link rel="stylesheet" href="{% static 'grid_report/css/grid-theme.css' %}?v=4">
-<link rel="stylesheet" href="{% static 'grid_report/css/grid_cards.css' %}?v=9">
+<link rel="stylesheet" href="{% static 'grid_report/css/grid_cards.css' %}?v=10">
 <link rel="stylesheet" href="{% static 'site/css/white.css' %}?v=6">
 <link rel="stylesheet" href="{% static 'site/css/fit.css' %}?v=13"><script src="{% static 'site/js/fit.js' %}?v=9"></script>
 </head>
@@ -392,24 +392,24 @@ body{background-image:
         <div class="ys-gap"><div id="ysGap"></div><div class="ys-side" id="ysSide"></div></div></div>
     </div>
     <div class="grid12 ys-pair">
-      <div class="card c7"><h2>Grid scorecard: KPIs better than last year <em>Jan–Nov 25 vs Jan–Nov 26 · click a grid</em></h2><div class="ys-key" id="ysKey"></div><div class="ys-wall" id="ysWall"></div></div>
-      <div class="card c5"><h2><span id="ysMapT"></span> <em>Jan–Nov 25 vs Jan–Nov 26 · each dot is a grid</em></h2><div id="ysMap"></div><div class="ys-key" id="ysMapLg"></div></div>
+      <div class="card c7"><h2>Grid scorecard: KPIs better than last year <em>Jan–{{ data_now|slice:":3" }} 25 vs Jan–{{ data_now|slice:":3" }} 26 · click a grid</em></h2><div class="ys-key" id="ysKey"></div><div class="ys-wall" id="ysWall"></div></div>
+      <div class="card c5"><h2><span id="ysMapT"></span> <em>Jan–{{ data_now|slice:":3" }} 25 vs Jan–{{ data_now|slice:":3" }} 26 · each dot is a grid</em></h2><div id="ysMap"></div><div class="ys-key" id="ysMapLg"></div></div>
     </div>
-    <div class="y3-ch"><b>01</b><div><h3>Sub-regions</h3><span>Jan–Nov 25 vs Jan–Nov 26 · one plot per KPI</span></div></div>
+    <div class="y3-ch"><b>01</b><div><h3>Sub-regions</h3><span>Jan–{{ data_now|slice:":3" }} 25 vs Jan–{{ data_now|slice:":3" }} 26 · one plot per KPI</span></div></div>
     <div class="grid12" id="y3Subs"></div>
 
-    <div class="y3-ch"><b>02</b><div><h3>Year on year</h3><span>Jan–Nov 25 vs Jan–Nov 26 · grids and sub-regions</span></div></div>
+    <div class="y3-ch"><b>02</b><div><h3>Year on year</h3><span>Jan–{{ data_now|slice:":3" }} 25 vs Jan–{{ data_now|slice:":3" }} 26 · grids and sub-regions</span></div></div>
     <div class="grid12">
       <div class="card c6"><h2>Grids with the biggest change <em id="y3MonSub"></em></h2><div id="y3Mon"></div></div>
-      <div class="card c6"><h2>Sub-regions × KPIs <em>Jan–Nov 25 → Jan–Nov 26</em></h2><div id="yr3-heat"></div></div>
+      <div class="card c6"><h2>Sub-regions × KPIs <em>Jan–{{ data_now|slice:":3" }} 25 → Jan–{{ data_now|slice:":3" }} 26</em></h2><div id="yr3-heat"></div></div>
     </div>
 
-    <div class="y3-ch"><b>03</b><div><h3>Impact</h3><span>Jan–Nov 25 vs Jan–Nov 26 · load-shedding bands, sub-region contribution and site classes</span></div></div>
+    <div class="y3-ch"><b>03</b><div><h3>Impact</h3><span>Jan–{{ data_now|slice:":3" }} 25 vs Jan–{{ data_now|slice:":3" }} 26 · load-shedding bands, sub-region contribution and site classes</span></div></div>
     <div class="grid12">
-      <div class="card c7"><h2>Load-shedding bands <em>Central · Jan–Nov 26 vs Jan–Nov 25 · sites grouped by Nov-26 load shedding</em></h2><div class="tablewrap"><table class="tr-tbl" id="y3Ls"></table></div></div>
+      <div class="card c7"><h2>Load-shedding bands <em>Central · Jan–{{ data_now|slice:":3" }} 26 vs Jan–{{ data_now|slice:":3" }} 25 · sites grouped by {{ data_now }} load shedding</em></h2><div class="tablewrap"><table class="tr-tbl" id="y3Ls"></table></div></div>
       <div class="card c5"><h2>Contribution to the change <em id="yr3-contrib-sub"></em></h2><div id="yr3-contrib"></div></div>
     </div>
-    <div class="card"><h2>Site class <em>Jan–Nov 25 → Jan–Nov 26</em></h2><div class="tablewrap"><table class="tr-tbl" id="y3Cls"></table></div></div>
+    <div class="card"><h2>Site class <em>Jan–{{ data_now|slice:":3" }} 25 → Jan–{{ data_now|slice:":3" }} 26</em></h2><div class="tablewrap"><table class="tr-tbl" id="y3Cls"></table></div></div>
 
   </section>
 
@@ -423,7 +423,8 @@ body{background-image:
 <script src="https://cdnjs.cloudflare.com/ajax/libs/apexcharts/3.45.1/apexcharts.min.js"></script>
 <script src="{% static 'dashboard/js/d3.min.js' %}"></script>
 <script src="{% static 'site/js/donut.js' %}?v=2"></script>
-<script src="{% static 'grid_report/js/grid_cards.js' %}?v=16"></script>
+<script src="{% static 'site/js/period.js' %}?v=1"></script>
+<script src="{% static 'grid_report/js/grid_cards.js' %}?v=17"></script>
 <script>
 (function(){
   'use strict';
@@ -632,7 +633,7 @@ body{background-image:
         return w ? sum(P, g => g.sites * Y.grids[g.name][k][i]) / w : null; }); }); }
     } catch (e) { y25 = null; }
     GridCards.render({ el, row, grids: L, KD, sF, sU, M, META, TGT_FUEL, TGT_UNITS, draw, css, y25 });
-    /* this page names the exact months on every card: 'Nov-26' and 'YTD (Jan–Nov 26)' */
+    /* this page names the exact months on every card: 'Nov-26' and 'YTD (Jan–{{ data_now|slice:":3" }} 26)' (units run one month behind) */
     const YR = String(META.period || '').split('-')[1] || '26';
     el.querySelectorAll('.kpi').forEach(c => { const lab = c.querySelector('.lab'), sb = c.querySelector('.sub'); if (!lab || !sb) return;
       const hit = lab.textContent.match(/ - ([A-Z][a-z]{2})$/), mo = hit ? hit[1] : META.now;
@@ -702,7 +703,7 @@ body{background-image:
       const mv = (k, c) => '<td class="num mono '+c+'">'+trN(X[k].n)+'</td><td class="num mono" style="white-space:nowrap">'+(X[k].pr/1e6).toFixed(1)+' → <b>'+((X[k].pr+X[k].dr)/1e6).toFixed(1)+'</b> <small class="'+trTone(X[k].dr)+'" style="font-weight:700">'+trPc(trP(X[k].dr,X[k].pr))+'</small></td>';
       const net = (a, b, f) => '<td class="num mono '+trTone(b)+'" style="white-space:nowrap">'+f(b)+' <small style="font-weight:700">'+trPc(trP(b,a))+'</small></td>';
       return '<tr class="'+cls+'"><td><b>'+esc(name)+'</b></td>'+mv('dd','tr-dn')+mv('uu','tr-up')+mv('ff','')+net(o, d, trM)+net(od, dd, trK)+'</tr>'; };
-    const PO = TR.prev.slice(0,3)+' → '+TR.now.slice(0,3);
+    const PO = TR.prev.split('-')[0]+' → '+TR.now.split('-')[0];
     $('trTblA').querySelector('thead').innerHTML = '<tr><th>Sub-region</th><th class="num">Both ↓ sites</th><th class="num">Rev '+PO+'</th><th class="num">Both ↑ sites</th><th class="num">Rev '+PO+'</th><th class="num">Flat sites</th><th class="num">Rev '+PO+'</th><th class="num">Net revenue</th><th class="num">Net data GB/d</th></tr>';
     $('trTblA').querySelector('tbody').innerHTML = subs.map(sb => rowA(sb, TR.scopes[sb].cls, sb===key?'on':'')).join('') + rowA('Central', TR.scopes.Central.cls, 'tot');
 
@@ -1028,9 +1029,10 @@ body{background-image:
   const gridsIn = sc => MY.grids.filter(g => !sc.region || g.region === sc.region);
   /* year on year: the January-to-report-month average of last year and of this year for one KPI, and the change */
   const [RM, RY] = LAB[LAB.length - 1].split('-'), PL = 'Jan–' + RM + ' ' + (RY - 1), NL = 'Jan–' + RM + ' ' + RY;
-  const pv = (k, m) => k[m].jan_nov25, nv = (k, m) => k[m].jan_nov26, mom = (k, m) => delta(m, pv(k, m), nv(k, m));
+  const KM = RM.toLowerCase(), YP = 'jan_' + KM + (RY - 1), YC_ = 'jan_' + KM + RY, M2 = KM + (RY - 2), M1 = KM + (RY - 1), M0 = KM + RY;   /* keys in multiyear.json: jan_nov25, jan_nov26, nov24, nov25, nov26 */
+  const pv = (k, m) => k[m][YP], nv = (k, m) => k[m][YC_], mom = (k, m) => delta(m, pv(k, m), nv(k, m));
   const has = v => v !== null && v !== undefined;
-  const LIVE = ORDER.filter(m => has(MY.network[m].nov26)), CLASS_LIVE = LIVE.filter(m => m !== 'units');   /* Units Trend has no site-class breakdown */
+  const LIVE = ORDER.filter(m => has(MY.network[m][M0]));   /* KPIs that have the report month (power units run a month behind) */
   const AREAS = () => [{ name:'Central', kpi:MY.network }].concat(MY.regions);
   const noNov = (id, m) => { const h = $(id), lb = $('lg-' + id); if (lb) lb.remove(); if (h._ax) { try { h._ax.destroy(); } catch (e) {} h._ax = null; } h.innerHTML = '<div class="empty">No ' + NL + ' value yet for ' + esc(MET[m].s) + '</div>'; };
   /* last year (grey) vs this year (green better, red worse) for Central and every sub-region */
@@ -1049,7 +1051,7 @@ body{background-image:
     });
   }
 
-  /* ---------- three Novembers ---------- */
+  /* ---------- the report month in three years ---------- */
   function slope(vals, col){
     const W = 100, H = 44, pts = vals.map((v, i) => [i, v]).filter(p => p[1] !== null && p[1] !== undefined);
     if (pts.length < 2) return '<svg viewBox="0 0 100 44"></svg>';
@@ -1063,11 +1065,11 @@ body{background-image:
   }
   function drawTiles(sc, sel){
     $('y3Tiles').innerHTML = ORDER.map(m => {
-      const k = sc.kpi[m], c = MET[m], p = delta(m, k.nov24, k.nov25), y = delta(m, k.nov25, k.nov26), t = delta(m, k.nov24, k.nov26);
+      const k = sc.kpi[m], c = MET[m], p = delta(m, k[M2], k[M1]), y = delta(m, k[M1], k[M0]), t = delta(m, k[M2], k[M0]);
       return '<div class="y3-t' + (m === sel ? ' on' : '') + '"' + (m === 'units' ? '' : ' data-y3k="' + m + '"') + ' style="' + (m === 'units' ? 'cursor:default;' : '') + '--c:' + c.col + '" title="' + esc(c.n) + '">'
-        + '<div class="l">' + esc(c.s) + '</div><div class="v">' + vf(m, k.nov26) + '<small>' + esc(m === 'avl' ? '' : c.u) + '</small></div>'
-        + slope([k.nov24, k.nov25, k.nov26], c.col)
-        + '<div class="y3-yrs"><span>Nov-24<b>' + vf(m, k.nov24) + '</b></span><span>Nov-25<b>' + vf(m, k.nov25) + '</b></span><span>Nov-26<b>' + vf(m, k.nov26) + '</b></span></div>'
+        + '<div class="l">' + esc(c.s) + '</div><div class="v">' + vf(m, k[M0]) + '<small>' + esc(m === 'avl' ? '' : c.u) + '</small></div>'
+        + slope([k[M2], k[M1], k[M0]], c.col)
+        + '<div class="y3-yrs"><span>' + RM + '-' + (RY - 2) + '<b>' + vf(m, k[M2]) + '</b></span><span>' + RM + '-' + (RY - 1) + '<b>' + vf(m, k[M1]) + '</b></span><span>' + RM + '-' + RY + '<b>' + vf(m, k[M0]) + '</b></span></div>'
         + '<div class="y3-chg"><span class="' + tone(m, p) + '">' + dtxt(m, p) + '<i>24 → 25</i></span><span class="' + tone(m, y) + '">' + dtxt(m, y) + '<i>25 → 26</i></span><span class="' + tone(m, t) + '">' + dtxt(m, t) + '<i>24 → 26</i></span></div></div>';
     }).join('');
   }
@@ -1123,21 +1125,21 @@ body{background-image:
     const lab = n => n.replace('<=', '≤ ').replace('>', '> ').replace('h LS', ' h');
     $('y3Ls').innerHTML = '<thead><tr><th>LS band</th><th class="num">Sites</th><th class="num">Availability</th><th class="num">Data</th><th class="num">Voice</th><th class="num">Revenue</th><th class="num">Availability vs ' + PL + '</th><th class="num">Revenue vs ' + PL + '</th></tr></thead><tbody>'
       + B.map(b => { const k = b.kpi;
-        return '<tr><td><b>' + esc(lab(b.name)) + '</b> <span style="color:var(--faint)">' + vf('ls', k.ls.jan_nov26) + ' h</span></td><td class="num mono">' + nfmt(b.sites, 0) + '</td><td class="num mono"><b>' + vf('avl', k.avl.jan_nov26) + '</b></td><td class="num mono">' + vf('data', k.data.jan_nov26) + '</td><td class="num mono">' + vf('voice', k.voice.jan_nov26) + '</td><td class="num mono">' + vf('rev', k.rev.jan_nov26) + '</td><td class="num">' + dspan('avl', delta('avl', k.avl.jan_nov25, k.avl.jan_nov26)) + '</td><td class="num">' + dspan('rev', delta('rev', k.rev.jan_nov25, k.rev.jan_nov26)) + '</td></tr>'; }).join('') + '</tbody>';
+        return '<tr><td><b>' + esc(lab(b.name)) + '</b> <span style="color:var(--faint)">' + vf('ls', k.ls[YC_]) + ' h</span></td><td class="num mono">' + nfmt(b.sites, 0) + '</td><td class="num mono"><b>' + vf('avl', k.avl[YC_]) + '</b></td><td class="num mono">' + vf('data', k.data[YC_]) + '</td><td class="num mono">' + vf('voice', k.voice[YC_]) + '</td><td class="num mono">' + vf('rev', k.rev[YC_]) + '</td><td class="num">' + dspan('avl', delta('avl', k.avl[YP], k.avl[YC_])) + '</td><td class="num">' + dspan('rev', delta('rev', k.rev[YP], k.rev[YC_])) + '</td></tr>'; }).join('') + '</tbody>';
   }
   function drawContrib(m){
     const cfg = MET[m];
     /* each sub-region's share of the Central change from last year to this year: site share × its own change */
-    const was = k => k.jan_nov25, nt = MY.network[m], has = v => v !== null && v !== undefined;
+    const was = k => k[YP], nt = MY.network[m], has = v => v !== null && v !== undefined;
     const rows = MY.regions.map(r => { const k = r.kpi[m];
-      return { n:r.name, v:has(k.jan_nov26) && has(was(k)) ? (r.sites / MY.total_sites) * (k.jan_nov26 - was(k)) : 0 }; })
+      return { n:r.name, v:has(k[YC_]) && has(was(k)) ? (r.sites / MY.total_sites) * (k[YC_] - was(k)) : 0 }; })
       .sort((a, b) => b.v * cfg.good - a.v * cfg.good);
-    $('yr3-contrib-sub').textContent = cfg.s + ' · ' + PL + ' → ' + NL + ' · Central ' + vf(m, was(nt)) + ' → ' + vf(m, nt.jan_nov26);
+    $('yr3-contrib-sub').textContent = cfg.s + ' · ' + PL + ' → ' + NL + ' · Central ' + vf(m, was(nt)) + ' → ' + vf(m, nt[YC_]);
     const dec = m === 'avl' ? 3 : cfg.d === 0 ? 0 : 2;
-    if (!has(MY.network[m].nov26)) {
+    if (!has(MY.network[m][M0])) {   /* power units run a month behind */
       const h = $('yr3-contrib'), lb = $('lg-yr3-contrib'); if (lb) lb.remove();
       if (h._ax) { try { h._ax.destroy(); } catch (e) {} h._ax = null; }
-      h.innerHTML = '<div class="empty">No Nov-26 value yet for ' + esc(cfg.s) + '</div>'; return;
+      h.innerHTML = '<div class="empty">No ' + RM + '-' + RY + ' value yet for ' + esc(cfg.s) + '</div>'; return;
     }
     renderApex('yr3-contrib', {
       chart:{ type:'bar', height:300 },
@@ -1154,13 +1156,13 @@ body{background-image:
     const C = MY.classes || [];
     const cell = (m, dv) => { const t = tone(m, dv), c = t === 'up' ? GOOD() : t === 'dn' ? BAD() : 'transparent';
       return '<td class="y3-hc" style="background:color-mix(in srgb,' + c + ' ' + (t ? Math.min(34, 8 + Math.abs(dv) * (MET[m].dif ? 30 : 2)) : 0) + '%,transparent)"><span class="' + t + '">' + dtxt(m, dv) + '</span></td>'; };
-    $('y3Cls').innerHTML = '<thead><tr><th>Site class</th><th class="num">Sites</th><th class="num">Revenue ' + PL + '</th><th class="num">Revenue ' + NL + '</th>' + CLASS_LIVE.map(m => '<th class="num">' + esc(MET[m].s) + '</th>').join('') + '</tr></thead><tbody>'
-      + C.map(c => '<tr><td><b>' + esc(c.name) + '</b></td><td class="num mono">' + nfmt(c.sites, 0) + '</td><td class="num mono">' + vf('rev', pv(c.kpi, 'rev')) + '</td><td class="num mono">' + vf('rev', nv(c.kpi, 'rev')) + '</td>' + CLASS_LIVE.map(m => cell(m, mom(c.kpi, m))).join('') + '</tr>').join('')
-      + '<tr class="tot"><td>Central</td><td class="num mono">' + nfmt(MY.total_sites, 0) + '</td><td class="num mono">' + vf('rev', pv(MY.network, 'rev')) + '</td><td class="num mono">' + vf('rev', nv(MY.network, 'rev')) + '</td>' + CLASS_LIVE.map(m => cell(m, mom(MY.network, m))).join('') + '</tr></tbody>';
+    $('y3Cls').innerHTML = '<thead><tr><th>Site class</th><th class="num">Sites</th><th class="num">Revenue ' + PL + '</th><th class="num">Revenue ' + NL + '</th>' + LIVE.map(m => '<th class="num">' + esc(MET[m].s) + '</th>').join('') + '</tr></thead><tbody>'
+      + C.map(c => '<tr><td><b>' + esc(c.name) + '</b></td><td class="num mono">' + nfmt(c.sites, 0) + '</td><td class="num mono">' + vf('rev', pv(c.kpi, 'rev')) + '</td><td class="num mono">' + vf('rev', nv(c.kpi, 'rev')) + '</td>' + LIVE.map(m => cell(m, mom(c.kpi, m))).join('') + '</tr>').join('')
+      + '<tr class="tot"><td>Central</td><td class="num mono">' + nfmt(MY.total_sites, 0) + '</td><td class="num mono">' + vf('rev', pv(MY.network, 'rev')) + '</td><td class="num mono">' + vf('rev', nv(MY.network, 'rev')) + '</td>' + LIVE.map(m => cell(m, mom(MY.network, m))).join('') + '</tr></tbody>';
   }
 
   /* ---------- YoY story ---------- */
-  const KP = ORDER, RN = MY.regions.map(r => r.name), rcol = n => 'var(--s' + (RN.indexOf(n) + 1) + ')';
+  const KP = ORDER.filter(k => k !== 'units'), RN = MY.regions.map(r => r.name), rcol = n => 'var(--s' + (RN.indexOf(n) + 1) + ')';
   const NM = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'].indexOf(RM) + 1, I26 = LAB.length - NM, I25 = I26 - 12;   /* months Jan .. report month */
   let focus = null;   /* grid picked on the scorecard or the map: the month-by-month plot shows this grid */
   const kChips = m => KP.map(k => '<button type="button" data-y3k="' + k + '" aria-pressed="' + (k === m) + '" style="--c:' + MET[k].col + '"><i></i>' + esc(MET[k].s) + '</button>').join('');

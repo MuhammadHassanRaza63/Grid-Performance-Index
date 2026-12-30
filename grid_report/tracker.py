@@ -70,6 +70,18 @@ def site_values(metric, label):
     return out
 
 
+_built = {"mtime": None}
+
+
+def refresh_if_new():
+    """A running server keeps the Tracker in memory: forget it when report.json was rebuilt (monthly update)."""
+    m = (Path(__file__).resolve().parent / "data" / "report.json").stat().st_mtime
+    if _built["mtime"] != m:
+        for f in (_tracker, site_values, q3_oct_loss, ls_backup_availability):
+            f.cache_clear()
+        _built["mtime"] = m
+
+
 def grid_ls(site_id, column, current):
     """LS for one site and availability-file column: the Tracker value for GRID_LS_MONTHS, else `current`."""
     for label, col in GRID_LS_MONTHS:
@@ -94,14 +106,19 @@ def apply_grid_ls(df, site_col="site_id"):
 @lru_cache(maxsize=None)
 def q3_oct_loss(q3=None, now=None):
     """Sites whose `now` value fell more than the threshold below their own baseline (Tracker, site by site):
-    voice > 100 Erl/day, data > 100 GB/day, revenue > 100K. Baseline = the average of the `q3` months, or the month
-    before `now` when q3 is None (e.g. Oct-26 vs Nov-26). {region: {voice, data, rev, sites}}, plus 'Central',
-    'base' and 'now' (month labels, e.g. 'Oct' / 'Nov')."""
+    voice > 100 Erl/day, data > 100 GB/day, revenue > 100K. Baseline = the average of the `q3` months; when q3 is None both sides
+    follow the rule of all dashboards (monthly_update.sources.compare): Oct vs Nov, or quarter averages.
+    {region: {voice, data, rev, sites}}, plus 'Central', 'base' and 'now' (names, e.g. 'Oct' / 'Nov')."""
     import numpy as np
     df, blocks, labels = _tracker()
     ni = labels.index(now) if now else len(labels) - 1
-    q3 = tuple(q3) if q3 else (labels[ni - 1],)
-    qi = [labels.index(x) for x in q3]
+    if q3:
+        qi, ci, base, cur = [labels.index(x) for x in q3], [ni], q3[0][:3] if len(q3) == 1 else "Q3", labels[ni][:3]
+    else:
+        from monthly_update.sources import MON, compare
+        m = MON.index(labels[ni][:3]) + 1
+        bm, cm, base, cur = compare(m)
+        qi, ci = [ni - m + i for i in bm], [ni - m + i for i in cm]
     reg = df["Sub-Region"].astype(str).to_numpy()
     out = {}
     for name in ["Central"] + sorted(set(reg)):
@@ -110,11 +127,10 @@ def q3_oct_loss(q3=None, now=None):
         for k, th in (("voice", 100), ("data", 100), ("rev", 100000)):
             a = df.iloc[:, blocks[k]].apply(pd.to_numeric, errors="coerce").to_numpy(float)[m]
             with np.errstate(all="ignore"):
-                q = np.nanmean(a[:, qi], axis=1)
-            row[k] = int(np.sum((q - a[:, ni]) > th))
+                q, v = np.nanmean(a[:, qi], axis=1), np.nanmean(a[:, ci], axis=1)
+            row[k] = int(np.sum((q - v) > th))
         out[name] = row
-    out["base"] = q3[0][:3] if len(q3) == 1 else "Q3"
-    out["now"] = labels[ni][:3]
+    out["base"], out["now"] = base, cur
     return out
 
 

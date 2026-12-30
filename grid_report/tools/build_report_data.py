@@ -93,6 +93,8 @@ class Book:
                         out.append(tuple(c.v for c in r))
             else:
                 out = list(self.wb[name].iter_rows(values_only=True))
+                w = max(map(len, out), default=0)      # some .xlsx files store rows of different lengths
+                out = [r + (None,) * (w - len(r)) for r in out]
             self.cache[name] = out
         return self.cache[name]
 
@@ -156,6 +158,26 @@ def open_cases(bk):
     return {"labels": labels, "rows": out, "sheet": "3 Basics Graph"} if out else None
 
 
+def preserve_cp_units(payload, previous):
+    """Keep generated CP Units trend values when rebuilding the same report period without a Units Trend block."""
+    if payload.get("meta", {}).get("period") != previous.get("meta", {}).get("period") or payload.get("months") != previous.get("months"):
+        return
+    old_rows = {row.get("name"): row for row in previous.get("regions", []) + previous.get("grids", [])}
+    for row in payload.get("regions", []) + payload.get("grids", []):
+        old_values = old_rows.get(row.get("name"), {}).get("t_units")
+        if not isinstance(old_values, list) or len(old_values) != len(payload["months"]):
+            continue
+        values = row.get("t_units")
+        if not isinstance(values, list) or len(values) != len(old_values):
+            values = [None] * len(old_values)
+        merged = [current if current is not None else old for current, old in zip(values, old_values)]
+        available = [value for value in merged if value is not None]
+        if available:
+            row["t_units"] = merged
+            row["units"] = available[-1]
+            row["units_ytd"] = sum(available) / len(available)
+
+
 TR_METRICS = ["avl", "ls", "voice", "data", "rev", "fuel", "units"]
 TR_LS = re.compile(r"^[A-Za-z]{3,4}-\d{2} LS$")
 
@@ -179,7 +201,7 @@ def tracker_history(tr_rows, last_month):
     arr = {m: [[num(x[i]) if i < len(x) else float("nan") for i in b] for x in rows] for m, b in blocks.items()}
     import numpy as np
     arr = {m: np.array(a, dtype=float) for m, a in arr.items()}
-    # units run one month behind the other KPIs (Oct-24 .. Oct-26): shift so column k is the same month for every KPI
+    # Tracker units can run one month behind the other KPIs; shift so column k is the same month for every KPI.
     d0 = to_date(th[blocks["avl"][0]])
     for m, b in blocks.items():
         d = to_date(th[b[0]])
@@ -299,10 +321,9 @@ def build(src, out):
             end += 1
         return start, end
 
-    blocks = {
-        "t_avl": "avail% trend", "t_ls": "ls trend", "t_voice": "voice trend",
-        "t_data": "data trend", "t_rev": "revenue trend", "t_units": "units trend",
-    }
+    blocks = {"t_avl": "avail% trend", "t_ls": "ls trend", "t_voice": "voice trend", "t_data": "data trend", "t_rev": "revenue trend"}
+    if any(isinstance(v, str) and v.strip().lower() == "units trend" for v in rows[1]):
+        blocks["t_units"] = "units trend"
     pos = {}
     for k, title in blocks.items():
         s, e = trend(title)
@@ -318,9 +339,6 @@ def build(src, out):
             vals = [clean(r[i]) if i < len(r) else None for i in range(s, e + 1)]
             vals += [None] * (n_months - len(vals))
             d[k] = vals
-        latest_units = next((v for v in reversed(d["t_units"]) if v is not None), None)
-        if latest_units is not None:
-            d["units"] = latest_units
         return d
 
     region_rows = [rec(rows[i]) for i in range(5, 12)]
@@ -329,6 +347,12 @@ def build(src, out):
     while gend < len(rows) and rows[gend][1] and str(rows[gend][1])[1:].isdigit():
         gend += 1
     grids = [rec(rows[i]) for i in range(gstart, gend)]
+    for d in region_rows + grids:
+        if d.get("t_units"):
+            available_units = [value for value in d["t_units"] if value is not None]
+            if available_units:
+                d["units"] = available_units[-1]
+                d["units_ytd"] = sum(available_units) / len(available_units)
     for d in grids:
         d["region"] = "Central-" + d["name"][1]
     dstart = gend + 1
@@ -377,7 +401,7 @@ def build(src, out):
         assert gsh[3].strip() == "Grid" and "now score bins" in gsh[1].lower() and gsh[4].lower().startswith((last_lbl.lower(), "last score")), gsh
         cols = dict(last=4, now=5, move=6, bin=1, q3=None)
     else:
-        assert gsh[3].strip() == "Grid" and "now score bins" in gsh[1].lower() and gsh[8].lower().startswith(now_lbl.lower()) and gsh[7].lower().startswith("q3"), gsh
+        assert gsh[3].strip() == "Grid" and "now score bins" in gsh[1].lower() and gsh[8].lower().startswith((now_lbl.lower(), "now score")) and gsh[7].lower().startswith("q3"), gsh
         cols = dict(last=6, now=8, move=9, bin=1, q3=7)
     for r in gs[gi + 1:]:
         if r[3] and str(r[3])[0] == "C" and str(r[3])[1:].isdigit():
@@ -494,8 +518,12 @@ def build(src, out):
     oc = open_cases(bk)
     if oc:
         payload["open_cases"] = oc
-    Path(out).parent.mkdir(parents=True, exist_ok=True)
-    with open(out, "w", encoding="utf-8") as fh:
+    out_path = Path(out)
+    if out_path.exists():
+        with out_path.open(encoding="utf-8") as fh:
+            preserve_cp_units(payload, json.load(fh))
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    with out_path.open("w", encoding="utf-8") as fh:
         json.dump(payload, fh, default=str, separators=(",", ":"))
     return payload
 

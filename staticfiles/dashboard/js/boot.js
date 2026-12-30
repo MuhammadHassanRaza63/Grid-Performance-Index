@@ -44,8 +44,10 @@ function setBar(key) {
 const NEED_RANGE = ['minis', 'linkr', 'donut', 'mixbar', 'heat', 'weekbars',
   /* Availability & LS page: complaints / site-month charts use the range of the current set */
   'matrix', 'mline', 'bubble', 'avbars', 'lsbars', 'grid2d', 'grpbars', 'bbbars', 'chrbars', 'dgbars', 'gridrank'];
+/* the report month, e.g. 'Nov' (monthly_update/sources.json) */
+const NOW3 = (window.DATA_NOW || 'Nov-26').slice(0, 3);
 /* charts that compare 2025 with 2026: fixed period */
-const FIXED_RANGE = { availyoy: 'Jan 2025 – Oct 2026', lsyoy: 'Jan 2025 – Oct 2026', outyoy: 'Jan 2025 – Nov 2026', cutscatter: '2025 and Jan–Oct 2026, by month' };
+const FIXED_RANGE = { availyoy: 'Jan 2025 – Oct 2026', lsyoy: 'Jan 2025 – Oct 2026', outyoy: `Jan 2025 – ${NOW3} 2026`, cutscatter: '2025 and Jan–Oct 2026, by month' };
 const SITE_MONTHS = [];   /* 'site-months' tag dropped from the load-shedding card: it now reads per 100 sites */
 /* site-attribute charts show plain complaint counts: Jan..latest month or the latest month (switch on the card) */
 const ATTR_IDS = ['avbars', 'lsbars', 'grid2d', 'grpbars', 'bbbars', 'chrbars', 'dgbars', 'gridrank'];
@@ -137,7 +139,7 @@ function show() {
     window.__rng = `${lab[0]}–${lab[lab.length - 1]} 2026`;
     document.getElementById('h1').innerHTML = v.h1 + (S !== DATA ? ' · ' + SET_NAMES[window.__set] : '');
     document.getElementById('periodLbl').textContent = lab[0] + '–' + lab[lab.length - 1] + ' 2026';
-    document.getElementById('sub').innerHTML = v.sub.replace('January to October 2026', span);
+    document.getElementById('sub').innerHTML = v.sub.replace('January to October 2026', span).replace('January to November 2026', `January to ${MONTHS_FULL[NOW3]} 2026`);
     document.getElementById('view').innerHTML = v.body;
     document.title = v.h1.replace(/&amp;/g, '&') + ' · RCTO Central Performance Hub';
     const C = initCharts({ theme: THEME, data: S[key] });

@@ -16,6 +16,9 @@ from standing.ingestion.models import ImportBatch
 from standing.kpis.models import SiteKPIMonthly
 from standing.kpis.services import GROUPS, add_months, chronic_site_ids, data_version, kpi_catalog, kpi_insights, month_range
 from standing.network.models import DISMANTLED, Site, counted_grids
+from standing.core.models import UserScope
+from standing.opex.models import FuelCPMonthly, FuelCPSummary, METRICS, SEGMENT_CHOICES
+from standing.opex.readers import AREA_ORDER
 from standing.ops.models import Issue, IssueType
 
 # Site classification blocks as on the Excel "Central Database" sheet.
@@ -377,6 +380,81 @@ def grids(request):
     data = {"kpis": kmeta, "results": out}
     cache.set(key, data, 3600)
     return ok(data)
+
+
+# --------------------------------------------------------------- Fuel & CP
+@require_GET
+def fuel_cp(request):
+    scope_areas = None
+    if not request.user.is_superuser:
+        try:
+            scope = request.user.scope
+        except UserScope.DoesNotExist:
+            scope = None
+        if scope and not scope.all_access:
+            if scope.grids.exists() or not scope.sub_regions.exists():
+                return ok({"error": "Fuel & CP data is available only at national, regional, and sub-region levels."}, 403)
+            scope_areas = list(scope.sub_regions.values_list("name", flat=True))
+
+    segment = request.GET.get("segment", "combined")
+    if segment not in {value for value, _ in SEGMENT_CHOICES}:
+        return HttpResponseBadRequest("Unknown Fuel & CP segment.")
+    metric = request.GET.get("metric", "fuel_ltrs_site")
+    metric_fields = {field for field, _, _ in METRICS}
+    if metric not in metric_fields:
+        return HttpResponseBadRequest("Unknown Fuel & CP metric.")
+
+    period = FuelCPSummary.objects.order_by("-period").values_list("period", flat=True).first()
+    if period is None:
+        return ok({"period": None, "areas": [], "monthly_areas": [], "summary": [], "trend": [], "selected_area": ""})
+
+    summary_qs = FuelCPSummary.objects.filter(period=period, segment=segment)
+    monthly_qs = FuelCPMonthly.objects.filter(segment=segment)
+    if scope_areas is not None:
+        summary_qs = summary_qs.filter(area__in=scope_areas)
+        monthly_qs = monthly_qs.filter(area__in=scope_areas)
+
+    area_names = set(summary_qs.values_list("area", flat=True)) | set(monthly_qs.values_list("area", flat=True))
+    areas = sorted(area_names, key=lambda area: AREA_ORDER.index(area) if area in AREA_ORDER else len(AREA_ORDER))
+    monthly_areas = sorted(set(monthly_qs.values_list("area", flat=True)), key=lambda area: AREA_ORDER.index(area) if area in AREA_ORDER else len(AREA_ORDER))
+
+    requested_area = request.GET.get("area", "").strip()
+    if requested_area and requested_area not in areas:
+        if scope_areas is not None and requested_area not in scope_areas:
+            return ok({"error": "The requested Fuel & CP area is outside your data scope."}, 403)
+        return HttpResponseBadRequest("Unknown Fuel & CP area.")
+    selected_area = requested_area or ("Central" if "Central" in areas else (monthly_areas[0] if monthly_areas else (areas[0] if areas else "")))
+    trend = []
+    if selected_area:
+        trend = [
+            {"month": month.isoformat(), "value": float(value) if value is not None else None}
+            for month, value in monthly_qs.filter(area=selected_area).order_by("month").values_list("month", metric)
+        ]
+
+    summary = []
+    for row in summary_qs.order_by("area"):
+        values = {}
+        for field, _, _ in METRICS:
+            values[field] = {}
+            for key, value in (
+                ("value", getattr(row, field)),
+                ("pre", getattr(row, field + "_pre")),
+                ("post", getattr(row, field + "_post")),
+                ("delta_pct", getattr(row, field + "_delta_pct")),
+            ):
+                values[field][key] = None if value is None else float(value) * (100 if key == "delta_pct" else 1)
+        summary.append({"area": row.area, "metrics": values})
+
+    return ok({
+        "period": period.isoformat(),
+        "segment": segment,
+        "metric": metric,
+        "areas": areas,
+        "monthly_areas": monthly_areas,
+        "selected_area": selected_area,
+        "summary": summary,
+        "trend": trend,
+    })
 
 
 # --------------------------------------------------------------- issues

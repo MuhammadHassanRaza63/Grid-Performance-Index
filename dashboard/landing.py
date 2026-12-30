@@ -2,6 +2,7 @@
 from django.contrib.staticfiles import finders
 from django.db.models import Count
 from django.urls import NoReverseMatch, reverse
+from monthly_update import sources
 from .models import Complaint, OfcBreak, SiteAvailability, Snapshot
 
 MONTHS_FULL = {'Jan': 'January', 'Feb': 'February', 'Mar': 'March', 'Apr': 'April', 'May': 'May', 'Jun': 'June',
@@ -32,10 +33,11 @@ def _r(v):
 def _spark(comp, cuts, w=520, h=150):
     """bars = complaints, line = OFC cuts (own scale); returns ready-to-draw SVG numbers"""
     n = len(comp); pad = 6; slot = (w - 2 * pad) / n; bw = slot * 0.56
-    top_c, top_k = max(comp) * 1.12, max(cuts) * 1.12
+    top_c, top_k = max(v or 0 for v in comp) * 1.12, max(v or 0 for v in cuts) * 1.12
     bars = [{'x': round(pad + i * slot + (slot - bw) / 2, 1), 'y': round(h - 22 - (v / top_c) * (h - 34), 1),
-             'h': round((v / top_c) * (h - 34), 1), 'w': round(bw, 1), 'last': i == n - 1} for i, v in enumerate(comp)]
-    pts = [(pad + i * slot + slot / 2, h - 22 - (v / top_k) * (h - 34)) for i, v in enumerate(cuts)]
+             'h': round((v / top_c) * (h - 34), 1), 'w': round(bw, 1), 'last': i == max(j for j, x in enumerate(comp) if x is not None)}
+            for i, v in enumerate(comp) if v is not None]
+    pts = [(pad + i * slot + slot / 2, h - 22 - (v / top_k) * (h - 34)) for i, v in enumerate(cuts) if v is not None]
     return {'w': w, 'h': h, 'bars': bars, 'line': ' '.join(f'{x:.1f},{y:.1f}' for x, y in pts),
             'dots': [{'x': round(x, 1), 'y': round(y, 1)} for x, y in pts],
             'ticks': [{'x': round(pad + i * slot + slot / 2, 1), 'y': h - 4} for i in range(n)]}
@@ -67,7 +69,7 @@ def build():
     # OFC cuts run past the complaints (OFC log to Nov): their total covers Jan..last OFC month, against the same months of 2025
     O = C.get('ofc') or {}
     ol = O.get('labels') or labels
-    cuts_t = sum(O['cuts']) if O.get('cuts') else C['kpis']['cuts']
+    cuts_t = sum(x or 0 for x in O['cuts']) if O.get('cuts') else C['kpis']['cuts']
     cuts_py = sum(O['cuts25']) if O.get('cuts25') else C['kpis']['cuts_py']
     ospan = f"{MONTHS_FULL[ol[0]]}–{MONTHS_FULL[ol[-1]]} 2026"
     cy, cyc = _yoy(cuts_t, cuts_py, up_is_good=False)
@@ -78,14 +80,15 @@ def build():
     hl, hlc = _yoy(H['ls'], H['ls_py'], 'h', 2, up_is_good=False)
     py = S['fiber']['overall']['median_h_py']
     ctx = {
-        'period': span, 'last': H['label'], 'prev': H['prev_label'],
+        'period': span, 'last': H['label'], 'prev': H['prev_label'], 'per_month': H.get('averages'), 'cuts_last': H.get('cuts_label') or H['label'], 'av_last': H.get('av_label') or H['label'],
+        'cuts_per_month': H.get('cuts_averages'),   # a quarter: monthly averages
         'refreshed': snap.computed_at,
         'spark': _spark(C['monthly']['complaints'], C['monthly']['cuts']),
         'spark_labels': labels,
         'series': {'complaints': list(C['monthly']['complaints']), 'cuts': list(C['monthly']['cuts']),
                    'avail': list(D['fops']['central']['avail'])},
         'hero': {
-            'complaints': _fmt(H['complaints']), 'mom': _sgn(comp_mom), 'mom_good': comp_mom <= 0,
+            'complaints': _fmt(H['complaints']), 'mom': '–' if comp_mom is None else _sgn(comp_mom), 'mom_good': (comp_mom or 0) <= 0,
             'cuts': _fmt(H['cuts']), 'cuts_y': hc, 'cuts_yc': hcc,
             'avail': f"{H['avail']:.2f}", 'avail_y': ha, 'avail_yc': hac,
             'ls': f"{H['ls']:.1f}", 'ls_y': hl, 'ls_yc': hlc,
@@ -120,7 +123,7 @@ def build():
             {'n': 'Customer complaints', 'd': 'CPM · NOMC-E2E-REGIONS, routed to FOPs C1–C6', 'rows': _fmt(Complaint.objects.count())},
             {'n': 'OFC break logs, 2026', 'd': 'Region, link type, sections, restoration time', 'rows': _fmt(OfcBreak.objects.filter(year=2026).count())},
             {'n': 'OFC break logs, 2025', 'd': 'Year-on-year comparison', 'rows': _fmt(OfcBreak.objects.filter(year=2025).count())},
-            {'n': 'Network availability & load shedding', 'd': 'Per site, monthly, January 2025 – November 2026', 'rows': _fmt(SiteAvailability.objects.count()) + ' sites'},
+            {'n': 'Network availability & load shedding', 'd': f'Per site, monthly, January 2025 – {sources.FULL[sources.month_no('grid') - 1]} 2026', 'rows': _fmt(SiteAvailability.objects.count()) + ' sites'},
         ],
         'dashboards': [
             {'k': 'complaints', 'n': '01', 'c': 'var(--m-complaints)', 'icon': 'bars', 't': 'Complaints & Fiber Cuts',
@@ -199,9 +202,9 @@ def portal():
          'li': ['Text-to-SQL assistant', '16 data tables', 'CSV export'],
          'tag': 'AI', 'm': None},
         {'k': 'cross', 'n': '04', 'c': 'var(--m-cuts)', 'icon': 'cross', 'img': 'site/img/card-fops.svg', 'url': 'cross_analysis:index',
-         't': 'Cross Analysis', 'p': 'Repeat complaints and repeat fiber cuts across H1, Q3 and November, with grid and FOPs ranking.',
+         't': 'Cross Analysis', 'p': 'Repeat complaints and repeat fiber cuts across H1, Q3 and ' + sources.FULL[sources.month_no() - 1] + ', with grid and FOPs ranking.',
          'li': ['5 views', 'Repeat sites & sections', 'Grid and FOPs ranking'],
-         'tag': 'Jan–Nov 2026', 'm': None},
+         'tag': f'Jan–{sources.period()[:3]} 2026', 'm': None},
     ]
 
     def _there(m):                  # a module card only shows when its app is installed in this project
@@ -217,14 +220,19 @@ def portal():
     for i, m in enumerate(modules, 1):
         m['n'] = f'{i:02d}'
     # optional real photo for the hero: drop hero-bg.jpg (and optionally hero-bg-light.jpg) into static/site/photos/
+    return {'modules': modules, 'db': _standard_db(), **hero_photos()}
+
+
+def hero_photos():
+    """The background photo of the home page and the upload page, one per theme."""
     def _photo(name):
         return next((f'site/photos/{name}.{e}' for e in ('jpg', 'jpeg', 'webp', 'png') if finders.find(f'site/photos/{name}.{e}')), None)
     dark = _photo('hero-bg')
-    return {'modules': modules, 'db': _standard_db(), 'hero_bg': dark, 'hero_bg_light': _photo('hero-bg-light') or dark}
+    return {'hero_bg': dark, 'hero_bg_light': _photo('hero-bg-light') or dark}
 
 
 def _standard_db():
-    """The Standard Database bar shown above the module cards (app `standing`, own sign-in page).
+    """The Standing Database bar shown above the module cards (app `standing`, own sign-in page).
     None when the app is not installed. Its numbers are cached for an hour and left out when the tables are empty or missing."""
     try:
         url = reverse('standing:dashboard')   # signed-out visitors are sent to /login/ first

@@ -1,17 +1,20 @@
 from django.conf import settings
 from django.core.management.base import BaseCommand
+from django.db import transaction
 from dashboard import ingest, ingest_central, central_snapshot, integrated_snapshot, quality, snapshot, metrics
 from dashboard.models import Snapshot
+from monthly_update import sources
 
 
 class Command(BaseCommand):
     help = "Load all supplied RCTO/network workbooks and refresh the existing plus integrated dashboards."
 
     def add_arguments(self, parser):
-        parser.add_argument("--complaints", default="dashboard/data/integrated_sources/Central-RCTO (1) NOV-26.xlsx")
-        parser.add_argument("--availability", default="dashboard/data/integrated_sources/Network_Availability_with_LS_Jan25_-_Oct26_LABELED.xlsx")
-        parser.add_argument("--ofc", default="dashboard/data/integrated_sources/OFC_Breaks_Detail_2025_2026_Merged_Updated_Nov2026.xlsx")
+        parser.add_argument("--complaints", default=str(sources.path("complaints")))
+        parser.add_argument("--availability", default=str(sources.path("availability")))
+        parser.add_argument("--ofc", default=str(sources.path("ofc")))
 
+    @transaction.atomic   # all or nothing: the pages show the old data until everything is loaded, and a failure changes nothing
     def handle(self, *args, **opts):
         complaint_file = opts["complaints"]
         self.stdout.write("Loading CPM into the existing dashboard data model...")
@@ -19,7 +22,7 @@ class Command(BaseCommand):
         self.stdout.write("Loading CPM / CRR / CRS / L-3 TAT into the complaint hub...")
         counts = ingest_central.load_central(complaint_file, log=self.stdout.write)
 
-        self.stdout.write("Loading Jan 2025-Oct 2026 site availability and load shedding...")
+        self.stdout.write("Loading site availability and load shedding...")
         sites = ingest.load_availability(opts["availability"])
         self.stdout.write(f"Months after the availability file, from the Grid Tracker: {ingest.extend_availability() or 'none'}")
         self.stdout.write("Loading merged 2025-2026 OFC events...")

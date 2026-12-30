@@ -382,7 +382,7 @@ html{scroll-behavior:smooth}
 
 </style>
 <link rel="stylesheet" href="{% static 'grid_report/css/grid-theme.css' %}?v=4">
-<link rel="stylesheet" href="{% static 'grid_report/css/grid_cards.css' %}?v=9">
+<link rel="stylesheet" href="{% static 'grid_report/css/grid_cards.css' %}?v=10">
 <link rel="stylesheet" href="{% static 'site/css/white.css' %}?v=6">
 <link rel="stylesheet" href="{% static 'site/css/fit.css' %}?v=13"><script src="{% static 'site/js/fit.js' %}?v=9"></script>
 </head>
@@ -669,7 +669,8 @@ html{scroll-behavior:smooth}
 {{ y25_data|json_script:"y25-data" }}
 {{ cmap_data|json_script:"cmap-data" }}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/apexcharts/3.45.1/apexcharts.min.js"></script>
-<script src="{% static 'grid_report/js/grid_cards.js' %}?v=16"></script>
+<script src="{% static 'site/js/period.js' %}?v=1"></script>
+<script src="{% static 'grid_report/js/grid_cards.js' %}?v=17"></script>
 <script src="{% static 'dashboard/js/d3.min.js' %}"></script>
 <script src="{% static 'site/js/donut.js' %}?v=2"></script>
 <script src="{% static 'grid_report/js/gdl.js' %}?v=3"></script>

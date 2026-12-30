@@ -22,6 +22,9 @@ db.sqlite3
 ~$*
 *.zip
 
+# monthly update: shared Excel files, backups and logs stay on this machine
+monthly_inbox/
+
 # logs / OS
 *.log
 .DS_Store

@@ -8,12 +8,13 @@ from django.core.cache import cache
 from django.test import TestCase
 from openpyxl import Workbook
 
-from standing.core.models import SubRegion, UserScope
+from standing.core.models import Grid, SubRegion, UserScope
 from standing.ingestion.models import ImportBatch
 from standing.ingestion.readers import month_from_header, to_date
 from standing.ingestion.runner import run_batch
 from standing.kpis.models import SiteKPIMonthly
 from standing.network.models import Site
+from standing.opex.models import FuelCPMonthly, FuelCPSummary
 from standing.ops.models import Issue
 
 HEADER = ["Site", "Classification", "Revenue Group", "Region", "Sub-Region", "Grid", "DG Status", "BB Type", "HUB / Single",
@@ -151,9 +152,63 @@ class ImportAndApiTests(TestCase):
         self.assertAlmostEqual(g["results"][1]["kpis"]["cell_avail"], 96.5)
         self.assertEqual(self.client.get("/standing/api/sites/999/").status_code, 404)
 
+    def test_fuel_cp_api_and_page(self):
+        period = date(2026, 11, 1)
+        FuelCPSummary.objects.create(
+            period=period, area="NWD", segment="combined",
+            fuel_ltrs_site=180, fuel_ltrs_site_post=175, fuel_ltrs_site_delta_pct=0.028,
+        )
+        FuelCPSummary.objects.create(
+            period=period, area="Central-1", segment="combined",
+            fuel_ltrs_site=20, fuel_ltrs_site_post=19, fuel_ltrs_site_delta_pct=0.052,
+        )
+        FuelCPMonthly.objects.create(
+            month=date(2026, 10, 1), area="Central-1", segment="combined", fuel_ltrs_site=18,
+        )
+        FuelCPMonthly.objects.create(
+            month=period, area="Central-1", segment="combined", fuel_ltrs_site=20,
+        )
+        response = self.client.get("/standing/api/fuel-cp/?area=Central-1&metric=fuel_ltrs_site")
+        self.assertEqual(response.status_code, 200)
+        payload = response.json()
+        self.assertEqual(payload["selected_area"], "Central-1")
+        self.assertEqual(payload["summary"][0]["metrics"]["fuel_ltrs_site"]["delta_pct"], 5.2)
+        self.assertEqual(payload["trend"], [
+            {"month": "2026-10-01", "value": 18.0},
+            {"month": "2026-11-01", "value": 20.0},
+        ])
+        self.assertEqual(self.client.get("/standing/api/fuel-cp/?area=NWD").json()["trend"], [])
+        self.assertContains(self.client.get("/standing/fuel-cp/"), "Fuel &amp; CP")
+        self.assertContains(self.client.get("/standing/fuel-cp/"), "Cost &amp; Power")
+
+    def test_fuel_cp_api_respects_user_scope(self):
+        period = date(2026, 11, 1)
+        FuelCPSummary.objects.create(period=period, area="NWD", segment="combined", fuel_ltrs_site=180)
+        FuelCPSummary.objects.create(period=period, area="Central-1", segment="combined", fuel_ltrs_site=20)
+        FuelCPMonthly.objects.create(month=period, area="NWD", segment="combined", fuel_ltrs_site=180)
+        FuelCPMonthly.objects.create(month=period, area="Central-1", segment="combined", fuel_ltrs_site=20)
+        viewer = User.objects.create_user("scoped-viewer", password="pw-123456!")
+        sub_region = SubRegion.objects.get(name="Central-1")
+        scope = UserScope.objects.create(user=viewer)
+        scope.sub_regions.add(sub_region)
+        self.client.force_login(viewer)
+
+        payload = self.client.get("/standing/api/fuel-cp/").json()
+        self.assertEqual(payload["areas"], ["Central-1"])
+        self.assertEqual(payload["summary"][0]["area"], "Central-1")
+        self.assertNotIn("NWD", payload["areas"])
+
+        scope.grids.add(Grid.objects.get(code="C1001"))
+        response = self.client.get("/standing/api/fuel-cp/")
+        self.assertEqual(response.status_code, 403)
+
     def test_pages_render(self):
-        for url in ["/standing/", "/standing/sites/", "/standing/sites/101/", "/standing/grids/"]:
+        for url in ["/standing/", "/standing/sites/", "/standing/sites/101/", "/standing/grids/", "/standing/fuel-cp/"]:
             self.assertEqual(self.client.get(url).status_code, 200, url)
+        standing_page = self.client.get("/standing/")
+        self.assertContains(standing_page, "<title>Central Database · Standing Database</title>", html=False)
+        self.assertNotContains(standing_page, "Standard Database")
+        self.assertContains(self.client.get("/"), "Standing Database")
         # the upload page was retired; data is loaded with `manage.py import_standing`
         self.assertEqual(self.client.get("/standing/imports/").status_code, 404)
         self.assertEqual(self.client.get("/standing/api/imports/").status_code, 404)
@@ -167,8 +222,9 @@ class ImportAndApiTests(TestCase):
         r = self.client.get("/standing/grids/")
         self.assertEqual(r.status_code, 302)
         self.assertTrue(r["Location"].startswith("/login/?next="), r["Location"])
+        self.assertEqual(self.client.get("/standing/api/fuel-cp/").status_code, 302)
         self.assertEqual(self.client.get("/login/").status_code, 200)
-        # the old Standard Database sign-in link opens the site-wide sign-in page
+        # the old Standing Database sign-in link opens the site-wide sign-in page
         self.assertEqual(self.client.get("/standing/login/?next=/standing/grids/")["Location"], "/login/?next=/standing/grids/")
 
     def test_site_wide_login(self):
@@ -206,7 +262,7 @@ class ImportAndApiTests(TestCase):
         home = self.client.get("/")
         self.assertContains(home, "Sign out")                   # sign-out stays on the landing page only
         self.assertNotContains(home, 'class="lp-auth" href="/login/"')
-        self.assertNotContains(self.client.get("/standing/"), "Sign out")   # not in the Standard Database
+        self.assertNotContains(self.client.get("/standing/"), "Sign out")   # not in the Standing Database
         self.client.logout()
         r = self.client.post("/login/", {"username": "someone", "password": "pw-123456!"})
         self.assertEqual(r["Location"], "/")                     # no ?next=: the landing page

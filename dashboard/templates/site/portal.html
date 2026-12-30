@@ -8,7 +8,7 @@
 <meta name="theme-color" content="#040C07">
 <link rel="icon" href="{% static 'site/img/favicon.svg' %}" type="image/svg+xml">
 {% include "site/_art.html" %}
-<script src="{% static 'site/js/theme.js' %}?v=3"></script>
+<script src="{% static 'site/js/theme.js' %}?v=4"></script>
 <link rel="stylesheet" href="{% static 'site/css/site.css' %}">
 <link rel="stylesheet" href="{% static 'site/css/portal.css' %}?v=5">
 <style>/* home page at 90% (same as Chrome zoom 90%) */ html{zoom: 0.9;}</style>
@@ -44,6 +44,7 @@
 </style>{% endif %}
 <style>
 /* hero text block: everything aligned to the left edge */
+.lp-up:hover svg{transform:translateY(-3px)}
 .lp-copy{max-width:760px}
 .lp-copy .lp-title{font-size:clamp(38px,5.4vw,78px);letter-spacing:-2px;line-height:1.04}
 .lp-copy,.lp-copy .lp-title{text-align:left;text-align-last:left;word-spacing:normal}
@@ -110,6 +111,7 @@
         </div>
         <div class="lp-cta">
           <a class="lp-btn lp-btn-main" href="#modules">Browse all modules <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg></a>
+          {% if can_upload %}<a class="lp-btn lp-btn-ghost lp-up" href="{% url 'monthly_update' %}"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13V3.5M6 7.2 10 3.2l4 4M3.5 12.5v2.3a2 2 0 0 0 2 2h9a2 2 0 0 0 2-2v-2.3"/></svg> Upload data</a>{% endif %}
         </div>
       </div>
     </div>
@@ -122,11 +124,11 @@
   <section class="lp-mods" id="modules" aria-label="Modules">
     <div class="wrap">
       {% if db %}
-      <a class="lp-db glass" data-nav href="{{ db.url }}" aria-label="Open the Standard Database">
+      <a class="lp-db glass" data-nav href="{{ db.url }}" aria-label="Open the Standing Database">
         <span class="lp-db-ico" aria-hidden="true"><svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="14" cy="6.5" rx="9" ry="3.5"/><path d="M5 6.5v7c0 1.9 4 3.5 9 3.5s9-1.6 9-3.5v-7"/><path d="M5 13.5v7c0 1.9 4 3.5 9 3.5s9-1.6 9-3.5v-7"/></svg></span>
         <span class="lp-db-txt">
           <span class="lp-db-eye"><i></i>Central data layer · behind every module</span>
-          <b>Standard Database</b>
+          <b>Standing Database</b>
           <span class="lp-db-sub">Every site, every KPI, one source of truth: site master, monthly KPIs and grid performance for Central.</span>
         </span>
         {% if db.m %}<span class="lp-db-m">{% for x in db.m %}<span><b>{{ x.v }}</b><small>{{ x.l }}</small></span>{% endfor %}</span>{% endif %}

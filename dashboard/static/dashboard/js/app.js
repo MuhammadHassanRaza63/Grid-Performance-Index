@@ -69,19 +69,19 @@ function initCharts(P) {
     if (o.color) ax.selectAll('text').style('fill', o.color);
     return ax;
   }
-  /* Oct and Nov highlighted on any month chart (Oct blue, Nov green; Oct only when the chart has no Nov). cx(i) = centre of month i, st = width of one month.
+  /* Months of the running quarter highlighted on any month chart (first blue, second green, third violet; only the months the chart has). cx(i) = centre of month i, st = width of one month.
      The latest year's Oct / Nov is used on charts that run over two years. Drawn first, so bars and lines sit on top. small: no text (tiny charts). */
   function q3oct(g, labels, cx, st, h, small, ly) {   /* ly: y of the Oct / Nov text (default 10) */
-    const lab = (labels || []).map(l => String(l).slice(0, 3)), k = lab.lastIndexOf('Oct'), nv = lab.lastIndexOf('Nov');
-    if (k < 0) return;
+    const lab = (labels || []).map(l => String(l).slice(0, 3));
+    if (!lab.length || Period.MON.indexOf(lab[lab.length - 1]) < 0) return;
+    let k = lab.length - 1 - Period.MON.indexOf(lab[lab.length - 1]) % 3; if (k < 0) k = 0;   /* first month of the running quarter */
     const b = g.append('g').attr('class', 'q3oct').attr('pointer-events', 'none');
     const band = (i, fill, op, txt) => {
       b.append('rect').attr('x', cx(i) - st / 2).attr('width', st).attr('y', small ? 0 : -2).attr('height', h + (small ? 0 : 2)).attr('rx', small ? 3 : 6).attr('fill', fill).attr('opacity', op);
       if (!small) b.append('text').attr('class', 'lbl').attr('x', cx(i)).attr('y', ly == null ? 10 : ly).attr('text-anchor', 'middle').style('fill', fill).style('font-weight', 800)
         .style('paint-order', 'stroke').style('stroke', 'var(--card)').style('stroke-width', 3).text(txt);
     };
-    band(k, '#2563EB', 0.1, 'Oct');
-    if (nv === k + 1) band(nv, '#12A15F', 0.13, 'Nov');
+    ['#2563EB', '#12A15F', '#8B5CF6'].forEach((c, j) => { if (k + j < lab.length) band(k + j, c, j ? 0.13 : 0.1, lab[k + j]); });
   }
 
   function xAxisBand(g, x, h, labels, o = {}) {
@@ -126,7 +126,7 @@ function initCharts(P) {
         .call(s => { if (anim) s.transition().delay((d, i) => 250 + i * 55).duration(700).ease(d3.easeCubicOut)
           .attr('y', d => (d == null ? h : y1(d))).attr('height', d => (d == null ? 0 : h - y1(d))); });
 
-      const line = d3.line().x((d, i) => x(i) + x.bandwidth() / 2).y(d => y2(d)).curve(d3.curveMonotoneX);
+      const line = d3.line().defined(d => d != null).x((d, i) => x(i) + x.bandwidth() / 2).y(d => y2(d)).curve(d3.curveMonotoneX);
       const lp = g.append('path').attr('d', o.hideLine ? null : line(o.line)).attr('fill', 'none')
         .attr('stroke', o.lineColor).attr('stroke-width', 3.2).attr('stroke-linecap', 'round');
       if (anim) {
@@ -135,7 +135,7 @@ function initCharts(P) {
           .transition().delay(600).duration(1100).ease(d3.easeCubicInOut).attr('stroke-dashoffset', 0);
       }
       g.selectAll('circle.pt').data(o.hideLine ? [] : o.line).join('circle').attr('class', 'pt')
-        .attr('cx', (d, i) => x(i) + x.bandwidth() / 2).attr('cy', d => y2(d)).attr('r', 4.6)
+        .attr('cx', (d, i) => x(i) + x.bandwidth() / 2).attr('cy', d => (d == null ? h : y2(d))).attr('r', d => (d == null ? 0 : 4.6))
         .attr('fill', '#fff').attr('stroke', o.lineColor).attr('stroke-width', 2.6);
       if (o.line2 && !o.hideLine2) g.append('path').attr('d', line(o.line2)).attr('fill', 'none').attr('stroke', o.line2Color)
         .attr('stroke-width', 2.6).attr('stroke-dasharray', '6 5').attr('stroke-linecap', 'round');
@@ -151,7 +151,7 @@ function initCharts(P) {
       g.selectAll('text.nd').data(o.hideBars ? [] : o.bars.map((v, i) => ({ v, i })).filter(d => d.v == null && !(o.noData === false && d.i >= (o.barsUpTo ?? 1e9)))).join('text').attr('class', 'lbl nd').attr('text-anchor', 'middle').style('fill', 'var(--muted)')
         .attr('x', d => x(d.i) + x.bandwidth() / 2).attr('y', h - 8).text('no data');
       g.selectAll('text.lv').data(o.hideLine || !vals() ? [] : o.line).join('text').attr('class', 'lbl lv').attr('text-anchor', 'middle').style('fill', o.lineColor).call(halo)
-        .attr('x', (d, i) => x(i) + x.bandwidth() / 2).attr('y', d => y2(d) - 12).text(d => (o.lfmt || fmt)(d));
+        .attr('x', (d, i) => x(i) + x.bandwidth() / 2).attr('y', d => (d == null ? h : y2(d) - 12)).text(d => (d == null ? '' : (o.lfmt || fmt)(d)));
 
       // hover
       const guide = g.append('rect').attr('y', 0).attr('height', h).attr('rx', 8)
@@ -161,7 +161,7 @@ function initCharts(P) {
         .on('mousemove', (ev, i) => {
           guide.attr('x', x(i) - x.step() * 0.17).attr('opacity', 0.05);
           tip.show(`<b>${o.labels[i]}</b>` + row(o.barColor, `${o.barName}: <b>${o.bars[i] == null ? 'no data' : fmt(o.bars[i])}</b>`).slice(o.hideBars || i >= (o.barsUpTo ?? 1e9) ? 1e9 : 0) +
-            (o.hideLine ? '' : row(o.lineColor, `${o.lineName}: <b>${fmt(o.line[i])}</b>`)) +
+            (o.hideLine ? '' : row(o.lineColor, `${o.lineName}: <b>${o.line[i] == null ? 'no data' : fmt(o.line[i])}</b>`)) +
             (o.line2 && !o.hideLine2 ? row(o.line2Color, `${o.line2Name}: <b>${fmt(o.line2[i])}</b>`) : ''), ev);
         })
         .on('mouseleave', () => { guide.attr('opacity', 0); tip.hide(); });
@@ -437,13 +437,13 @@ function initCharts(P) {
       q3oct(g, o.labels, i => x(i) + x.bandwidth() / 2, x.step(), h, true);
       g.selectAll('rect').data(o.hideBars ? [] : o.bars).join('rect').attr('x', (d, i) => x(i)).attr('width', x.bandwidth()).attr('rx', 3)
         .attr('y', d => y1(d)).attr('height', d => h - y1(d)).attr('fill', T.complaints).attr('opacity', 0.78);
-      g.append('path').attr('d', o.hideLine ? null : d3.line().x((d, i) => x(i) + x.bandwidth() / 2).y(d => y2(d)).curve(d3.curveMonotoneX)(o.line))
+      g.append('path').attr('d', o.hideLine ? null : d3.line().defined(d => d != null).x((d, i) => x(i) + x.bandwidth() / 2).y(d => y2(d)).curve(d3.curveMonotoneX)(o.line))
         .attr('fill', 'none').attr('stroke', T.cuts).attr('stroke-width', 2.4).attr('stroke-linecap', 'round');
       const ax = g.append('g').attr('class', 'axis').attr('transform', `translate(0,${h + 3})`);
       [0, n - 1].forEach(i => ax.append('text').attr('x', x(i) + x.bandwidth() / 2).attr('text-anchor', i ? 'end' : 'start')
         .attr('dx', i ? x.bandwidth() / 2 : -x.bandwidth() / 2).attr('y', 11).style('font-size', '10px').text(o.labels[i]));
       g.append('g').selectAll('rect').data(d3.range(n)).join('rect').attr('x', i => x(i) - 1).attr('width', x.step()).attr('height', h).attr('fill', 'transparent')
-        .on('mousemove', (ev, i) => tip.show(`<b>${o.labels[i]}</b>` + row(T.complaints, `Complaints: <b>${fmt(o.bars[i])}</b>`) + row(T.cuts, `Cuts: <b>${fmt(o.line[i])}</b>`), ev))
+        .on('mousemove', (ev, i) => tip.show(`<b>${o.labels[i]}</b>` + row(T.complaints, `Complaints: <b>${o.bars[i] == null ? 'no data' : fmt(o.bars[i])}</b>`) + row(T.cuts, `Cuts: <b>${o.line[i] == null ? 'no data' : fmt(o.line[i])}</b>`), ev))
         .on('mouseleave', tip.hide);
     });
   }
@@ -641,8 +641,8 @@ pages.complaints = function (C) {
     `Complaints peak ${K.peak_complaints} (${fmt(K.peak_complaints_n)}) · cuts peak ${K.peak_cuts} (${fmt(K.peak_cuts_n)})`;
   /* complaints run to Oct, OFC cuts to Nov: the month chart runs to the last OFC month, Nov without a complaints bar */
   const OM = D.ofc && D.ofc.labels && D.ofc.labels.length > D.labels.length ? D.ofc : { labels: D.labels, cuts: D.monthly.cuts, cuts25: D.monthly.cuts25 }, OL = OM.labels;
-  /* complaints to the last complaint month (Nov) when the data has it (block cx); a month with no ticket at all is "no data" */
-  const CX = D.cx && D.cx.labels && D.cx.labels.length > D.labels.length ? D.cx : null;
+  /* complaints on their own months (block cx) when they end before the other files; a month with no ticket at all is "no data" */
+  const CX = D.cx && D.cx.labels && D.cx.labels.length !== D.labels.length ? D.cx : null;
   const cxv = (a, i) => (a && i < a.length && a[i] > 0 ? a[i] : null);
   C.withLegend('#combo', [
     { key: 'b', label: 'Complaints 2026', color: T.complaints },
@@ -785,7 +785,7 @@ pages.fops = function (C) {
   const names = D.teams.map(t => 'C' + t);
   /* complaints to the last complaint month (Nov) when the data has it */
   { const X = (DATA.complaints || {}).cx;
-    if (X && X.labels && X.labels.length > D.labels.length && X.fops) {
+    if (X && X.labels && X.labels.length !== D.labels.length && X.fops) {
       const mx = D.teams.map(t => (X.fops[t] || []).map(v => v || 0));
       const gm = X.subs ? D.teams.map(t => (X.subs[t] || []).map(v => v || 0)) : null;
       D = Object.assign({}, D, { labels: X.labels, matrix: mx, geo_matrix: gm, monthly_total: X.complaints, team_total: mx.map(r => r.reduce((a, b) => a + b, 0)) });
@@ -793,16 +793,6 @@ pages.fops = function (C) {
       K = Object.assign({}, K, { top_team: D.teams[ti], top_team_share: all ? tt[ti] / all * 100 : K.top_team_share });
     } }
 
-  // month-on-month % for the top-right corner of the first card (last month vs the month before; complaints exist for 2026 only)
-  const mt = D.monthly_total, ml = mt.length - 1, md = ml > 0 ? KPI.delta(mt[ml], mt[ml - 1], { pct: true, good: 'down' }) : null;
-  const mom = md ? { t: md.t.replace(/[−+]/g, '') + ' MoM', tone: 'ink', title: `${D.labels[ml]} vs ${D.labels[ml - 1]}: ${fmt(mt[ml])} vs ${fmt(mt[ml - 1])} complaints` } : null;
-  // top-right corner = only the % change vs the Q3 (Jul-Sep) monthly average
-  // Complaints going DOWN = positive impact = GREEN, complaints going UP = negative impact = RED
-  const GOOD = '#12A15F', BAD = '#E0245E';
-  const q3i = ['Jul', 'Aug', 'Sep'].map(m => D.labels.indexOf(m)), oi = D.labels.indexOf('Oct');
-  const q3ok = q3i.every(i => i >= 0) && oi >= 0;
-  const q3avg = q3ok ? q3i.reduce((a, i) => a + mt[i], 0) / 3 : null;
-  const vsQ3 = (x, what) => { if (!q3ok || !q3avg) return null; const d = 100 * (x - q3avg) / q3avg; return { t: `<i class="trq">Q3</i> <span style="color:${d < 0 ? GOOD : BAD}">${d < 0 ? '▼ -' : '▲'}</span> ${Math.abs(d).toFixed(1)}%`, tone: 'ink', title: `${what} vs Q3 (Jul–Sep) monthly average of ${fmt(q3avg)}` }; };
   /* Customer Experience: one card per ticket set (CPM, CRR, CRS, L-3 TAT), latest month, MoM and the monthly average */
   C.kpis(KPI.setCards ? KPI.setCards(DATA, typeof DSETS !== 'undefined' ? DSETS : null) : KPI.octCards(DATA));
   const topCity = D.cities[0];
@@ -943,10 +933,10 @@ pages.drivers = function (C) {
   ]);
   function renderStory() {
     const c = cur().central;
-    const ab = D.avail_buckets, lb = D.ls_buckets;
+    const ab = D.avail_buckets, lb = D.ls_buckets, LB = (D.attr && D.attr.last_label) || D.labels[D.labels.length - 1];
     C.story([
-      { c: T.avail, t: `Availability under 95%: <b>${f1(ab[0].per100)}</b> complaints per 100 site-months · at 99%+: <b>${f1(ab[ab.length - 1].per100)}</b> · Jan–Oct 2026` },
-      { c: T.ls, t: `Load shedding ${lb[lb.length - 1].label}: <b>${f1(lb[lb.length - 1].per100)}</b> per 100 site-months · ${lb[0].label}: <b>${f1(lb[0].per100)}</b> · Jan–Oct 2026` },
+      { c: T.avail, t: `Availability under 95%: <b>${f1(ab[0].per100)}</b> complaints per 100 site-months · at 99%+: <b>${f1(ab[ab.length - 1].per100)}</b> · Jan–${LB} 2026` },
+      { c: T.ls, t: `Load shedding ${lb[lb.length - 1].label}: <b>${f1(lb[lb.length - 1].per100)}</b> per 100 site-months · ${lb[0].label}: <b>${f1(lb[0].per100)}</b> · Jan–${LB} 2026` },
     ]);
   }
 
@@ -1011,7 +1001,7 @@ pages.drivers = function (C) {
         }
         const valEl = cell.querySelector('.val'), moEl = cell.querySelector('.mo');
         const set = (i) => {
-          const idx = i == null ? n - 1 : i;
+          const idx = i == null ? Math.max(0, Period.last(vals)) : i;   /* each KPI: its own last month */
           const v = vals[idx];
           valEl.textContent = v == null ? '–' : r.f(v);
           valEl.style.color = r.color;
@@ -1136,10 +1126,10 @@ pages.drivers = function (C) {
     /* OFC cuts run to Nov (the other measures to Oct) */
     const CXD = (DATA.complaints || {}).cx, cxs = CXD && (state.basis === 'geo' ? CXD.subs : CXD.fops);
     const OF = meas === 'complaints' ? (CXD && { labels: CXD.labels, subs: cxs }) : (DATA.complaints || {}).ofc;
-    const oc = (meas === 'cuts' || meas === 'complaints') && OF && OF.labels && OF.labels.length > D.labels.length && OF.subs;
+    const oc = (meas === 'cuts' || meas === 'complaints') && OF && OF.labels && OF.labels.length !== D.labels.length && OF.subs;
     const ts = cur().teams.map(t => ({ name: 'C' + t.team, color: teamCol[t.team - 1], values: oc && OF.subs[t.team] ? OF.subs[t.team] : t[meas], w: 2.8 }));
     const mh = document.getElementById('mline'), mh2 = mh && mh.closest('.card') && mh.closest('.card').querySelector('.head h2');
-    if (mh2) mh2.textContent = mh2.textContent.replace(/Jan–(Oct|Nov)/, oc ? 'Jan–' + OF.labels[OF.labels.length - 1] : 'Jan–' + D.labels[D.labels.length - 1]);
+    if (mh2) mh2.textContent = mh2.textContent.replace(/Jan–[A-Z][a-z]{2}/, oc ? 'Jan–' + OF.labels[OF.labels.length - 1] : 'Jan–' + D.labels[D.labels.length - 1]);
     C.withLegend('#mline', ts.map(s => ({ key: s.name, label: s.name, color: s.color, type: 'ln' })), hd =>
       C.lines('#mline', { labels: oc ? OF.labels : D.labels, h: 330, zero: meas === 'cuts' || meas === 'complaints', yfmt: MEAS[meas].yf, series: ts.filter(s => !hd.has(s.name)) }));
   }

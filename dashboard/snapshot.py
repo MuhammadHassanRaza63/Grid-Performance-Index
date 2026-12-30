@@ -147,16 +147,19 @@ def closure_block():
     return {'labels': metrics.ALL_LABELS[:M], 'sets': out}
 
 
-SAT_FILES = ('dashboard/data/integrated_sources/Central-RCTO (1) NOV-26.xlsx', 'chat_agent/data/Central-RCTO (1) NOV-26.xlsx')
+def _rcto_file():
+    """The current Central-RCTO workbook, or None on a machine without it."""
+    from monthly_update import sources
+    p = sources.path('complaints')
+    return p if p.exists() else None
 
 
 def satisfaction_block():
     """CRS 'Satisfaction' per month (Satisfied / Not Satisfied / No Response), from the 'CRS - NOMC' tab, month of ACCEPTTIME
     (the same 370 tickets as the CRS card for Nov-26). Only for the Customer Experience CRS card. None when the file is missing."""
     import datetime as dt
-    from pathlib import Path
     import openpyxl
-    src = next((Path(settings.BASE_DIR) / f for f in SAT_FILES if (Path(settings.BASE_DIR) / f).exists()), None)
+    src = _rcto_file()
     if src is None:
         return None
     wb = openpyxl.load_workbook(src, read_only=True, data_only=True)
@@ -191,9 +194,8 @@ def tat_closed_block():
     COMPLAINTSTATE is Closed by System / Complaint Closed with Timeline / Closed by Customer. 'with' = closed and TAT Status Within TAT
     (or Pending Within TAT), 'without' = closed and TAT Over. Only for the Customer Experience L-3 TAT card. None when the file is missing."""
     import datetime as dt
-    from pathlib import Path
     import openpyxl
-    src = next((Path(settings.BASE_DIR) / f for f in SAT_FILES if (Path(settings.BASE_DIR) / f).exists()), None)
+    src = _rcto_file()
     if src is None:
         return None
     wb = openpyxl.load_workbook(src, read_only=True, data_only=True)

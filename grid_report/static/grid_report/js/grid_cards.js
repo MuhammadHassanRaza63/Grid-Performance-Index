@@ -1,6 +1,6 @@
 /* Grid KPI cards: one builder for the Grid report and the Analysis page, so both show the same 8 cards.
    Each card: big number = latest month (e.g. Nov), line under it = YTD (Jan to latest month 2026 average),
-   badge = MoM (previous month -> latest month) and YoY (same month 2025 -> 2026). */
+   badge = the comparison of site/js/period.js (MoM, Q3→Oct or Q3→Q4) and YoY (same month 2025 -> 2026). */
 (function () {
   const f1 = n => (n == null || isNaN(n)) ? '–' : Number(n).toFixed(1);
   const f2 = n => (n == null || isNaN(n)) ? '–' : Number(n).toFixed(2);
@@ -9,17 +9,15 @@
   const lastOf = a => { if (!a) return null; for (let i = a.length - 1; i >= 0; i--) if (a[i] != null && !isNaN(a[i])) return Number(a[i]); return null; };
   const ytdOf = a => { if (!a) return null; const v = a.filter(x => x != null && !isNaN(x)); return v.length ? v.reduce((x, y) => x + Number(y), 0) / v.length : null; };
 
-  /* o: { el, row, grids, KD, sF, sU, M, META, TGT_FUEL, TGT_UNITS, draw, css, y25 }   y25 = Jan–Nov 2025 series per KPI key */
+  /* o: { el, row, grids, KD, sF, sU, M, META, TGT_FUEL, TGT_UNITS, draw, css, y25 }   y25 = monthly 2025 series per KPI key */
   function render(o) {
     const { row, grids, M, META, draw, css } = o, KD = o.KD || {}, sU = o.sU;
     /* fuel: latest month = the report's own value for this row (Central Nov 145), the trend sheet's other months as they are */
     const sF = o.sF ? o.sF.slice() : o.sF, fLi = (sF || []).reduce((p, v, j) => v == null || isNaN(v) ? p : j, -1);
     if (fLi >= 0 && row.fuel != null && !isNaN(row.fuel)) sF[fLi] = Number(row.fuel);
     const NOW = META.now || 'Oct';
-    const Q3I = ['Jul', 'Aug', 'Sep'].map(m => M.indexOf(m)).filter(i => i >= 0);
-    const q3of = a => { if (!a) return null; const v = Q3I.map(i => a[i]).filter(x => x != null && !isNaN(x)); return v.length ? v.reduce((x, y) => x + Number(y), 0) / v.length : null; };
     const oct = (a, fb) => { const v = lastOf(a); return v != null ? v : fb; };
-    /* Month of the last value available in the series. */
+    /* Month of the last value in a series; CP Units may lag if the report has no trend value for its latest month. */
     const monOf = a => { const i = (a || []).reduce((p, v, j) => v == null || isNaN(v) ? p : j, -1); return i >= 0 && M[i] ? M[i] : NOW; };
     /* YTD under the value: the report's own YTD for this row (avl_ytd, fuel_ytd ...) when it has one, else the mean of the monthly series */
     const YT = (k, ser) => { const v = row[k + '_ytd']; return v != null && !isNaN(v) ? Number(v) : ytdOf(ser); };
@@ -43,15 +41,12 @@
         const p = (b - a) / Math.abs(a) * 100, up = p >= 0, good = t.lo ? !up : up, dg = t.dk === 'avl' ? 2 : 1;
         return '<span class="' + (Math.abs(p) < 0.005 ? '' : good ? 'g' : 'b') + '"><i>' + lab + '</i>' + (up ? '▲' : '▼') + ' ' + Math.abs(p).toFixed(dg) + '%</span>';
       };
-      const nov25Units = t.dk === 'units' ? lastOf((o.y25 || {}).units) : null;
-      const py = nov25Units != null ? nov25Units : (y.py !== undefined ? y.py : y.oct25);
-      /* MoM: previous month vs latest month of the card's own series (fallback: Tracker previous month) */
-      const sr = (t.ser || []).map(nz), li = sr.reduce((a, v, j) => v == null || isNaN(v) ? a : j, -1);
-      const pv = li > 0 && sr[li - 1] != null ? sr[li - 1] : (y.prev !== undefined ? y.prev : null), cv = li >= 0 ? sr[li] : null;
-      const PREV = li > 0 ? M[li - 1] : (META.last || '');
+      const py = t.dk === 'units' ? lastOf(o.y25 && o.y25.units) : (y.py !== undefined ? y.py : y.oct25);
+      /* base vs latest of the card's own series (site/js/period.js) */
+      const sr = (t.ser || []).map(nz), P = Period.of(sr), li = P ? P.li : -1, cv = P ? sr[li] : null;
       const CUR = li >= 0 && M[li] ? M[li] : NOW;
       const nw = (t.dk === 'fuel' || t.dk === 'units') && cv != null ? cv : (y.now !== undefined ? y.now : y.oct26);
-      return '<div class="dl" title="MoM: ' + PREV + '-26 vs ' + CUR + '-26 · YoY: ' + CUR + '-25 vs ' + CUR + '-26">' + one('MoM', pv, cv) + one('YoY', py, nw) + '</div>';
+      return '<div class="dl" title="' + (P ? P.r.tag + ': ' + (P.note || P.r.title) : '') + ' · YoY: ' + CUR + '-25 vs ' + CUR + '-26">' + one(P ? P.r.tag : 'MoM', P && P.a, P && P.b) + one('YoY', py, nw) + '</div>';
     };
     o.el.classList.add('gc');
     o.el.innerHTML = tiles.map((t, i) => {

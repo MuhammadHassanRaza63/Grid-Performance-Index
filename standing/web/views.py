@@ -26,6 +26,9 @@ def grids(request):
     return _page(request, "grids.html", "grids", title="Grid performance")
 
 
+def fuel_cp(request):
+    return _page(request, "fuel_cp.html", "fuel_cp", title="Fuel & CP")
+
 
 
 

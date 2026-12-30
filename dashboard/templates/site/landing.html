@@ -53,7 +53,7 @@
     <div class="console" aria-label="Latest month">
       <div class="panel">
         <div class="top"><span>Central · {{ last }} 2026</span><span class="delta {% if hero.mom_good %}good{% else %}bad{% endif %}">{{ hero.mom }}% vs {{ prev }}</span></div>
-        <div class="row1"><div class="big" data-count>{{ hero.complaints }}<small>Complaints</small></div></div>
+        <div class="row1"><div class="big" data-count>{{ hero.complaints }}<small>Complaints{% if per_month %} / month{% endif %}</small></div></div>
         <svg class="spark" viewBox="0 0 {{ spark.w }} {{ spark.h }}" role="img" aria-label="Complaints and OFC cuts by month" preserveAspectRatio="none">
           <defs><linearGradient id="bg1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FF3DA0"/><stop offset="1" stop-color="#F0147F"/></linearGradient></defs>
           {% for b in spark.bars %}<rect x="{{ b.x }}" y="{{ b.y }}" width="{{ b.w }}" height="{{ b.h }}" rx="5" fill="url(#bg1)" opacity="{% if b.last %}1{% else %}.55{% endif %}"/>{% endfor %}
@@ -62,9 +62,9 @@
         </svg>
         <div class="legend"><span><i style="background:#F0147F"></i>Complaints</span><span><i style="background:#FF9A1F"></i>OFC cuts</span><span style="margin-left:auto">{{ spark_labels.0 }} – {{ spark_labels|last }}</span></div>
         <div class="mini3">
-          <div><b>{{ hero.cuts }}</b><span>OFC cuts</span>{% if hero.cuts_y %}<em class="yoy {{ hero.cuts_yc }}">{{ hero.cuts_y }} vs {{ last }} 2025</em>{% endif %}</div>
-          <div><b>{{ hero.avail }}%</b><span>Availability</span>{% if hero.avail_y %}<em class="yoy {{ hero.avail_yc }}">{{ hero.avail_y }} vs {{ last }} 2025</em>{% endif %}</div>
-          <div><b>{{ hero.ls }} h</b><span>Load shedding</span>{% if hero.ls_y %}<em class="yoy {{ hero.ls_yc }}">{{ hero.ls_y }} vs {{ last }} 2025</em>{% endif %}</div>
+          <div><b>{{ hero.cuts }}</b><span>OFC cuts{% if cuts_per_month %} / month{% endif %}{% if cuts_last != last %} · {{ cuts_last }}{% endif %}</span>{% if hero.cuts_y %}<em class="yoy {{ hero.cuts_yc }}">{{ hero.cuts_y }} vs {{ cuts_last }} 2025</em>{% endif %}</div>
+          <div><b>{{ hero.avail }}%</b><span>Availability{% if av_last != last %} · {{ av_last }}{% endif %}</span>{% if hero.avail_y %}<em class="yoy {{ hero.avail_yc }}">{{ hero.avail_y }} vs {{ av_last }} 2025</em>{% endif %}</div>
+          <div><b>{{ hero.ls }} h</b><span>Load shedding{% if av_last != last %} · {{ av_last }}{% endif %}</span>{% if hero.ls_y %}<em class="yoy {{ hero.ls_yc }}">{{ hero.ls_y }} vs {{ av_last }} 2025</em>{% endif %}</div>
         </div>
       </div>
     </div>

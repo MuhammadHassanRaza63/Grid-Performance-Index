@@ -1,0 +1,94 @@
+"""Builds data/js/lte_data.js for 360 Peer & Cluster: the month before vs the report month (e.g. Oct-26 vs Nov-26).
+
+  impacted sites, neighbours, zones and share weights: LTE_Traffic_Migration_Analysis.xlsx (they do not change month to month)
+  traffic (GB/day): Data block of the Grid Excellence Tracker, so no new LTE workbook is needed for a new month
+  loss = max(0, before - now) per impacted site
+  neighbour uplift = max(0, neighbour now - neighbour before) x share weight
+  absorption = uplift / loss (initial ring, extended ring); assessment from the extended absorption
+usage: python -m cross_analysis.tools.build_lte_360"""
+import calendar
+import json
+import pathlib
+from collections import Counter
+
+import pandas as pd
+
+from grid_report.tracker import _sid, site_values
+from monthly_update import sources
+
+DST = pathlib.Path(__file__).resolve().parents[1] / "data" / "js" / "lte_data.js"
+r6 = lambda v: None if v is None or pd.isna(v) else round(float(v), 6)  # noqa: E731
+
+
+def main():
+    bm, cm, b, c = sources.compare(sources.month_no("grid"))          # two months, or quarter averages (rule of all dashboards)
+    yy = sources.YEAR % 100
+    base_m, cur_m = f"{b}-{yy}", f"{c}-{yy}"
+    days = round(sum(calendar.monthrange(sources.YEAR, m)[1] for m in cm) / len(cm))
+
+    def period(ms):
+        """{site: GB/day}, the mean of the months the site has"""
+        got = [site_values("data", f"{sources.MON[m - 1]}-{yy}") for m in ms]
+        return {s: sum(g[s] for g in got if s in g) / sum(s in g for g in got) for s in set().union(*got)} if len(got) > 1 else got[0]
+    before, now = period(bm), period(cm)
+    src = sources.path("lte")
+    # radius / thresholds come from the current lte_data.js (they do not change)
+    old = json.loads(DST.read_text(encoding="utf-8").split("window.LTE_DATA = ", 1)[1].split(";\n", 1)[0])
+    hi, mo = old["thresholds"]["high"], old["thresholds"]["moderate"]
+
+    S = pd.read_excel(src, sheet_name="Summary", engine="openpyxl")
+    S = S[S["Impacted Site"].astype(str) != "TOTAL"]
+    listed = len(S)
+    S = S[S["Impacted Site"].map(lambda v: _sid(v) in before and _sid(v) in now)]
+    N = pd.read_excel(src, sheet_name="Neighbor_Detail", engine="openpyxl")
+
+    nb, up = [], {}
+    for _, x in N.iterrows():
+        o, n = before.get(_sid(x["Neighbor Site"])), now.get(_sid(x["Neighbor Site"]))
+        raw = max(0.0, n - o) if o is not None and n is not None else 0.0
+        w = float(x["Share Weight"]) if pd.notna(x["Share Weight"]) else 0.0
+        al = raw * w
+        sid = int(x["Impacted Site"])
+        u = up.setdefault(sid, [0.0, 0.0])
+        if x["Zone"] == "Initial":
+            u[0] += al
+        u[1] += al
+        nb.append([sid, x["Impacted Terrain"], int(x["Neighbor Site"]), x["Neighbor Grid"], x["Neighbor Terrain"], r6(x["Distance (KM)"]), x["Zone"],
+                   r6(o), r6(n), round(raw, 6), r6(w), round(al, 6)])
+
+    def assess(loss, a2):
+        if loss <= 0:
+            return "No traffic loss"
+        return "High Observed Uplift" if a2 >= hi else "Moderate Observed Uplift" if a2 >= mo else "Low Observed Uplift" if a2 > 0 else "No Observed Uplift"
+
+    sites = []
+    for _, x in S.iterrows():
+        sid = int(x["Impacted Site"])
+        o, n = before[_sid(sid)], now[_sid(sid)]
+        loss = max(0.0, o - n)
+        u1, u2 = up.get(sid, [0.0, 0.0])
+        a1, a2 = (u1 / loss, u2 / loss) if loss > 0 else (0.0, 0.0)
+        sites.append([sid, x["Sub-Region"], x["Grid"], x["Terrain"], r6(x["Initial Radius (km)"]), r6(x["Extended Radius (km)"]), round(o, 6), round(n, 6), round(loss, 6),
+                      int(x["Neighbors (Initial)"]), round(u1, 6), round(a1, 6), int(x["Neighbors (Extended)"]), round(u2, 6), round(a2, 6), assess(loss, a2),
+                      round(loss * days, 2), round(u2 * days, 2)])
+    keep = {s[0] for s in sites}
+    nb = [r for r in nb if r[0] in keep]
+
+    method = [
+        f"1. Impacted sites = the {listed} sites of LTE_Traffic_Migration_Analysis.xlsx; sites with no {base_m} or {cur_m} data are skipped.",
+        f"2. Baseline = {base_m} Data avg (GB/day); current = {cur_m} Data avg (GB/day). Loss = {b} - {c}, negative values set to 0.",
+        "3. Neighbors, zones (initial / extended radius) and share weights are the same as in the workbook.",
+        f"4. Neighbor uplift = {c} - {b} (GB/day), negative values set to 0, times the share weight.",
+        "5. Absorption % = total neighbor uplift / impacted site loss, for the Initial radius and for the Extended radius (extended includes initial).",
+        f"6. Assessment uses the Extended absorption with the reference thresholds; sites with no {b} to {c} loss are 'No traffic loss'.",
+    ]
+    out = {"region": old["region"], "month": cur_m, "base": base_m, "days": days, "thresholds": old["thresholds"], "radius": old["radius"],
+           "method": method, "sites": sites, "neighbors": nb}
+    DST.write_text(f"/* generated by cross_analysis/tools/build_lte_360.py: {base_m} vs {cur_m} */\nwindow.LTE_DATA = "
+                   + json.dumps(out, separators=(",", ":"), ensure_ascii=False) + ";\n", encoding="utf-8")
+    print(len(sites), "sites,", len(nb), "neighbour rows;", b, round(sum(s[6] for s in sites), 1), c, round(sum(s[7] for s in sites), 1),
+          "loss", round(sum(s[8] for s in sites), 1), dict(Counter(s[15] for s in sites)))
+
+
+if __name__ == "__main__":
+    main()

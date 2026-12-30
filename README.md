@@ -28,6 +28,53 @@ python manage.py runserver
 
 `db.sqlite3` is included, already loaded. For production run `python manage.py collectstatic` and serve `staticfiles/`.
 
+## Monthly update (one step)
+Share the Excel files you have: one, two or all of them. Each file updates only the cards and plots it feeds; everything else stays as it is.
+
+| File | What it updates |
+|---|---|
+| Central-RCTO | complaint cards and plots (Complaints & Fiber, Cross Analysis, 3D map, complaints map) |
+| OFC breaks | fiber cut and outage cards and plots (Complaints & Fiber, Cross Analysis, 3D map) |
+| Grid Excellence workbook | Grid Performance, Grid Analysis, availability, load shedding, traffic, revenue, scores, LTE |
+| CTR Saving Activities | the CTR page |
+
+A complaints or OFC file may hold only the new month or the whole year; the file names do not matter. Files can end in different months: every card shows the month of its own file, and a plot that joins two files uses the months both have.
+
+Use one of these:
+- Press **Upload data** on the home page (or open `/update/`) on the PC that holds the project (staff sign-in), choose the files, press **Update the dashboards**.
+- Put the files in `monthly_inbox/` , double-click `UPDATE_DASHBOARD.bat` and press 1 (the same as `python manage.py monthly_update`; add `--check` to only check the files).
+
+The update checks the files, makes a backup, merges the new month, rebuilds the dashboards the files feed and checks the result. If anything fails, the previous data is put back. Backups and logs are in `monthly_inbox/backup/`.
+
+### What is compared
+The months in the data decide, on every page (`compare()` in `monthly_update/sources.py`, `dashboard/static/site/js/period.js`):
+
+| Last month in the data | Comparison |
+|---|---|
+| January | nothing before it in 2026: the change is a dash, the year comparison stays |
+| February, March | the last two months (there is no 2026 quarter before Q1) |
+| Quarter complete (Jun, Sep, Dec) | the quarter before vs this quarter, e.g. Q2 vs Q3 |
+| First month of a quarter (Apr, Jul, Oct) | the quarter before vs that month, e.g. Q3 vs Oct |
+| Second month of a quarter (May, Aug, Nov) | the last two months, e.g. Oct vs Nov |
+
+Quarter values are monthly averages. A series with a missing month gets a dash, not a wrong average. Grid scores are the exception: the Grid workbook holds them for its own month and the month before only.
+
+### Test with an older month
+Share a file that ends in an older month (from January; the Grid workbook from February). Example: an OFC file up to August moves only the fiber cut cards and plots to August; complaints and the Grid pages stay on their month. The newest data is kept. Back to the newest data: the button on `/update/`, or `python manage.py monthly_update --back`.
+
+The check names every problem before anything changes: a file or a column that is missing, months without rows, no 2025 rows, fewer fiber cuts than the file in use, a skipped month.
+
+### After a change in the code
+`python manage.py monthly_update --rebuild` checks the project, builds every dashboard again from the files in use, checks the result and collects the static files; on a failure the previous data is put back. Only one part: `--rebuild ofc` (or `complaints`, `grid`, `ctr`). `UPDATE_DASHBOARD.bat` has a menu for all of this. Do not change code while an update runs.
+
+For the live site: `python manage.py monthly_update --live` loads the live database (`DEPLOY_DATABASE_URL` in `.env`), then commit and push the changed JSON / JS files.
+
+Limits:
+- The dashboards compare 2025 with 2026. Files for 2027 are refused until the code supports a new year.
+- The chatbot tables are not part of this update: use `load_chat_data`.
+- `/dashboards/integrated/` and `/cross/traffic-revenue/` stay on October 2026.
+- The month of each file and the names of the files in use are in `monthly_update/sources.json`.
+
 ## Load / refresh data
 ```
 python manage.py load_data --complaints <consolidated.xlsx> --ofc2026 <2026_OFC.xlsx> \
@@ -64,17 +111,18 @@ The Grid report project is now the `grid_report` app, mounted at `/grid/` and li
 - Look: `grid_report/static/grid_report/css/grid-theme.css` maps the Grid tokens to the RCTO theme; dark/light switch is shared (`rcto-theme`).
 - Charts use ApexCharts from cdnjs (needs internet), as in the original Grid project.
 
-## Standard Database module (merged)
-The `standing-database` project is now the `standing` package (apps `standing.core`, `network`, `kpis`, `ops`, `ingestion`, `web`), mounted at `/standing/` and shown as "Standard Database". On the landing page it is the full-width bar at the top of the modules section, above the four network tiles and the four module cards; its numbers (sites, grids, last update) are cached for an hour and refreshed by every import.
-- `/standing/` Central Database · `/standing/grids/` · `/standing/sites/` · `/standing/sites/<id>/` · `/standing/api/...`
+## Standing Database module (merged)
+The `standing-database` project is now the `standing` package (apps `standing.core`, `network`, `kpis`, `ops`, `ingestion`, `opex`, `web`), mounted at `/standing/` and shown as "Standing Database". On the landing page it is the full-width bar at the top of the modules section, above the four network tiles and the four module cards; its numbers (sites, grids, last update) are cached for an hour and refreshed by every import.
+- `/standing/` Central Database · `/standing/grids/` · `/standing/sites/` · `/standing/sites/<id>/` · `/standing/fuel-cp/` · `/standing/api/...`
 - Grids are counted only when at least one of their sites is not "Dismantled/Locked" (COA Info): 47, as in Grid Excellence (C1007 and C1009 hold one dismantled site each).
-- Admin › User scopes limits a user to sub-regions or grids.
+- Admin › User scopes limits a user to sub-regions or grids. Fuel & CP exposes only the aggregate areas covered by a sub-region scope and denies grid-only scopes.
 - Data: `python manage.py import_standing "<Network KPIs Report ... .xlsb>"` (Tracker sheet + operational sheets). It is not `import_workbook`: that name is the Grid module's command. For the live site, run it with `DATABASE_URL` set to the live database.
+- Fuel & CP aggregates: `python manage.py import_fuel_cp "<NWD Network COST (Fuel+CP) Till Nov'26.xlsb>"`. This imports the summary and monthly trend sheets only; it does not import the per-site `Detailed` sheet.
 - Its results are cached in the `django_cache` table (made by its migrations), so an import from a laptop shows on the site straight away.
 
 ## Sign-in (whole site)
 Every page, the landing page (`/`) included, needs a signed-in user: the site opens on the sign-in page `/login/`, and a signed-out visitor who asks for a module is sent to `/login/?next=<page>` (`config/loginrequired.py`). After sign-in they land on the page they asked for, or on the landing page.
-- The sign-in page is `standing/web/templates/web/login.html` (tower picture, module list and the username/password form). **Sign out** is in the landing page header (not in the Standard Database sidebar).
+- The sign-in page is `standing/web/templates/web/login.html` (tower picture, module list and the username/password form). **Sign out** is in the landing page header (not in the Standing Database sidebar).
 - One sign-in page for the whole site: `/login/`; `/logout/` signs out. `/standing/login/` forwards to `/login/`.
 - There is no self sign-up: an admin makes accounts in Django admin (`/admin/` › Users) or with `python manage.py createsuperuser`.
 - Left open on purpose: `/admin/` (its own staff sign-in), `/static/`, and the ElevenLabs voice webhooks `/chat/voice/query/` and `/chat/voice/health/` (they check `X-Voice-Secret`).
@@ -127,3 +175,9 @@ The site runs as one Python function (`config/wsgi.py`); `/static/` is served by
    Data that lives in the database (RCTO dashboards, chatbot) is loaded into Neon with the same `load_data` / `load_central` / `load_chat_data` commands, run locally with `DATABASE_URL` set to Neon.
 
 Limits to know: a Vercel function bundle must stay under Vercel's Python size limit (pandas + numpy + langchain take most of it; raw Excel/CSV and the 100 MB Grid exports are excluded); a request has a time limit (long chatbot questions can hit it on the free plan); files under `/static/` are public, as on Azure.
+
+## Critical Alarms (weekly Huawei files)
+
+Cross Analysis, tab **Critical Alarms**: alarms, packet loss and TNL drops of Central-1, 4 and 6. Share the two weekly files on the upload page
+(`..Critical Alarms_Week_NN_YYYY.xlsx` and `..Transmission Issues_Week_NN_YYYY.xlsx`, one or both). The week comes from the file name and only this
+page changes. By hand: `python -m cross_analysis.tools.build_alarms`. The totals of earlier weeks are kept in `cross_analysis/data/alarms.json`.

@@ -1,0 +1,117 @@
+{% load static %}<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Upload data · RCTO Central Performance Hub</title>
+<meta name="theme-color" content="#040C07">
+<link rel="icon" href="{% static 'site/img/favicon.svg' %}" type="image/svg+xml">
+{% include "site/_art.html" %}
+<script src="{% static 'site/js/theme.js' %}?v=4"></script>
+<link rel="stylesheet" href="{% static 'site/css/site.css' %}">
+<link rel="stylesheet" href="{% static 'site/css/portal.css' %}?v=5">
+<link rel="stylesheet" href="{% static 'site/css/upload.css' %}?v=2">
+{% if hero_bg %}<style>:root{--lp-art:url('{% static hero_bg %}')}:root[data-theme="light"]{--lp-art:url('{% static hero_bg_light %}')}</style>{% endif %}
+</head>
+<body class="lp">
+<div class="lp-aurora" aria-hidden="true"><i></i><i></i><i></i></div>
+<header class="nav"><div class="wrap">
+  {% include "site/_brand.html" %}
+  <div class="end"><span class="lp-user" title="Signed in"><i>{{ user.get_username|first|upper }}</i>{{ user.get_username }}</span>{% include "site/_theme_toggle.html" %}</div>
+</div></header>
+<main>
+<section class="up-hero"><div class="wrap">
+  <a class="up-back" href="{% url 'home' %}"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 10H4M9 5l-5 5 5 5"/></svg>Home</a>
+  <h1>Upload data</h1>
+  <p>Share one, two or all of the files. Each file updates only the cards and plots it feeds; the month is read from the file.</p>
+</div></section>
+
+<div class="wrap up-main">
+  <section class="up-files" aria-label="Files and the month they show now">
+    {% for f in show %}<div class="up-g up-f" style="--c:var({% if f.k == 'complaints' %}--m-complaints{% elif f.k == 'ofc' %}--m-cuts{% else %}--m-avail{% endif %})">
+      <span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">{% if f.k == 'complaints' %}<path d="M4 5h16v11H11l-4.5 4v-4H4z"/><path d="M8 9h8M8 12.5h5"/>{% elif f.k == 'ofc' %}<path d="M3 9c4-4 5 4 8 1M13 14c3-3 4 5 8 1M12 5v3M9.5 17.5l1-2M14.5 6.5l-1 2"/>{% else %}<path d="M4 20V11M10 20V5M16 20v-6M21 20H3M20 20V8"/>{% endif %}</svg></span>
+      <h2>{{ f.n }}</h2><p>{{ f.feeds }}</p><b data-k="{{ f.k }}" data-new="{{ f.new }}"{% if f.now != f.new %} class="old"{% endif %}>Now {{ f.now }}</b></div>{% endfor %}
+    <div class="up-g up-f" style="--c:var(--m-ls)"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M14.8 9.2c-.6-1-1.6-1.4-2.8-1.4-1.600 0-2.800.8-2.800 2.100 0 2.900 5.800 1.300 5.800 4.200 0 1.300-1.200 2.200-3 2.200-1.400 0-2.500-.5-3.100-1.600M12 6v12"/></svg></span>
+      <h2>{{ ctr }}</h2><p>CTR Savings page</p></div>
+    <div class="up-g up-f" style="--c:#E66C37"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 17V11a6 6 0 0 1 12 0v6M4 17h16M10 20.500h4M12 2.500V4"/></svg></span>
+      <h2>Huawei alarms and transmission issues</h2><p>Critical Alarms page, a new file each week</p>{% if week %}<b data-k="alarms" data-new="{{ week }}">Now {{ week }}</b>{% endif %}</div>
+  </section>
+
+  <section class="up-g up-test" id="test"{% if not testing %} hidden{% endif %}><div><strong>Some dashboards show an older month (test)</strong>The newest data is kept: {% for f in show %}{{ f.n }} {{ f.new }}{% if not forloop.last %} · {% endif %}{% endfor %}.</div>
+    <button type="button" class="lp-btn lp-btn-ghost" id="back">Back to the newest data</button></section>
+
+  <section class="up-g up-run" id="res" hidden>
+    <div class="up-rh"><h2 id="msg" role="status"></h2><time id="sec"></time></div>
+    <ol class="up-st" id="st"><li>Check the files</li><li>Backup and merge</li><li>Rebuild the dashboards</li><li>Check the result</li></ol>
+    <div class="up-log" id="log" tabindex="0" aria-label="Details of the update"></div>
+    <div class="up-done" id="done" hidden><a class="lp-btn lp-btn-main" href="{% url 'home' %}#modules">Open the dashboards</a></div>
+  </section>
+
+  <form class="up-g up-form" id="f">{% csrf_token %}
+    <label class="up-drop" id="drop"><span class="big" aria-hidden="true"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13V3.5M6 7.2 10 3.2l4 4M3.5 12.5v2.3a2 2 0 0 0 2 2h9a2 2 0 0 0 2-2v-2.3"/></svg></span><strong>Drop the Excel files here</strong><span>or click to choose them (.xlsx, .xlsb, .xlsm)</span>
+      <input type="file" id="files" multiple accept=".xlsx,.xlsb,.xlsm"></label>
+    <ul class="up-list" id="list"></ul>
+    <div class="up-act"><button class="lp-btn lp-btn-main" id="go" disabled>Update the dashboards</button>
+      <p>A file that ends in an older month, for example August, shows that month as a test. The newest data is kept.</p></div>
+  </form>
+</div>
+</main>
+<footer class="site"><div class="wrap"><div class="co"><img class="wm-dark" src="{% static 'site/img/zong-wordmark.svg' %}" alt="zong"><img class="wm-light" src="{% static 'site/img/zong-wordmark-light.svg' %}" alt="zong"><span>© {% now "Y" %} Zong · RCTO Central</span></div></div></footer>
+<script>
+const $ = i => document.getElementById(i), url = "{% url 'monthly_update_status' %}", token = document.querySelector('[name=csrfmiddlewaretoken]').value;
+let picked = [], was = null, busy = false, sec = 0, seen = false;
+
+/* ---- files ---- */
+function list() {
+  $('list').replaceChildren(...picked.map((f, i) => {
+    const li = document.createElement('li'), n = document.createElement('span'), s = document.createElement('small'), x = document.createElement('button');
+    n.textContent = f.name; s.textContent = f.size > 1e6 ? (f.size / 1048576).toFixed(1) + ' MB' : Math.ceil(f.size / 1024) + ' KB';
+    x.type = 'button'; x.textContent = '×'; x.setAttribute('aria-label', 'Remove ' + f.name); x.onclick = () => { picked.splice(i, 1); list(); };
+    li.append(n, s, x); return li;
+  }));
+  $('go').disabled = busy || !picked.length;
+}
+function add(fs) { [...fs].forEach(f => { picked = picked.filter(p => p.name !== f.name).concat(f); }); list(); }
+$('files').onchange = e => { add(e.target.files); e.target.value = ''; };
+['dragover', 'dragleave', 'drop'].forEach(n => $('drop').addEventListener(n, e => { e.preventDefault(); $('drop').classList.toggle('over', n === 'dragover'); if (n === 'drop') add(e.dataTransfer.files); }));
+
+/* ---- progress ---- */
+function clock() { $('sec').textContent = sec ? Math.floor(sec / 60) + ' min ' + String(Math.floor(sec % 60)).padStart(2, '0') + ' s' : ''; }
+setInterval(() => { if (busy && sec) { sec++; clock(); } }, 1000);
+function show(t, bad) { $('res').hidden = false; $('msg').textContent = t; $('res').classList.toggle('bad', !!bad); }
+function setBusy(b) { busy = b; $('go').disabled = b || !picked.length; $('back').disabled = b; }
+const KIND = [[/^\d\/4/, 'h', ''], [/^DONE/, 'ok h', '✓'], [/^\s+(ok|done)\s/, 'ok', '✓'], [/^\s+start\s/, 'go', '›'], [/^\s+(FAILED|WRONG)\s|^CommandError|NOT (be )?(done|put)|stopped before/, 'no', '!'], [/^\s+NOTE\s/, 'nt', 'i']];
+function draw(log, state) {
+  const L = log.split('\n').filter(x => x.trim() && !x.startsWith('This is a test.')), fin = new Set(L.filter(x => /^\s+done\s/.test(x)).map(x => x.trim().replace(/^done\s+/, '').replace(/\s*\(\d+s\)$/, '')));
+  $('log').replaceChildren(...L.filter(x => !(/^\s+start\s/.test(x) && fin.has(x.trim().replace(/^start\s+/, '')))).map(x => {   /* a finished step shows once */
+    const k = KIND.find(q => q[0].test(x)) || [0, '', ''], d = document.createElement('div'), i = document.createElement('i'), s = document.createElement('span');
+    d.className = k[1]; i.textContent = k[2]; s.textContent = x.trim().replace(/^\d\/4\s+/, '').replace(/^(ok|done|start|NOTE|FAILED|WRONG)\s+/, (m, w) => w === 'FAILED' || w === 'WRONG' ? m : '').replace(/^CommandError:\s*/, '');
+    if (k[1] !== 'h') d.append(i); d.append(s); return d;
+  }));
+  const at = Math.max(0, ...L.map(x => +(x.match(/^(\d)\/4/) || [0, 0])[1])) || 1;
+  [...$('st').children].forEach((li, i) => { li.className = state === 'done' || i + 1 < at ? 'ok' : i + 1 === at ? (state === 'failed' ? 'no' : 'now') : ''; });
+}
+async function poll() {
+  let s;
+  try { s = await (await fetch(url)).json(); } catch (e) { return setTimeout(poll, 4000); }       /* the server restarts: keep asking */
+  if (s.state === 'idle') return;
+  const run = s.state === 'running';
+  setBusy(run); sec = s.sec; clock();
+  $('test').hidden = run || !s.testing; $('done').hidden = s.state !== 'done';
+  document.querySelectorAll('[data-k]').forEach(b => { if (!run) { b.textContent = 'Now ' + s.now[b.dataset.k]; b.classList.toggle('old', b.dataset.k !== 'alarms' && s.now[b.dataset.k] !== b.dataset.new); } });
+  show(run ? 'Updating the dashboards' : s.state === 'done' ? 'Done. ' + s.months + '.' : 'The update was not done. The reason is in red.', s.state === 'failed');
+  if (s.log + s.state !== was) { was = s.log + s.state; draw(s.log, s.state); $('log').scrollTop = 1e6; }
+  if (run && !seen) { seen = true; $('res').scrollIntoView({ block: 'nearest' }); }
+  if (run) setTimeout(poll, 2500);
+}
+async function send(body, text) {
+  setBusy(true); seen = false; sec = 0; clock(); $('done').hidden = true; show(text); draw('', 'running'); $('res').scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  try {
+    const r = await fetch('', { method: 'POST', body, headers: { 'X-CSRFToken': token } }), j = await r.json();
+    if (!r.ok) { setBusy(false); show(j.error, true); return; }
+    picked = []; list(); poll();
+  } catch (x) { setBusy(false); show('The upload failed. Please try again.', true); }
+}
+$('f').onsubmit = e => { e.preventDefault(); if (!picked.length) return; const b = new FormData(); picked.forEach(f => b.append('files', f, f.name)); send(b, 'Uploading the files'); };
+$('back').onclick = () => { const b = new FormData(); b.append('back', '1'); send(b, 'Going back to the newest data'); };
+poll();
+</script></body></html>

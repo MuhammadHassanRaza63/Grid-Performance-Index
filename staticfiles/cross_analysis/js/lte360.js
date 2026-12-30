@@ -1,5 +1,5 @@
 /* 360° Peer & Cluster = LTE Traffic Migration Analysis (impacted sites -> neighbour absorption).
-   Data comes from lte_data.js: Oct-26 vs Nov-26 (tools/build_lte_360_octnov.py from LTE_Traffic_Migration_Analysis_Nov26.xlsx).
+   Data comes from lte_data.js: month before vs report month, e.g. Oct-26 vs Nov-26 (tools/build_lte_360.py).
    With a months{} block the header shows month buttons; the Oct vs Nov build has none. */
 (function () {
   'use strict';

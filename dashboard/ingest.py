@@ -59,7 +59,8 @@ def load_complaints(path):
 @transaction.atomic
 def load_ofc(path, year):
     wb = openpyxl.load_workbook(path, read_only=True, data_only=True)
-    ws = wb['Data']
+    from monthly_update.files import ofc_sheet
+    ws = wb[ofc_sheet(wb)[0] or 'Data']
     it = ws.iter_rows(values_only=True)
     h = _header_map(next(it))
     sec = 'OFC Sections' if 'OFC Sections' in h else 'Fiber Sections'
@@ -103,13 +104,11 @@ def load_availability(path):
     batch = []
     current = 'site_id' in h and 'sub_region' in h and 'avail_jan_2025' in h
     from grid_report.tracker import grid_ls
+    from monthly_update import sources
+    last = min(10, sources.month_no("grid"))                   # the file ends in Oct-26; a test on an older month reads up to that month
     if current:
-        av_cols = [f'avail_{m}_{y}' for y in (2025, 2026) for m in
-                   (['jan','feb','mar','apr','may','jun','jul','aug','sep','oct','nov','dec'] if y == 2025
-                    else ['jan','feb','mar','apr','may','jun','jul','aug','sep','oct'])]
-        ls_cols = [f'ls_{m}_{y}' for y in (2025, 2026) for m in
-                   (['jan','feb','mar','apr','may','jun','jul','aug','sep','oct','nov','dec'] if y == 2025
-                    else ['jan','feb','mar','apr','may','jun','jul','aug','sep','oct'])]
+        mon = [f'{m.lower()}_{y}' for y, n in ((2025, 12), (2026, last)) for m in sources.MON[:n]]
+        av_cols, ls_cols = [f'avail_{x}' for x in mon], [f'ls_{x}' for x in mon]
         missing = [c for c in av_cols + ls_cols if c not in h]
         if missing:
             raise ValueError(f"availability workbook is missing monthly fields: {missing[:6]}")
@@ -149,7 +148,7 @@ def load_availability(path):
                 group=_s(row[h.get('Group')]), bb_type=_s(row[h.get('BB Type')]),
                 dg_operational=_s(row[h.get('DG Operational')]),
                 chronic=_s(row[h.get('Chronic Below Target')]) != '',
-                avail=[_num(v) for v in row[20:42]], ls=[_num(v) for v in row[43:65]]))
+                avail=[_num(v) for v in row[20:32 + last]], ls=[_num(v) for v in row[43:55 + last]]))
             if len(batch) >= 2000:
                 SiteAvailability.objects.bulk_create(batch); batch = []
     SiteAvailability.objects.bulk_create(batch)
@@ -162,9 +161,12 @@ def extend_availability():
     to each site's avail / ls list (positions 22, 23). The Tracker's Oct-26 matches the availability file site by
     site, so the months join on. Sites missing in the Tracker get None. Returns {label: sites with a value}."""
     from grid_report.tracker import _tracker, site_values, _sid
+    from monthly_update import sources
+    if sources.month_no("grid") <= 10:
+        return {}
     labels = _tracker()[2]
     extra = []
-    for lab in ('Nov-26', 'Dec-26'):
+    for lab in ('Nov-26', 'Dec-26')[:sources.month_no("grid") - 10]:
         if lab in labels and (site_values('avl', lab) or site_values('ls', lab)):
             extra.append(lab)
         else:

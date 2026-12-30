@@ -116,25 +116,22 @@
         YoY ▼ 0.58%     last month shown vs the same month of 2025 (spark25 = 2025, optional; no YoY line without it)
      Counts -> relative %, percentages (unit or u = '%') -> percentage points. k.good 'up' | 'down' colours it green / red; k.mom === false hides it. */
   function momHtml(k) {
-    /* top-right corner on every card with a monthly series: ONLY the change of Oct vs the Q3 (Jul-Sep) monthly average.
+    /* top-right corner on every card with a monthly series: ONLY the change by the rule of site/js/period.js.
        arrow red = lower, green = higher; number stays black, "-" shown for a fall. Counts -> %, percentages -> % points (shown as %).
        Complaints, fiber cuts, load shedding and outage cards: a fall (negative) is GOOD, so its sign is green (a rise is red). */
     if (!k.spark || k.mom === false || k.bu) return '';
     const v = k.spark, MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
     const lab = k.lab || (v.length <= 12 ? MON.slice(0, v.length) : null);
     if (!lab || lab.length !== v.length) return '';
-    const ok = x => x != null && isFinite(x), at = n => lab.findIndex(l => typeof l === 'string' && l.slice(0, 3) === n);
-    const oi = at('Oct'), q = ['Jul', 'Aug', 'Sep'].map(at).filter(i => i >= 0 && ok(v[i]));
-    if (oi < 0 || !ok(v[oi]) || !q.length) return '';
-    const avg = q.reduce((t, i) => t + v[i], 0) / q.length, pp = k.unit === '%' || k.u === '%';
+    if (lab.some((l, i) => String(l).slice(0, 3) !== MON[i])) return '';
+    const T = Period.of(v); if (!T || T.note || !T.a) return '';
+    const pp = k.unit === '%' || k.u === '%';
     const good = k.good || (/complaint|\bcuts?\b|load shedding|outage/i.test(String(k.l)) ? 'down' : 'up');   // which direction is good for this card
-    const d = avg ? 100 * (v[oi] - avg) / Math.abs(avg) : null;   /* % change for counts and rates alike */
-    if (d == null) return '';
+    const d = 100 * (T.b - T.a) / Math.abs(T.a);   /* % change for counts and rates alike */
     const dp = pp ? 2 : 1, up = d >= 0, num = Math.abs(d).toFixed(dp), flat = Number(num) === 0;
     const ok2 = flat ? null : (up ? 'up' : 'down') === good, col = flat ? 'inherit' : ok2 ? '#12A15F' : '#E0245E';
-    /* visible "Q3" so the badge says what it compares: Oct vs the Jul–Sep average */
-    const t = `<i class="trq">Q3</i> <span style="color:${col}">${flat ? '' : up ? '▲' : '▼'}${d < 0 && !flat ? ' -' : ''}</span> ${num}%`;
-    return `<span class="tr ink" title="Oct vs Q3 (Jul–Sep) average: ${v[oi].toFixed ? +v[oi].toFixed(2) : v[oi]} vs ${+avg.toFixed(2)}">${t}</span>`;
+    const t = `<i class="trq">${T.r.tag}</i> <span style="color:${col}">${flat ? '' : up ? '▲' : '▼'}${d < 0 && !flat ? ' -' : ''}</span> ${num}%`;
+    return `<span class="tr ink" title="${T.r.title}: ${+T.a.toFixed(2)} vs ${+T.b.toFixed(2)}">${t}</span>`;
   }
 
   function card(k, i) {
@@ -163,7 +160,7 @@
     const host = document.getElementById('hero-kpis');
     if (host) host.innerHTML = html(list);
   }
-  /* Top-right badge like the Grid KPI cards: MoM = latest month vs the month before, YoY = latest month vs the same month of 2025.
+  /* Top-right badge like the Grid KPI cards: the comparison of site/js/period.js (MoM, Q3→Oct or Q3→Q4) and YoY = latest month vs the same month of 2025.
      good 'down' (complaints, cuts, outage, load shedding) or 'up' (availability): the good direction is green, the other red. */
   const MALL = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
   const okv = x => x != null && isFinite(x);
@@ -178,10 +175,11 @@
       const col = flat ? 'inherit' : (up ? 'up' : 'down') === good ? '#12A15F' : '#E0245E';
       return `<i class="trq">${lab}</i> <span style="color:${col}">${flat ? '' : up ? '▲' : '▼'}</span> ${Math.abs(p).toFixed(dp)}%`;
     };
-    const a = li > 0 ? chip('MoM', pc(ser[li - 1], ser[li])) : '', b = py ? chip('YoY', pc((py || [])[li], ser[li])) : '';
+    const T = Period.of(ser, li), R = T.r;
+    const a = T.note ? (li > 0 ? `<i class="trq">${R.tag}</i> –` : '') : chip(R.tag, pc(T.a, T.b)), b = py ? chip('YoY', pc((py || [])[li], ser[li])) : '';
     if (!a && !b) return null;
-    const m = MALL[li], pm = MALL[li - 1] || '';
-    return { t: [a, b].filter(Boolean).join('<br>'), tone: 'ink', title: (a ? `MoM: ${pm}-26 vs ${m}-26` : '') + (a && b ? ' · ' : '') + (b ? `YoY: ${m}-25 vs ${m}-26` : '') };
+    const m = MALL[li];
+    return { t: [a, b].filter(Boolean).join('<br>'), tone: 'ink', none: !!T.note, title: (a ? (T.note || `${R.tag}: ${R.title}`) : '') + (a && b ? ' · ' : '') + (b ? `YoY: ${m}-25 vs ${m}-26` : '') };
   }
 
   /* The Scorecard cards, shown on every Complaints & Fiber page: Cell availability, Load shedding, OFC cuts, Complaints, Outage.
@@ -189,18 +187,16 @@
      top-right badge = MoM and YoY (no YoY for complaints: no 2025 complaints file is loaded). */
   function octCards(DATA) {
     const C = (DATA && DATA.complaints) || {}, M = C.monthly || {}, L = C.labels || [], N = (DATA.drivers || {}).net || {};
-    const q3i = ['Jul', 'Aug', 'Sep'].map(m => MALL.indexOf(m));
-    const q3 = a => { const v = q3i.map(i => (a || [])[i]).filter(okv); return v.length ? v.reduce((t, x) => t + x, 0) / v.length : null; };
     const avg = a => { const v = (a || []).slice(0, lastIx(a) + 1).filter(okv); return v.length ? v.reduce((t, x) => t + x, 0) / v.length : null; };
     const fmt = v => (v == null ? '–' : Math.round(v).toLocaleString('en-US'));
     const f2 = v => (v == null ? '–' : (+v).toFixed(2));
     const O = C.ofc || null, X = C.cx || null;
-    /* the longest series of each KPI (complaints and OFC run to Nov when the build has it) */
-    const cp = (X && X.complaints && X.complaints.length > (M.complaints || []).length) ? X.complaints : (M.complaints || []);
-    const cu = (O && O.cuts && O.cuts.length > (M.cuts || []).length) ? O.cuts : (M.cuts || []);
+    /* every KPI on the months of its own file */
+    const cp = (X && X.complaints) ? X.complaints : (M.complaints || []);
+    const cu = (O && O.cuts) ? O.cuts : (M.cuts || []);
     const cu25 = (O && O.cuts25 && cu === O.cuts) ? O.cuts25 : (M.cuts25 || null);
     const out0 = N.outage26 || ((C.scatter && C.scatter.points) || []).map(p => p.minutes);
-    const out = (O && O.outage && O.outage.length > out0.length) ? O.outage : out0;
+    const out = (O && O.outage) ? O.outage : out0;
     const out25 = (O && O.outage25) || N.outage25 || null;
     const av = N.avail26 || [], av25 = N.avail25 || null;
     const mon = a => MALL[Math.max(0, lastIx(a))];
@@ -232,14 +228,14 @@
       const gap = new Set(C.gap || []);
       const ser = raw.map((v, i) => (gap.has(lab[i]) || !(v > 0) ? null : v));
       const li = lastIx(ser), got = ser.filter(okv);
-      const tr = momYoy(ser, null, 'down', 1);
+      const mm = momYoy(ser, null, 'down', 1), tr = mm && !mm.none ? mm : null;
       const noPrev = li > 0 && !okv(ser[li - 1]);
       /* the month before has no tickets in this sheet (L-3 TAT: Oct): MoM against the last month that has tickets (Sep) */
       let pi = li - 1; while (pi >= 0 && !okv(ser[pi])) pi--;
       const alt = !tr && noPrev && pi >= 0 ? momYoy([ser[pi], ser[li]], null, 'down', 1) : null;
-      let t = tr ? tr.t : alt ? alt.t : (noPrev ? `<i class="trq">MoM</i> –` : '');   /* no YoY: no 2025 ticket file is loaded */
+      let t = tr ? tr.t : alt ? alt.t : (mm ? mm.t : '');   /* no YoY: no 2025 ticket file is loaded */
       let title = tr ? tr.title : alt ? `MoM: ${MALL[li - 1]}-26 has no tickets in this sheet, so ${MALL[li]}-26 vs ${MALL[pi]}-26 (${fmt(ser[pi])} → ${fmt(ser[li])})`
-        : noPrev ? `MoM: ${MALL[li - 1]}-26 has no tickets in this sheet` : '';
+        : mm ? mm.title : '';
       /* under MoM: CRR closed ratio, CRS satisfaction, L-3 TAT within / over TAT, for the card's month */
       const ex = setRatios(DATA, k, MALL[li]);
       if (ex) { t += (t ? '<br>' : '') + ex.lines.join('<br>'); title += (title ? ' · ' : '') + ex.title; }

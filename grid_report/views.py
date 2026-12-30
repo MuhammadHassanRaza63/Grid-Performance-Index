@@ -15,7 +15,8 @@ def _load():
     mtime = DATA_FILE.stat().st_mtime
     if _cache["mtime"] != mtime:
         with DATA_FILE.open(encoding="utf-8") as fh:
-            _cache["data"] = json.load(fh)
+            d = _cache["data"] = json.load(fh)
+        d["meta"]["base"] = "Q3" if any(g.get("q3") is not None for g in d["grids"]) else d["meta"]["last"]      # what the grid scores are compared with
         _cache["mtime"] = mtime
     return _cache["data"]
 
@@ -72,7 +73,8 @@ def _tracker_charts():
     """Degradation-loss and LS x backup data. Built from the 63 MB Tracker export when it is on this machine and saved
     to tracker_cache.json; a host without the export (Vercel) reads the saved file."""
     try:
-        from grid_report.tracker import q3_oct_loss, ls_backup_availability
+        from grid_report.tracker import ls_backup_availability, q3_oct_loss, refresh_if_new
+        refresh_if_new()
         out = {"loss": q3_oct_loss(), "lsbk": ls_backup_availability()}
         try:
             text = json.dumps(out, default=str)
@@ -100,45 +102,49 @@ _my_cache = {"mtime": None, "report_mtime": None, "data": None}
 
 
 def _merge_units_trend(my, report):
-    """Use Grid Performance's Units Trend for 2026 aggregates where Tracker lacks November."""
-    period = (report.get("meta") or {}).get("period")
+    """Overlay report.json's CP Units trend onto the Tracker series for the report months."""
     labels = my.get("labels") or []
-    if not period or period not in labels:
+    months = report.get("months") or []
+    period = (report.get("meta") or {}).get("period", "")
+    try:
+        period_month, period_year = period.split("-", 1)
+        end_month = MON.index(period_month)
+        end_year = 2000 + int(period_year)
+    except (ValueError, AttributeError):
         return
-    year = period.rsplit("-", 1)[-1]
-    label_ix = {label: i for i, label in enumerate(labels)}
-    by_name = {
-        row["name"]: row["t_units"]
-        for row in report.get("regions", []) + report.get("grids", [])
-        if row.get("t_units")
-    }
-    targets = {"Central": my.get("network")}
-    targets.update({row["name"]: row["kpi"] for row in my.get("regions", [])})
-    targets.update({row["name"]: row["kpi"] for row in my.get("grids", [])})
+    if not labels or not months:
+        return
 
-    for name, kpi in targets.items():
-        values = by_name.get(name)
-        if not values or not kpi or "units" not in kpi:
+    report_rows = {row["name"]: row for row in report.get("regions", []) + report.get("grids", [])}
+    targets = [("Central", my.get("network"))]
+    targets.extend((row.get("name"), row.get("kpi")) for row in my.get("regions", []))
+    targets.extend((row.get("name"), row.get("kpi")) for row in my.get("grids", []))
+    label_indexes = {label: i for i, label in enumerate(labels)}
+    end_index = end_year * 12 + end_month
+
+    for name, kpi in targets:
+        source = report_rows.get(name, {})
+        values = source.get("t_units")
+        if not isinstance(values, list) or len(values) != len(months) or not isinstance(kpi, dict):
             continue
-        metric = kpi["units"]
-        monthly = list(metric.get("series") or [None] * len(labels))
-        monthly += [None] * (len(labels) - len(monthly))
-        for month, value in zip(report.get("months", []), values):
-            index = label_ix.get(f"{month}-{year}")
-            if index is not None:
-                monthly[index] = value
-        metric["series"] = monthly
-        for key, bounds in my.get("windows", {}).items():
-            if key not in metric or bounds[0] not in label_ix or bounds[1] not in label_ix:
+        metric = kpi.get("units")
+        series = metric.get("series") if isinstance(metric, dict) else None
+        if not isinstance(series, list):
+            continue
+        start_index = end_index - len(values) + 1
+        for offset, (month, value) in enumerate(zip(months, values)):
+            month_index = (start_index + offset) % 12
+            year = (start_index + offset) // 12
+            if str(month).strip() != MON[month_index] or value is None:
                 continue
-            start, end = label_ix[bounds[0]], label_ix[bounds[1]]
-            if start <= label_ix[period] <= end:
-                window = [v for v in monthly[start:end + 1] if v is not None]
-                metric[key] = round(sum(window) / len(window), 4) if window else None
+            label = f"{MON[month_index]}-{year % 100:02d}"
+            index = label_indexes.get(label)
+            if index is not None and index < len(series):
+                series[index] = value
 
 
 def _load_multiyear():
-    """3-year Tracker data with the report's Units Trend overlay for Analysis and card plots."""
+    """3-year Tracker history, with CP Units trend values overlaid from report.json."""
     mtime = MY_FILE.stat().st_mtime
     report_mtime = DATA_FILE.stat().st_mtime
     if _my_cache["mtime"] != mtime or _my_cache["report_mtime"] != report_mtime:
@@ -175,7 +181,7 @@ def _months_this_year(labs):
 
 
 def _fe_trend():
-    """Monthly fuel trend and CP units trend for Central, sub-regions, and grids."""
+    """Monthly Fuel & Electricity (units) per site: Jan-26 .. report month, per sub-region and grid (from multiyear.json)."""
     my = _load_multiyear()
     n = _months_this_year(my["labels"])
     pick = lambda k: {"fuel": (k["kpi"]["fuel"]["series"] or [])[-n:], "units": (k["kpi"]["units"]["series"] or [])[-n:]}
@@ -186,17 +192,19 @@ def _fe_trend():
 
 
 def _kpi_change():
-    """Report > Performance "Sub-region performance" card, from multiyear.json (Grid Tracker): every KPI in the report month and the
-    month before it, both years, for Central and each sub-region."""
+    """Report > Performance "Sub-region performance" card, from multiyear.json (Grid Tracker): every KPI compared by the rule of all
+    dashboards (monthly_update.sources.compare: Oct vs Nov, or quarter averages), both years, for Central and each sub-region."""
     try:
         my = _load_multiyear()
         labs = my["labels"]
         n = _months_this_year(labs)
         if n < 2:
             return None
-        now, prev = MON[n - 1], MON[n - 2]
-        at = {k: labs.index(lab) for k, lab in (("p25", f"{prev}-25"), ("n25", f"{now}-25"), ("p26", f"{prev}-26"), ("n26", f"{now}-26"))}
-        pick = lambda kpi: {k: {a: kpi[k]["series"][i] for a, i in at.items()} for k in ("avl", "ls", "voice", "data", "rev")}
+        from monthly_update.sources import compare, mean_of
+        bm, cm, prev, now = compare(n)
+        year = lambda s, y: s[labs.index(f"Jan-{y}"):][:12]  # noqa: E731
+        at = {"p25": (25, bm), "n25": (25, cm), "p26": (26, bm), "n26": (26, cm)}
+        pick = lambda kpi: {k: {a: mean_of(year(kpi[k]["series"], y), ms) for a, (y, ms) in at.items()} for k in ("avl", "ls", "voice", "data", "rev")}
         return {"now": now, "prev": prev, "Central": pick(my["network"]), "regions": {r["name"]: pick(r["kpi"]) for r in my["regions"]}}
     except Exception:
         return None
@@ -239,4 +247,4 @@ def _load_trrev():
 @xframe_options_sameorigin
 def analysis(request):
     """Cross-metric analysis dashboard (correlations, pair analysis, site classes, 3D)."""
-    return render(request, "grid_report/analysis.html", {"report_data": _load(), "multi_year": _load_multiyear(), "trrev": _load_trrev(), "fe_data": _fe_trend(), "y25_data": _y25()})
+    return render(request, "grid_report/analysis.html", {"data_now": _load()["meta"]["period"], "report_data": _load(), "multi_year": _load_multiyear(), "trrev": _load_trrev(), "fe_data": _fe_trend(), "y25_data": _y25()})

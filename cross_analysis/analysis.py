@@ -1,6 +1,6 @@
 """Pure pandas logic (no Django imports) - builds the JSON the Cross Analysis page reads.
 
-Periods: H1 = Jan-Jun, Q3 = Jul-Sep, Oct, Nov. Year 2026 only. Complaints run to Oct; the OFC register runs to Nov.
+Periods: H1 = Jan-Jun, Q3 = Jul-Sep, then every Q4 month up to the report month (monthly_update/sources.json). Year 2026 only.
 Rank 1 = worst (most complaints / most fiber cuts).
 """
 import json
@@ -9,13 +9,25 @@ from datetime import datetime
 
 import pandas as pd
 
+from monthly_update import sources
 from .gridlink import build_gridlink
 from .ofc_ops import build_ofc_ops
 
-PERIODS = {"all": range(1, 12), "h1": range(1, 7), "q3": range(7, 10), "oct": [10], "nov": [11]}
-LABELS = {"all": "Jan - Nov 2026", "h1": "H1 (Jan - Jun)", "q3": "Q3 (Jul - Sep)", "oct": "October", "nov": "November"}
-PCOLS = ("h1", "q3", "oct", "nov")
-_per = lambda m: "h1" if m <= 6 else "q3" if m <= 9 else "oct" if m == 10 else "nov"  # noqa: E731
+LM = sources.month_no()                              # last month of the build (Nov = 11)
+LC, LO = sources.month_no("complaints"), sources.month_no("ofc")   # last month of the complaints file and of the OFC file
+MON = [m.lower() for m in sources.MON[:LM]]          # jan .. last month
+Q4M = range(10, LM + 1)                              # Q4 months in the data, each its own period
+PERIODS = {"all": range(1, LM + 1), "h1": range(1, min(6, LM) + 1), **({"q3": range(7, min(9, LM) + 1)} if LM > 6 else {}), **{MON[m - 1]: [m] for m in Q4M}}
+LABELS = {"all": f"Jan - {sources.MON[LM - 1]} 2026", "h1": f"H1 (Jan - {sources.MON[min(6, LM) - 1]})", "q3": f"Q3 (Jul - {sources.MON[min(9, LM) - 1]})",
+          **{MON[m - 1]: sources.FULL[m - 1] for m in Q4M}}
+LABELS = {k: v for k, v in LABELS.items() if k in PERIODS}
+PCOLS = tuple(p for p in PERIODS if p != "all")
+def every(df):
+    """The periods a key must be seen in to count as "in every period": H1, Q3 and October, those the file has."""
+    return [p for p in ("h1", "q3", "oct") if p in PERIODS and PERIODS[p][0] <= df.m.max()]
+
+
+_per = lambda m: "h1" if m <= 6 else "q3" if m <= 9 else MON[int(m) - 1]  # noqa: E731
 TOP_N, CHRONIC_N = 15, 30
 
 
@@ -43,7 +55,7 @@ def load_complaints(path, sheet, site_grid):
     df["cust"] = df["MSISDN"].map(_mask)
     fop = df["SkillName"].astype(str).str.findall(r"FOPs\s*C(\d)")
     df["fop"] = fop.map(lambda x: f"FOPs C{x[-1]}" if x else None)
-    return df[df.m.between(1, 11)]   # Jan..Nov (the complaint file runs to Nov)
+    return df[df.m.between(1, LM)]   # Jan..last month
 
 
 _MONTHS = {m: i for i, m in enumerate(["january", "february", "march", "april", "may", "june", "july", "august",
@@ -71,7 +83,7 @@ def load_ofc(path, site_grid):
     df = pd.read_excel(path)
     df = df[(df["Year"] == 2026) & (df["OFC / Non OFC"].astype(str).str.strip().str.upper() == "OFC")].copy()
     df["m"] = ofc_month(df)
-    df = df[df.m.between(1, 11)]   # Jan..Nov by Date month
+    df = df[df.m.between(1, LM)]   # Jan..last month
     # A --- B and B --- A are the same section
     df["sec"] = df["OFC Sections"].astype(str).map(
         lambda v: " --- ".join(sorted(t.strip() for t in re.split(r"\s*-{3,}\s*", v) if t.strip())))
@@ -94,7 +106,7 @@ def _count(df, months):
 
 
 def repeat_block(df, key, meta):
-    """Per period: top repeating keys (count>=2); plus 'chronic' = keys seen in H1, Q3 and Oct."""
+    """Per period: top repeating keys (count>=2); plus 'chronic' = keys seen in H1, Q3 and Oct (those the data has)."""
     pv = df.pivot_table(index=key, columns=df.m.map(_per),
                         values="m", aggfunc="count", fill_value=0)
     for c in PCOLS:
@@ -105,14 +117,14 @@ def repeat_block(df, key, meta):
     pv = pv.join(m)
 
     def rows(t):
-        return [{"k": str(i), "g": r.g, "t": r.t, "h1": int(r.h1), "q3": int(r.q3), "oct": int(r.oct), "nov": int(r.nov), "all": int(r["all"])}
+        return [{"k": str(i), "g": r.g, "t": r.t, **{c: int(r[c]) for c in PCOLS}, "all": int(r["all"])}
                 for i, r in t.iterrows()]
 
     lists = {}
     for p in PERIODS:
         t = pv[pv[p] >= 2].sort_values([p, "all"], ascending=False).head(TOP_N)
         lists[p] = rows(t)
-    chronic = pv[(pv.h1 > 0) & (pv.q3 > 0) & (pv.oct > 0)].sort_values("all", ascending=False)
+    chronic = pv[(pv[every(df)] > 0).all(axis=1)].sort_values("all", ascending=False)
     kpi = {}
     for p, months in PERIODS.items():
         s = df[df.m.isin(months)].groupby(key).size()
@@ -138,25 +150,24 @@ def repeat_by_sub(df, key, sub):
             pv[c] = 0
     pv["all"] = pv[list(PCOLS)].sum(axis=1)
     pv["sub"] = home.reindex(pv.index)
-    out = {}
+    out, ev = {}, every(df)
     for s, t in pv.groupby("sub"):
         out[s] = {"total": int(t["all"].sum()), "unique": int(len(t)), "repeat": int((t["all"] >= 2).sum()),
                   "repeat_events": int(t.loc[t["all"] >= 2, "all"].sum()),
                   "repeat5": int((t["all"] >= 5).sum()), "repeat5_events": int(t.loc[t["all"] >= 5, "all"].sum()),
-                  "chronic": int(((t.h1 > 0) & (t.q3 > 0) & (t.oct > 0)).sum()),
-                  "chronic5": int(((t.h1 > 0) & (t.q3 > 0) & (t.oct > 0) & (t["all"] >= 5)).sum())}
+                  "chronic": int((t[ev] > 0).all(axis=1).sum()),
+                  "chronic5": int(((t[ev] > 0).all(axis=1) & (t["all"] >= 5)).sum())}
     return out
 
 
 HOT_N = 5
-MON = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov"]
 
 
 def hot_sites(c, av, n=HOT_N):
     """Per month: sites with n+ complaints that month, their complaints, and their mean availability that month."""
     avl = av.assign(_sid=av.site_id.map(_sid)).drop_duplicates("_sid").set_index("_sid")
     out = {"min": n, "sites": [], "cmp": [], "avail": [], "net_avail": []}
-    for i, m in enumerate(MON, start=1):
+    for i, m in enumerate(MON[:LC], start=1):
         per = c[c.m == i].groupby("sid").size()
         hot = per[per >= n]
         col = f"avail_{m}_2026"
@@ -181,9 +192,9 @@ def rank_table(rows, keys):
 
 
 def _monthly_all(path, sheet):
-    """Every complaint in the tab by month (Jan..last month, at most Nov), with or without a site ID."""
+    """Every complaint in the tab by month (Jan..last month), with or without a site ID."""
     m = pd.read_excel(path, sheet_name=sheet, usecols=["Month#"])["Month#"]
-    v = [int((m == i).sum()) for i in range(1, 12)]
+    v = [int((m == i).sum()) for i in range(1, LM + 1)]
     while v and not v[-1]:
         v.pop()
     return v
@@ -191,6 +202,7 @@ def _monthly_all(path, sheet):
 
 def build(complaints_xlsx, ofc_xlsx, availability_xlsx, sheet="CRR - NOMC"):
     av = pd.read_excel(availability_xlsx, usecols=lambda x: x in ("site_id", "sub_region", "grid") or (x.startswith("avail_") and x.endswith("_2026")))
+    sources.add_tracker_months(av)                   # months after the availability file
     site_grid = dict(zip(av.site_id.map(_sid), av.grid))
     c = load_complaints(complaints_xlsx, sheet, site_grid)
     o = load_ofc(ofc_xlsx, site_grid)
