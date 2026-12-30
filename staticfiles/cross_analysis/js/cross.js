@@ -15,10 +15,7 @@
     ['chain', 'KPI Impact Chain'],
     ['map3d', '3D Network Map'],
     ['cluster360', '360° Peer & Cluster'],
-    ['profit', 'Cost to Revenue Profitability'],
     ['ctr', 'CTR Savings'],
-    ['alarms', 'Critical Alarms'],
-    ['traffic-revenue', 'Traffic & Revenue'],
     ['fuel-cp', 'NWD Fuel & CP']
   ];
   const HEAD = {
