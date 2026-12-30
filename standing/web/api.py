@@ -408,7 +408,8 @@ def fuel_cp(request):
     if period is None:
         return ok({
             "period": None, "areas": [], "monthly_areas": [], "summary": [],
-            "trend": [], "trends": {field: [] for field in metric_fields}, "selected_area": "",
+            "trend": [], "trends": {field: [] for field in metric_fields},
+            "impacts": {}, "selected_area": "",
         })
 
     summary_qs = FuelCPSummary.objects.filter(period=period, segment=segment)
@@ -429,6 +430,7 @@ def fuel_cp(request):
     selected_area = requested_area or ("Central" if "Central" in areas else (monthly_areas[0] if monthly_areas else (areas[0] if areas else "")))
     trend = []
     trends = {field: [] for field in metric_fields}
+    impacts = {}
     if selected_area:
         trend = [
             {"month": month.isoformat(), "value": float(value) if value is not None else None}
@@ -442,6 +444,35 @@ def fuel_cp(request):
                 {"month": row["month"].isoformat(), "value": float(row[field]) if row[field] is not None else None}
                 for row in monthly_rows
             ]
+            for field in metric_fields
+        }
+        current_month = date(period.year, period.month, 1)
+        previous_month = date(period.year - 1, 12, 1) if period.month == 1 else date(period.year, period.month - 1, 1)
+        previous_year_month = date(period.year - 1, period.month, 1)
+        comparison_rows = {
+            row["month"]: row
+            for row in monthly_qs.filter(
+                area=selected_area,
+                month__in=(current_month, previous_month, previous_year_month),
+            ).values("month", *metric_fields)
+        }
+        current_values = comparison_rows.get(current_month, {})
+        previous_values = comparison_rows.get(previous_month, {})
+        previous_year_values = comparison_rows.get(previous_year_month, {})
+
+        def percent_change(current, previous):
+            if current is None or previous is None or previous == 0:
+                return None
+            return float((current - previous) / abs(previous) * 100)
+
+        impacts = {
+            field: {
+                "yoy_pct": percent_change(current_values.get(field), previous_year_values.get(field)),
+                "mom_pct": percent_change(current_values.get(field), previous_values.get(field)),
+                "current_month": current_month.isoformat(),
+                "previous_year_month": previous_year_month.isoformat(),
+                "previous_month": previous_month.isoformat(),
+            }
             for field in metric_fields
         }
 
@@ -469,6 +500,7 @@ def fuel_cp(request):
         "summary": summary,
         "trend": trend,
         "trends": trends,
+        "impacts": impacts,
     })
 
 

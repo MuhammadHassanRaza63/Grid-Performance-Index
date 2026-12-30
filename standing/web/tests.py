@@ -170,6 +170,10 @@ class ImportAndApiTests(TestCase):
                 fuel_pkr_site=month * 4,
                 cp_units_pkr_site=month * 5,
             )
+        FuelCPMonthly.objects.create(
+            month=date(2025, 11, 1), area="Central-1", segment="combined",
+            fuel_ltrs_site=11, cp_units_kwh_site=22, fuel_pkr_site=33, cp_units_pkr_site=44,
+        )
         response = self.client.get("/cross/api/fuel-cp/?area=Central-1&metric=fuel_ltrs_site")
         self.assertEqual(response.status_code, 200)
         payload = response.json()
@@ -184,6 +188,10 @@ class ImportAndApiTests(TestCase):
         self.assertEqual(payload["trends"]["cp_units_kwh_site"][-1], {"month": "2026-11-01", "value": 33.0})
         self.assertEqual(payload["trends"]["fuel_pkr_site"][-1]["value"], 44.0)
         self.assertEqual(payload["trends"]["cp_units_pkr_site"][-1]["value"], 55.0)
+        self.assertAlmostEqual(payload["impacts"]["fuel_ltrs_site"]["yoy_pct"], 100.0)
+        self.assertAlmostEqual(payload["impacts"]["fuel_ltrs_site"]["mom_pct"], 10.0)
+        self.assertAlmostEqual(payload["impacts"]["cp_units_pkr_site"]["yoy_pct"], 25.0)
+        self.assertAlmostEqual(payload["impacts"]["cp_units_pkr_site"]["mom_pct"], 10.0)
         self.assertEqual(self.client.get("/cross/api/fuel-cp/?area=NWD").json()["trend"], [])
         fuel_page = self.client.get("/cross/fuel-cp/")
         self.assertEqual(fuel_page.status_code, 302)
@@ -199,6 +207,8 @@ class ImportAndApiTests(TestCase):
         self.assertContains(cross_page, 'id="metricSelect"')
         self.assertContains(cross_page, "All metrics")
         self.assertContains(cross_page, "liter/site")
+        self.assertContains(cross_page, "(NOV-26)")
+        self.assertContains(cross_page, "Pre vs Post Jan–Nov Impact (%)")
         self.assertNotContains(cross_page, 'id="periodLabel"')
         self.assertNotContains(cross_page, "WORKBOOK ·")
         self.assertContains(cross_page, "Fuel consumption by sub-region")

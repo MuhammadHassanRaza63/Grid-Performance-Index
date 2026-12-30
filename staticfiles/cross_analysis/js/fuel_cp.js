@@ -49,10 +49,19 @@ function deltaClass(value) {
   return value === null || value === undefined ? "" : value > 0 ? "fc-delta-up" : value < 0 ? "fc-delta-down" : "";
 }
 
+function trendValue(value, metric) {
+  if (value === null || value === undefined) return "–";
+  const magnitude = Math.abs(value);
+  if (metric.unit === "PKR/site" || magnitude >= 1_000_000) return `${num(value / 1_000_000, 2)}M`;
+  if (magnitude >= 10_000) return `${num(value / 1_000, 1)}k`;
+  return num(value, metric.decimals);
+}
+
 function renderCards() {
   const row = data.summary.find((item) => item.area === data.selected_area);
   $("#fuelCpCards").innerHTML = METRICS.map((metric) => {
     const values = row?.metrics[metric.field];
+    const impacts = data.impacts?.[metric.field];
     const value = values ? currentValue(values) : null;
     const source = values?.value !== null && values?.value !== undefined
       ? monthLabel(data.period).toUpperCase()
@@ -64,13 +73,15 @@ function renderCards() {
         <span class="fc-kpi-asof">${esc(source)}</span>
       </div>
       <div class="fc-kpi-value">${value === null || value === undefined ? "–" : num(value, metric.decimals)}<small>${esc(metric.unit)}</small></div>
-      <div class="fc-kpi-change">
-        <span class="fc-kpi-change-label">Pre → Post Jan–Nov</span>
-        <span class="fc-delta ${deltaClass(values?.delta_pct)}">Δ ${deltaLabel(values?.delta_pct)}</span>
-      </div>
-      <div class="fc-kpi-baseline">
-        <span>Pre Jan–Nov<b>${values?.pre == null ? "–" : num(values.pre, metric.decimals)}</b></span>
-        <span>Post Jan–Nov<b>${values?.post == null ? "–" : num(values.post, metric.decimals)}</b></span>
+      <div class="fc-kpi-impacts">
+        <div class="fc-kpi-impact">
+          <span class="fc-kpi-impact-label"><b>YoY impact</b><small>${monthLabel(impacts?.current_month)} vs ${monthLabel(impacts?.previous_year_month)}</small></span>
+          <span class="fc-delta ${deltaClass(impacts?.yoy_pct)}">${deltaLabel(impacts?.yoy_pct)}</span>
+        </div>
+        <div class="fc-kpi-impact">
+          <span class="fc-kpi-impact-label"><b>MoM impact</b><small>${monthLabel(impacts?.current_month)} vs ${monthLabel(impacts?.previous_month)}</small></span>
+          <span class="fc-delta ${deltaClass(impacts?.mom_pct)}">${deltaLabel(impacts?.mom_pct)}</span>
+        </div>
       </div>
     </article>`;
   }).join("");
@@ -100,7 +111,7 @@ function renderAreaChart(containerId, metric, color) {
   const muted = styles.getPropertyValue("--muted").trim() || "#64748b";
   const grid = styles.getPropertyValue("--line").trim() || "#e2e8f0";
   const dark = document.documentElement.dataset.theme === "dark";
-  const height = Math.max(245, rows.length * 25 + 40);
+  const height = Math.max(300, rows.length * 30 + 50);
   host.style.height = `${height}px`;
   areaCharts[containerId] = new ApexCharts(host, {
     chart: {
@@ -114,7 +125,7 @@ function renderAreaChart(containerId, metric, color) {
     },
     series: [{ name: metric.label, data: rows.map((row) => ({ x: row.area, y: row.value })) }],
     colors: [color],
-    plotOptions: { bar: { horizontal: true, distributed: true, borderRadius: 4, barHeight: "52%", dataLabels: { position: "center" } } },
+    plotOptions: { bar: { horizontal: true, distributed: true, borderRadius: 4, barHeight: "68%", dataLabels: { position: "center" } } },
     dataLabels: {
       enabled: true,
       formatter: (value) => num(value, metric.decimals),
@@ -166,52 +177,28 @@ function renderTrendMetric(metric) {
   const styles = getComputedStyle(document.documentElement);
   const muted = styles.getPropertyValue("--muted").trim() || "#64748b";
   const grid = styles.getPropertyValue("--line").trim() || "#e2e8f0";
-  const surface = styles.getPropertyValue("--card").trim() || "#fff";
   const dark = document.documentElement.dataset.theme === "dark";
   const months = points.map((point) => monthLabel(point.month).split("-")[0]);
   const monthNumbers = points.map((point) => Number(point.month.slice(5, 7)));
-  const valueLabels = points.flatMap((point, index) => {
-    if (point.value === null || point.value === undefined) return [];
-    const previous = points[index - 1]?.value;
-    const next = points[index + 1]?.value;
-    const peak = previous !== null && previous !== undefined && next !== null && next !== undefined
-      && point.value >= previous && point.value >= next;
-    const trough = previous !== null && previous !== undefined && next !== null && next !== undefined
-      && point.value <= previous && point.value <= next;
-    const labelColor = monthNumbers[index] === 10 ? "#f59e0b" : monthNumbers[index] === 11 ? "#10b981" : surface;
+  const monthBandOffset = Math.max(6, (host.clientWidth - 150) / (2 * Math.max(months.length - 1, 1)));
+  const monthBands = monthNumbers.flatMap((month, index) => {
+    if ((month !== 10 && month !== 11) || index === 0) return [];
+    const color = month === 10 ? "#2563eb" : "#10b981";
     return [{
-      x: months[index],
-      y: point.value,
-      marker: { size: 0 },
-      label: {
-        text: num(point.value, metric.decimals),
-        borderColor: labelColor,
-        offsetX: index === 0 ? 15 : index === points.length - 1 ? -20 : 0,
-        offsetY: peak ? 17 : trough ? -13 : index % 2 ? 17 : -13,
-        style: {
-          background: labelColor,
-          color: monthNumbers[index] >= 10 ? "#fff" : metric.color,
-          fontSize: "8px",
-          fontWeight: 750,
-        },
-      },
+      x: months[index - 1],
+      x2: months[index],
+      offsetX: monthBandOffset,
+      fillColor: color,
+      opacity: 0.1,
+      borderColor: color,
     }];
   });
-  const highlights = monthNumbers.flatMap((month, dataPointIndex) => {
-    if (month !== 10 && month !== 11) return [];
-    return [{
-      seriesIndex: 0,
-      dataPointIndex,
-      fillColor: month === 10 ? "#f59e0b" : "#10b981",
-      strokeColor: surface,
-      size: month === 10 ? 6 : 7,
-    }];
-  });
-  const labelColors = monthNumbers.map((month) => month === 10 ? "#f59e0b" : month === 11 ? "#10b981" : muted);
+  const labelColors = monthNumbers.map((month) => month === 10 ? "#2563eb" : month === 11 ? "#10b981" : muted);
+  const maxValue = Math.max(0, ...validPoints.map((point) => point.value));
   trendCharts[metric.field] = new ApexCharts(host, {
     chart: {
-      type: "area",
-      height: 245,
+      type: "bar",
+      height: 300,
       toolbar: { show: false },
       animations: { enabled: true, speed: 450 },
       fontFamily: "inherit",
@@ -221,33 +208,47 @@ function renderTrendMetric(metric) {
     },
     series: [{ name: metric.label, data: points.map((point) => point.value) }],
     colors: [metric.color],
-    dataLabels: { enabled: false },
-    stroke: { curve: "smooth", width: 2.5 },
-    fill: {
-      type: "gradient",
-      gradient: { shade: dark ? "dark" : "light", opacityFrom: 0.16, opacityTo: 0.015, stops: [0, 100] },
+    dataLabels: {
+      enabled: true,
+      formatter: (value) => value === null || value === undefined ? "" : trendValue(value, metric),
+      style: { fontSize: "9px", fontWeight: 800, colors: ["#fff"] },
+      background: { enabled: false },
     },
-    markers: { size: 3, discrete: highlights, strokeWidth: 2, strokeColors: surface, hover: { size: 6 } },
-    grid: { borderColor: grid, strokeDashArray: 4, padding: { left: 8, right: 56, top: 32, bottom: 8 } },
-    annotations: { points: valueLabels },
+    plotOptions: {
+      bar: {
+        horizontal: false,
+        columnWidth: "56%",
+        borderRadius: 3,
+        dataLabels: { position: "center", orientation: "vertical" },
+      },
+    },
+    fill: { type: "solid", opacity: 0.9 },
+    grid: { borderColor: grid, strokeDashArray: 4, padding: { left: 8, right: 28, top: 24, bottom: 8 } },
+    annotations: { xaxis: monthBands },
     xaxis: {
       categories: months,
       tickAmount: points.length,
-      labels: { rotate: 0, hideOverlappingLabels: false, style: { colors: labelColors, fontSize: "10px", fontWeight: 650 } },
+      labels: {
+        rotate: 0,
+        hideOverlappingLabels: false,
+        style: { colors: labelColors, fontSize: "10px", fontWeight: 650 },
+      },
       axisBorder: { color: grid },
       axisTicks: { color: grid },
       tooltip: { enabled: false },
     },
     yaxis: {
-      labels: { formatter: (value) => num(value, metric.decimals), style: { colors: muted, fontSize: "10px" } },
+      min: 0,
+      max: maxValue > 0 ? maxValue * 1.2 : undefined,
+      labels: { formatter: (value) => trendValue(value, metric), style: { colors: muted, fontSize: "10px" } },
     },
     tooltip: {
       theme: dark ? "dark" : "light",
       x: { formatter: (value, { dataPointIndex }) => monthLabel(points[dataPointIndex]?.month) || value },
-      y: { formatter: (value) => `${num(value, metric.decimals)} ${metric.unit}` },
+      y: { formatter: (value) => `${trendValue(value, metric)} ${metric.unit}` },
     },
     noData: { text: "No monthly values available" },
-    responsive: [{ breakpoint: 620, options: { chart: { height: 225 } } }],
+    responsive: [{ breakpoint: 620, options: { chart: { height: 270 } } }],
   });
   trendCharts[metric.field].render();
 }
