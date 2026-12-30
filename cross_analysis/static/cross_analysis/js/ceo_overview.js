@@ -234,6 +234,7 @@
     fetch(URL_, { headers: { Accept: "application/json" } })
       .then(r => r.json().then(j => { if (!r.ok) throw new Error(j.error || r.statusText); return j; }))
       .then(d => {
+        if (!document.getElementById("ceo-overview")) return;
         S.data = d;
         d.sub_regions.forEach((s, i) => { srColor[s.name] = SR_COLORS[i % SR_COLORS.length]; });
         $("ceo-month").textContent = d.month;
@@ -253,7 +254,12 @@
     Object.keys(S.hidden).forEach(k => { S.hidden[k] = new Set(); });
     init();
   }
-  window.CeoOverview = { init: boot };
+  function teardown() {
+    Object.keys(S.charts).forEach(destroy);
+    S.data = null;
+    root = null;
+  }
+  window.CeoOverview = { init: boot, destroy: teardown };
 
   /* Stand-alone page: start straight away. In the tab the markup does not exist yet, so nothing runs until boot(). */
   if (URL_ && root) { if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init); else init(); }

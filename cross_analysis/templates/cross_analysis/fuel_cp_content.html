@@ -1,0 +1,84 @@
+<div class="fc-main">
+  <section class="fc-controls" aria-label="Fuel and CP filters">
+    <label class="fc-filter" for="segmentSelect">
+      <span>Network segment</span>
+      <select id="segmentSelect" class="fc-select">
+        <option value="combined">Access + Core</option>
+        <option value="access">Access only</option>
+        <option value="core">Core only</option>
+      </select>
+    </label>
+    <label class="fc-filter" for="areaSelect">
+      <span>Area</span>
+      <select id="areaSelect" class="fc-select"><option value="">Loading…</option></select>
+    </label>
+  </section>
+
+  <section class="fc-section">
+    <div class="fc-section-head">
+      <h2>Area snapshot</h2>
+      <span class="fc-source-tag" id="kpiSub"></span>
+    </div>
+    <div class="fc-kpis" id="fuelCpCards" aria-label="Selected area summary"></div>
+  </section>
+
+  <section class="fc-chart-grid" aria-label="Area comparisons">
+    <article class="fc-panel">
+      <div class="fc-panel-head"><h2>Fuel consumption by sub-region</h2></div>
+      <div class="fc-chart fc-area-chart" id="fuelAreaChart" role="img" aria-label="Fuel consumption per site by sub-region"></div>
+    </article>
+    <article class="fc-panel">
+      <div class="fc-panel-head"><h2>CP consumption by sub-region</h2></div>
+      <div class="fc-chart fc-area-chart" id="cpAreaChart" role="img" aria-label="CP consumption per site by sub-region"></div>
+    </article>
+  </section>
+
+  <section class="fc-panel">
+    <div class="fc-panel-head fc-trend-head">
+      <div class="fc-trend-title">
+        <h2>Monthly trends</h2>
+        <span class="fc-panel-detail" id="trendSub"></span>
+      </div>
+      <div class="fc-month-key" aria-label="October and November highlighted">
+        <span><i class="fc-oct-dot"></i>October</span>
+        <span><i class="fc-nov-dot"></i>November</span>
+      </div>
+    </div>
+    <div class="fc-trend-grid" id="trendCharts">
+      <article class="fc-trend-card">
+        <h3>Fuel consumption <span>liter/site</span></h3>
+        <div class="fc-trend-chart" id="trend-fuel_ltrs_site" role="img" aria-label="Fuel consumption per site, January through November"></div>
+      </article>
+      <article class="fc-trend-card">
+        <h3>CP consumption <span>KWh/site</span></h3>
+        <div class="fc-trend-chart" id="trend-cp_units_kwh_site" role="img" aria-label="CP consumption per site, January through November"></div>
+      </article>
+      <article class="fc-trend-card">
+        <h3>Fuel cost <span>PKR/site</span></h3>
+        <div class="fc-trend-chart" id="trend-fuel_pkr_site" role="img" aria-label="Fuel cost per site, January through November"></div>
+      </article>
+      <article class="fc-trend-card">
+        <h3>CP energy cost <span>PKR/site</span></h3>
+        <div class="fc-trend-chart" id="trend-cp_units_pkr_site" role="img" aria-label="CP energy cost per site, January through November"></div>
+      </article>
+    </div>
+  </section>
+
+  <section class="fc-panel fc-comparison">
+    <div class="fc-panel-head"><h2>Area comparison</h2></div>
+    <div class="fc-table-wrap">
+      <table class="fc-table" id="summaryTable">
+        <thead>
+          <tr>
+            <th>Area</th>
+            <th class="r">Fuel liter/site</th><th class="r">Δ</th>
+            <th class="r">CP Units KWh/site</th><th class="r">Δ</th>
+            <th class="r">Fuel PKR/site</th><th class="r">Δ</th>
+            <th class="r">CP Units PKR/site</th><th class="r">Δ</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </section>
+</div>

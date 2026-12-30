@@ -206,13 +206,10 @@
   function renderInsights(d) {
     const s = d.summary, c = d.categories;
     const worst = [...d.regions].sort((a,b) => a.both_down_delta_revenue_rs_month - b.both_down_delta_revenue_rs_month)[0];
-    const bestHeld = [...d.regions].sort((a,b) => b.traffic_down_revenue_held_up_pct - a.traffic_down_revenue_held_up_pct)[0];
     const insights = [
-      `<b>Losses outweigh gains.</b> ${fmt(c.both_down.sites)} sites moved down on both measures, versus ${fmt(c.both_up.sites)} that grew on both; the both-down group lost ${compact(Math.abs(c.both_down.delta_traffic_gb_day))} GB/day and ${rsM(c.both_down.delta_revenue_rs_month)}.`,
-      `<b>Revenue resilience at traffic-drop sites.</b> ${fmt(s.traffic_down_revenue_held_or_up_sites)} of ${fmt(s.traffic_down_sites)} sites (${pct(s.traffic_down_revenue_held_or_up_pct)}) held or increased revenue; the revenue-up subset added ${rsM(c.traffic_down_revenue_up.delta_revenue_rs_month)}.`,
-      `<b>Revenue growth without traffic growth.</b> ${fmt(s.revenue_up_without_traffic_growth_sites)} sites generated ${rsM(s.revenue_up_without_traffic_growth_delta_rs_month)} despite traffic being flat or down.`,
-      `<b>Commercial watchlist.</b> ${esc(worst.sub_region)} has the largest both-down revenue loss (${rsM(worst.both_down_delta_revenue_rs_month)}); ${esc(bestHeld.sub_region)} has the highest revenue-held/up rate (${pct(bestHeld.traffic_down_revenue_held_up_pct)}).`,
-      `<b>Monetisation gap.</b> ${fmt(s.traffic_up_revenue_not_up_sites)} sites grew traffic without revenue growth; together they gained ${compact(s.traffic_up_revenue_not_up_delta_traffic_gb_day)} GB/day while revenue changed by ${rsM(s.traffic_up_revenue_not_up_delta_revenue_rs_month)}.`
+      `<b>Aligned decline:</b> ${fmt(c.both_down.sites)} sites · ${rsM(c.both_down.delta_revenue_rs_month)}.`,
+      `<b>Revenue held/up at traffic-drop sites:</b> ${pct(s.traffic_down_revenue_held_or_up_pct)}.`,
+      `<b>Largest regional decline:</b> ${esc(worst.sub_region)} · ${rsM(worst.both_down_delta_revenue_rs_month)}.`
     ];
     $("tr-insight-list").innerHTML = insights.map(x => `<li>${x}</li>`).join("");
   }
@@ -228,11 +225,6 @@
     renderMatrix(d);
     renderRegionTable(d);
     renderInsights(d);
-    const meta = d.meta;
-    $("tr-foot").textContent =
-      `Source: ${meta.source_file} · ${meta.source_sheet} sheet. ${fmt(d.summary.analysed_sites)} sites analysed; ${fmt(d.summary.excluded_sites)} excluded for incomplete comparison values. ` +
-      `Comparison: ${meta.comparison}. Thresholds: ±${fmt(meta.traffic_threshold_gb_day, 0)} GB/day and ±Rs ${fmt(meta.revenue_threshold_rs_month, 0)}/month. ` +
-      `Q1 means use available monthly observations; source values are not imputed.`;
   }
 
   function showError(message) {
@@ -259,6 +251,7 @@
       }
       const payload = await response.json();
       if (!payload.summary || !payload.categories || !payload.regions) throw new Error("The source data response is incomplete.");
+      if (!document.getElementById("tr-kpis")) return;
       render(payload);
     } catch (error) {
       showError(`Traffic & Revenue data could not be loaded: ${error.message}`);
@@ -266,7 +259,7 @@
   }
 
   /* Cross Analysis "Traffic & Revenue" tab calls TrafficRevenue.init() each time it draws its markup. */
-  window.TrafficRevenue = { init };
+  window.TrafficRevenue = { init, destroy: destroyCharts };
 
   /* Stand-alone page: start straight away. In the tab the markup does not exist yet, so nothing runs until init() is called. */
   if (document.getElementById("tr-kpis")) {

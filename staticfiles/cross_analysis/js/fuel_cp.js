@@ -1,31 +1,33 @@
-import { $, api, empty, esc, fillSelect, kpiIcon, monthLabel, num, params, qs, setParams, toast } from "../../web/js/core.js";
+import { api, empty, esc, kpiIcon, monthLabel, num, params, qs, setParams, toast } from "../../web/js/core.js";
 
 const METRICS = [
-  { field: "fuel_ltrs_site", label: "Fuel Ltrs/site", unit: "L/site", icon: "fuel", decimals: 1 },
-  { field: "cp_units_kwh_site", label: "CP Units KWh/site", unit: "KWh/site", icon: "bolt", decimals: 1 },
-  { field: "fuel_pkr_site", label: "Fuel PKR/site", unit: "PKR/site", icon: "money", decimals: 0 },
-  { field: "cp_units_pkr_site", label: "CP Units PKR/site", unit: "PKR/site", icon: "money", decimals: 0 },
+  { field: "fuel_ltrs_site", label: "Fuel consumption", unit: "liter/site", icon: "fuel", decimals: 1, tone: "t-teal", color: "#0d9488" },
+  { field: "cp_units_kwh_site", label: "CP consumption", unit: "KWh/site", icon: "bolt", decimals: 1, tone: "t-green", color: "#16a34a" },
+  { field: "fuel_pkr_site", label: "Fuel cost", unit: "PKR/site", icon: "money", decimals: 0, tone: "t-orange", color: "#ea580c" },
+  { field: "cp_units_pkr_site", label: "CP energy cost", unit: "PKR/site", icon: "money", decimals: 0, tone: "t-violet", color: "#7c3aed" },
 ];
 
 const state = params();
 state.segment = state.segment || "combined";
-state.metric = state.metric || "fuel_ltrs_site";
 let data;
-
-$("#segmentSelect").value = state.segment;
-$("#metricSelect").value = state.metric;
-$("#segmentSelect").addEventListener("change", () => { state.segment = $("#segmentSelect").value; reload(); });
-$("#areaSelect").addEventListener("change", () => { state.area = $("#areaSelect").value; reload(); });
-$("#metricSelect").addEventListener("change", () => { state.metric = $("#metricSelect").value; reload(); });
+const trendCharts = {};
+const areaCharts = {};
+let root;
+const $ = (selector) => root?.querySelector(selector);
 
 async function reload() {
-  setParams({ segment: state.segment, area: state.area, metric: state.metric });
+  if (!root) return;
+  setParams({ segment: state.segment, area: state.area, metric: "" });
   try {
     const url = new URL(window.FUEL_CP_API_URL, location.origin);
-    url.search = qs({ segment: state.segment, area: state.area, metric: state.metric });
+    url.search = qs({ segment: state.segment, area: state.area });
     data = await api(url.href);
     state.area = data.selected_area || "";
-    fillSelect($("#areaSelect"), data.areas, { all: "Select an area", selected: state.area });
+    $("#segmentSelect").value = data.segment || state.segment;
+    $("#areaSelect").innerHTML = data.areas.length
+      ? data.areas.map((area) => `<option value="${esc(area)}">${esc(area)}</option>`).join("")
+      : `<option value="">No areas available</option>`;
+    $("#areaSelect").value = state.area;
     render();
   } catch (error) {
     toast(error.message, true);
@@ -33,64 +35,205 @@ async function reload() {
 }
 
 function currentValue(metric) {
-  return metric.value ?? metric.post;
+  return metric ? metric.value ?? metric.post : null;
+}
+
+function deltaLabel(value) {
+  if (value === null || value === undefined) return "–";
+  return `${value > 0 ? "+" : ""}${num(value, 1)}%`;
+}
+
+function deltaClass(value) {
+  return value === null || value === undefined ? "" : value > 0 ? "fc-delta-up" : value < 0 ? "fc-delta-down" : "";
 }
 
 function renderCards() {
   const row = data.summary.find((item) => item.area === data.selected_area);
   $("#fuelCpCards").innerHTML = METRICS.map((metric) => {
-    const values = row && row.metrics[metric.field];
+    const values = row?.metrics[metric.field];
     const value = values ? currentValue(values) : null;
-    const source = values && values.value !== null ? monthLabel(data.period).toUpperCase() : "Post Jan-Nov comparator";
-    return `<article class="card kpi">
-      <div class="kpi-top">${kpiIcon({ icon: metric.icon })}<div><h3>${esc(metric.label)}</h3><span class="unit">${esc(metric.unit)}</span></div>
-        <span class="as-of">${esc(monthLabel(data.period) || "No data")}</span></div>
-      <div class="kpi-main"><b>${value === null || value === undefined ? "–" : num(value, metric.decimals)}</b></div>
-      <small class="muted">${value === null || value === undefined ? "No value for this area" : source}</small>
+    const source = values?.value !== null && values?.value !== undefined
+      ? monthLabel(data.period).toUpperCase()
+      : "POST JAN–NOV";
+    return `<article class="fc-kpi ${metric.tone}">
+      <div class="fc-kpi-head">
+        <div class="fc-kpi-icon">${kpiIcon({ icon: metric.icon })}</div>
+        <p class="fc-kpi-label">${esc(metric.label)}</p>
+        <span class="fc-kpi-asof">${esc(source)}</span>
+      </div>
+      <div class="fc-kpi-value">${value === null || value === undefined ? "–" : num(value, metric.decimals)}<small>${esc(metric.unit)}</small></div>
+      <div class="fc-kpi-change">
+        <span class="fc-kpi-change-label">Pre → Post Jan–Nov</span>
+        <span class="fc-delta ${deltaClass(values?.delta_pct)}">Δ ${deltaLabel(values?.delta_pct)}</span>
+      </div>
+      <div class="fc-kpi-baseline">
+        <span>Pre Jan–Nov<b>${values?.pre == null ? "–" : num(values.pre, metric.decimals)}</b></span>
+        <span>Post Jan–Nov<b>${values?.post == null ? "–" : num(values.post, metric.decimals)}</b></span>
+      </div>
     </article>`;
   }).join("");
 }
 
-function renderTrend() {
-  const metric = METRICS.find((item) => item.field === data.metric) || METRICS[0];
-  const points = data.trend.filter((point) => point.value !== null);
-  $("#trendSub").textContent = `${data.selected_area} · ${metric.label} · ${$("#segmentSelect").selectedOptions[0].textContent}`;
-  if (!points.length) {
-    $("#trendChart").innerHTML = empty("No monthly trend is available for this area");
+function renderAreaChart(containerId, metric, color) {
+  const host = $(`#${containerId}`);
+  const summaries = new Map(data.summary.map((row) => [row.area, row]));
+  const rows = data.areas.map((area) => summaries.get(area)).filter(Boolean).map((row) => ({
+    area: row.area,
+    value: currentValue(row.metrics[metric.field]),
+  })).filter((row) => row.value !== null && row.value !== undefined);
+  if (areaCharts[containerId]) {
+    areaCharts[containerId].destroy();
+    delete areaCharts[containerId];
+  }
+  if (!rows.length) {
+    host.innerHTML = empty("No area comparison values are available");
+    return;
+  }
+  if (!window.ApexCharts) {
+    host.innerHTML = empty("Chart library could not be loaded. Reload the page to try again.");
     return;
   }
 
-  const width = 1000, height = 280, left = 62, right = 18, top = 14, bottom = 40;
-  const values = points.map((point) => point.value);
-  let low = Math.min(...values), high = Math.max(...values);
-  if (low === high) { low -= Math.abs(low) * 0.05 || 1; high += Math.abs(high) * 0.05 || 1; }
-  const x = (index) => left + index * (width - left - right) / Math.max(data.trend.length - 1, 1);
-  const y = (value) => top + (high - value) * (height - top - bottom) / (high - low);
-  let path = "", connected = false;
-  const coords = data.trend.map((point, index) => {
-    if (point.value === null) { connected = false; return ""; }
-    const part = `${connected ? "L" : "M"}${x(index).toFixed(1)},${y(point.value).toFixed(1)}`;
-    connected = true;
-    return part;
-  }).join(" ");
-  path = coords;
-  const grid = [0, 0.5, 1].map((fraction) => {
-    const yy = top + fraction * (height - top - bottom);
-    const value = high - fraction * (high - low);
-    return `<line class="grid-line" x1="${left}" x2="${width - right}" y1="${yy}" y2="${yy}"/>
-      <text class="axis-text" x="${left - 8}" y="${yy + 4}" text-anchor="end">${num(value, metric.decimals)}</text>`;
-  }).join("");
-  const step = Math.max(1, Math.ceil(data.trend.length / 7));
-  const labels = data.trend.map((point, index) => {
-    if (index % step && index !== data.trend.length - 1) return "";
-    return `<text class="axis-text" x="${x(index)}" y="${height - 10}" text-anchor="middle">${esc(monthLabel(point.month))}</text>`;
-  }).join("");
-  const markers = data.trend.map((point, index) => point.value === null ? "" :
-    `<circle cx="${x(index)}" cy="${y(point.value)}" r="3" fill="var(--primary)"><title>${esc(monthLabel(point.month))}: ${num(point.value, metric.decimals)}</title></circle>`
-  ).join("");
-  $("#trendChart").innerHTML = `<svg viewBox="0 0 ${width} ${height}" role="img" aria-label="${esc(metric.label)} monthly trend for ${esc(data.selected_area)}">
-    ${grid}<path class="line" d="${path}" stroke="var(--primary)" stroke-width="2.5"/>${markers}${labels}
-  </svg>`;
+  const styles = getComputedStyle(document.documentElement);
+  const muted = styles.getPropertyValue("--muted").trim() || "#64748b";
+  const grid = styles.getPropertyValue("--line").trim() || "#e2e8f0";
+  const dark = document.documentElement.dataset.theme === "dark";
+  const height = Math.max(245, rows.length * 25 + 40);
+  host.style.height = `${height}px`;
+  areaCharts[containerId] = new ApexCharts(host, {
+    chart: {
+      type: "bar",
+      height,
+      toolbar: { show: false },
+      animations: { enabled: true, speed: 450 },
+      fontFamily: "inherit",
+      background: "transparent",
+      foreColor: muted,
+    },
+    series: [{ name: metric.label, data: rows.map((row) => ({ x: row.area, y: row.value })) }],
+    colors: [color],
+    plotOptions: { bar: { horizontal: true, distributed: true, borderRadius: 4, barHeight: "52%", dataLabels: { position: "right" } } },
+    dataLabels: {
+      enabled: true,
+      formatter: (value) => num(value, metric.decimals),
+      offsetX: 6,
+      style: { fontSize: "10px", fontWeight: 650, colors: [muted] },
+      background: { enabled: false },
+    },
+    grid: { borderColor: grid, strokeDashArray: 4, padding: { left: 8, right: 24 } },
+    xaxis: {
+      labels: { formatter: (value) => num(value, metric.decimals), style: { colors: muted, fontSize: "9px" } },
+      axisBorder: { color: grid },
+      axisTicks: { color: grid },
+    },
+    yaxis: {
+      labels: { maxWidth: 120, style: { colors: muted, fontSize: "10px" } },
+    },
+    legend: { show: false },
+    tooltip: {
+      theme: dark ? "dark" : "light",
+      y: { formatter: (value) => `${num(value, metric.decimals)} ${metric.unit}` },
+    },
+    noData: { text: "No area values available" },
+  });
+  areaCharts[containerId].render();
+}
+
+function renderAreaCharts() {
+  renderAreaChart("fuelAreaChart", METRICS[0], "#16a875");
+  renderAreaChart("cpAreaChart", METRICS[1], "#3d7fea");
+}
+
+function destroyTrendCharts() {
+  Object.values(trendCharts).forEach((chart) => chart.destroy());
+  Object.keys(trendCharts).forEach((key) => delete trendCharts[key]);
+}
+
+function renderTrendMetric(metric) {
+  const host = $(`#trend-${metric.field}`);
+  const points = data.trends?.[metric.field] || [];
+  const validPoints = points.filter((point) => point.value !== null && point.value !== undefined);
+  if (!validPoints.length) {
+    host.innerHTML = empty("No monthly values available");
+    return;
+  }
+  if (!window.ApexCharts) {
+    host.innerHTML = empty("Chart library could not be loaded. Reload the page to try again.");
+    return;
+  }
+  const styles = getComputedStyle(document.documentElement);
+  const muted = styles.getPropertyValue("--muted").trim() || "#64748b";
+  const grid = styles.getPropertyValue("--line").trim() || "#e2e8f0";
+  const surface = styles.getPropertyValue("--card").trim() || "#fff";
+  const dark = document.documentElement.dataset.theme === "dark";
+  const months = points.map((point) => monthLabel(point.month).split("-")[0]);
+  const monthNumbers = points.map((point) => Number(point.month.slice(5, 7)));
+  const highlights = monthNumbers.flatMap((month, dataPointIndex) => {
+    if (month !== 10 && month !== 11) return [];
+    return [{
+      seriesIndex: 0,
+      dataPointIndex,
+      fillColor: month === 10 ? "#f59e0b" : "#10b981",
+      strokeColor: surface,
+      size: month === 10 ? 6 : 7,
+    }];
+  });
+  const labelColors = monthNumbers.map((month) => month === 10 ? "#f59e0b" : month === 11 ? "#10b981" : muted);
+  trendCharts[metric.field] = new ApexCharts(host, {
+    chart: {
+      type: "area",
+      height: 245,
+      toolbar: { show: false },
+      animations: { enabled: true, speed: 450 },
+      fontFamily: "inherit",
+      background: "transparent",
+      foreColor: muted,
+      zoom: { enabled: false },
+    },
+    series: [{ name: metric.label, data: points.map((point) => point.value) }],
+    colors: [metric.color],
+    dataLabels: {
+      enabled: true,
+      formatter: (value, { dataPointIndex }) => monthNumbers[dataPointIndex] >= 10 ? num(value, metric.decimals) : "",
+      offsetY: -6,
+      style: { fontSize: "10px", fontWeight: 750, colors: [metric.color] },
+      background: { enabled: false },
+    },
+    stroke: { curve: "smooth", width: 2.5 },
+    fill: {
+      type: "gradient",
+      gradient: { shade: dark ? "dark" : "light", opacityFrom: 0.16, opacityTo: 0.015, stops: [0, 100] },
+    },
+    markers: { size: 3, discrete: highlights, strokeWidth: 2, strokeColors: surface, hover: { size: 6 } },
+    grid: { borderColor: grid, strokeDashArray: 4, padding: { left: 6, right: 10, top: 8 } },
+    xaxis: {
+      categories: months,
+      tickAmount: points.length,
+      labels: { rotate: 0, hideOverlappingLabels: false, style: { colors: labelColors, fontSize: "10px", fontWeight: 650 } },
+      axisBorder: { color: grid },
+      axisTicks: { color: grid },
+      tooltip: { enabled: false },
+    },
+    yaxis: {
+      labels: { formatter: (value) => num(value, metric.decimals), style: { colors: muted, fontSize: "10px" } },
+    },
+    tooltip: {
+      theme: dark ? "dark" : "light",
+      x: { formatter: (value, { dataPointIndex }) => monthLabel(points[dataPointIndex]?.month) || value },
+      y: { formatter: (value) => `${num(value, metric.decimals)} ${metric.unit}` },
+    },
+    noData: { text: "No monthly values available" },
+    responsive: [{ breakpoint: 620, options: { chart: { height: 225 } } }],
+  });
+  trendCharts[metric.field].render();
+}
+
+function renderTrends() {
+  destroyTrendCharts();
+  const periodYear = data.period ? data.period.slice(0, 4) : "";
+  const segment = $("#segmentSelect").selectedOptions[0]?.textContent || "";
+  $("#trendSub").textContent = `${data.selected_area} · ${segment} · Jan–Nov ${periodYear}`;
+  METRICS.forEach(renderTrendMetric);
 }
 
 function renderSummary() {
@@ -98,26 +241,71 @@ function renderSummary() {
     const values = row.metrics[metric.field];
     const value = currentValue(values);
     return `<td class="r">${value === null ? "–" : num(value, metric.decimals)}</td>
-      <td class="r">${values.delta_pct === null ? "–" : `${num(values.delta_pct, 1)}%`}</td>`;
+      <td class="r"><span class="fc-delta ${deltaClass(values.delta_pct)}">${deltaLabel(values.delta_pct)}</span></td>`;
   };
-  $("#summarySub").textContent = `Current workbook value where available; otherwise Post Jan-Nov comparator · ${monthLabel(data.period)}`;
-  $("#summaryTable tbody").innerHTML = data.summary.map((row) => `<tr>
+  $("#summaryTable tbody").innerHTML = data.summary.map((row) => `<tr class="${row.area === data.selected_area ? "is-selected" : ""}">
     <td><b>${esc(row.area)}</b></td>${METRICS.map((metric) => metricCells(row, metric)).join("")}
-  </tr>`).join("") || `<tr><td colspan="9">${empty()}</td></tr>`;
+  </tr>`).join("") || `<tr><td class="fc-empty-cell" colspan="9">No area comparison data is available.</td></tr>`;
 }
 
 function render() {
   if (!data.period) {
-    $("#fuelCpCards").innerHTML = empty("Fuel & CP workbook data has not been imported");
-    $("#trendChart").innerHTML = "";
-    $("#summaryTable tbody").innerHTML = `<tr><td colspan="9">${empty("No summary data")}</td></tr>`;
+    $("#kpiSub").textContent = "No data";
+    $("#fuelCpCards").innerHTML = `<div class="fc-no-data">${empty("Fuel & CP workbook data has not been imported")}</div>`;
+    destroyTrendCharts();
+    Object.values(areaCharts).forEach((chart) => chart.destroy());
+    Object.keys(areaCharts).forEach((key) => delete areaCharts[key]);
+    $("#fuelAreaChart").innerHTML = empty("No area comparison values are available");
+    $("#cpAreaChart").innerHTML = empty("No area comparison values are available");
+    Object.keys(data.trends || {}).forEach((field) => {
+      const host = $(`#trend-${field}`);
+      if (host) host.innerHTML = empty("No monthly trend data is available");
+    });
+    $("#summaryTable tbody").innerHTML = `<tr><td class="fc-empty-cell" colspan="9">No area comparison data is available.</td></tr>`;
     $("#trendSub").textContent = "";
-    $("#summarySub").textContent = "";
     return;
   }
+  $("#kpiSub").textContent = `${data.selected_area} · ${$("#segmentSelect").selectedOptions[0].textContent} · ${monthLabel(data.period)}`;
   renderCards();
-  renderTrend();
+  renderAreaCharts();
+  renderTrends();
   renderSummary();
 }
 
-reload();
+new MutationObserver(() => {
+  if (root && data?.period) {
+    renderAreaCharts();
+    renderTrends();
+  }
+}).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+
+function init(target) {
+  if (!target) return;
+  root = target;
+  Object.assign(state, params());
+  if (!["combined", "access", "core"].includes(state.segment)) state.segment = "combined";
+  $("#segmentSelect").value = state.segment;
+  reload();
+}
+
+function destroy() {
+  destroyTrendCharts();
+  Object.values(areaCharts).forEach((chart) => chart.destroy());
+  Object.keys(areaCharts).forEach((key) => delete areaCharts[key]);
+  data = null;
+  root = null;
+}
+
+document.addEventListener("change", (event) => {
+  if (!root || !root.contains(event.target)) return;
+  if (event.target.id === "segmentSelect") state.segment = event.target.value;
+  else if (event.target.id === "areaSelect") state.area = event.target.value;
+  else return;
+  reload();
+});
+
+window.FuelCp = { init, destroy };
+window.addEventListener("cross:page", (event) => {
+  if (event.detail?.page === "fuel-cp") init(document.getElementById("view"));
+});
+if (location.hash === "#fuel-cp") init(document.getElementById("view"));

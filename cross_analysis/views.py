@@ -3,7 +3,8 @@ from pathlib import Path
 
 from django.conf import settings
 from django.http import Http404, JsonResponse
-from django.shortcuts import render
+from django.shortcuts import redirect, render
+from django.urls import reverse
 from django.views.decorators.clickjacking import xframe_options_sameorigin
 
 DATA_FILE = Path(getattr(settings, "CROSS_DATA_FILE", Path(__file__).resolve().parent / "data" / "cross.json"))
@@ -102,7 +103,7 @@ def data(request):
 
 
 def fuel_cp(request):
-    return render(request, "cross_analysis/fuel_cp.html")
+    return redirect(f"{reverse('cross_analysis:index')}#fuel-cp")
 
 
 def fuel_cp_data(request):
@@ -223,7 +224,7 @@ def _load_traffic_revenue():
 
 @xframe_options_sameorigin
 def traffic_revenue(request):
-    return _render(request, "cross_analysis/traffic_revenue.html")
+    return redirect(f"{reverse('cross_analysis:index')}#traffic-revenue")
 
 
 @_require_GET

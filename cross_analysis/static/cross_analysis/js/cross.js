@@ -17,7 +17,9 @@
     ['cluster360', '360° Peer & Cluster'],
     ['profit', 'Cost to Revenue Profitability'],
     ['ctr', 'CTR Savings'],
-    ['alarms', 'Critical Alarms']
+    ['alarms', 'Critical Alarms'],
+    ['traffic-revenue', 'Traffic & Revenue'],
+    ['fuel-cp', 'Fuel & CP']
   ];
   const HEAD = {
     executive: ['', ''],
@@ -27,6 +29,8 @@
     profit: ['', ''],
     ctr: ['', ''],
     alarms: ['', ''],
+    'traffic-revenue': ['Traffic & Revenue', ''],
+    'fuel-cp': ['', ''],
   };
 
   /* ---------- KPI card helpers: month-by-month sparkline + hover breakdowns ---------- */
@@ -155,6 +159,21 @@
     const view = document.getElementById('view');
     if (!window.AlarmsTab) { view.innerHTML = '<div class="empty-note">Critical Alarms module did not load. Hard refresh the page.</div>'; return; }
     AlarmsTab.mount(view);
+  };
+
+  pages['traffic-revenue'] = function () {
+    const view = document.getElementById('view');
+    if (!window.TrevTab || !window.ApexCharts) { view.innerHTML = '<div class="empty-note">Traffic &amp; Revenue module did not load. Hard refresh the page.</div>'; return; }
+    view.innerHTML = TrevTab.html();
+    TrevTab.init();
+  };
+
+  pages['fuel-cp'] = function () {
+    const view = document.getElementById('view');
+    const template = document.getElementById('fuel-cp-template');
+    if (!template) { view.innerHTML = '<div class="empty-note">Fuel &amp; CP module did not load. Hard refresh the page.</div>'; return; }
+    view.innerHTML = template.innerHTML;
+    window.dispatchEvent(new CustomEvent('cross:page', { detail: { page: 'fuel-cp' } }));
   };
 
   /* ---------- 360° Peer & Cluster = LTE Traffic Migration Analysis (replaces the former 360° page) ---------- */
@@ -294,10 +313,17 @@
   /* ---------- shell ---------- */
   function render() {
     let k = (location.hash || '#executive').slice(1); if (!pages[k]) k = 'executive';
+    if (render.activePage !== k) {
+      if (window.TrafficRevenue) TrafficRevenue.destroy();
+      if (window.CeoOverview) CeoOverview.destroy();
+      if (window.FuelCp) FuelCp.destroy();
+      render.activePage = k;
+    }
     document.querySelectorAll('#tabs a').forEach(a => { const on = a.dataset.k === k; a.classList.toggle('on', on); a.setAttribute('aria-current', on ? 'page' : 'false'); });
     document.getElementById('h1').textContent = HEAD[k][0]; document.getElementById('sub').textContent = HEAD[k][1];
-    const _xp = document.querySelector('.xperiod'); if (_xp) _xp.style.display = k === 'cluster360' ? 'none' : '';   /* no period switch on spatial complaints page */
-    ['vals', 'pnote'].forEach(id => { const e = document.getElementById(id); if (e) e.style.display = (k === 'map3d' || (id === 'vals' && k === 'cluster360')) ? 'none' : ''; });   /* 3D map: no values switch */
+    const customPage = k === 'traffic-revenue' || k === 'fuel-cp';
+    const _xp = document.querySelector('.xperiod'); if (_xp) _xp.style.display = k === 'cluster360' || customPage ? 'none' : '';
+    ['vals', 'pnote'].forEach(id => { const e = document.getElementById(id); if (e) e.style.display = customPage || k === 'map3d' || (id === 'vals' && k === 'cluster360') ? 'none' : ''; });
     const _hero = document.querySelector('.xhero'); if (_hero) _hero.style.display = '';
     document.title = (HEAD[k][0] || (TABS.find(t => t[0] === k) || [])[1] || 'Cross Analysis') + ' · RCTO Central Performance Hub';
     try {
@@ -307,14 +333,15 @@
       if (need.length) throw new Error('Your app.js is older than this module needs; missing: ' + need.join(', ') + '. Replace dashboard/static/dashboard/js/app.js with the latest version.');
       /* every tab except Profitability, CTR and Critical Alarms shows the same 10 headline cards as Insights (MoM and YoY badges); a page's own kpis() call is ignored.
          Profitability has no headline cards; CTR keeps its own. */
-      if (k === 'profit' || k === 'ctr' || k === 'alarms') { const kp = document.getElementById('hero-kpis'); if (kp) kp.innerHTML = ''; pages[k](C); }
+      if (k === 'profit' || k === 'ctr' || k === 'alarms' || customPage) { const kp = document.getElementById('hero-kpis'); if (kp) kp.innerHTML = ''; pages[k](C); }
       else { C.kpis(gridKpis()); pages[k](Object.assign({}, C, { kpis: () => {} })); }
     } catch (err) {
       console.error(err);
       document.getElementById('view').innerHTML = '<div class="card c12" style="padding:24px"><h2>This page could not be drawn</h2><p class="empty-note">' + esc(err.message) + '</p></div>';
     }
   }
-  document.getElementById('tabs').innerHTML = TABS.map(t => `<a href="#${t[0]}" data-k="${t[0]}">${t[1]}</a>`).join('');
+  const tabNav = document.getElementById('tabs');
+  tabNav.innerHTML = TABS.map(t => `<a href="#${t[0]}" data-k="${t[0]}">${t[1]}</a>`).join('');
   /* keep every tab visible: shrink the buttons to icons, then slim the tabs, and only if still needed give the tabs their own row */
   function fitTabs() {
     const hd = document.querySelector('header.xbar'), tabs = document.getElementById('tabs'); if (!hd || !tabs) return;

@@ -162,26 +162,47 @@ class ImportAndApiTests(TestCase):
             period=period, area="Central-1", segment="combined",
             fuel_ltrs_site=20, fuel_ltrs_site_post=19, fuel_ltrs_site_delta_pct=0.052,
         )
-        FuelCPMonthly.objects.create(
-            month=date(2026, 10, 1), area="Central-1", segment="combined", fuel_ltrs_site=18,
-        )
-        FuelCPMonthly.objects.create(
-            month=period, area="Central-1", segment="combined", fuel_ltrs_site=20,
-        )
+        for month in range(1, 12):
+            FuelCPMonthly.objects.create(
+                month=date(2026, month, 1), area="Central-1", segment="combined",
+                fuel_ltrs_site=month * 2,
+                cp_units_kwh_site=month * 3,
+                fuel_pkr_site=month * 4,
+                cp_units_pkr_site=month * 5,
+            )
         response = self.client.get("/cross/api/fuel-cp/?area=Central-1&metric=fuel_ltrs_site")
         self.assertEqual(response.status_code, 200)
         payload = response.json()
         self.assertEqual(payload["selected_area"], "Central-1")
         self.assertEqual(payload["summary"][0]["metrics"]["fuel_ltrs_site"]["delta_pct"], 5.2)
-        self.assertEqual(payload["trend"], [
-            {"month": "2026-10-01", "value": 18.0},
-            {"month": "2026-11-01", "value": 20.0},
+        self.assertEqual(payload["trend"][-2:], [
+            {"month": "2026-10-01", "value": 20.0},
+            {"month": "2026-11-01", "value": 22.0},
         ])
+        self.assertEqual(len(payload["trends"]["fuel_ltrs_site"]), 11)
+        self.assertEqual(payload["trends"]["fuel_ltrs_site"][0], {"month": "2026-01-01", "value": 2.0})
+        self.assertEqual(payload["trends"]["cp_units_kwh_site"][-1], {"month": "2026-11-01", "value": 33.0})
+        self.assertEqual(payload["trends"]["fuel_pkr_site"][-1]["value"], 44.0)
+        self.assertEqual(payload["trends"]["cp_units_pkr_site"][-1]["value"], 55.0)
         self.assertEqual(self.client.get("/cross/api/fuel-cp/?area=NWD").json()["trend"], [])
         fuel_page = self.client.get("/cross/fuel-cp/")
-        self.assertContains(fuel_page, "Fuel &amp; CP")
-        self.assertContains(fuel_page, "Cross Analysis navigation")
-        self.assertEqual(self.client.get("/standing/fuel-cp/").status_code, 404)
+        self.assertEqual(fuel_page.status_code, 302)
+        self.assertEqual(fuel_page["Location"], "/cross/#fuel-cp")
+        traffic_page = self.client.get("/cross/traffic-revenue/")
+        self.assertEqual(traffic_page.status_code, 302)
+        self.assertEqual(traffic_page["Location"], "/cross/#traffic-revenue")
+        cross_page = self.client.get("/cross/")
+        self.assertContains(cross_page, 'id="fuel-cp-template"')
+        self.assertContains(cross_page, 'id="fuelAreaChart"')
+        self.assertContains(cross_page, 'id="cpAreaChart"')
+        self.assertContains(cross_page, 'id="trend-cp_units_pkr_site"')
+        self.assertContains(cross_page, "liter/site")
+        self.assertNotContains(cross_page, 'id="metricSelect"')
+        self.assertNotContains(cross_page, 'id="periodLabel"')
+        self.assertNotContains(cross_page, "WORKBOOK ·")
+        self.assertContains(cross_page, "Fuel consumption by sub-region")
+        self.assertContains(cross_page, "CP consumption by sub-region")
+        self.assertContains(cross_page, "cross_analysis/js/trev_tab.js")
 
     def test_fuel_cp_api_respects_user_scope(self):
         period = date(2026, 11, 1)
@@ -205,8 +226,11 @@ class ImportAndApiTests(TestCase):
         self.assertEqual(response.status_code, 403)
 
     def test_pages_render(self):
-        for url in ["/standing/", "/standing/sites/", "/standing/sites/101/", "/standing/grids/", "/cross/fuel-cp/"]:
+        for url in ["/standing/", "/standing/sites/", "/standing/sites/101/", "/standing/grids/", "/cross/"]:
             self.assertEqual(self.client.get(url).status_code, 200, url)
+        cross_page = self.client.get("/cross/")
+        self.assertContains(cross_page, 'id="fuel-cp-template"')
+        self.assertContains(cross_page, "cross_analysis/js/trev_tab.js")
         standing_page = self.client.get("/standing/")
         self.assertContains(standing_page, "<title>Central Database · Standed Database</title>", html=False)
         self.assertNotContains(standing_page, "Standard Database")

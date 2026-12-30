@@ -400,13 +400,16 @@ def fuel_cp(request):
     if segment not in {value for value, _ in SEGMENT_CHOICES}:
         return HttpResponseBadRequest("Unknown Fuel & CP segment.")
     metric = request.GET.get("metric", "fuel_ltrs_site")
-    metric_fields = {field for field, _, _ in METRICS}
+    metric_fields = [field for field, _, _ in METRICS]
     if metric not in metric_fields:
         return HttpResponseBadRequest("Unknown Fuel & CP metric.")
 
     period = FuelCPSummary.objects.order_by("-period").values_list("period", flat=True).first()
     if period is None:
-        return ok({"period": None, "areas": [], "monthly_areas": [], "summary": [], "trend": [], "selected_area": ""})
+        return ok({
+            "period": None, "areas": [], "monthly_areas": [], "summary": [],
+            "trend": [], "trends": {field: [] for field in metric_fields}, "selected_area": "",
+        })
 
     summary_qs = FuelCPSummary.objects.filter(period=period, segment=segment)
     monthly_qs = FuelCPMonthly.objects.filter(segment=segment)
@@ -425,11 +428,22 @@ def fuel_cp(request):
         return HttpResponseBadRequest("Unknown Fuel & CP area.")
     selected_area = requested_area or ("Central" if "Central" in areas else (monthly_areas[0] if monthly_areas else (areas[0] if areas else "")))
     trend = []
+    trends = {field: [] for field in metric_fields}
     if selected_area:
         trend = [
             {"month": month.isoformat(), "value": float(value) if value is not None else None}
             for month, value in monthly_qs.filter(area=selected_area).order_by("month").values_list("month", metric)
         ]
+        monthly_rows = list(monthly_qs.filter(
+            area=selected_area, month__year=period.year, month__month__lte=11, month__lte=period,
+        ).order_by("month").values("month", *metric_fields))
+        trends = {
+            field: [
+                {"month": row["month"].isoformat(), "value": float(row[field]) if row[field] is not None else None}
+                for row in monthly_rows
+            ]
+            for field in metric_fields
+        }
 
     summary = []
     for row in summary_qs.order_by("area"):
@@ -454,6 +468,7 @@ def fuel_cp(request):
         "selected_area": selected_area,
         "summary": summary,
         "trend": trend,
+        "trends": trends,
     })
 
 
