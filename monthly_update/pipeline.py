@@ -41,7 +41,7 @@ def steps(kinds):
     p = lambda k: str(sources.path(k))  # noqa: E731
     out = [
         ("grid", "Grid Performance and Grid Analysis", ["manage.py", "import_workbook", p("grid")], []),
-        ("standing", "Standing Database", ["manage.py", "import_standing", p("grid")], ["grid"]),   # the longest step: runs beside the others
+        ("standing", "Standed Database", ["manage.py", "import_standing", p("grid")], ["grid"]),   # the longest step: runs beside the others
         ("rcto", "Complaints & Fiber (database)", ["manage.py", "load_integrated"], ["grid"]),
         ("cross", "Cross Analysis and 3D map", ["manage.py", "build_cross_data", "--map"], ["grid"]),
         ("map", "Complaints map", ["-m", "grid_report.tools.build_complaints_map"], ["rcto"]),
@@ -248,7 +248,7 @@ def verify(kinds):
     out.append((f"OFC rows {sources.YEAR}, file and database", f"{reg:,} and {db:,}", reg == db))
     if "grid" in kinds and gm == sources.latest()["months"]["grid"]:
         last = SiteKPIMonthly.objects.order_by("-month").values_list("month", flat=True).first()
-        out.append(("Standing Database", f"{last:%b-%y}", (last.year, last.month) == (sources.YEAR, mon["grid"])))
+        out.append(("Standed Database", f"{last:%b-%y}", (last.year, last.month) == (sources.YEAR, mon["grid"])))
     return out
 
 
@@ -364,7 +364,7 @@ def update(paths, say, check_only=False, rebuild=()):
                 sources.save({"period": max(use["months"].values(), key=order), "months": use["months"], "files": use["files"], **({"latest": keep} if keep != use else {})})
             say("3/4  Rebuilding the dashboards the files feed (a few minutes; with a Grid workbook up to 10)")
             kinds = set(got) | set(per) | set(rebuild)
-            todo = [s for s in steps(kinds) if paths or s[0] != "standing"]     # only a new workbook changes the Standing Database
+            todo = [s for s in steps(kinds) if paths or s[0] != "standing"]     # only a new workbook changes the Standed Database
             ok, _, started = run_steps(todo, bak, say)
             if ok:
                 say("4/4  Checking the result")
