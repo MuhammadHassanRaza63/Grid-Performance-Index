@@ -111,9 +111,10 @@ The Grid report project is now the `grid_report` app, mounted at `/grid/` and li
 - Look: `grid_report/static/grid_report/css/grid-theme.css` maps the Grid tokens to the RCTO theme; dark/light switch is shared (`rcto-theme`).
 - Charts use ApexCharts from cdnjs (needs internet), as in the original Grid project.
 
-## Standing Database module (merged)
-The `standing-database` project is now the `standing` package (apps `standing.core`, `network`, `kpis`, `ops`, `ingestion`, `opex`, `web`), mounted at `/standing/` and shown as "Standing Database". On the landing page it is the full-width bar at the top of the modules section, above the four network tiles and the four module cards; its numbers (sites, grids, last update) are cached for an hour and refreshed by every import.
-- `/standing/` Central Database · `/standing/grids/` · `/standing/sites/` · `/standing/sites/<id>/` · `/standing/fuel-cp/` · `/standing/api/...`
+## Standed Database module (merged)
+The `standing-database` project is now the `standing` package (apps `standing.core`, `network`, `kpis`, `ops`, `ingestion`, `opex`, `web`), mounted at `/standing/` and shown as "Standed Database". On the landing page it is the full-width bar at the top of the modules section, above the four network tiles and the four module cards; its numbers (sites, grids, last update) are cached for an hour and refreshed by every import.
+- `/standing/` Central Database · `/standing/grids/` · `/standing/sites/` · `/standing/sites/<id>/` · `/standing/api/...`
+- Fuel & CP is a Cross Analysis page at `/cross/fuel-cp/`; import its workbook with `python manage.py import_fuel_cp "<NWD Network COST workbook.xlsb>"`.
 - Grids are counted only when at least one of their sites is not "Dismantled/Locked" (COA Info): 47, as in Grid Excellence (C1007 and C1009 hold one dismantled site each).
 - Admin › User scopes limits a user to sub-regions or grids. Fuel & CP exposes only the aggregate areas covered by a sub-region scope and denies grid-only scopes.
 - Data: `python manage.py import_standing "<Network KPIs Report ... .xlsb>"` (Tracker sheet + operational sheets). It is not `import_workbook`: that name is the Grid module's command. For the live site, run it with `DATABASE_URL` set to the live database.
@@ -122,7 +123,7 @@ The `standing-database` project is now the `standing` package (apps `standing.co
 
 ## Sign-in (whole site)
 Every page, the landing page (`/`) included, needs a signed-in user: the site opens on the sign-in page `/login/`, and a signed-out visitor who asks for a module is sent to `/login/?next=<page>` (`config/loginrequired.py`). After sign-in they land on the page they asked for, or on the landing page.
-- The sign-in page is `standing/web/templates/web/login.html` (tower picture, module list and the username/password form). **Sign out** is in the landing page header (not in the Standing Database sidebar).
+- The sign-in page is `standing/web/templates/web/login.html` (tower picture, module list and the username/password form). **Sign out** is in the landing page header (not in the Standed Database sidebar).
 - One sign-in page for the whole site: `/login/`; `/logout/` signs out. `/standing/login/` forwards to `/login/`.
 - There is no self sign-up: an admin makes accounts in Django admin (`/admin/` › Users) or with `python manage.py createsuperuser`.
 - Left open on purpose: `/admin/` (its own staff sign-in), `/static/`, and the ElevenLabs voice webhooks `/chat/voice/query/` and `/chat/voice/health/` (they check `X-Voice-Secret`).

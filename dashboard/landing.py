@@ -232,7 +232,7 @@ def hero_photos():
 
 
 def _standard_db():
-    """The Standing Database bar shown above the module cards (app `standing`, own sign-in page).
+    """The Standed Database bar shown above the module cards (app `standing`, own sign-in page).
     None when the app is not installed. Its numbers are cached for an hour and left out when the tables are empty or missing."""
     try:
         url = reverse('standing:dashboard')   # signed-out visitors are sent to /login/ first

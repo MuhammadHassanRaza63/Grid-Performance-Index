@@ -124,11 +124,11 @@
   <section class="lp-mods" id="modules" aria-label="Modules">
     <div class="wrap">
       {% if db %}
-      <a class="lp-db glass" data-nav href="{{ db.url }}" aria-label="Open the Standing Database">
+      <a class="lp-db glass" data-nav href="{{ db.url }}" aria-label="Open the Standed Database">
         <span class="lp-db-ico" aria-hidden="true"><svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="14" cy="6.5" rx="9" ry="3.5"/><path d="M5 6.5v7c0 1.9 4 3.5 9 3.5s9-1.6 9-3.5v-7"/><path d="M5 13.5v7c0 1.9 4 3.5 9 3.5s9-1.6 9-3.5v-7"/></svg></span>
         <span class="lp-db-txt">
           <span class="lp-db-eye"><i></i>Central data layer · behind every module</span>
-          <b>Standing Database</b>
+          <b>Standed Database</b>
           <span class="lp-db-sub">Every site, every KPI, one source of truth: site master, monthly KPIs and grid performance for Central.</span>
         </span>
         {% if db.m %}<span class="lp-db-m">{% for x in db.m %}<span><b>{{ x.v }}</b><small>{{ x.l }}</small></span>{% endfor %}</span>{% endif %}

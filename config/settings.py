@@ -52,7 +52,7 @@ INSTALLED_APPS = [
     'chat_agent',      # Z Chatbot - Text-to-SQL assistant (mounted at /chat/)
     'monthly_update',  # Monthly update: new Excel files in, every dashboard rebuilt (manage.py monthly_update, /update/)
     'cross_analysis',  # Cross Analysis - repeat complaints / fiber cuts, grid and FOPs ranking (mounted at /cross/)
-    # Standing Database - Central network KPI platform (mounted at /standing/, needs a sign-in)
+    # Standed Database - Central network KPI platform (mounted at /standing/, needs a sign-in)
     'standing.core',
     'standing.network',
     'standing.kpis',
@@ -198,7 +198,7 @@ SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")   # Azure terminat
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
 
-# Standing Database ---------------------------------------------------------
+# Standed Database ----------------------------------------------------------
 # Its pages and the import command share their computed results through this cache. A database cache
 # (table django_cache, made by the standing core migrations) is shared by every web worker and by
 # `manage.py import_workbook` run from a laptop, so a new import shows on the site straight away.

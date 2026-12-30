@@ -1,0 +1,28 @@
+body.app.fuel-cp-page {
+  display: block;
+  min-height: 100vh;
+  zoom: 1;
+}
+
+.fuel-cp-page .fc-hero {
+  padding-bottom: 16px;
+}
+
+.fuel-cp-page .fc-main {
+  padding-top: 16px;
+  padding-bottom: 40px;
+}
+
+.fuel-cp-page .fc-filterbar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+@media (max-width: 700px) {
+  .fuel-cp-page .fc-filterbar > * {
+    flex: 1 1 150px;
+  }
+}

@@ -1,4 +1,4 @@
-import { $, api, empty, esc, fillSelect, kpiIcon, monthLabel, num, params, qs, setParams, toast } from "./core.js";
+import { $, api, empty, esc, fillSelect, kpiIcon, monthLabel, num, params, qs, setParams, toast } from "../../web/js/core.js";
 
 const METRICS = [
   { field: "fuel_ltrs_site", label: "Fuel Ltrs/site", unit: "L/site", icon: "fuel", decimals: 1 },
@@ -21,7 +21,9 @@ $("#metricSelect").addEventListener("change", () => { state.metric = $("#metricS
 async function reload() {
   setParams({ segment: state.segment, area: state.area, metric: state.metric });
   try {
-    data = await api("/api/fuel-cp/?" + qs({ segment: state.segment, area: state.area, metric: state.metric }));
+    const url = new URL(window.FUEL_CP_API_URL, location.origin);
+    url.search = qs({ segment: state.segment, area: state.area, metric: state.metric });
+    data = await api(url.href);
     state.area = data.selected_area || "";
     fillSelect($("#areaSelect"), data.areas, { all: "Select an area", selected: state.area });
     render();

@@ -1,7 +1,7 @@
 """Sign-in for the whole site.
 
 Every page, the landing page (/) included, and every module (Grid Excellence, Complaints & Fiber,
-Cross Analysis, Z Chatbot, Standing Database) with its data needs a signed-in user: anyone else is
+Cross Analysis, Z Chatbot, Standed Database) with its data needs a signed-in user: anyone else is
 sent to the sign-in page (/login/, with ?next=<the page they asked for>), and after sign-in back there
 or to the landing page.
 Accounts are made by an admin in Django admin (/admin/); there is no self sign-up.
@@ -11,7 +11,7 @@ from django.contrib.auth.views import redirect_to_login
 from django.http import HttpResponseRedirect
 from django.urls import reverse
 
-# open without signing in: the sign-in / sign-out pages (and the old Standing Database
+# open without signing in: the sign-in / sign-out pages (and the old Standed Database
 # sign-in link, which only forwards to /login/), static files, Django admin (it has its own staff sign-in),
 # and the ElevenLabs voice webhooks (they check X-Voice-Secret themselves)
 OPEN_PATHS = {"/standing/login/", "/chat/voice/query/", "/chat/voice/health/"}

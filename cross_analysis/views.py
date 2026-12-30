@@ -101,6 +101,15 @@ def data(request):
     return JsonResponse(_load())
 
 
+def fuel_cp(request):
+    return render(request, "cross_analysis/fuel_cp.html")
+
+
+def fuel_cp_data(request):
+    from standing.web.api import fuel_cp as standing_fuel_cp
+    return standing_fuel_cp(request)
+
+
 from django.http import JsonResponse
 from django.views.decorators.http import require_GET
 

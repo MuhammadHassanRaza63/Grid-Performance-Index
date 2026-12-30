@@ -168,7 +168,7 @@ class ImportAndApiTests(TestCase):
         FuelCPMonthly.objects.create(
             month=period, area="Central-1", segment="combined", fuel_ltrs_site=20,
         )
-        response = self.client.get("/standing/api/fuel-cp/?area=Central-1&metric=fuel_ltrs_site")
+        response = self.client.get("/cross/api/fuel-cp/?area=Central-1&metric=fuel_ltrs_site")
         self.assertEqual(response.status_code, 200)
         payload = response.json()
         self.assertEqual(payload["selected_area"], "Central-1")
@@ -177,9 +177,11 @@ class ImportAndApiTests(TestCase):
             {"month": "2026-10-01", "value": 18.0},
             {"month": "2026-11-01", "value": 20.0},
         ])
-        self.assertEqual(self.client.get("/standing/api/fuel-cp/?area=NWD").json()["trend"], [])
-        self.assertContains(self.client.get("/standing/fuel-cp/"), "Fuel &amp; CP")
-        self.assertContains(self.client.get("/standing/fuel-cp/"), "Cost &amp; Power")
+        self.assertEqual(self.client.get("/cross/api/fuel-cp/?area=NWD").json()["trend"], [])
+        fuel_page = self.client.get("/cross/fuel-cp/")
+        self.assertContains(fuel_page, "Fuel &amp; CP")
+        self.assertContains(fuel_page, "Cross Analysis navigation")
+        self.assertEqual(self.client.get("/standing/fuel-cp/").status_code, 404)
 
     def test_fuel_cp_api_respects_user_scope(self):
         period = date(2026, 11, 1)
@@ -193,22 +195,23 @@ class ImportAndApiTests(TestCase):
         scope.sub_regions.add(sub_region)
         self.client.force_login(viewer)
 
-        payload = self.client.get("/standing/api/fuel-cp/").json()
+        payload = self.client.get("/cross/api/fuel-cp/").json()
         self.assertEqual(payload["areas"], ["Central-1"])
         self.assertEqual(payload["summary"][0]["area"], "Central-1")
         self.assertNotIn("NWD", payload["areas"])
 
         scope.grids.add(Grid.objects.get(code="C1001"))
-        response = self.client.get("/standing/api/fuel-cp/")
+        response = self.client.get("/cross/api/fuel-cp/")
         self.assertEqual(response.status_code, 403)
 
     def test_pages_render(self):
-        for url in ["/standing/", "/standing/sites/", "/standing/sites/101/", "/standing/grids/", "/standing/fuel-cp/"]:
+        for url in ["/standing/", "/standing/sites/", "/standing/sites/101/", "/standing/grids/", "/cross/fuel-cp/"]:
             self.assertEqual(self.client.get(url).status_code, 200, url)
         standing_page = self.client.get("/standing/")
-        self.assertContains(standing_page, "<title>Central Database · Standing Database</title>", html=False)
+        self.assertContains(standing_page, "<title>Central Database · Standed Database</title>", html=False)
         self.assertNotContains(standing_page, "Standard Database")
-        self.assertContains(self.client.get("/"), "Standing Database")
+        self.assertNotContains(standing_page, "Fuel &amp; CP")
+        self.assertContains(self.client.get("/"), "Standed Database")
         # the upload page was retired; data is loaded with `manage.py import_standing`
         self.assertEqual(self.client.get("/standing/imports/").status_code, 404)
         self.assertEqual(self.client.get("/standing/api/imports/").status_code, 404)
@@ -222,9 +225,10 @@ class ImportAndApiTests(TestCase):
         r = self.client.get("/standing/grids/")
         self.assertEqual(r.status_code, 302)
         self.assertTrue(r["Location"].startswith("/login/?next="), r["Location"])
-        self.assertEqual(self.client.get("/standing/api/fuel-cp/").status_code, 302)
+        self.assertEqual(self.client.get("/cross/api/fuel-cp/").status_code, 302)
+        self.assertEqual(self.client.get("/cross/fuel-cp/").status_code, 302)
         self.assertEqual(self.client.get("/login/").status_code, 200)
-        # the old Standing Database sign-in link opens the site-wide sign-in page
+        # the old Standed Database sign-in link opens the site-wide sign-in page
         self.assertEqual(self.client.get("/standing/login/?next=/standing/grids/")["Location"], "/login/?next=/standing/grids/")
 
     def test_site_wide_login(self):
@@ -235,7 +239,7 @@ class ImportAndApiTests(TestCase):
         self.assertContains(login, 'name="username"')
         self.assertContains(login, "web/img/landing-tower")     # the tower sign-in page
         self.assertContains(login, "Welcome back")
-        for url in ["/dashboards/complaints/", "/grid/report/", "/cross/", "/chat/", "/standing/"]:
+        for url in ["/dashboards/complaints/", "/grid/report/", "/cross/", "/cross/fuel-cp/", "/chat/", "/standing/"]:
             r = self.client.get(url)
             self.assertEqual(r.status_code, 302, url)
             self.assertEqual(r["Location"], "/login/?next=" + url, url)
@@ -262,7 +266,7 @@ class ImportAndApiTests(TestCase):
         home = self.client.get("/")
         self.assertContains(home, "Sign out")                   # sign-out stays on the landing page only
         self.assertNotContains(home, 'class="lp-auth" href="/login/"')
-        self.assertNotContains(self.client.get("/standing/"), "Sign out")   # not in the Standing Database
+        self.assertNotContains(self.client.get("/standing/"), "Sign out")   # not in the Standed Database
         self.client.logout()
         r = self.client.post("/login/", {"username": "someone", "password": "pw-123456!"})
         self.assertEqual(r["Location"], "/")                     # no ?next=: the landing page
