@@ -19,7 +19,7 @@
     ['ctr', 'CTR Savings'],
     ['alarms', 'Critical Alarms'],
     ['traffic-revenue', 'Traffic & Revenue'],
-    ['fuel-cp', 'Fuel & CP']
+    ['fuel-cp', 'NWD Fuel & CP']
   ];
   const HEAD = {
     executive: ['', ''],
@@ -176,7 +176,7 @@
     window.dispatchEvent(new CustomEvent('cross:page', { detail: { page: 'fuel-cp' } }));
   };
 
-  /* ---------- 360° Peer & Cluster = LTE Traffic Migration Analysis (replaces the former 360° page) ---------- */
+  /* ---------- 360° Peer & Cluster ---------- */
   /* ---------- 3D Network Map: complaint columns x availability + fiber cut arcs ---------- */
   pages.map3d = function (C) {
     const view = document.getElementById('view');
@@ -186,7 +186,7 @@
 
   pages.cluster360 = function (C) {
     const view = document.getElementById('view');
-    if (!window.LteMigration || !window.LTE_DATA) { view.innerHTML = '<div class="empty-note">LTE migration module did not load. Hard refresh the page.</div>'; return; }
+    if (!window.LteMigration || !window.PEER_DATA) { view.innerHTML = '<div class="empty-note">Peer &amp; Cluster module did not load. Hard refresh the page.</div>'; return; }
     LteMigration.mount(view);
   };
 

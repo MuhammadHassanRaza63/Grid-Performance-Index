@@ -16,7 +16,7 @@ from cross_analysis.traffic_revenue import (
 )
 
 Q1 = [(2026, 1), (2026, 2), (2026, 3)]
-LS_MONTH_ORDER = [(2024, 10), (2024, 11), (2024, 12)] + [(2025, m) for m in range(1, 13)] + [(2026, m) for m in range(1, 11)]
+LS_MONTH_ORDER = [(2024, 11), (2024, 12)] + [(2025, m) for m in range(1, 13)] + [(2026, m) for m in range(1, 12)]
 GROUPS = ("both_down", "both_up", "both_flat", "divergent")
 CLASS_ORDER = ["P+", "Platinum", "Gold", "Silver", "Bronze", "Strategic", "LRS"]
 TERRAIN_ORDER = ["Urban", "Rural", "Highway", "Other"]
@@ -48,10 +48,10 @@ def _records(xlsb_path):
     hi = next(i for i, r in enumerate(rows) if "Site" in r and "Sub-Region" in r and "Grid" in r)
     H = rows[hi]
     col = {v: i for i, v in enumerate(H) if isinstance(v, str)}
-    dcols = _find_month_block(H, "YTD-25 Data (Jan-Oct)")
-    rcols = _find_month_block(H, "YTD-25 Revenue (Jan-Oct)")
-    acols = _find_month_block(H, "Chronic Below Base (Oct vs Sep Months)")
-    ls0 = col["YTD-25 LS (Jan-Oct)"] - 25
+    dcols = _find_month_block(H, "YTD-25 Data (Jan-Nov)")
+    rcols = _find_month_block(H, "YTD-25 Revenue (Jan-Nov)")
+    acols = _find_month_block(H, "Chronic Below Base (Nov vs Oct Months)")
+    ls0 = col["YTD-25 LS (Jan-Nov)"] - 25
     lcols = {m: ls0 + k for k, m in enumerate(LS_MONTH_ORDER)}
     g = lambda row, i: _number(row[i]) if i is not None and i < len(row) else None
     out, seen = [], set()
@@ -61,7 +61,7 @@ def _records(xlsb_path):
             continue
         seen.add(s)
         dq, rq = _mean_present(row, [dcols[m] for m in Q1]), _mean_present(row, [rcols[m] for m in Q1])
-        d_oct, r_oct = g(row, dcols[(2026, 10)]), g(row, rcols[(2026, 10)])
+        d_oct, r_oct = g(row, dcols[(2026, 11)]), g(row, rcols[(2026, 11)])
         if None in (dq, rq, d_oct, r_oct):
             continue
         tc, rc = _classify(d_oct - dq, TRAFFIC_BAND_GB_DAY), _classify(r_oct - rq, REVENUE_BAND_RS_MONTH)
@@ -72,11 +72,11 @@ def _records(xlsb_path):
             "terrain": terr if terr in TERRAIN_ORDER[:3] else "Other",
             "dq": dq, "d": d_oct, "rq": rq, "r": r_oct, "dd": d_oct - dq, "dr": r_oct - rq,
             "t": tc, "rv": rc, "grp": _group(tc, rc),
-            "d_m": {m: g(row, dcols[(2026, m)]) for m in range(1, 11)},
-            "r_m": {m: g(row, rcols[(2026, m)]) for m in range(1, 11)},
-            "a_m": {m: g(row, acols[(2026, m)]) for m in range(1, 11)},
-            "l_m": {m: g(row, lcols[(2026, m)]) for m in range(1, 11)},
-            "d25": g(row, dcols[(2025, 10)]), "r25": g(row, rcols[(2025, 10)]),
+            "d_m": {m: g(row, dcols[(2026, m)]) for m in range(1, 12)},
+            "r_m": {m: g(row, rcols[(2026, m)]) for m in range(1, 12)},
+            "a_m": {m: g(row, acols[(2026, m)]) for m in range(1, 12)},
+            "l_m": {m: g(row, lcols[(2026, m)]) for m in range(1, 12)},
+            "d25": g(row, dcols[(2025, 11)]), "r25": g(row, rcols[(2025, 11)]),
         })
     return out
 
@@ -112,7 +112,7 @@ def _avail_ls(recs):
     out = {}
     for g in GROUPS + ("all",):
         xs = recs if g == "all" else [r for r in recs if r["grp"] == g]
-        a = [(_q1(r, "a_m"), r["a_m"].get(10)) for r in xs]
+        a = [(_q1(r, "a_m"), r["a_m"].get(11)) for r in xs]
         a = [(q, o) for q, o in a if q is not None and o is not None]
         l = [(_q1(r, "l_m"), r["l_m"].get(10)) for r in xs]
         l = [(q, o) for q, o in l if q is not None and o is not None]
@@ -135,10 +135,10 @@ def _yield(xs):
 
 def _trend(recs):
     q1d, q1r = sum(r["dq"] for r in recs), sum(r["rq"] for r in recs)
-    traffic = [_r(sum(r["d_m"][m] for r in recs if r["d_m"][m] is not None) / q1d * 100) for m in range(1, 11)]
-    revenue = [_r(sum(r["r_m"][m] for r in recs if r["r_m"][m] is not None) / q1r * 100) for m in range(1, 11)]
-    av = [_r(_mean([r["a_m"][m] for r in recs]), 2) for m in range(1, 11)]
-    ls = [_r(_mean([r["l_m"][m] for r in recs]), 2) for m in range(1, 11)]
+    traffic = [_r(sum(r["d_m"][m] for r in recs if r["d_m"][m] is not None) / q1d * 100) for m in range(1, 12)]
+    revenue = [_r(sum(r["r_m"][m] for r in recs if r["r_m"][m] is not None) / q1r * 100) for m in range(1, 12)]
+    av = [_r(_mean([r["a_m"][m] for r in recs]), 2) for m in range(1, 12)]
+    ls = [_r(_mean([r["l_m"][m] for r in recs]), 2) for m in range(1, 12)]
     return {"traffic": traffic, "revenue": revenue, "avail": av, "ls": ls}
 
 
@@ -190,6 +190,6 @@ def build_traffic_revenue_compare(xlsb_path):
     }
     base["extra"] = extra
     base["meta"] = dict(base["meta"], extra_note="Extra comparisons use the same analysed sites, +/-50 GB/day and +/-Rs 50K/month bands, "
-                        "Q1-26 baseline and Oct-26 as the slide 1-2 figures. Revenue yield = Rs/month / (GB/day x 30). "
-                        "YoY compares Oct-26 with Oct-25 for sites that have both values.")
+                        "Q1-26 baseline and Nov-26 as the slide 1-2 figures. Revenue yield = Rs/month / (GB/day x 30). "
+                        "YoY compares Nov-26 with Nov-25 for sites that have both values.")
     return base

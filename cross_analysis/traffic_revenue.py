@@ -1,7 +1,7 @@
 """Traffic & Revenue analytics built from the Grid Excellence .xlsb Tracker sheet.
 
 Source basis: site-level monthly Data (GB/day) and Revenue (Rs/month) series.
-Classification: Oct-26 minus the mean of available Jan/Feb/Mar-26 observations.
+Classification: Nov-26 minus the mean of available Jan/Feb/Mar-26 observations.
 Thresholds are the bands stated on PPT slides 1-2: +/-50 GB/day and +/-Rs 50,000/month.
 """
 from __future__ import annotations
@@ -12,7 +12,7 @@ import math
 from collections import Counter, defaultdict
 from pathlib import Path
 
-MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct"]
+MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov"]
 TRAFFIC_BAND_GB_DAY = 50.0
 REVENUE_BAND_RS_MONTH = 50_000.0
 EXCEL_EPOCH = dt.datetime(1899, 12, 30)
@@ -89,15 +89,15 @@ def build_traffic_revenue(xlsb_path):
     headers = tracker[header_row_index]
     header_index = {value: i for i, value in enumerate(headers) if isinstance(value, str)}
     required_headers = [
-        "Site", "Sub-Region", "Grid", "YTD-25 Data (Jan-Oct)",
-        "YTD-25 Revenue (Jan-Oct)"
+        "Site", "Sub-Region", "Grid", "YTD-25 Data (Jan-Nov)",
+        "YTD-25 Revenue (Jan-Nov)"
     ]
     missing = [name for name in required_headers if name not in header_index]
     if missing:
         raise ValueError(f"Tracker is missing required headers: {missing}")
 
-    traffic_months = _find_month_block(headers, "YTD-25 Data (Jan-Oct)")
-    revenue_months = _find_month_block(headers, "YTD-25 Revenue (Jan-Oct)")
+    traffic_months = _find_month_block(headers, "YTD-25 Data (Jan-Nov)")
+    revenue_months = _find_month_block(headers, "YTD-25 Revenue (Jan-Nov)")
     q1_months = [(2026, 1), (2026, 2), (2026, 3)]
     records = []
     excluded = Counter()
@@ -120,8 +120,8 @@ def build_traffic_revenue(xlsb_path):
 
         traffic_q1 = _mean_present(row, [traffic_months[m] for m in q1_months])
         revenue_q1 = _mean_present(row, [revenue_months[m] for m in q1_months])
-        traffic_oct = _number(row[traffic_months[(2026, 10)]])
-        revenue_oct = _number(row[revenue_months[(2026, 10)]])
+        traffic_oct = _number(row[traffic_months[(2026, 11)]])
+        revenue_oct = _number(row[revenue_months[(2026, 11)]])
 
         missing_reasons = []
         if traffic_q1 is None:
@@ -247,7 +247,7 @@ def build_traffic_revenue(xlsb_path):
 
     def monthly_index(group, block):
         result = []
-        for month_number in range(1, 11):
+        for month_number in range(1, 12):
             col = block.get((2026, month_number))
             total = sum(_number(r["row"][col]) or 0 for r in group) if col is not None else None
             result.append(total)
@@ -303,12 +303,12 @@ def build_traffic_revenue(xlsb_path):
         "meta": {
             "source_file": Path(xlsb_path).name,
             "source_sheet": "Tracker",
-            "comparison": "Oct-26 vs average of available Jan-26, Feb-26, Mar-26 values",
+            "comparison": "Nov-26 vs average of available Jan-26, Feb-26, Mar-26 values",
             "traffic_unit": "GB/day",
             "revenue_unit": "Rs/month",
             "traffic_threshold_gb_day": TRAFFIC_BAND_GB_DAY,
             "revenue_threshold_rs_month": REVENUE_BAND_RS_MONTH,
-            "missing_value_policy": "Q1 average uses the mean of available Jan/Feb/Mar observations; a site is excluded only when no Q1 value or no October value exists for either metric.",
+            "missing_value_policy": "Q1 average uses the mean of available Jan/Feb/Mar observations; a site is excluded only when no Q1 value or no November value exists for either metric.",
             "duplicate_policy": duplicate_policy,
             "duplicate_site_rows_excluded": duplicate_sites,
             "invalid_site_rows_skipped": invalid_site_rows,

@@ -22,7 +22,7 @@
   const colors = {
     red: "#E15B64", green: "#12A875", amber: "#D6A33C",
     blue: "#3D7FEA", teal: "#19A6A0", purple: "#8B75D7",
-    muted: "#8B95A7", grid: "#E8EDF3"
+    muted: "#8B95A7", grid: "rgba(148,163,184,.22)"
   };
   let data = null;
   let charts = {};
@@ -62,17 +62,38 @@
 
   function renderKpis(d) {
     const s = d.summary;
+    const threshold = d.meta && d.meta.traffic_threshold_gb_day;
+    const trafficNote = Number.isFinite(threshold) ? `Change below −${fmt(threshold)} GB/day` : "Traffic decline threshold";
     const cards = [
-      ["Sites analysed", fmt(s.analysed_sites), `${fmt(s.excluded_sites)} of ${fmt(s.tracker_sites)} Tracker sites excluded for incomplete comparison data`, ""],
-      ["Aligned movement", fmt(s.aligned_sites), `${pct(s.aligned_share_pct)} of analysed sites · both metrics aligned or both flat`, "accent-neutral"],
-      ["Traffic decline", fmt(s.traffic_down_sites), `Sites with traffic change below −50 GB/day`, "accent-negative"],
-      ["Revenue held / up", fmt(s.traffic_down_revenue_held_or_up_sites), `${pct(s.traffic_down_revenue_held_or_up_pct)} of traffic-drop sites`, "accent-positive"],
-      ["Revenue up without traffic growth", fmt(s.revenue_up_without_traffic_growth_sites), `${rsM(s.revenue_up_without_traffic_growth_delta_rs_month)} revenue change / month`, "accent-positive"],
-      ["Traffic up, revenue not up", fmt(s.traffic_up_revenue_not_up_sites), `${signed(s.traffic_up_revenue_not_up_delta_traffic_gb_day, 0)} GB/day · ${rsM(s.traffic_up_revenue_not_up_delta_revenue_rs_month)}`, "accent-negative"]
+      ["t-blue", "Sites analysed", fmt(s.analysed_sites), "Assessed sites"],
+      ["t-violet", "Aligned movement", fmt(s.aligned_sites), pct(s.aligned_share_pct) + " of sites"],
+      ["t-rose", "Traffic decline", fmt(s.traffic_down_sites), trafficNote],
+      ["t-green", "Revenue held / up", fmt(s.traffic_down_revenue_held_or_up_sites), pct(s.traffic_down_revenue_held_or_up_pct) + " of drop sites"],
+      ["t-teal", "Revenue up, no traffic growth", fmt(s.revenue_up_without_traffic_growth_sites), rsM(s.revenue_up_without_traffic_growth_delta_rs_month) + " / month"],
+      ["t-amber", "Traffic up, revenue not", fmt(s.traffic_up_revenue_not_up_sites), signed(s.traffic_up_revenue_not_up_delta_traffic_gb_day, 0) + " GB/day"]
     ];
-    $("tr-kpis").innerHTML = cards.map(([label, value, note, cls]) =>
-      `<article class="tr-kpi ${cls}"><span>${esc(label)}</span><b>${value}</b><small>${esc(note)}</small></article>`
+    $("tr-kpis").innerHTML = cards.map(([tone, label, value, note]) =>
+      `<div class="kpi-ref ${tone}"><div class="k-head">${esc(label)}</div><div class="k-val">${value}</div><div class="k-sub">${esc(note)}</div></div>`
     ).join("");
+  }
+
+  function renderSplit(d) {
+    const r = d.regions;
+    renderChart("tr-split-chart", {
+      ...baseChart("bar", 270),
+      chart: { ...baseChart("bar", 270).chart, stacked: true },
+      series: [
+        { name: "Revenue ↑", data: r.map(x => x.traffic_down_revenue_up_sites) },
+        { name: "Revenue →", data: r.map(x => x.traffic_down_revenue_flat_sites) },
+        { name: "Revenue ↓", data: r.map(x => x.traffic_down_revenue_down_sites) }
+      ],
+      colors: [colors.green, colors.amber, colors.red],
+      plotOptions: { bar: { columnWidth: "46%", borderRadius: 3 } },
+      xaxis: { categories: r.map(x => x.sub_region.replace("Central-", "C-")) },
+      yaxis: { labels: { formatter: v => fmt(v) } },
+      legend: { show: true, position: "bottom" },
+      tooltip: { ...baseChart("bar", 270).tooltip, shared: true, intersect: false, y: { formatter: v => `${fmt(v)} sites` } }
+    });
   }
 
   function renderMovement(d) {
@@ -140,7 +161,7 @@
       series: [{ name: "Revenue held / up", data: r.map(x => x.traffic_down_revenue_held_up_pct) }],
       colors: [colors.teal],
       plotOptions: { bar: { horizontal: true, borderRadius: 4, barHeight: "52%", dataLabels: { position: "right" } } },
-      xaxis: { min: 0, max: 100, tickAmount: 4, labels: { formatter: v => `${fmt(v, 0)}%`, style: { fontSize: "10px" } } },
+      xaxis: { categories: r.map(x => x.sub_region.replace("Central-", "C-")), min: 0, max: 100, tickAmount: 4, labels: { formatter: v => `${fmt(v, 0)}%`, style: { fontSize: "10px" } } },
       yaxis: { labels: { style: { fontSize: "10px" } } },
       dataLabels: { enabled: true, formatter: v => `${fmt(v, 0)}%`, style: { fontSize: "10px", colors: ["#657184"] }, offsetX: 4 },
       tooltip: { y: { formatter: (v, ctx) => `${pct(v)} · ${fmt(r[ctx.dataPointIndex].traffic_down_revenue_up_sites + r[ctx.dataPointIndex].traffic_down_revenue_flat_sites)} of ${fmt(r[ctx.dataPointIndex].traffic_down_sites)} sites` } }
@@ -177,9 +198,11 @@
 
   function renderMatrix(d) {
     const tbody = $("tr-matrix").querySelector("tbody");
+    const max = Math.max(1, ...d.matrix.flatMap(row => row.cells.map(c => c.sites)));
+    const tone = ["18,168,117", "214,163,60", "225,91,100"];
     tbody.innerHTML = d.matrix.map(row =>
-      `<tr><td class="traffic-label">${esc(row.traffic)}</td>${row.cells.map(cell =>
-        `<td><strong>${fmt(cell.sites)}</strong><small class="${impactClass(cell.delta_revenue_rs_month)}">${rsM(cell.delta_revenue_rs_month)}</small></td>`
+      `<tr><td class="traffic-label">${esc(row.traffic.replace("Traffic ", ""))}</td>${row.cells.map((cell, i) =>
+        `<td style="background:rgba(${tone[i]},${(0.08 + 0.3 * Math.sqrt(cell.sites / max)).toFixed(2)})"><strong>${fmt(cell.sites)}</strong><small class="${impactClass(cell.delta_revenue_rs_month)}">${rsM(cell.delta_revenue_rs_month)}</small></td>`
       ).join("")}</tr>`
     ).join("");
   }
@@ -206,12 +229,14 @@
   function renderInsights(d) {
     const s = d.summary, c = d.categories;
     const worst = [...d.regions].sort((a,b) => a.both_down_delta_revenue_rs_month - b.both_down_delta_revenue_rs_month)[0];
-    const insights = [
-      `<b>Aligned decline:</b> ${fmt(c.both_down.sites)} sites · ${rsM(c.both_down.delta_revenue_rs_month)}.`,
-      `<b>Revenue held/up at traffic-drop sites:</b> ${pct(s.traffic_down_revenue_held_or_up_pct)}.`,
-      `<b>Largest regional decline:</b> ${esc(worst.sub_region)} · ${rsM(worst.both_down_delta_revenue_rs_month)}.`
+    const best = [...d.regions].sort((a,b) => b.traffic_down_revenue_held_up_pct - a.traffic_down_revenue_held_up_pct)[0];
+    const items = [
+      ["Both down", `${fmt(c.both_down.sites)} sites`, rsM(c.both_down.delta_revenue_rs_month)],
+      ["Both up", `${fmt(c.both_up.sites)} sites`, rsM(c.both_up.delta_revenue_rs_month)],
+      ["Largest loss", worst.sub_region, rsM(worst.both_down_delta_revenue_rs_month)],
+      ["Best revenue hold", best.sub_region, pct(best.traffic_down_revenue_held_up_pct)]
     ];
-    $("tr-insight-list").innerHTML = insights.map(x => `<li>${x}</li>`).join("");
+    $("tr-insight-list").innerHTML = items.map(([a, b, v]) => `<li><span>${esc(a)}</span><b>${esc(b)}</b><em>${v}</em></li>`).join("");
   }
 
   function render(d) {
@@ -220,17 +245,21 @@
     renderMovement(d);
     renderOutcome(d);
     renderRegionImpact(d);
+    renderSplit(d);
     renderHeld(d);
     renderTrend(d, activeTrend);
     renderMatrix(d);
     renderRegionTable(d);
     renderInsights(d);
+    const meta = d.meta;
+    $("tr-foot").textContent =
+      `Source: 360 tracker (Site_360). Bands: ±${fmt(meta.traffic_threshold_gb_day, 0)} GB/day, ±Rs ${fmt(meta.revenue_threshold_rs_month, 0)} per month. Jan–Aug trend from tracker.json.`;
   }
 
   function showError(message) {
     const main = $("tr-kpis");
     if (main) main.innerHTML = `<div class="tr-error" style="grid-column:1/-1">${esc(message)}</div>`;
-    ["tr-movement-chart","tr-outcome-chart","tr-region-impact-chart","tr-held-chart","tr-trend-chart"].forEach(id => {
+    ["tr-movement-chart","tr-outcome-chart","tr-split-chart","tr-region-impact-chart","tr-held-chart","tr-trend-chart"].forEach(id => {
       if ($(id)) $(id).innerHTML = '<div class="tr-empty">Chart unavailable until source data loads.</div>';
     });
   }
@@ -251,7 +280,6 @@
       }
       const payload = await response.json();
       if (!payload.summary || !payload.categories || !payload.regions) throw new Error("The source data response is incomplete.");
-      if (!document.getElementById("tr-kpis")) return;
       render(payload);
     } catch (error) {
       showError(`Traffic & Revenue data could not be loaded: ${error.message}`);
@@ -259,7 +287,7 @@
   }
 
   /* Cross Analysis "Traffic & Revenue" tab calls TrafficRevenue.init() each time it draws its markup. */
-  window.TrafficRevenue = { init, destroy: destroyCharts };
+  window.TrafficRevenue = { init };
 
   /* Stand-alone page: start straight away. In the tab the markup does not exist yet, so nothing runs until init() is called. */
   if (document.getElementById("tr-kpis")) {

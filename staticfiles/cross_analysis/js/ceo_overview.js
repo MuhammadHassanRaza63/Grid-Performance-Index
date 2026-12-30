@@ -116,8 +116,8 @@
     });
     combo("ceo-c2", "ceo-l2", "c2", {
       cats,
-      bar:  { name: "Avg load shedding (%)", color: COL.ls, data: sr.map(s => (s.load_shedding == null ? null : +s.load_shedding.toFixed(2))), fmt: v => `${v.toFixed(2)}%`, tip: v => `${v.toFixed(2)} %` },
-      line: { name: `${S.data.month} fuel (K litres)`, color: COL.fuel, shape: "square", data: sr.map(s => +s.fuel_k.toFixed(1)), fmt: v => `${v.toFixed(1)}K`, tip: v => `${v.toFixed(1)} K litres` },
+      bar:  { name: `${S.data.ls_month || S.data.month} avg load shedding (%)`, color: COL.ls, data: sr.map(s => (s.load_shedding == null ? null : +s.load_shedding.toFixed(2))), fmt: v => `${v.toFixed(2)}%`, tip: v => `${v.toFixed(2)} %` },
+      line: { name: `${S.data.fuel_month || S.data.month} fuel (K litres)`, color: COL.fuel, shape: "square", data: sr.map(s => +s.fuel_k.toFixed(1)), fmt: v => `${v.toFixed(1)}K`, tip: v => `${v.toFixed(1)} K litres` },
       barAxis:  { title: "Avg load shedding (%)", min: 0, fmt: v => v.toFixed(1) },
       lineAxis: { title: "Fuel (K litres)", min: 0, fmt: v => fmt(v) }
     });

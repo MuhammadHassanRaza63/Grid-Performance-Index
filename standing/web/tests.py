@@ -1,4 +1,5 @@
 """End-to-end tests: synthetic Tracker workbook -> import -> analytics -> API -> scope."""
+import json
 import tempfile
 from datetime import date
 from pathlib import Path
@@ -214,6 +215,16 @@ class ImportAndApiTests(TestCase):
         self.assertContains(cross_page, "Fuel consumption by sub-region")
         self.assertContains(cross_page, "CP consumption by sub-region")
         self.assertContains(cross_page, "cross_analysis/js/trev_tab.js")
+        self.assertContains(cross_page, "cross/data/peer360.js")
+
+    def test_peer360_data_is_served_from_the_protected_data_route(self):
+        response = self.client.get("/cross/data/peer360.js")
+        self.assertEqual(response.status_code, 200)
+        prefix = b"window.PEER_DATA = "
+        self.assertTrue(response.content.startswith(prefix))
+        payload = json.loads(response.content[len(prefix):].rstrip(b";\r\n"))
+        self.assertEqual(payload["month"], "Nov-26")
+        self.assertTrue(payload["sites"])
 
     def test_fuel_cp_api_respects_user_scope(self):
         period = date(2026, 11, 1)

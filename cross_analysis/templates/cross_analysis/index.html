@@ -20,7 +20,7 @@
 <link rel="stylesheet" href="{% static 'cross_analysis/css/cross_rcto.css' %}?v=3">
 <link rel="stylesheet" href="{% static 'cross_analysis/css/ctr.css' %}?v=9">
 <link rel="stylesheet" href="{% static 'cross_analysis/css/alarms.css' %}?v=1">
-<link rel="stylesheet" href="{% static 'cross_analysis/css/traffic_revenue.css' %}?v=3">
+<link rel="stylesheet" href="{% static 'cross_analysis/css/traffic_revenue.css' %}?v=4">
 <link rel="stylesheet" href="{% static 'cross_analysis/css/ceo_overview.css' %}?v=2">
 <link rel="stylesheet" href="{% static 'cross_analysis/css/fuel_cp.css' %}?v=10">
 <link rel="stylesheet" href="{% static 'site/css/white.css' %}?v=6">
@@ -77,7 +77,8 @@ window.CEO_OVERVIEW_URL = "{% url 'cross_analysis:ceo_overview_data' %}";
 <script src="{% static 'cross_analysis/js/league.js' %}?v=7"></script>
 <script src="{% static 'cross_analysis/js/profit.js' %}?v=1"></script>
 <script src="{% url 'cross_analysis:data_js' 'lte_data' %}?v={{ data_key }}"></script>
-<script src="{% static 'cross_analysis/js/lte360.js' %}?v=8"></script>
+<script src="{% url 'cross_analysis:data_js' 'peer360' %}?v={{ data_key }}"></script>
+<script src="{% static 'cross_analysis/js/lte360.js' %}?v=9"></script>
 <script src="{% static 'cross_analysis/js/gpi_dash.js' %}?v=2"></script>
 <script src="{% url 'cross_analysis:data_js' 'lte_q3' %}?v={{ data_key }}"></script>
 <script src="{% static 'cross_analysis/js/lte_perf.js' %}?v=12"></script>
@@ -88,14 +89,14 @@ window.CEO_OVERVIEW_URL = "{% url 'cross_analysis:ceo_overview_data' %}";
 <script src="{% static 'cross_analysis/js/pak_geo.js' %}?v=2"></script>
 <script src="{% static 'cross_analysis/js/geo3d.js' %}?v=54"></script>
 <script src="{% static 'dashboard/js/apexcharts.min.js' %}"></script>
-<script src="{% static 'cross_analysis/js/traffic_revenue.js' %}?v=3"></script>
-<script src="{% static 'cross_analysis/js/ceo_overview.js' %}?v=3"></script>
-<script src="{% static 'cross_analysis/js/trev_tab.js' %}?v=2"></script>
-<script src="{% static 'cross_analysis/js/ctr.js' %}?v=11"></script>
+<script src="{% static 'cross_analysis/js/traffic_revenue.js' %}?v=4"></script>
+<script src="{% static 'cross_analysis/js/ceo_overview.js' %}?v=4"></script>
+<script src="{% static 'cross_analysis/js/trev_tab.js' %}?v=3"></script>
+<script src="{% static 'cross_analysis/js/ctr.js' %}?v=12"></script>
 <input type="hidden" id="ctr-url" value="{% url 'cross_analysis:ctr_data' %}">
 <script src="{% static 'cross_analysis/js/alarms.js' %}?v=1"></script>
 <input type="hidden" id="alarms-url" value="{% url 'cross_analysis:alarms_data' %}">
-<script src="{% static 'cross_analysis/js/cross.js' %}?v=72"></script>
+<script src="{% static 'cross_analysis/js/cross.js' %}?v=73"></script>
 <script type="module" src="{% static 'cross_analysis/js/fuel_cp.js' %}?v=21"></script>
 <script src="{% static 'cross_analysis/js/legend_toggle.js' %}?v=7"></script>
 {% include "site/_fs.html" %}

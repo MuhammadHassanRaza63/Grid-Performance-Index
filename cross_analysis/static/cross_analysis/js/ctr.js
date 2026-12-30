@@ -184,7 +184,7 @@
     const from = 10, lab = DATA.months.slice(from);
     const cum = []; a.mt.t.reduce((s, v, i) => { s += v; if (i >= from) cum.push(+M(s).toFixed(2)); return s; }, 0);
     C.kpis([
-      { l: 'Activities closed', v: fI(a.n), sub: `${fI(a.rated)} rated · ${fI(a.waiting)} waiting`, tone: 't-blue',
+      { l: 'Activities closed', v: fI(a.n), tone: 't-blue',
         spark: a.closed.slice(from), sparkLabels: lab, sparkName: 'Closed in month', sparkColor: '#2563EB', sparkFmt: fI },
       { l: 'Net saved per month', v: fM(a.tn), unit: 'PKR M', sub: `Gross ${fM(a.tg, 1)} M`, tone: 't-green', sparkColor: '#16A34A', progress: a.tg ? a.tn / a.tg * 100 : null },
       { l: 'Net realised so far', v: fM(a.sn, 1), unit: 'PKR M', sub: `Gross ${fI(M(a.sg))} M`, tone: 't-teal',
@@ -618,6 +618,7 @@
       <div class="ctr-fs">${selHtml('main', 'Main project')}${selHtml('init', 'Project initiative')}${selHtml('act', 'CTR activity')}${selHtml('reg', 'Sub-region')}${selHtml('ten', 'RCTO tenure year')}
         <button type="button" class="ctr-reset" id="ctr-reset"${any ? '' : ' disabled'}>Reset</button></div>
       ${body}
+      ${window.ProfitTab ? window.ProfitTab.html(typeof CROSS !== 'undefined' ? CROSS : null) : ''}
     </div>`;
     if (rows.length) {
       if (CV === 'ba') baDraw(rows, S); else if (CV === 'mi') miDraw(rows); else if (CV === 'sr') srDraw(); else ovDraw(rows, a, acts);

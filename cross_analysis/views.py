@@ -297,7 +297,7 @@ def alarms_data(request):
 
 # ---------- site-level data of the LTE and 3D map tabs: kept out of /static/, which anyone can open without signing in ----------
 DATA_JS_DIR = Path(__file__).resolve().parent / "data" / "js"
-DATA_JS = {"geo3d_data", "lte_data", "lte_q3"}
+DATA_JS = {"geo3d_data", "lte_data", "lte_q3", "peer360"}
 
 
 @_gzip_page

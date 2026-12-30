@@ -11,7 +11,7 @@ import re
 from collections import Counter, defaultdict
 from pathlib import Path
 
-DEFAULT_MONTH = "Oct-26"
+DEFAULT_MONTH = "Nov-26"
 _MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
 _EMPTY = {"", "nan", "NaN", "NAN", "None", "null", "#N/A", "N/A", "#DIV/0!", "#VALUE!", "#REF!", "-"}
 
@@ -109,6 +109,15 @@ def build_ceo_overview(rows, month=DEFAULT_MONTH):
     k_fuel = f"Fuel Ltrs {month}"
     k_data = f"Avg Data(GB) {month}"
     k_ls = _ls_key(month, keys)
+    # load shedding / fuel not yet received for the month: show the latest month that has them, and say which
+    ls_month = fuel_month = month
+    earlier = [f"{m}-{month[-2:]}" for m in reversed(_MONTHS[:_MONTHS.index(month[:3]) + 1])] if month[:3] in _MONTHS else [month]
+    if not k_ls:
+        ls_month = next((m for m in earlier if _ls_key(m, keys)), month)
+        k_ls = _ls_key(ls_month, keys)
+    if k_fuel not in keys:
+        fuel_month = next((m for m in earlier if f"Fuel Ltrs {m}" in keys), month)
+        k_fuel = f"Fuel Ltrs {fuel_month}"
     if k_rev not in keys:
         raise ValueError(f"No revenue column for month '{month}'")
 
@@ -172,6 +181,8 @@ def build_ceo_overview(rows, month=DEFAULT_MONTH):
 
     return {
         "month": month,
+        "ls_month": ls_month,
+        "fuel_month": fuel_month,
         "months_available": months,
         "sub_regions": sub_regions,
         "grids": grids,
