@@ -16,7 +16,7 @@
     ['map3d', '3D Network Map'],
     ['cluster360', '360° Peer & Cluster'],
     ['ctr', 'CTR Savings'],
-    ['fuel-cp', 'NWD Fuel & CP']
+    ['fuelcp', 'NWD Fuel & CP']
   ];
   const HEAD = {
     executive: ['', ''],
@@ -24,7 +24,7 @@
     map3d: ['', ''],
     cluster360: ['', ''],
     ctr: ['', ''],
-    'fuel-cp': ['', ''],
+    fuelcp: ['', ''],
   };
 
   /* ---------- KPI card helpers: month-by-month sparkline + hover breakdowns ---------- */
@@ -135,6 +135,13 @@
     KpiChain.mount(C, D, view);
   };
 
+  /* ---------- NWD Fuel & CP (fuel_cp.js) ---------- */
+  pages.fuelcp = function (C) {
+    const view = document.getElementById('view');
+    if (!window.FuelCp || !window.ApexCharts) { view.innerHTML = '<div class="empty-note">NWD Fuel & CP module did not load. Hard refresh the page.</div>'; return; }
+    FuelCp.mount(C, view);
+  };
+
   /* ---------- CTR Savings: cost to revenue saving activities, Aug-25 to 2026 (ctr.js) ---------- */
   pages.ctr = function (C) {
     const view = document.getElementById('view');
@@ -154,14 +161,6 @@
     const view = document.getElementById('view');
     if (!window.LteMigration || !window.PEER_DATA) { view.innerHTML = '<div class="empty-note">LTE migration module did not load. Hard refresh the page.</div>'; return; }
     LteMigration.mount(view);
-  };
-
-  pages['fuel-cp'] = function () {
-    const view = document.getElementById('view');
-    const template = document.getElementById('fuel-cp-template');
-    if (!template) { view.innerHTML = '<div class="empty-note">NWD Fuel &amp; CP module did not load. Hard refresh the page.</div>'; return; }
-    view.innerHTML = template.innerHTML;
-    window.dispatchEvent(new CustomEvent('cross:page', { detail: { page: 'fuel-cp' } }));
   };
 
   /* ---------- Insights headline cards: same 8 Central KPIs as the Grid Excellence dashboard ---------- */
@@ -287,15 +286,10 @@
   /* ---------- shell ---------- */
   function render() {
     let k = (location.hash || '#executive').slice(1); if (!pages[k]) k = 'executive';
-    if (render.activePage !== k) {
-      if (window.FuelCp && typeof window.FuelCp.destroy === 'function') window.FuelCp.destroy();
-      render.activePage = k;
-    }
     document.querySelectorAll('#tabs a').forEach(a => { const on = a.dataset.k === k; a.classList.toggle('on', on); a.setAttribute('aria-current', on ? 'page' : 'false'); });
     document.getElementById('h1').textContent = HEAD[k][0]; document.getElementById('sub').textContent = HEAD[k][1];
-    const customPage = k === 'fuel-cp';
-    const _xp = document.querySelector('.xperiod'); if (_xp) _xp.style.display = k === 'cluster360' || customPage ? 'none' : '';   /* no period switch on spatial complaints page */
-    ['vals', 'pnote'].forEach(id => { const e = document.getElementById(id); if (e) e.style.display = customPage || k === 'map3d' || (id === 'vals' && k === 'cluster360') ? 'none' : ''; });   /* 3D map: no values switch */
+    const _xp = document.querySelector('.xperiod'); if (_xp) _xp.style.display = k === 'cluster360' ? 'none' : '';   /* no period switch on spatial complaints page */
+    ['vals', 'pnote'].forEach(id => { const e = document.getElementById(id); if (e) e.style.display = (k === 'map3d' || (id === 'vals' && k === 'cluster360')) ? 'none' : ''; });   /* 3D map: no values switch */
     const _hero = document.querySelector('.xhero'); if (_hero) _hero.style.display = '';
     document.title = (HEAD[k][0] || (TABS.find(t => t[0] === k) || [])[1] || 'Cross Analysis') + ' · RCTO Central Performance Hub';
     try {
@@ -305,7 +299,7 @@
       if (need.length) throw new Error('Your app.js is older than this module needs; missing: ' + need.join(', ') + '. Replace dashboard/static/dashboard/js/app.js with the latest version.');
       /* every tab except CTR shows the same 10 headline cards as Insights (MoM and YoY badges); a page's own kpis() call is ignored.
          CTR keeps its own. */
-      if (k === 'ctr' || customPage) { const kp = document.getElementById('hero-kpis'); if (kp) kp.innerHTML = ''; pages[k](C); }
+      if (k === 'ctr' || k === 'fuelcp') { const kp = document.getElementById('hero-kpis'); if (kp) kp.innerHTML = ''; pages[k](C); }
       else { C.kpis(gridKpis()); pages[k](Object.assign({}, C, { kpis: () => {} })); }
     } catch (err) {
       console.error(err);
