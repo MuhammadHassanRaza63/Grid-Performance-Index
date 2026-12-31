@@ -2,14 +2,14 @@
 Nothing is filtered or guessed: every row with a serial number is stored as it appears in the file.
 
 Tabs that are NOT loaded, on purpose (checked against the file):
-  'CRR - NOMC'        - same serial numbers and same CRR Indicator as 'CRR - E2E & REGIONS'
+  'CRR - E2E & REGIONS' - fewer rows than 'CRR - NOMC' once all routing teams are included (NOMC is loaded)
   'CRS - E2E & REGIONS' - exactly the Apr-Oct rows of 'CRS - NOMC' (which also has Jan-Mar)
 """
 import datetime as dt
 import re
 import openpyxl
 
-TABS = {'CPM': 'CPM - NOMC-E2E-REGIONS', 'CRR': 'CRR - E2E & REGIONS', 'CRS': 'CRS - NOMC', 'TAT': 'L-3 TAT'}
+TABS = {'CPM': 'CPM - NOMC-E2E-REGIONS', 'CRR': 'CRR - NOMC', 'CRS': 'CRS - NOMC', 'TAT': 'L-3 TAT'}
 
 # model field -> column header in each tab (headers are compared after strip())
 _COMMON = {'accept': 'ACCEPTTIME', 'city': 'City', 'sub': 'Sub Region', 'big': 'Big Region',

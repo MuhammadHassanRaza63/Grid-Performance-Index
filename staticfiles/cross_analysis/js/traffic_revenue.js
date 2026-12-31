@@ -62,12 +62,10 @@
 
   function renderKpis(d) {
     const s = d.summary;
-    const threshold = d.meta && d.meta.traffic_threshold_gb_day;
-    const trafficNote = Number.isFinite(threshold) ? `Change below −${fmt(threshold)} GB/day` : "Traffic decline threshold";
     const cards = [
       ["t-blue", "Sites analysed", fmt(s.analysed_sites), "Assessed sites"],
       ["t-violet", "Aligned movement", fmt(s.aligned_sites), pct(s.aligned_share_pct) + " of sites"],
-      ["t-rose", "Traffic decline", fmt(s.traffic_down_sites), trafficNote],
+      ["t-rose", "Traffic drop", fmt(s.traffic_down_sites), "≥ 100 GB/day"],
       ["t-green", "Revenue held / up", fmt(s.traffic_down_revenue_held_or_up_sites), pct(s.traffic_down_revenue_held_or_up_pct) + " of drop sites"],
       ["t-teal", "Revenue up, no traffic growth", fmt(s.revenue_up_without_traffic_growth_sites), rsM(s.revenue_up_without_traffic_growth_delta_rs_month) + " / month"],
       ["t-amber", "Traffic up, revenue not", fmt(s.traffic_up_revenue_not_up_sites), signed(s.traffic_up_revenue_not_up_delta_traffic_gb_day, 0) + " GB/day"]
@@ -286,13 +284,8 @@
     }
   }
 
-  function destroy() {
-    destroyCharts();
-    data = null;
-  }
-
   /* Cross Analysis "Traffic & Revenue" tab calls TrafficRevenue.init() each time it draws its markup. */
-  window.TrafficRevenue = { init, destroy };
+  window.TrafficRevenue = { init };
 
   /* Stand-alone page: start straight away. In the tab the markup does not exist yet, so nothing runs until init() is called. */
   if (document.getElementById("tr-kpis")) {

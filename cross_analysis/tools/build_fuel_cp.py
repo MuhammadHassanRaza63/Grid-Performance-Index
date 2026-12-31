@@ -57,6 +57,37 @@ def parse(rows, data, months):
                     "m": {m: num(r[j]) for j, m in cols}}
 
 
+def add_nationwide(data, months):
+    """NWD = Central + North + South (the monthly tables have no NWD row). Per site = average of the three regions."""
+    now_year = months[-1][:4]
+    years = {"pre": [m for m in months if m[:4] != now_year], "post": [m for m in months if m[:4] == now_year and m <= months[-1]]}
+    years["pre"] = [m for m in years["pre"] if m[5:] <= months[-1][5:]]          # same months as this year
+    mean = lambda vals: statistics.mean(vals) if vals else None
+
+    def finish(row):
+        for k, ms in years.items():
+            row[k] = mean([row["m"][m] for m in ms if row["m"][m] is not None])
+        row["delta"] = row["post"] / row["pre"] - 1 if row["pre"] and row["post"] is not None else None
+        return row
+
+    def total(areas, m):
+        vals = [areas[r]["m"].get(m) for r in ("Central", "North", "South")]
+        vals = [v for v in vals if v is not None]
+        return sum(vals) if vals else None
+
+    for tables in data.values():
+        for key in [k for k in tables if not k.startswith("site.")]:
+            tables[key]["NWD"] = finish({"m": {m: total(tables[key], m) for m in months}})
+        # per site: the OPEX summary's NWD column is the plain average of the three regions, so the same is done here
+        for key in [k for k in tables if k.startswith("site.")]:
+            tables[key]["NWD"] = finish({"m": {m: mean([v for r in ("Central", "North", "South")
+                                                       if (v := tables[key][r]["m"].get(m)) is not None]) for m in months}})
+            for k in ("pre", "post"):
+                tables[key]["NWD"][k] = mean([tables[key][r][k] for r in ("Central", "North", "South") if tables[key][r][k] is not None])
+            row = tables[key]["NWD"]
+            row["delta"] = row["post"] / row["pre"] - 1 if row["pre"] and row["post"] is not None else None
+
+
 def build(path):
     data, months = {}, set()
     with open_workbook(path) as wb:
@@ -80,6 +111,8 @@ def build(path):
             for row in areas.values():
                 for k in ("pre", "post"):
                     row[k] = None if row[k] is None else row[k] * factor
+
+    add_nationwide(data, months)
 
     header = next(r for r in summary if str(r[1] or "").startswith("Nationwide OPEX Metrics"))
     cols = [i for i in range(3, len(header)) if str(header[i] or "").strip() and "Var" not in str(header[i])][:12]

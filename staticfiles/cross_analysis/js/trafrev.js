@@ -6,7 +6,7 @@
   const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const RED = '#E11D48', GRN = '#16A34A', AMB = '#F59E0B', GRY = '#94A3B8', BLU = '#2F6BFF', TEAL = '#00B8A9', AX = '#66739A';
   const GROUPS = [['both_down', 'Both ↓', RED], ['both_up', 'Both ↑', GRN], ['both_flat', 'Both flat', AMB], ['divergent', 'Divergent', GRY]];
-  const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct'];
+  const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov'];
   const sg = v => (v < 0 ? '−' : '+');
   const rsM = v => `${sg(v)}Rs ${d3.format(',.1f')(Math.abs(v) / 1e6)}M`;
   const kg = (v, d = 1) => `${sg(v)}${d3.format(',.' + d + 'f')(Math.abs(v) / 1e3)}K`;
@@ -72,7 +72,7 @@
 
     return `
       ${sec(`Traffic and revenue moved together at ${fmt(m.aligned)} sites — losses outweigh gains ${f1(m.ratio)}:1`,
-        `Oct-26 vs Q1-26 average · traffic band ±50 GB/day, revenue band ±Rs 50K/month · ${f0(m.aligned / S.analysed_sites * 100)}% of ${fmt(S.analysed_sites)} existing sites`)}
+        `Nov-26 vs Q1-26 average · traffic band ±50 GB/day, revenue band ±Rs 50K/month · ${f0(m.aligned / S.analysed_sites * 100)}% of ${fmt(S.analysed_sites)} existing sites`)}
       <section class="grid gl-first">
         ${g3.map(([k, title, col]) => card('c4', title, `${stat(k)}<div class="chart" id="tr-g-${k}"></div><div class="trnote" id="tr-gn-${k}"></div>`,
           `${fmt(C[k].sites)} sites · ${f0(C[k].share_pct)}%`)).join('')}
@@ -83,13 +83,13 @@
       </section>
 
       ${sec(`Traffic fell at ${fmt(S.traffic_down_sites)} sites, yet revenue held or improved at ${f0(S.traffic_down_revenue_held_or_up_pct)}% of them`,
-        'Divergence between traffic and revenue · Oct-26 vs Q1-26 average · same ±50 GB/day and ±Rs 50K/month bands')}
+        'Divergence between traffic and revenue · Nov-26 vs Q1-26 average · same ±50 GB/day and ±Rs 50K/month bands')}
       <section class="grid">
         ${card('c6', 'Traffic × revenue matrix · sites and Δ Rev/month', mx)}
         ${card('c6', `Revenue outcome at the ${fmt(S.traffic_down_sites)} traffic-drop sites`, '<div class="chart" id="tr-donut"></div><div class="legend static" id="tr-donut-lg"></div>')}
       </section>
       <section class="grid">
-        ${card('c8', 'Jan → Oct-26 trend at traffic-drop sites (Q1 = 100)', '<div class="chart" id="tr-trend2"></div>')}
+        ${card('c8', 'Jan → Nov-26 trend at traffic-drop sites (Q1 = 100)', '<div class="chart" id="tr-trend2"></div>')}
         ${card('c4', 'Where it diverges', callouts)}
       </section>
       <section class="grid">
@@ -107,7 +107,7 @@
         ${card('c4', 'Load shedding · Central monthly (h/day)', '<div class="chart" id="tr-cl"></div>')}
       </section>
       <section class="grid">
-        ${card('c4', 'Cell availability · Q1-26 → Oct-26', '<div class="chart" id="tr-av"></div>')}
+        ${card('c4', 'Cell availability · Q1-26 → Nov-26', '<div class="chart" id="tr-av"></div>')}
         ${card('c4', 'Sites with availability down ≥ 1%', '<div class="chart" id="tr-avd"></div>')}
         ${card('c4', 'Load shedding · Q1-26 → Oct-26 (h/day)', '<div class="chart" id="tr-ls"></div>')}
       </section>
@@ -116,7 +116,7 @@
         ${card('c6', 'Revenue yield by sub-region · Rs per GB', '<div class="chart" id="tr-y2"></div>')}
       </section>
       <section class="grid">
-        ${card('c6', 'Year on year · Oct-26 vs Oct-25 by sub-region', legend([['Traffic (GB/day)', BLU], ['Revenue (Rs/month)', GRN]]) + '<div class="chart" id="tr-yoy"></div>')}
+        ${card('c6', 'Year on year · Nov-26 vs Nov-25 by sub-region', legend([['Traffic (GB/day)', BLU], ['Revenue (Rs/month)', GRN]]) + '<div class="chart" id="tr-yoy"></div>')}
         ${card('c6', 'Top 10 cities by both-down revenue loss · Rs M/month', '<div class="chart" id="tr-city"></div>')}
       </section>
       <section class="grid">
@@ -146,13 +146,13 @@
     });
   }
 
-  /* dumbbell: value at Q1-26 (hollow) vs Oct-26 (filled) per row */
+  /* dumbbell: value at Q1-26 (hollow) vs Nov-26 (filled) per row */
   function pairs(C, sel, rows, o) {
     const RH = 36, n = rows.length;
     C.chart(sel, { h: n * RH + 52, m: { t: 30, r: 58, b: 4, l: o.left || 88 } }, (g, w, h, svg, anim) => {
       const vs = rows.flatMap(r => [r.a, r.b]).filter(v => v != null), lo = d3.min(vs), hi = d3.max(vs), pad = (hi - lo) * 0.2 || 1;
       const x = d3.scaleLinear().domain([lo - pad, hi + pad]).range([0, w]);
-      [['Q1-26', 0, false], ['Oct-26', 1, true]].forEach(([nm, k, fill]) => {
+      [['Q1-26', 0, false], ['Nov-26', 1, true]].forEach(([nm, k, fill]) => {
         g.append('circle').attr('cx', 6 + k * 70).attr('cy', -18).attr('r', 5).attr('fill', fill ? AX : '#fff').attr('stroke', AX).attr('stroke-width', 2.4);
         g.append('text').attr('class', 'lbl').attr('x', 16 + k * 70).attr('y', -14).text(nm);
       });
@@ -169,7 +169,7 @@
         };
         dot(r.a, false, aLow); dot(r.b, true, !aLow);
         g.append('rect').attr('x', -o.left || -88).attr('width', w + (o.left || 88)).attr('y', i * RH).attr('height', RH).attr('fill', 'transparent')
-          .on('mousemove', ev => C.tip.show(`<b>${esc(r.label)}</b>${C.row(AX, `Q1-26: <b>${o.fmt(r.a)}</b>`)}${C.row(r.color, `Oct-26: <b>${o.fmt(r.b)}</b>`)}${r.extra ? `<div style="margin-top:3px;opacity:.75">${r.extra}</div>` : ''}`, ev))
+          .on('mousemove', ev => C.tip.show(`<b>${esc(r.label)}</b>${C.row(AX, `Q1-26: <b>${o.fmt(r.a)}</b>`)}${C.row(r.color, `Nov-26: <b>${o.fmt(r.b)}</b>`)}${r.extra ? `<div style="margin-top:3px;opacity:.75">${r.extra}</div>` : ''}`, ev))
           .on('mouseleave', C.tip.hide);
       });
     });
@@ -270,7 +270,7 @@
     const order = [['both_down', 'Both ↓', RED], ['both_up', 'Both ↑', GRN], ['both_flat', 'Both flat', AMB], ['divergent', 'Divergent', GRY], ['all', 'All sites', '#475569']];
     pairs(C, '#tr-av', order.map(([k, l, c]) => ({ label: l, color: c, a: AV[k].avail_q1, b: AV[k].avail_oct, bold: k === 'all', extra: `${fmt(AV[k].avail_sites)} sites` })), { fmt: f2, left: 78 });
     C.hbars('#tr-avd', { left: 78, rowH: 36, vfmt: v => f1(v) + '%', items: order.map(([k, l, c]) => ({ label: l, v: AV[k].avail_drop_pct, color: c,
-      tip: `<b>${l}</b><div>${fmt(AV[k].avail_drop_sites)} of ${fmt(AV[k].avail_sites)} sites · ${f1(AV[k].avail_drop_pct)}%</div><div style="opacity:.7">Oct-26 availability at least 1% below Q1-26 average</div>` })) });
+      tip: `<b>${l}</b><div>${fmt(AV[k].avail_drop_sites)} of ${fmt(AV[k].avail_sites)} sites · ${f1(AV[k].avail_drop_pct)}%</div><div style="opacity:.7">Nov-26 availability at least 1% below Q1-26 average</div>` })) });
     pairs(C, '#tr-ls', order.map(([k, l, c]) => ({ label: l, color: c, a: AV[k].ls_q1, b: AV[k].ls_oct, bold: k === 'all' })), { fmt: f2, left: 78 });
 
     const Y = X.yield;

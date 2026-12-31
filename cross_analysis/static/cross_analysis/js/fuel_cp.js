@@ -8,14 +8,14 @@
     { k: 'cp_pkr', name: 'CP energy cost', site: 'PKR/site', total: 'PKR', color: '#7C3AED', tone: 't-gold' }];
   const SEG = { combined: 'Access + Core', access: 'Access', core: 'Core' };
   const TREE = { Central: ['Central-A', 'Central-B', 'Central-1', 'Central-2', 'Central-3', 'Central-4', 'Central-5', 'Central-6'],
-    North: ['North-1', 'North-2', 'North-3', 'North-4'], South: ['South-1', 'South-2', 'South-3', 'South-4'] };
+    North: ['North-1', 'North-2', 'North-3', 'North-4'], South: ['South-1', 'South-2', 'South-3', 'South-4'], NWD: [] };
   /* buttons on each comparison plot: which areas it shows */
-  const GROUPS = { regions: { name: 'All regions', areas: ['Central', 'North', 'South'] },
+  const GROUPS = { regions: { name: 'All regions', areas: ['Central', 'North', 'South', 'NWD'] },
     Central: { name: 'Central', areas: TREE.Central.filter(a => !/-[AB]$/.test(a)) },
     ab: { name: 'Central A / B', areas: ['Central-A', 'Central-B'] },
     North: { name: 'North', areas: TREE.North }, South: { name: 'South', areas: TREE.South } };
   const st = { seg: 'combined', basis: 'site', area: 'Central', plot: {} };
-  const group = m => st.plot[m.k] || st.area.split('-')[0];
+  const group = m => st.plot[m.k] || (GROUPS[st.area.split('-')[0]] ? st.area.split('-')[0] : 'regions');
   let DATA = null, loading = null, view = null, C0 = null, charts = [];
 
   const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -115,7 +115,7 @@
   }
 
   function render() {
-    if (!view || location.hash !== '#fuel-cp') return;
+    if (!view || location.hash !== '#fuelcp') return;
     charts.splice(0).forEach(c => { try { c.destroy(); } catch (e) { /* already gone */ } });
     Object.keys(areaCharts).forEach(k => delete areaCharts[k]);
     try {
@@ -140,7 +140,7 @@
       .catch(e => { loading = null; view.innerHTML = `<div class="empty-note">Fuel & CP data could not be loaded (${esc(e.message)}).</div>`; });
   }
 
-  const redraw = () => { if (location.hash === '#fuel-cp' && DATA) { const at = window.scrollY; render(); window.scrollTo(0, at); } };
+  const redraw = () => { if (location.hash === '#fuelcp' && DATA) { const at = window.scrollY; render(); window.scrollTo(0, at); } };
   document.addEventListener('click', e => {
     if (e.target.closest('#vals')) { setTimeout(redraw, 0); return; }
     if (!view || !e.target.closest('.fc')) return;

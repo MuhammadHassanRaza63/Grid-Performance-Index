@@ -258,7 +258,7 @@ class ImportAndApiTests(TestCase):
         self.assertContains(standing_page, "<title>Central Database · Standed Database</title>", html=False)
         self.assertNotContains(standing_page, "Standard Database")
         self.assertNotContains(standing_page, "Fuel &amp; CP")
-        self.assertContains(self.client.get("/"), "Standed Database")
+        self.assertContains(self.client.get("/"), "Standard Database")
         # the upload page was retired; data is loaded with `manage.py import_standing`
         self.assertEqual(self.client.get("/standing/imports/").status_code, 404)
         self.assertEqual(self.client.get("/standing/api/imports/").status_code, 404)

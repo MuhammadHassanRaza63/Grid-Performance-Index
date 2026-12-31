@@ -49,7 +49,7 @@ def load_complaints(path):
             sn=_s(sn), month=int(row[ix[1]]), accept_time=dt.datetime.strptime(_s(row[ix[2]]), '%Y/%m/%d %H:%M:%S'),
             service_title=_s(row[ix[3]]), city=_s(row[ix[4]]), sub_region=_s(row[ix[5]]),
             site_id=int(site) if site is not None else None, site_classification=_s(row[ix[7]]),
-            main_tagging=_s(row[ix[8]]), routing_team=_s(row[ix[9]])))
+            main_tagging=_s(row[ix[8]]), routing_team=_s(row[ix[9]])[:20]))   # column is varchar(20); 'Transmission Centre(NOMC)' is longer
         if len(batch) >= 2000:
             Complaint.objects.bulk_create(batch); n += len(batch); batch = []
     Complaint.objects.bulk_create(batch); n += len(batch)

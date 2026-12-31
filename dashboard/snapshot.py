@@ -16,7 +16,7 @@ def _complaints():
     out = pd.DataFrame({
         'm': c['month'].astype(int),
         'geo': c['sub_region'].str.replace('Central ', '', regex=False).map(ROMAN),
-        'fops': c['routing_team'].str.extract(r'FOPs C(\d)')[0].astype(int),
+        'fops': c['routing_team'].str.extract(r'FOPs C(\d)')[0].astype(float),   # other routing teams: NaN, still counted in totals
         'cat': c['main_tagging'].map(CATS),
         'site': c['site_id'],
         'ts': pd.to_datetime(c['accept_time']),
