@@ -16,7 +16,7 @@
     ['map3d', '3D Network Map'],
     ['cluster360', '360° Peer & Cluster'],
     ['ctr', 'CTR Savings'],
-    ['fuelcp', 'NWD Fuel & CP']
+    ['fuel-cp', 'NWD Fuel & CP']
   ];
   const HEAD = {
     executive: ['', ''],
@@ -24,7 +24,7 @@
     map3d: ['', ''],
     cluster360: ['', ''],
     ctr: ['', ''],
-    fuelcp: ['', ''],
+    'fuel-cp': ['', ''],
   };
 
   /* ---------- KPI card helpers: month-by-month sparkline + hover breakdowns ---------- */
@@ -136,7 +136,7 @@
   };
 
   /* ---------- NWD Fuel & CP (fuel_cp.js) ---------- */
-  pages.fuelcp = function (C) {
+  pages['fuel-cp'] = function (C) {
     const view = document.getElementById('view');
     if (!window.FuelCp || !window.ApexCharts) { view.innerHTML = '<div class="empty-note">NWD Fuel & CP module did not load. Hard refresh the page.</div>'; return; }
     FuelCp.mount(C, view);
@@ -299,7 +299,7 @@
       if (need.length) throw new Error('Your app.js is older than this module needs; missing: ' + need.join(', ') + '. Replace dashboard/static/dashboard/js/app.js with the latest version.');
       /* every tab except CTR shows the same 10 headline cards as Insights (MoM and YoY badges); a page's own kpis() call is ignored.
          CTR keeps its own. */
-      if (k === 'ctr' || k === 'fuelcp') { const kp = document.getElementById('hero-kpis'); if (kp) kp.innerHTML = ''; pages[k](C); }
+      if (k === 'ctr' || k === 'fuel-cp') { const kp = document.getElementById('hero-kpis'); if (kp) kp.innerHTML = ''; pages[k](C); }
       else { C.kpis(gridKpis()); pages[k](Object.assign({}, C, { kpis: () => {} })); }
     } catch (err) {
       console.error(err);

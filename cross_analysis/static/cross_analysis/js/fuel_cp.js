@@ -115,7 +115,7 @@
   }
 
   function render() {
-    if (!view || location.hash !== '#fuelcp') return;
+    if (!view || location.hash !== '#fuel-cp') return;
     charts.splice(0).forEach(c => { try { c.destroy(); } catch (e) { /* already gone */ } });
     Object.keys(areaCharts).forEach(k => delete areaCharts[k]);
     try {
@@ -140,7 +140,7 @@
       .catch(e => { loading = null; view.innerHTML = `<div class="empty-note">Fuel & CP data could not be loaded (${esc(e.message)}).</div>`; });
   }
 
-  const redraw = () => { if (location.hash === '#fuelcp' && DATA) { const at = window.scrollY; render(); window.scrollTo(0, at); } };
+  const redraw = () => { if (location.hash === '#fuel-cp' && DATA) { const at = window.scrollY; render(); window.scrollTo(0, at); } };
   document.addEventListener('click', e => {
     if (e.target.closest('#vals')) { setTimeout(redraw, 0); return; }
     if (!view || !e.target.closest('.fc')) return;
