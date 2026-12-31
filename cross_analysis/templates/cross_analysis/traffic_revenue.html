@@ -1,0 +1,90 @@
+{% load static %}
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Traffic &amp; Revenue · Cross Analysis</title>
+<meta name="theme-color" content="#040C07">
+{% include "site/_art.html" %}
+<script src="{% static 'site/js/theme.js' %}?v=3"></script>
+<link rel="icon" href="{% static 'site/img/favicon.svg' %}" type="image/svg+xml">
+<link rel="stylesheet" href="{% static 'site/css/site.css' %}">
+<link rel="stylesheet" href="{% static 'dashboard/css/dashboard.css' %}?v=4">
+<link rel="stylesheet" href="{% static 'cross_analysis/css/cross.css' %}?v=31">
+<link rel="stylesheet" href="{% static 'cross_analysis/css/traffic_revenue.css' %}?v=2">
+<link rel="stylesheet" href="{% static 'cross_analysis/css/ceo_overview.css' %}?v=2">
+<link rel="stylesheet" href="{% static 'site/css/white.css' %}?v=6">
+<link rel="stylesheet" href="{% static 'site/css/fit.css' %}?v=13"><script src="{% static 'site/js/fit.js' %}?v=9"></script>
+</head>
+<body class="app xa">
+<header class="appbar xbar">
+  <div class="in">
+    <div class="row1 xrow">
+      <div class="xbrand">{% include "site/_brand.html" %}</div>
+      <nav class="tabs" aria-label="Cross Analysis navigation">
+        <a data-nav href="{% url 'cross_analysis:index' %}">Cross Analysis</a>
+        <a class="on" aria-current="page" href="{% url 'cross_analysis:traffic_revenue' %}">Traffic &amp; Revenue</a>
+      </nav>
+      <div class="tools">
+        <a class="pillbtn" data-nav href="{% url 'dashboards' %}" title="RCTO Central dashboards"><span>RCTO</span></a>
+        <a class="pillbtn" data-nav href="{% url 'grid_report:report' %}" title="Grid Excellence dashboard"><span>Grid</span></a>
+        <a class="icon-btn" data-nav href="{% url 'home' %}" aria-label="Home" title="Home">⌂</a>
+        {% include "site/_theme_toggle.html" %}
+      </div>
+    </div>
+  </div>
+</header>
+
+<section class="xhero">
+  <div class="wrap">
+    <div class="xhero-top">
+      <div class="xtitles"><h1>Traffic &amp; Revenue</h1></div>
+      <div class="xperiod"><span class="count">Nov-26 vs Q1-26</span></div>
+    </div>
+    <div class="kpis kpi-ref-grid" id="tr-kpis"></div>
+  </div>
+</section>
+
+<main class="wrap">
+<div id="view">
+  <section class="grid">
+      <article class="card c4"><div class="head"><div><h2>Movement</h2></div></div><div id="tr-movement-chart" class="chart"></div></article>
+      <article class="card c4"><div class="head"><div><h2>Traffic-drop outcome</h2></div></div><div id="tr-outcome-chart" class="chart"></div><div id="tr-outcome-legend" class="tr-inline-legend"></div></article>
+      <article class="card c4"><div class="head"><div><h2>Revenue held / up</h2></div></div><div id="tr-held-chart" class="chart"></div></article>
+      <article class="card c6"><div class="head"><div><h2>Revenue impact by sub-region</h2></div></div><div id="tr-region-impact-chart" class="chart"></div></article>
+      <article class="card c6"><div class="head"><div><h2>Traffic-drop sites by sub-region</h2></div></div><div id="tr-split-chart" class="chart"></div></article>
+      <article class="card c8"><div class="head"><div><h2>Monthly trend (Q1 = 100)</h2></div><div class="tr-seg"><button type="button" class="tr-toggle active" data-trend="traffic">Traffic</button><button type="button" class="tr-toggle" data-trend="revenue">Revenue</button></div></div><div id="tr-trend-chart" class="chart"></div></article>
+      <article class="card c4"><div class="head"><div><h2>Traffic × revenue</h2></div></div><div class="tr-scroll"><table class="tr-matrix" id="tr-matrix"><thead><tr><th>Traffic</th><th>Rev ↑</th><th>Rev →</th><th>Rev ↓</th></tr></thead><tbody></tbody></table></div></article>
+      <article class="card c12"><div class="head"><div><h2>Sub-region performance</h2></div></div><div class="tr-scroll"><table class="tr-region-table" id="tr-region-table"><thead><tr><th>Sub-region</th><th>Both ↓</th><th>Δ Revenue</th><th>Both ↑</th><th>Δ Revenue</th><th>Flat</th><th>Net Δ Revenue</th><th>Net Δ GB/day</th><th>Traffic ↓</th><th>Rev ↑</th><th>Rev →</th><th>Rev ↓</th><th>Held / up</th></tr></thead><tbody></tbody></table></div></article>
+      <article class="card c12"><div class="head"><div><h2>Key takeaways</h2></div></div><ul id="tr-insight-list" class="tr-takeaways"></ul></article>
+  </section>
+
+  <section class="ceo-section" id="ceo-overview">
+    <div class="tr-section-head">
+      <h2>CEO overview <span class="ceo-month" id="ceo-month">Nov-26</span></h2>
+      <div class="ceo-controls">
+        <button type="button" class="tr-toggle active" id="ceo-legends-btn" aria-pressed="true">Legends</button>
+        <button type="button" class="tr-toggle active" id="ceo-values-btn" aria-pressed="true">Values</button>
+      </div>
+    </div>
+    <div class="grid">
+      <article class="card c6"><div class="head"><div><h2>Revenue vs availability</h2></div></div><div class="ceo-legend" id="ceo-l1"></div><div id="ceo-c1" class="ceo-chart"></div></article>
+      <article class="card c6"><div class="head"><div><h2>Load shedding &amp; fuel</h2></div></div><div class="ceo-legend" id="ceo-l2"></div><div id="ceo-c2" class="ceo-chart"></div></article>
+      <article class="card c6"><div class="head"><div><h2>Top 10 grids by revenue</h2></div></div><div class="ceo-legend" id="ceo-l3"></div><div id="ceo-c3" class="ceo-chart"></div></article>
+      <article class="card c6"><div class="head"><div><h2>Data vs revenue by grid</h2></div><div class="ceo-modes"><button type="button" class="tr-toggle active" data-ceo-mode="avail">Avail %</button><button type="button" class="tr-toggle" data-ceo-mode="region">Sub-region</button></div></div><div class="ceo-legend" id="ceo-l4"></div><div id="ceo-c4" class="ceo-chart"></div></article>
+    </div>
+  </section>
+  <p class="xnote" id="tr-foot"></p>
+</div>
+</main>
+
+<script>
+  window.TRAFFIC_REVENUE_DATA_URL = "{% url 'cross_analysis:traffic_revenue_data' %}";
+  window.CEO_OVERVIEW_URL = "{% url 'cross_analysis:ceo_overview_data' %}";
+</script>
+<script src="{% static 'dashboard/js/apexcharts.min.js' %}"></script>
+<script src="{% static 'cross_analysis/js/traffic_revenue.js' %}?v=3"></script>
+<script src="{% static 'cross_analysis/js/ceo_overview.js' %}?v=2"></script>
+</body>
+</html>

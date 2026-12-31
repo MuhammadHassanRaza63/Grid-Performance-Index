@@ -1,4 +1,6 @@
-/* 360° Peer & Cluster: workbook-based impacted-site and nearby-uplift analysis from peer360.js. */
+/* 360° Peer & Cluster = LTE Traffic Migration Analysis (impacted sites -> neighbour absorption).
+   Data comes from lte_data.js: month before vs report month, e.g. Oct-26 vs Nov-26 (tools/build_lte_360.py).
+   With a months{} block the header shows month buttons; the Oct vs Nov build has none. */
 (function () {
   'use strict';
   const COL = { loss: '#2A78D6', u1: '#7FB3F0', u2: '#1BAF7A', warn: '#F59E0B', violet: '#8B5CF6', red: '#EF4444' };
@@ -37,7 +39,7 @@
     SITES = window.PEER_DATA.sites.map(r => ({ id: r[0], sub: r[1], grid: r[2], terrain: r[3], r1: r[4], r2: r[5], q1: r[6], oct: r[7], loss: r[8], n1: r[9], u1: r[10], a1: r[11], n2: r[12], u2: r[13], a2: r[14], assess: r[15], sepU: r[18], sepL: r[19], octU: r[20], octL: r[21] }));
   }
   const DAYS = () => window.PEER_DATA.days || 31;
-  const BASE = () => window.PEER_DATA.base || 'Q1';
+  const BASE = () => window.PEER_DATA.base || 'Q1';   /* baseline month: Oct-26 (Oct vs Nov build) */
   const filtered = () => SITES.filter(s => (st.sub === 'All' || s.sub === st.sub) && (st.terrain === 'All' || s.terrain === st.terrain) && (st.assess === 'All' || s.assess === st.assess));
   function agg(rows) {
     const a = { sites: rows.length, q1: 0, oct: 0, loss: 0, u1: 0, u2: 0, n1: 0, n2: 0 };

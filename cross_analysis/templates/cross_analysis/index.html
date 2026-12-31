@@ -9,7 +9,7 @@
 <link rel="icon" href="{% static 'site/img/favicon.svg' %}" type="image/svg+xml">
 <link rel="stylesheet" href="{% static 'site/css/site.css' %}">
 <link rel="stylesheet" href="{% static 'dashboard/css/dashboard.css' %}?v=4">
-<link rel="stylesheet" href="{% static 'cross_analysis/css/cross.css' %}?v=35">
+<link rel="stylesheet" href="{% static 'cross_analysis/css/cross.css' %}?v=34">
 <link rel="stylesheet" href="{% static 'cross_analysis/css/profit.css' %}?v=1">
 <link rel="stylesheet" href="{% static 'cross_analysis/css/lte360.css' %}?v=6">
 <link rel="stylesheet" href="{% static 'cross_analysis/css/gpi_dash.css' %}?v=1">
@@ -19,10 +19,7 @@
 <link rel="stylesheet" href="{% static 'cross_analysis/css/geo3d.css' %}?v=23">
 <link rel="stylesheet" href="{% static 'cross_analysis/css/cross_rcto.css' %}?v=3">
 <link rel="stylesheet" href="{% static 'cross_analysis/css/ctr.css' %}?v=9">
-<link rel="stylesheet" href="{% static 'cross_analysis/css/alarms.css' %}?v=1">
-<link rel="stylesheet" href="{% static 'cross_analysis/css/traffic_revenue.css' %}?v=4">
-<link rel="stylesheet" href="{% static 'cross_analysis/css/ceo_overview.css' %}?v=2">
-<link rel="stylesheet" href="{% static 'cross_analysis/css/fuel_cp.css' %}?v=10">
+<link rel="stylesheet" href="{% static 'cross_analysis/css/fuel_cp.css' %}?v=3">
 <link rel="stylesheet" href="{% static 'site/css/white.css' %}?v=6">
 <link rel="stylesheet" href="{% static 'site/css/fit.css' %}?v=13"><script src="{% static 'site/js/fit.js' %}?v=9"></script>
 </head>
@@ -59,15 +56,10 @@
 <main class="wrap"><div id="view" data-dl-all></div><p class="xnote" id="foot"></p></main>
 </div>
 <div class="tip" id="tip"></div>
-<template id="fuel-cp-template">{% include "cross_analysis/fuel_cp_content.html" %}</template>
 
 <script>
 const THEME = {"teams": ["#2F6BFF", "#00B8A9", "#FFB020", "#8B5CF6", "#F0558A", "#64748B"], "complaints": "#F0147F", "cuts": "#FF9A1F", "avail": "#14B870", "ls": "#7B61FF", "ink": "#0A1A10"};
 const CROSS = {{ cross_json|safe }};
-window.SDB_BASE = "/standing";
-window.FUEL_CP_API_URL = "{% url 'cross_analysis:fuel_cp_data' %}";
-window.TRAFFIC_REVENUE_DATA_URL = "{% url 'cross_analysis:traffic_revenue_data' %}";
-window.CEO_OVERVIEW_URL = "{% url 'cross_analysis:ceo_overview_data' %}";
 </script>
 {{ grid_kpis|json_script:"grid-kpis" }}
 {{ chain_data|json_script:"chain-data" }}
@@ -81,7 +73,8 @@ window.CEO_OVERVIEW_URL = "{% url 'cross_analysis:ceo_overview_data' %}";
 <script src="{% static 'cross_analysis/js/lte360.js' %}?v=9"></script>
 <script src="{% static 'cross_analysis/js/gpi_dash.js' %}?v=2"></script>
 <script src="{% url 'cross_analysis:data_js' 'lte_q3' %}?v={{ data_key }}"></script>
-<script src="{% static 'cross_analysis/js/lte_perf.js' %}?v=12"></script>
+<script src="{% url 'cross_analysis:data_js' 'peer_lte' %}?v={{ data_key }}"></script>
+<script src="{% static 'cross_analysis/js/lte_perf.js' %}?v=13"></script>
 <script src="{% static 'cross_analysis/js/chain.js' %}?v=53"></script>
 <script src="{% static 'cross_analysis/vendor/maplibre-gl.js' %}?v=2"></script>
 <script src="{% static 'cross_analysis/vendor/deckgl.min.js' %}?v=2"></script>
@@ -89,15 +82,11 @@ window.CEO_OVERVIEW_URL = "{% url 'cross_analysis:ceo_overview_data' %}";
 <script src="{% static 'cross_analysis/js/pak_geo.js' %}?v=2"></script>
 <script src="{% static 'cross_analysis/js/geo3d.js' %}?v=54"></script>
 <script src="{% static 'dashboard/js/apexcharts.min.js' %}"></script>
-<script src="{% static 'cross_analysis/js/traffic_revenue.js' %}?v=6"></script>
-<script src="{% static 'cross_analysis/js/ceo_overview.js' %}?v=4"></script>
-<script src="{% static 'cross_analysis/js/trev_tab.js' %}?v=3"></script>
 <script src="{% static 'cross_analysis/js/ctr.js' %}?v=12"></script>
 <input type="hidden" id="ctr-url" value="{% url 'cross_analysis:ctr_data' %}">
-<script src="{% static 'cross_analysis/js/alarms.js' %}?v=1"></script>
-<input type="hidden" id="alarms-url" value="{% url 'cross_analysis:alarms_data' %}">
-<script src="{% static 'cross_analysis/js/cross.js' %}?v=74"></script>
-<script type="module" src="{% static 'cross_analysis/js/fuel_cp.js' %}?v=21"></script>
+<script src="{% static 'cross_analysis/js/fuel_cp.js' %}?v=3"></script>
+<input type="hidden" id="fuelcp-url" value="{% url 'cross_analysis:fuel_cp_data' %}">
+<script src="{% static 'cross_analysis/js/cross.js' %}?v=71"></script>
 <script src="{% static 'cross_analysis/js/legend_toggle.js' %}?v=7"></script>
 {% include "site/_fs.html" %}
 <script src="{% static 'site/js/chart-export.js' %}?v=2"></script>

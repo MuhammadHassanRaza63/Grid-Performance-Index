@@ -102,15 +102,6 @@ def data(request):
     return JsonResponse(_load())
 
 
-def fuel_cp(request):
-    return redirect(f"{reverse('cross_analysis:index')}#fuel-cp")
-
-
-def fuel_cp_data(request):
-    from standing.web.api import fuel_cp as standing_fuel_cp
-    return standing_fuel_cp(request)
-
-
 from django.http import JsonResponse
 from django.views.decorators.http import require_GET
 
@@ -224,7 +215,8 @@ def _load_traffic_revenue():
 
 @xframe_options_sameorigin
 def traffic_revenue(request):
-    return redirect(f"{reverse('cross_analysis:index')}#traffic-revenue")
+    # Traffic & Revenue page removed; old links open Cross Analysis
+    return redirect(reverse("cross_analysis:index"))
 
 
 @_require_GET
@@ -282,6 +274,19 @@ def ctr_data(request):
     return resp
 
 
+# ---------- NWD Fuel & CP tab (built by cross_analysis/tools/build_fuel_cp.py) ----------
+FUEL_CP_FILE = Path(__file__).resolve().parent / "data" / "fuel_cp.json"
+
+
+@_gzip_page
+def fuel_cp_data(request):
+    if not FUEL_CP_FILE.exists():
+        return JsonResponse({"error": "fuel_cp.json is missing. Run python -m cross_analysis.tools.build_fuel_cp <workbook.xlsb>"}, status=503)
+    resp = _HttpResponse(FUEL_CP_FILE.read_bytes(), content_type="application/json")
+    resp["Cache-Control"] = "private, no-cache"
+    return resp
+
+
 # ---------- Critical Alarms tab: weekly Huawei alarms, packet loss and TNL drops (built by cross_analysis/tools/build_alarms.py) ----------
 ALARMS_FILE = Path(__file__).resolve().parent / "data" / "alarms.json"
 
@@ -297,7 +302,7 @@ def alarms_data(request):
 
 # ---------- site-level data of the LTE and 3D map tabs: kept out of /static/, which anyone can open without signing in ----------
 DATA_JS_DIR = Path(__file__).resolve().parent / "data" / "js"
-DATA_JS = {"geo3d_data", "lte_data", "lte_q3", "peer360"}
+DATA_JS = {"geo3d_data", "lte_data", "lte_q3", "peer360", "peer_lte"}
 
 
 @_gzip_page

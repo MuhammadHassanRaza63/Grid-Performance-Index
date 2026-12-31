@@ -13,6 +13,9 @@ from pathlib import Path
 import openpyxl
 
 OUT = Path(__file__).resolve().parents[1] / "data" / "js" / "peer360.js"
+OUT_LTE = OUT.with_name("peer_lte.js")          # LTE Performance section of the Insights page: same sites, same numbers
+ASSESS = {"No traffic loss": "#94A3B8", "High Observed Uplift": "#14B870", "No Observed Uplift": "#2F6BFF",
+          "Moderate Observed Uplift": "#8B5CF6", "Low Observed Uplift": "#FF9A1F"}
 HIGH, MODERATE = 0.8, 0.5
 RADIUS = {"Dense urban": 0.5, "Urban": 1, "Sub urban": 2, "Rural": 3, "Highway": 3}
 
@@ -38,6 +41,20 @@ def main(path):
             "radius": {k: [v, v, ""] for k, v in RADIUS.items()}, "method": [], "sites": sites, "neighbors": []}
     OUT.write_text("window.PEER_DATA = " + json.dumps(data, separators=(",", ":"), ensure_ascii=False) + ";\n", encoding="utf-8")
     loss, up = sum(s[8] for s in sites), sum(s[10] for s in sites)
+
+    def groups(index, name):
+        out = []
+        for key in sorted({s[index] for s in sites}):
+            g = [s for s in sites if s[index] == key]
+            out.append({name: key, "sites": len(g), "loss": round(sum(s[8] for s in g), 2), "ext": round(sum(s[10] for s in g), 2)})
+        return out
+
+    near = sum(s[9] for s in sites)
+    lte = {"period": "Nov-26", "base": "Q1-26", "days": 30, "baseline": round(sum(s[6] for s in sites), 1),
+           "current": round(sum(s[7] for s in sites), 1), "impacted": len(sites), "dropped": sum(s[8] > 0 for s in sites),
+           "neighbors": {"ext": near}, "subs": groups(1, "sub"), "terrain": groups(3, "t"),
+           "assess": [{"k": k, "n": n, "c": ASSESS[k]} for k, n in Counter(s[15] for s in sites).most_common()]}
+    OUT_LTE.write_text("window.PEER_LTE = " + json.dumps(lte, separators=(",", ":"), ensure_ascii=False) + ";\n", encoding="utf-8")
     print(len(sites), "sites; loss", round(loss, 1), "uplift", round(up, 1), dict(Counter(s[15] for s in sites)))
 
 

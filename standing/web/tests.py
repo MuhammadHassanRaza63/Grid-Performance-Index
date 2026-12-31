@@ -251,8 +251,9 @@ class ImportAndApiTests(TestCase):
         for url in ["/standing/", "/standing/sites/", "/standing/sites/101/", "/standing/grids/", "/cross/"]:
             self.assertEqual(self.client.get(url).status_code, 200, url)
         cross_page = self.client.get("/cross/")
-        self.assertContains(cross_page, 'id="fuel-cp-template"')
-        self.assertContains(cross_page, "cross_analysis/js/trev_tab.js")
+        self.assertContains(cross_page, "cross_analysis/js/fuel_cp.js")
+        self.assertContains(cross_page, "cross_analysis/js/lte_perf.js")
+        self.assertContains(cross_page, "peer_lte")
         standing_page = self.client.get("/standing/")
         self.assertContains(standing_page, "<title>Central Database · Standed Database</title>", html=False)
         self.assertNotContains(standing_page, "Standard Database")

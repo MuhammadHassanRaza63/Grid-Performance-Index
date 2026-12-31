@@ -10,8 +10,8 @@
   const COL = { base: '#64748B', cur: '#2563EB', loss: '#E11D48', ini: '#38BDF8', ext: '#10B981', gap: '#F59E0B' };
   const st = { r: 'ext', m: null };   /* m = compared month ('Oct-26' / 'Nov-26'), null = the latest */
 
-  /* Q3-26 avg vs Oct-26 (tools/build_lte_q3.py, same method as the migration workbook); Q1 snapshot only as fallback */
-  const raw = D => window.LTE_Q3 || (D.gpi_dash && D.gpi_dash.lte) || (window.GpiDash && GpiDash.DEFAULT && GpiDash.DEFAULT.lte) || null;
+  /* PEER_LTE: 360° revenue category workbook, Nov-26 vs Q1-26 (tools/build_peer360.py), one nearby radius */
+  const raw = D => window.PEER_LTE || window.LTE_Q3 || (D.gpi_dash && D.gpi_dash.lte) || (window.GpiDash && GpiDash.DEFAULT && GpiDash.DEFAULT.lte) || null;
   const data = D => { const L = raw(D); return L && L.months && st.m && L.months[st.m] ? L.months[st.m] : L; };
   const B = () => { const L = data(window.CROSS || {}); return (L && L.base) || 'Q1'; };
   const BA = () => (/^Q\d/.test(B()) ? B() + ' avg' : B());   /* 'Q3 avg' for a quarter baseline, 'Oct-26' for a month */
@@ -28,7 +28,7 @@
     const L = data(D), MS = Object.keys((raw(D) || {}).months || {});
     const mchips = MS.length > 1 ? `<div class="xtool kc-stool" id="lp-month">${MS.map(m => `<button type="button" class="vchip${m === L.period ? ' on' : ''}" data-m="${m}">${esc(m)}</button>`).join('')}</div>` : '';
     return `<div class="kc-sec lp-sec" id="lp-top"><span>LTE</span><h3>LTE Performance</h3><em>${BA()} vs ${esc(L.period)} · GB/day</em><i></i>
-        ${mchips}<div class="xtool kc-stool" id="lp-radius"><button type="button" class="vchip" data-r="ini">Initial radius</button><button type="button" class="vchip" data-r="ext">Extended radius</button></div></div>
+        ${mchips}</div>
       <section class="grid"><article class="card c12 lp-flowcard"><div class="head"><div><h2>Where the traffic went · ${BA()} → ${esc(L.period)}</h2></div><span class="badge neutral">${fmt(L.impacted)} impacted sites</span></div><div class="lp-flow" id="lp-flow"></div><div class="lp-note" id="lp-note"></div></article></section>
       <section class="grid">
         <article class="card c7"><div class="head"><div><h2>Where the ${B()} traffic is in ${esc(L.period)}</h2></div><span class="badge neutral" id="lp-bridge-b"></span></div><div class="chart" id="lp-bridge"></div><div class="lp-bfoot" id="lp-bfoot"></div></article>
@@ -43,18 +43,16 @@
   }
 
   function flow(L, K) {
-    const rname = st.r === 'ext' ? 'extended' : 'initial';
     const node = (c, lab, val, unit, sub, cls) => `<div class="lp-node ${cls || ''}" style="--c:${c}"><small>${lab}</small><b>${val}<u>${unit || ''}</u></b><em>${sub}</em></div>`;
     const arr = t => `<div class="lp-arr"><span>${t || ''}</span></div>`;
     document.getElementById('lp-flow').innerHTML =
-      node(COL.base, `${BA()}`, fmt(Math.round(L.baseline)), ' GB/day', 'LTE traffic, impacted cells') + arr() +
+      node(COL.base, `${BA()}`, fmt(Math.round(L.baseline)), ' GB/day', 'LTE traffic, impacted sites') + arr() +
       node(COL.cur, `${esc(L.period)} traffic`, fmt(Math.round(L.current)), ' GB/day', (K.drop >= 0 ? `<span class="lp-dn">▼ ${f1(K.drop)}%</span>` : `<span class="lp-up">▲ ${f1(-K.drop)}%</span>`) + ` vs ${B()}`) + arr() +
       node(COL.loss, 'Traffic loss', fmt(Math.round(K.loss)), ' GB/day', L.dropped != null ? `${fmt(L.dropped)} of ${fmt(L.impacted)} sites dropped` : `${fmt(L.impacted)} impacted sites`, 'lp-hot') + arr(`${fmt(L.neighbors[st.r])}<br>neighbours`) +
-      node(st.r === 'ext' ? COL.ext : COL.ini, `Neighbour uplift · ${rname}`, fmt(Math.round(K.up)), ' GB/day', `<span class="lp-up">${f1(K.abs)}% absorbed</span>`) + arr() +
+      node(st.r === 'ext' ? COL.ext : COL.ini, 'Nearby uplift', fmt(Math.round(K.up)), ' GB/day', `<span class="lp-up">${f1(K.abs)}% absorbed</span>`) + arr() +
       node(COL.gap, 'Net gap', fmt(Math.round(K.gap)), ' GB/day', `${fmt(Math.round(K.gap * (L.days || 30)))} GB in the month`);
     document.getElementById('lp-note').innerHTML =
-      `<span><i style="background:${COL.ini}"></i>Initial radius absorbs <b>${f1(K.ini / K.loss * 100)}%</b></span>` +
-      `<span><i style="background:${COL.ext}"></i>Extended radius absorbs <b>${f1(K.ext / K.loss * 100)}%</b></span>` +
+      `<span><i style="background:${COL.ext}"></i>Nearby sites absorb <b>${f1(K.abs)}%</b></span>` +
       `<span>Monthly loss <b>${fmt(Math.round(K.loss * (L.days || 30)))} GB</b></span>`;
   }
 
@@ -63,7 +61,7 @@
     const Q = L.baseline, upC = st.r === 'ext' ? COL.ext : COL.ini;
     const parts = [
       { k: 'kept', n: 'Stayed on the same sites', s: `${L.period} traffic`, v: L.current, c: COL.cur },
-      { k: 'moved', n: 'Moved to neighbour sites', s: `${fmt(L.neighbors[st.r])} neighbours · ${st.r === 'ext' ? 'extended' : 'initial'} radius`, v: K.up, c: upC },
+      { k: 'moved', n: 'Moved to neighbour sites', s: `${fmt(L.neighbors[st.r])} nearby sites`, v: K.up, c: upC },
       { k: 'lost', n: 'Lost from the network', s: 'not seen anywhere', v: Math.max(0, Q - L.current - K.up), c: COL.gap }];
     const kept = (L.current + K.up) / Q * 100;
     document.getElementById('lp-bridge-b').textContent = `${B()} = ${k1(Q)} GB/day`;
@@ -100,7 +98,7 @@
   function subs(C, L) {
     const key = st.r, col = key === 'ext' ? COL.ext : COL.ini;
     document.getElementById('lp-sub-lg').style.background = col;
-    document.getElementById('lp-sub-lgt').textContent = key === 'ext' ? 'Extended uplift' : 'Initial uplift';
+    document.getElementById('lp-sub-lgt').textContent = 'Nearby uplift';
     const R = [...L.subs].sort((a, b) => b.loss - a.loss);
     C.chart('#lp-sub', { h: R.length * 52 + 20, m: { t: 6, r: 96, b: 14, l: 84 } }, (g, w, h, svg, anim) => {
       const x = d3.scaleLinear().domain([0, d3.max(R, r => Math.max(r.loss, r[key])) * 1.05]).range([0, w]);
@@ -133,22 +131,20 @@
 
   function table(L, K) {
     const ab = (a, b) => (b ? f1(a / b * 100) + '%' : '–');
-    const row = (n, s, lo, ini, ext, t) => `<tr${t ? ' class="kc-tot"' : ''}><td><b>${esc(n)}</b></td><td class="num">${fmt(s)}</td><td class="num"><b>${fmt(Math.round(lo))}</b></td><td class="num">${fmt(Math.round(ini))}</td><td class="num">${fmt(Math.round(ext))}</td>`
-      + `<td class="num">${ab(ini, lo)}</td><td class="num"><b>${ab(ext, lo)}</b></td><td class="num">${net(lo - ext)}</td></tr>`;
+    const row = (n, s, lo, up, t) => `<tr${t ? ' class="kc-tot"' : ''}><td><b>${esc(n)}</b></td><td class="num">${fmt(s)}</td><td class="num"><b>${fmt(Math.round(lo))}</b></td><td class="num">${fmt(Math.round(up))}</td>`
+      + `<td class="num"><b>${ab(up, lo)}</b></td><td class="num">${net(lo - up)}</td></tr>`;
     const net = v => (Math.round(v) < 0 ? `<span class="lp-up">−${fmt(Math.round(-v))}</span>` : fmt(Math.round(v)));
-    document.getElementById('lp-tbl').innerHTML = '<thead><tr><th>Terrain</th><th class="num">Impacted sites</th><th class="num">Traffic loss</th><th class="num">Initial uplift</th><th class="num">Extended uplift</th><th class="num">Absorbed · initial</th><th class="num">Absorbed · extended</th><th class="num">Net gap · extended</th></tr></thead><tbody>'
-      + [...L.terrain].sort((a, b) => b.loss - a.loss).map(r => row(r.t, r.sites, r.loss, r.ini, r.ext)).join('')
-      + row('Total', d3.sum(L.terrain, r => r.sites), K.loss, K.ini, K.ext, true) + '</tbody>';
+    document.getElementById('lp-tbl').innerHTML = '<thead><tr><th>Terrain</th><th class="num">Impacted sites</th><th class="num">Traffic loss</th><th class="num">Nearby uplift</th><th class="num">Absorbed</th><th class="num">Net gap</th></tr></thead><tbody>'
+      + [...L.terrain].sort((a, b) => b.loss - a.loss).map(r => row(r.t, r.sites, r.loss, r.ext)).join('')
+      + row('Total', d3.sum(L.terrain, r => r.sites), K.loss, K.ext, true) + '</tbody>';
   }
 
   function draw(C, D) {
     const L = data(D); if (!L || !document.getElementById('lp-flow')) return;
     const paint = () => {
       const K = calc(L);
-      document.querySelectorAll('#lp-radius [data-r]').forEach(b => b.classList.toggle('on', b.dataset.r === st.r));
       flow(L, K); bridge(C, L, K); subs(C, L); terrain(L); table(L, K);
     };
-    document.getElementById('lp-radius').onclick = e => { const b = e.target.closest('[data-r]'); if (!b || b.dataset.r === st.r) return; st.r = b.dataset.r; paint(); };
     const mb = document.getElementById('lp-month');
     if (mb) mb.onclick = e => { const b = e.target.closest('[data-m]'); if (!b || b.dataset.m === L.period) return; st.m = b.dataset.m;
       const w = document.getElementById('lp-wrap'); if (!w) return; w.innerHTML = inner(D); draw(C, D); };
