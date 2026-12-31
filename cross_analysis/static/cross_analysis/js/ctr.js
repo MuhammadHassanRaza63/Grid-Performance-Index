@@ -196,15 +196,23 @@
   }
 
   /* ================= Overview ================= */
+  const sec = (t, hint) => `<div class="ctr-sec"><h3>${t}</h3>${hint ? `<span>${hint}</span>` : ''}</div>`;
+  function rankList(by) {   /* by: [activity, gross PKR per month], biggest first */
+    const top = by.slice(0, 5), max = Math.max(1, ...top.map(e => Math.abs(e[1])));
+    if (!top.length) return '<div class="empty-note">Nothing in this selection</div>';
+    return `<ol class="ctr-rank">${top.map((e, i) => `<li class="${e[1] < 0 ? 'neg' : ''}" title="${esc(e[0])}"><i>${i + 1}</i><span>${esc(e[0])}</span><b>${M(e[1]).toFixed(2)} M</b><u><s style="width:${Math.max(2, Math.abs(e[1]) / max * 100)}%"></s></u></li>`).join('')}</ol>`;
+  }
   function ovHtml(rows, a, acts) {
     const c = cats(rows), p = a.perf;
     const big = (v, u, x) => `<div class="ctr-big"><b>${v}</b><span>${u}</span>${x ? `<em>${x}</em>` : ''}</div>`;
     return `
+    ${sec('Where the saving comes from', 'top 5 activities, gross PKR per month')}
     <section class="grid">
-      ${card('c4 ctr-cat el', 'Electricity saved', big(fI(c.el.kwh), 'kWh / month', 'PKR ' + fM(c.el.g) + ' M') + '<div class="chart" id="ctr-c-el"></div>', [fI(c.el.n) + ' activities'])}
-      ${card('c4 ctr-cat fu', 'Fuel saved', big(fI(c.fu.l), 'litres / month', 'PKR ' + fM(c.fu.g) + ' M') + '<div class="chart" id="ctr-c-fu"></div>', [fI(c.fu.n) + ' activities'])}
-      ${card('c4 ctr-cat rev', 'Revenue improved', big(fM(c.rv.g), 'PKR M / month', fI(M(c.rv.g * 12)) + ' M / year') + '<div class="chart" id="ctr-c-rv"></div>', [fI(c.rv.n) + ' activities'])}
+      ${card('c4 ctr-cat el', 'Electricity saved', big(fI(c.el.kwh), 'kWh / month', 'PKR ' + fM(c.el.g) + ' M')  + rankList(c.el.by), [fI(c.el.n) + ' activities'])}
+      ${card('c4 ctr-cat fu', 'Fuel saved', big(fI(c.fu.l), 'litres / month', 'PKR ' + fM(c.fu.g) + ' M')  + rankList(c.fu.by), [fI(c.fu.n) + ' activities'])}
+      ${card('c4 ctr-cat rev', 'Revenue improved', big(fM(c.rv.g), 'PKR M / month', fI(M(c.rv.g * 12)) + ' M / year')  + rankList(c.rv.by), [fI(c.rv.n) + ' activities'])}
     </section>
+    ${sec('Monthly performance')}
     <section class="grid">
       ${card('c8', 'Saving achieved each month (PKR M)', '<div class="chart" id="ctr-mon"></div>')}
       ${card('c4', 'Performance of rated activities', '<div class="chart" id="ctr-perf"></div>' + legend([['Performing ' + fI(p.p), COL.g], ['Average ' + fI(p.a), COL.a], ['Low ' + fI(p.l), COL.l]]))}
@@ -214,17 +222,13 @@
       ${card('c3', 'Revenue and cost change', '<div class="chart" id="ctr-chg"></div>')}
       ${card('c3', 'KPI change after the fix', '<div class="chart" id="ctr-kpi"></div>', a.c97b != null ? [`97%+ sites ${Math.round(a.c97b * 100)}% → ${Math.round(a.c97r * 100)}%`, 'green'] : null)}
     </section>
+    ${sec('Activity health', 'click a gauge to filter the page')}
     <section class="grid">
       ${card('c12', 'Activity speedometers', legend([['Performing', COL.g], ['Average', COL.a], ['Low', COL.l]]) + gaugesHtml(acts), ['click to filter'])}
     </section>`;
   }
   function ovDraw(rows, a, acts) {
     const c = cats(rows);
-    const top = (by, col) => by.slice(0, 5).map(e => [e[0], M(e[1]), e[1] < 0 ? COL.l : col]);
-    const mfmt = v => (+v).toFixed(2) + ' M';
-    hbar('ctr-c-el', top(c.el.by, COL.el), { fmt: mfmt, name: 'Gross PKR M / month', h: 170 });
-    hbar('ctr-c-fu', top(c.fu.by, COL.fu), { fmt: mfmt, name: 'Gross PKR M / month', h: 170 });
-    hbar('ctr-c-rv', top(c.rv.by, COL.rv), { fmt: mfmt, name: 'Gross PKR M / month', h: 170 });
 
     const from = 10, lab = DATA.months.slice(from), mm = arr => arr.slice(from).map(v => +M(v).toFixed(2));
     draw('ctr-mon', merge(300, 'bar', {
