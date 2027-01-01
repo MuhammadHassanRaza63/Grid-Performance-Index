@@ -1,0 +1,52 @@
+<style>
+#rtf{position:relative;display:inline-block;margin:6px 0 0 12px;font-size:13px}
+#rtf summary{cursor:pointer;list-style:none;padding:8px 16px;border-radius:999px;background:#E0127A;color:#fff;font-weight:600;box-shadow:0 2px 10px rgba(0,0,0,.2)}
+#rtf .p{position:absolute;z-index:60;top:115%;left:0;width:290px;padding:12px;border-radius:14px;background:#fff;color:#0A1A10;box-shadow:0 14px 40px rgba(0,0,0,.3)}
+#rtf .l{max-height:300px;overflow:auto;margin:8px 0}
+#rtf .l label{display:flex;gap:8px;padding:5px 4px;border-radius:6px;cursor:pointer}
+#rtf .l label:hover{background:#eef6f0}
+#rtf input[type=search]{width:100%;padding:7px 10px;border:1px solid #cdd8d0;border-radius:8px;box-sizing:border-box}
+#rtf button{padding:6px 12px;border-radius:8px;border:1px solid #E0127A;background:#fff;color:#E0127A;cursor:pointer}
+#rtf button[data-a=apply]{background:#E0127A;color:#fff}
+#rtf input[type=checkbox]{accent-color:#E0127A}
+.vchip.on,.appbar .row2 .vchip.on,.seg button.on,:root[data-theme="dark"] .seg button.on{background:#E0127A!important;border-color:#E0127A!important;color:#fff!important}
+.seg,.seg button{border-radius:999px}
+</style>
+<details id="rtf">
+  <summary>Routing team: <b></b> ▾</summary>
+  <div class="p">
+    <input type="search" placeholder="Search team">
+    <div class="l">{% for t in rt_options %}<label><input type="checkbox" value="{{ t }}"> {{ t }}</label>{% endfor %}</div>
+    <button type="button" data-a="apply">Apply</button> <button type="button" data-a="fops">FOPs</button> <button type="button" data-a="all">All teams</button>
+  </div>
+</details>
+{{ rt_selected|json_script:"rt-selected" }}
+<script>
+(function () {
+  var box = document.getElementById('rtf'), bar = document.getElementById('dsbar');
+  var picked = JSON.parse(document.getElementById('rt-selected').textContent);
+  var inputs = Array.prototype.slice.call(box.querySelectorAll('input[type=checkbox]'));
+  inputs.forEach(function (i) { i.checked = !picked.length || picked.indexOf(i.value) > -1; });
+  box.querySelector('b').textContent = !picked.length ? 'All' : picked.length === 1 ? picked[0] : picked.length + ' selected';
+  function save(v) { document.cookie = 'rt=' + encodeURIComponent(v) + ';path=/;SameSite=Lax'; location.reload(); }
+  function on(a, f) { box.querySelector('[data-a=' + a + ']').onclick = f; }
+  on('apply', function () {
+    var v = inputs.filter(function (i) { return i.checked; }).map(function (i) { return i.value; });
+    save(!v.length || v.length === inputs.length ? '*' : v.join('|'));
+  });
+  on('all', function () { save('*'); });
+  on('fops', function () { save([1, 2, 3, 4, 5, 6].map(function (n) { return 'FOPs C' + n; }).join('|')); });
+  box.querySelector('input[type=search]').oninput = function () {
+    var q = this.value.toLowerCase();
+    inputs.forEach(function (i) { i.parentNode.style.display = i.value.toLowerCase().indexOf(q) > -1 ? '' : 'none'; });
+  };
+  /* the complaint-type bar is rebuilt on every click, so put the filter back each time */
+  function place() {
+    var shown = bar && bar.style.display !== 'none';
+    var home = shown ? bar : document.querySelector('.hero .titles') || document.querySelector('header');
+    if (home && box.parentNode !== home) home.appendChild(box);
+  }
+  place();
+  if (bar) new MutationObserver(place).observe(bar, { childList: true, attributes: true });
+})();
+</script>

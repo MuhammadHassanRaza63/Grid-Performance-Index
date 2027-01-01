@@ -1,8 +1,9 @@
+import copy
 import json
 from django.http import Http404
 from django.shortcuts import redirect, render
 from django.views.decorators.clickjacking import xframe_options_sameorigin
-from . import central_snapshot, integrated_snapshot, landing, quality
+from . import teamfilter, central_snapshot, integrated_snapshot, landing, quality
 from .models import Snapshot
 from .snapshot import KEY
 
@@ -133,11 +134,15 @@ def dashboard_page(request, key):
     if key not in KEYS:
         raise Http404('Unknown dashboard')
     data = _json(KEY)
+    teams = teamfilter.selected(request, key)
     if data is None:
         return render(request, 'site/empty.html', {'cmd': 'python manage.py load_integrated'}, status=503)
+    if teams:
+        data = json.dumps(_add_monthly_outage(_add_outage_minutes(copy.deepcopy(teamfilter.payload(teams)))),
+                          ensure_ascii=False).replace('</', '<\\/')
     return render(request, 'site/dashboards.html', {
         'data_json': data, 'quality_json': _json(quality.KEY) or 'null', 'sets_json': _sets(), 'bigmap_json': _bigmap_json(),
-        'view_key': key, 'page_key': key, 'items': ITEMS, 'bar': 'dash'})
+        'view_key': key, 'rt_options': teamfilter.options(), 'rt_selected': list(teams), 'page_key': key, 'items': ITEMS, 'bar': 'dash'})
 
 
 @xframe_options_sameorigin

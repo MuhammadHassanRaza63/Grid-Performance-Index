@@ -40,13 +40,16 @@ def load_complaints(path):
     ix = [h[c] for c in COMPLAINT_COLS]
     Complaint.objects.all().delete()
     batch, n = [], 0
+    seen = {}
     for row in it:
         sn = row[ix[0]]
         if sn is None or _s(sn) == '':        # the tab carries ~980k empty trailing rows
             continue
         site = _num(row[ix[6]])
+        key = _s(sn)   # a repeated SN is a separate row of the workbook: keep it (the column is unique)
+        seen[key] = seen.get(key, 0) + 1
         batch.append(Complaint(
-            sn=_s(sn), month=int(row[ix[1]]), accept_time=dt.datetime.strptime(_s(row[ix[2]]), '%Y/%m/%d %H:%M:%S'),
+            sn=key if seen[key] == 1 else f'{key}#{seen[key]}', month=int(row[ix[1]]), accept_time=dt.datetime.strptime(_s(row[ix[2]]), '%Y/%m/%d %H:%M:%S'),
             service_title=_s(row[ix[3]]), city=_s(row[ix[4]]), sub_region=_s(row[ix[5]]),
             site_id=int(site) if site is not None else None, site_classification=_s(row[ix[7]]),
             main_tagging=_s(row[ix[8]]), routing_team=_s(row[ix[9]])[:20]))   # column is varchar(20); 'Transmission Centre(NOMC)' is longer

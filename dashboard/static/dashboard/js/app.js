@@ -795,7 +795,7 @@ pages.fops = function (C) {
 
   /* Customer Experience: one card per ticket set (CPM, CRR, CRS, L-3 TAT), latest month, MoM and the monthly average */
   C.kpis(KPI.setCards ? KPI.setCards(DATA, typeof DSETS !== 'undefined' ? DSETS : null) : KPI.octCards(DATA));
-  const topCity = D.cities[0];
+  const topCity = D.cities[0] || { city: 'No city', n: 0 };
   C.story([
     { c: teamCol[K.top_team - 1], t: `<b>C${K.top_team}</b> handles <b>${f1(K.top_team_share)}%</b> of complaints` },
     { c: T.complaints, t: `Busiest month: <b>${K.top_month}</b> · ${fmt(K.top_month_n)}` },
@@ -860,7 +860,7 @@ pages.fops = function (C) {
 
   // ---- top cities
   /* top cities: the latest month only (Oct) */
-  const cityItems = (D.cities_last || D.cities).map(c => ({ label: c.city, v: c.n, team: c.team, color: teamCol[c.team - 1], tip: `<b>${c.city}</b> · ${fmt(c.n)}<br>mostly C${c.team}` }));
+  const cityItems = (D.cities_last || D.cities).map(c => ({ label: c.city, v: c.n, team: c.team, color: teamCol[c.team - 1] || '#8a94a6', tip: `<b>${c.city}</b> · ${fmt(c.n)}<br>${c.team ? 'mostly C' + c.team : 'other routing teams'}` }));
   C.withLegend('#cities', names.map((n, i) => ({ key: String(i + 1), label: n, color: teamCol[i] })), hd =>
     C.hbars('#cities', { left: 118, rowH: 32, inside: true, items: cityItems.filter(c => !hd.has(String(c.team))) }));
 

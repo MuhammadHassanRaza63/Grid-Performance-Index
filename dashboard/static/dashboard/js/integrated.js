@@ -29,18 +29,18 @@
   function kpis() {
     const k = D.kpis || {};
     const cards = [
-      ['CPM complaints',fmt(k.CPM),'2026 Jan–Oct'], ['CRR records',fmt(k.CRR),'2026 Jan–Oct'],
-      ['CRS records',fmt(k.CRS),'2026 Jan–Oct'], ['L-3 TAT records',fmt(k.TAT),'2026 Jan–Oct'],
+      ['CPM complaints',fmt(k.CPM),'2026 Jan–Nov'], ['CRR records',fmt(k.CRR),'2026 Jan–Nov'],
+      ['CRS records',fmt(k.CRS),'2026 Jan–Nov'], ['L-3 TAT records',fmt(k.TAT),'2026 Jan–Nov'],
       ['Oct availability',k.availability == null ? '—' : Number(k.availability).toFixed(2)+'%','Site average'],
       ['Oct load shedding',k.ls == null ? '—' : Number(k.ls).toFixed(2)+' h','Site average'],
-      ['OFC events',fmt(k.ofc),'2026 Jan–'+(((D.network||{}).months||[]).slice(-1)[0]||'Oct')]
+      ['OFC events',fmt(k.ofc),'2026 Jan–'+(((D.network||{}).months||[]).slice(-1)[0]||'Nov')]
     ];
     document.getElementById('ib-kpis').innerHTML = cards.map(x =>
       `<div class="kpi"><div class="v">${x[1]}</div><div class="l">${x[0]} <small style="display:block;text-transform:none;letter-spacing:0;font-weight:500">${x[2]}</small></div></div>`
     ).join('');
     document.getElementById('ib-story').innerHTML =
       `<span class="chip"><i style="background:${C.CPM}"></i><span><b>4 complaint datasets</b> integrated</span></span>`+
-      `<span class="chip"><i style="background:${C.avail}"></i><span><b>${fmt(k.sites)} sites source</b> · Jan 2025–Oct 2026</span></span>`+
+      `<span class="chip"><i style="background:${C.avail}"></i><span><b>${fmt(k.sites)} sites source</b> · Jan 2025–Nov 2026</span></span>`+
       `<span class="chip"><i style="background:${C.ofc}"></i><span><b>OFC events</b> · 2025–2026 source</span></span>`;
   }
   function selected() {
@@ -77,12 +77,12 @@
       ],
       title:{text:`${month} 2026 · ${ds} vs network availability and LS`,align:'left',style:{fontSize:'12px',fontWeight:600,color:css('--muted')}}
     });
-    const sep = names.map(s=>D.subregions[s].datasets[ds][8]);
-    const oct = names.map(s=>D.subregions[s].datasets[ds][9]);
+    const sep = names.map(s=>D.subregions[s].datasets[ds][D.meta.months.length-2]);
+    const oct = names.map(s=>D.subregions[s].datasets[ds][D.meta.months.length-1]);
     const mom = names.map((s,i)=>(oct[i] == null || !sep[i]) ? null : ((oct[i]-sep[i])*100/sep[i]));
     base('ib-mom',{
       chart:{type:'line',height:360},
-      series:[{name:'Sep 2026',type:'column',data:sep},{name:'Oct 2026',type:'column',data:oct},{name:'MoM change',type:'line',data:mom}],
+      series:[{name:D.meta.months.slice(-2)[0]+' 2026',type:'column',data:sep},{name:D.meta.months.slice(-1)[0]+' 2026',type:'column',data:oct},{name:'MoM change',type:'line',data:mom}],
       colors:[C[ds]+'99',C[ds],C.oct],stroke:{width:[0,0,3],curve:'smooth'},
       markers:{size:[0,0,5]},plotOptions:{bar:{columnWidth:'55%',borderRadius:4}},
       xaxis:{categories:names},yaxis:[{title:{text:'Complaints'},labels:{formatter:fmt}},{opposite:true,title:{text:'MoM %'},labels:{formatter:v=>v.toFixed(0)+'%'}}],

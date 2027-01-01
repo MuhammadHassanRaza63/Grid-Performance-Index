@@ -102,7 +102,7 @@ def compute(c, a, o26, o25, cuts_target, cuts_target_source):
     def pr(x, y):
         return pearson([x[i] for i in ok_m], [y[i] for i in ok_m])
     # site / city / sub-region views need the ticket's site; a month where the sheet carries none (L-3 TAT in August) is left out of them
-    ok_s = [i for i in ok_m if c.loc[c['m'] == i + 1, 'site'].notna().any()]
+    ok_s = [i for i in ok_m if c.loc[c['m'] == i + 1, 'site'].notna().any()] or ok_m   # a team selection may have no site IDs at all
 
     def prs(x, y):
         return pearson([x[i] for i in ok_s], [y[i] for i in ok_s])
@@ -232,18 +232,14 @@ def compute(c, a, o26, o25, cuts_target, cuts_target_source):
     cities = []
     for ct, n in city.head(12).items():
         tt = c[c['city'] == ct]['fops'].dropna().value_counts().sort_index()
-        if tt.empty:                       # city with tickets but no routing team (CRR/CRS/TAT tabs): nothing to attribute
-            continue
-        cities.append({'city': ct, 'n': int(n), 'team': int(tt.idxmax())})
+        cities.append({'city': ct, 'n': int(n), 'team': int(tt.idxmax()) if not tt.empty else 0})
     classes = [{'label': k, 'n': int(v)} for k, v in c['site_class'].value_counts().head(6).items()]
     # the same top cities for the latest month only (Oct): complaints of that month, team = the FOPs team with most of them
     cN = c[c['m'] == NC]
     cities_last = []
     for ct, n in cN[cN['city'] != ''].groupby('city').size().sort_values(ascending=False, kind='stable').head(12).items():
         tt = cN[cN['city'] == ct]['fops'].dropna().value_counts().sort_index()
-        if tt.empty:
-            continue
-        cities_last.append({'city': ct, 'n': int(n), 'team': int(tt.idxmax())})
+        cities_last.append({'city': ct, 'n': int(n), 'team': int(tt.idxmax()) if not tt.empty else 0})
     wh = np.zeros((7, 24), int)
     for wd, hr in zip(c['ts'].dt.weekday, c['ts'].dt.hour):
         wh[wd, hr] += 1
@@ -256,7 +252,7 @@ def compute(c, a, o26, o25, cuts_target, cuts_target_source):
     top_m = int(np.argmax(comp)); top_t = int(np.argmax(team_total)) + 1
     fkp = {'total': int(sum(comp)), 'avg_month': int(round(sum(comp) / len(ok_m))), 'top_month': labels[top_m],
            'top_month_n': comp[top_m], 'top_team': top_t,
-           'top_team_share': round(100 * max(team_total) / sum(team_total), 1),
+           'top_team_share': round(100 * max(team_total) / max(1, sum(team_total)), 1),
            'peak_slot': f"{WEEKDAYS[pk[0]]} {pk[1]:02d}:00", 'cities': int(c['city'].nunique())}
 
     # ---------------- network stats, 2025 vs 2026 (needs the 2025 columns of the availability file) ----------------

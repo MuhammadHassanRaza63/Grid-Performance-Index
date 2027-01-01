@@ -36,6 +36,9 @@ class Command(BaseCommand):
         Snapshot.objects.update_or_create(key=quality.KEY, defaults={"payload": qdata})
         site_frame, ofc_26, ofc_25 = snapshot._sites(), snapshot._ofc(2026), snapshot._ofc(2025)
         for name, frame in quality.complaint_sets(sheets).items():
+            if frame.empty:   # a routing-team group with no rows in this tab
+                Snapshot.objects.filter(key=f"dashboard_{name}").delete()
+                continue
             payload = metrics.compute(frame, site_frame, ofc_26, ofc_25,
                                       settings.CUTS_TARGET, settings.CUTS_TARGET_SOURCE)
             payload["dataset"] = quality.set_meta(name, frame)

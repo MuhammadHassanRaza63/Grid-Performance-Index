@@ -5,7 +5,7 @@ from django.db.models.functions import ExtractYear, ExtractMonth
 from .models import CentralCase, SiteAvailability, OfcBreak, Snapshot
 
 KEY = "integrated"
-MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct"]
+MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
 SUBS = ["Central I", "Central II", "Central III", "Central IV", "Central V", "Central VI"]
 DATASETS = ["CPM", "CRR", "CRS", "TAT"]
 TEAMS = [1, 2, 3, 4, 5, 6]
@@ -42,9 +42,10 @@ def compute_payload():
     if not qs.exists():
         raise ValueError("No 2026 CentralCase rows found. Run: python manage.py load_integrated")
 
-    monthly = {d: [None] * 10 for d in DATASETS}
-    sub_monthly = {d: {s: [0] * 10 for s in SUBS} for d in DATASETS}
-    team_monthly = {d: {f"C{t}": [0] * 10 for t in TEAMS} for d in DATASETS}
+    N = max(qs.values_list("accept_time__month", flat=True).distinct())
+    monthly = {d: [None] * N for d in DATASETS}
+    sub_monthly = {d: {s: [0] * N for s in SUBS} for d in DATASETS}
+    team_monthly = {d: {f"C{t}": [0] * N for t in TEAMS} for d in DATASETS}
     cat_monthly = {d: defaultdict(lambda: [0, 0, 0, 0]) for d in DATASETS}
     totals = {d: 0 for d in DATASETS}
 
@@ -52,21 +53,21 @@ def compute_payload():
     base = qs.annotate(y=ExtractYear("accept_time"), m=ExtractMonth("accept_time"))
     for r in base.values("dataset", "m").annotate(n=Count("id")):
         d, m = r["dataset"], r["m"]
-        if d in monthly and 1 <= m <= 10:
+        if d in monthly and 1 <= m <= N:
             monthly[d][m - 1] = int(r["n"])
             totals[d] += int(r["n"])
     # If a dataset has no rows for a month (notably L-3 TAT in Oct 2026),
     # keep that month unavailable rather than converting it to a zero count.
     for r in base.values("dataset", "sub_region", "m").annotate(n=Count("id")):
         d, s, m = r["dataset"], _sub(r["sub_region"]), r["m"]
-        if d in DATASETS and s and 1 <= m <= 10:
+        if d in DATASETS and s and 1 <= m <= N:
             sub_monthly[d][s][m - 1] = int(r["n"])
     for r in base.values("dataset", "team", "m").annotate(n=Count("id")):
         d, t, m = r["dataset"], r["team"], r["m"]
-        if d in DATASETS and t in TEAMS and 1 <= m <= 10:
+        if d in DATASETS and t in TEAMS and 1 <= m <= N:
             team_monthly[d][f"C{t}"][m - 1] = int(r["n"])
     for d in DATASETS:
-        for i in range(10):
+        for i in range(N):
             if monthly[d][i] is None:
                 for sub in SUBS:
                     sub_monthly[d][sub][i] = None
@@ -80,17 +81,17 @@ def compute_payload():
             cat_monthly[d][cat][m - 7] = int(r["n"])
 
     # Availability and load-shedding: 2026 Jan-Oct occupy array positions 12..21.
-    avail_month = [None] * 10
-    ls_month = [None] * 10
-    avail_sub = {s: [None] * 10 for s in SUBS}
-    ls_sub = {s: [None] * 10 for s in SUBS}
-    accum = [[0.0, 0] for _ in range(10)]
-    ls_accum = [[0.0, 0] for _ in range(10)]
-    sub_accum = {s: [[0.0, 0] for _ in range(10)] for s in SUBS}
-    sub_ls_accum = {s: [[0.0, 0] for _ in range(10)] for s in SUBS}
+    avail_month = [None] * N
+    ls_month = [None] * N
+    avail_sub = {s: [None] * N for s in SUBS}
+    ls_sub = {s: [None] * N for s in SUBS}
+    accum = [[0.0, 0] for _ in range(N)]
+    ls_accum = [[0.0, 0] for _ in range(N)]
+    sub_accum = {s: [[0.0, 0] for _ in range(N)] for s in SUBS}
+    sub_ls_accum = {s: [[0.0, 0] for _ in range(N)] for s in SUBS}
     # Grid-level monthly network averages and site mapping support the H1/Q3/Oct comparison.
-    grid_av_accum = defaultdict(lambda: [[0.0, 0] for _ in range(10)])
-    grid_ls_accum = defaultdict(lambda: [[0.0, 0] for _ in range(10)])
+    grid_av_accum = defaultdict(lambda: [[0.0, 0] for _ in range(N)])
+    grid_ls_accum = defaultdict(lambda: [[0.0, 0] for _ in range(N)])
     site_grid = {}
     for row in SiteAvailability.objects.values("site_id", "grid", "sub_region", "avail", "ls").iterator(chunk_size=2000):
         s = _sub(row["sub_region"])
@@ -98,7 +99,7 @@ def compute_payload():
         if grid:
             site_grid[int(row["site_id"])] = grid
         avs, lss = row["avail"] or [], row["ls"] or []
-        for i in range(10):
+        for i in range(N):
             ai, li = i + 12, i + 12
             av = avs[ai] if len(avs) > ai else None
             ls = lss[li] if len(lss) > li else None
@@ -118,7 +119,7 @@ def compute_payload():
                         grid_ls_accum[grid][i][0] += v; grid_ls_accum[grid][i][1] += 1
             except (TypeError, ValueError):
                 pass
-    for i in range(10):
+    for i in range(N):
         avail_month[i] = round(accum[i][0] / accum[i][1], 3) if accum[i][1] else None
         ls_month[i] = round(ls_accum[i][0] / ls_accum[i][1], 3) if ls_accum[i][1] else None
         for s in SUBS:
@@ -130,7 +131,7 @@ def compute_payload():
     # the OFC log runs to Nov (complaints to Oct): OFC series are 11 months, correlations use Jan-Oct
     ofc_month = [0] * 11
     ofc_duration = [0.0] * 11
-    ofc_sub = {s: [0] * 10 for s in SUBS}
+    ofc_sub = {s: [0] * N for s in SUBS}
     # cuts and outage minutes by the register's 'Month' column (Apr 554, Jun 724, Sep 576, Oct 541), except the last month of the
     # log (Nov-26), which keeps only the cuts dated in it: 510 cuts, 149,227 min (cut off, not rounded); the 2 cuts dated 1 Dec drop out
     ofc_base = OfcBreak.objects.filter(year=2026, ofc_flag__iexact="OFC")
@@ -147,7 +148,7 @@ def compute_payload():
             if r["duration_min"] is not None:
                 dur[m - 1] += r["duration_min"]
             s_ = _sub(r["sub_region"])
-            if s_ and m <= 10:
+            if s_ and m <= N:
                 ofc_sub[s_][m - 1] += 1
     ofc_duration = [float(int(v)) if i + 1 == last else round(v, 1) for i, v in enumerate(dur)]
 
@@ -180,7 +181,7 @@ def compute_payload():
 
     series = {d: monthly[d] for d in DATASETS}
     series.update({"Availability %": avail_month, "Load shedding (h)": ls_month,
-                   "OFC events": ofc_month[:10], "OFC duration (min)": ofc_duration[:10]})
+                   "OFC events": ofc_month[:N], "OFC duration (min)": ofc_duration[:N]})
     corr = {a: {b: _pearson(series[a], series[b]) for b in series} for a in series}
 
     # H1 / Q3 / October comparison. Complaint and team figures are monthly averages,
@@ -196,9 +197,9 @@ def compute_payload():
     period_teams = {d: {f"C{t}": [_period_avg(team_monthly[d][f"C{t}"], ix) for _, _, ix in PERIODS]
                         for t in TEAMS} for d in DATASETS}
 
-    grid_complaints_monthly = defaultdict(lambda: [0] * 10)
+    grid_complaints_monthly = defaultdict(lambda: [0] * N)
     for r in base.values("site_id", "dataset", "m").annotate(n=Count("id")):
-        if r["dataset"] == "CPM" and r["site_id"] in site_grid and 1 <= r["m"] <= 10:
+        if r["dataset"] == "CPM" and r["site_id"] in site_grid and 1 <= r["m"] <= N:
             grid_complaints_monthly[site_grid[r["site_id"]]][r["m"] - 1] += int(r["n"])
     grid_names = sorted(set(grid_complaints_monthly) | set(grid_av_accum) | set(grid_ls_accum))
     grid_names = sorted(grid_names, key=lambda g: sum(grid_complaints_monthly[g]), reverse=True)[:12]
@@ -228,7 +229,7 @@ def compute_payload():
     }
 
     return {
-        "meta": {"months": MONTHS, "subregions": SUBS, "teams": [f"C{t}" for t in TEAMS],
+        "meta": {"months": MONTHS[:N], "subregions": SUBS, "teams": [f"C{t}" for t in TEAMS],
                  "datasets": DATASETS, "availability_unit": "%", "ls_unit": "hours",
                  "period": "Jan-Oct 2026", "q3": "Jul-Sep 2026", "october": "Oct 2026",
                  "available_months": {d: [MONTHS[i] for i, v in enumerate(monthly[d]) if v is not None] for d in DATASETS}},
@@ -240,7 +241,7 @@ def compute_payload():
         "q3_oct": q3_oct, "correlation": corr,
         "period_comparison": period_comparison,
         "network": {"availability": avail_month + [None], "ls": ls_month + [None], "ofc": ofc_month,
-                    "ofc_duration": ofc_duration, "months": MONTHS + ["Nov"]},
+                    "ofc_duration": ofc_duration, "months": MONTHS[:11]},
     }
 
 
