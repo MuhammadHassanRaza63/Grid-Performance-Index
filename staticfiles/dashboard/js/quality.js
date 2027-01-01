@@ -97,8 +97,8 @@
   function crr(Q) {
     const D = Q.crr, M = Q.months, mo = D.monthly, tn = Q.teams, lo = argmin(mo.rate);
     const lm = mo.rate.length - 1;
-    kpis([{ l: 'CRR · Jan–Oct', v: pc(D.rate), s: `lowest ${M[lo]} · ${pc(mo.rate[lo])}`, bar: D.rate, c: C.good },
-      { l: 'CRR · Mar–Oct', v: pc(D.rate_mar, 2), d: KPI.delta(mo.rate[lm], mo.rate[lm - 1], { unit: '%', vs: M[lm - 1] }), spark: mo.rate.slice(2), lab: M.slice(2), u: '%', c: C.teal },
+    kpis([{ l: 'CRR · Jan–Nov', v: pc(D.rate), s: `lowest ${M[lo]} · ${pc(mo.rate[lo])}`, bar: D.rate, c: C.good },
+      { l: 'CRR · Mar–Nov', v: pc(D.rate_mar, 2), d: KPI.delta(mo.rate[lm], mo.rate[lm - 1], { unit: '%', vs: M[lm - 1] }), spark: mo.rate.slice(2), lab: M.slice(2), u: '%', c: C.teal },
       { l: 'Resolved late', v: fmt(D.late), s: `${pc(100 * D.late / D.total)} of all complaints`, bar: 100 * D.late / D.total, c: C.warn },
       { l: 'Still pending', v: fmt(D.open), s: `${pc(100 * D.open / D.total)} of all complaints`, spark: mo.open, lab: M, c: C.bad }]);
     const worst = argmin(D.team_rate), lc = D.low_cities[0];
@@ -200,6 +200,19 @@
   const HEAD = { crr: ['CRR · Complaint Resolution', 'How many complaints were resolved on time'],
     crs: ['CRS · Customer Satisfaction', 'What customers said after the survey call'], tat: ['L-3 TAT · Turn-around time', 'Did L-3 tickets close inside their TAT'] };
   let cur = null;
+  /* every routing team, month by month (FOPs and all others) */
+  function routing(key, Q) {
+    let list = (Q.routing || {})[key];
+    const el = document.getElementById('rt-selected'), pick = el ? JSON.parse(el.textContent) : [];
+    if (list && key === 'cpm' && pick.length) list = list.filter(r => pick.includes(r[0].slice(0, 20)));
+    const view = document.getElementById('view');
+    if (!list || !view) return;
+    const M = Q[key].months || Q.months, esc = t => t.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+    const td = (v, i) => `<td style="padding:6px 10px;text-align:${i ? 'right' : 'left'};border-bottom:1px solid rgba(128,128,128,.2);white-space:nowrap">${v}</td>`;
+    const tr = cells => `<tr>${cells.map(td).join('')}</tr>`;
+    view.insertAdjacentHTML('beforeend', `<section class="grid"><article class="card c12" style="grid-column:1/-1"><div class="head"><div><h2>All routing teams, month by month</h2></div></div><div style="overflow:auto;max-height:420px"><table style="width:100%;border-collapse:collapse;font-size:12px">${
+      `<tr>${['Routing team', ...M, 'Total'].map((h, i) => `<th style="position:sticky;top:0;background:#123524;color:#fff;padding:8px 10px;text-align:${i ? 'right' : 'left'}">${h}</th>`).join('')}</tr>` + list.map(r => tr([esc(r[0]), ...r[1].map(v => v.toLocaleString()), r[2].toLocaleString()])).join('')}</table></div></article></section>`);
+  }
   function render(key, Q) {
     destroy(); cur = [key, Q];
     document.getElementById('h1').textContent = HEAD[key][0]; document.getElementById('sub').textContent = HEAD[key][1];
@@ -208,5 +221,5 @@
   }
   new MutationObserver(() => { if (cur) setTimeout(() => render(cur[0], cur[1]), 60); }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
   window.AK = { C, CATC, fmt, pc, sum, argmax, argmin, tok, merge, draw, destroy, ax, card, row, sec, kpis, stackCols, hbar, donut, radial, heat, GBR, vals, teamCol, base };
-  window.QUALITY = { render, keys: Object.keys(PAGES), live: () => live };
+  window.QUALITY = { render, routing, keys: Object.keys(PAGES), live: () => live };
 })();

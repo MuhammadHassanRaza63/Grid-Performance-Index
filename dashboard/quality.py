@@ -38,8 +38,11 @@ def _chan(s):
     return out
 
 
+NM = 10   # last complaint month in the workbook, set by build()
+
+
 def _bymonth(df, mcol='m'):
-    return [int((df[mcol] == m).sum()) for m in range(1, 11)]
+    return [int((df[mcol] == m).sum()) for m in range(1, NM + 1)]
 
 
 def read(path):
@@ -73,7 +76,14 @@ def build(path=None, sheets=None):
     tat['team'] = _team(tat['Routing Team'] if tat['Routing Team'].notna().any() else tat['Team'])
     tat['city'] = tat['City'].astype(str).str.strip().replace({'DG Khan': 'Dera Ghazi Khan', 'nan': np.nan})
 
-    Q = {'months': MON[:10], 'teams': ['C%d' % t for t in TEAMS], 'subs': SUBS, 'check': check}
+    global NM
+    NM = int(pd.to_numeric(cpm['m'], errors='coerce').max())
+    Q = {'months': MON[:NM], 'teams': ['C%d' % t for t in TEAMS], 'subs': SUBS, 'check': check}
+    # every routing team (not only FOPs), month by month
+    Q['routing'] = {}
+    for key, df in (('cpm', cpm), ('crr', crr), ('crs', crs), ('tat', tat)):
+        who = df['Routing Team'].fillna('-').astype(str).str.strip().replace({'-': 'Not assigned', '': 'Not assigned', 'nan': 'Not assigned'})
+        Q['routing'][key] = [[str(t), _bymonth(df[who == t]), int((who == t).sum())] for t in who.value_counts().index]
 
     # ------------------------------------------------------------------ CPM
     cl = cpm['Site Classification'].where(cpm['Site Classification'].isin(CLASS), 'Other / unknown')
@@ -108,12 +118,12 @@ def build(path=None, sheets=None):
     Q['crr'] = {
         'total': len(crr), 'ok': cnt(crr, 'ok'), 'late': cnt(crr, 'late'), 'open': cnt(crr, 'open'),
         'rate': rate(crr), 'rate_mar': rate(crr[crr.m >= 3]),
-        'monthly': {'ok': [cnt(crr[crr.m == m], 'ok') for m in range(1, 11)], 'late': [cnt(crr[crr.m == m], 'late') for m in range(1, 11)],
-                    'open': [cnt(crr[crr.m == m], 'open') for m in range(1, 11)], 'rate': [rate(crr[crr.m == m]) for m in range(1, 11)]},
+        'monthly': {'ok': [cnt(crr[crr.m == m], 'ok') for m in range(1, NM + 1)], 'late': [cnt(crr[crr.m == m], 'late') for m in range(1, NM + 1)],
+                    'open': [cnt(crr[crr.m == m], 'open') for m in range(1, NM + 1)], 'rate': [rate(crr[crr.m == m]) for m in range(1, NM + 1)]},
         'team_rate': [rate(crr[crr.team == t]) for t in TEAMS],
         'team_late': [cnt(crr[crr.team == t], 'late') for t in TEAMS],
         'team_late_m': {'C%d' % t: [cnt(crr[(crr.team == t) & (crr.m == m)], 'late') for m in (1, 2)] for t in TEAMS},
-        'heat': [[rate(crr[(crr.team == t) & (crr.m == m)]) for m in range(1, 11)] for t in TEAMS],
+        'heat': [[rate(crr[(crr.team == t) & (crr.m == m)]) for m in range(1, NM + 1)] for t in TEAMS],
         'cat_rate': {c: rate(crr[crr.cat == c]) for c in CATS},
         'low_cities': [[k, _r(v.crr, 2), int(v.late), int(v.n)] for k, v in low.iterrows()],
         'closure': clo2,
@@ -134,10 +144,10 @@ def build(path=None, sheets=None):
         'total': len(crs), 'played': len(played), 'not_played': len(crs) - len(played),
         'resp': len(resp(played)), 'sat': int((played.sat == 'Satisfied').sum()), 'notsat': int((played.sat == 'Not Satisfied').sum()),
         'rate': crs_rate(played), 'resp_rate': resp_rate(played),
-        'monthly': {k: [int(((played.m == m) & (played.sat == k)).sum()) for m in range(1, 11)] for k in ['Satisfied', 'Not Satisfied', 'No Response']},
-        'not_played_m': [int(((crs.m == m) & (crs['IVR Status'] != 'IVR Played')).sum()) for m in range(1, 11)],
-        'rate_m': [crs_rate(played[played.m == m]) for m in range(1, 11)],
-        'resp_m': [resp_rate(played[played.m == m]) for m in range(1, 11)],
+        'monthly': {k: [int(((played.m == m) & (played.sat == k)).sum()) for m in range(1, NM + 1)] for k in ['Satisfied', 'Not Satisfied', 'No Response']},
+        'not_played_m': [int(((crs.m == m) & (crs['IVR Status'] != 'IVR Played')).sum()) for m in range(1, NM + 1)],
+        'rate_m': [crs_rate(played[played.m == m]) for m in range(1, NM + 1)],
+        'resp_m': [resp_rate(played[played.m == m]) for m in range(1, NM + 1)],
         'team_rate': [crs_rate(played[played.team == t]) for t in TEAMS],
         'team_resp': [resp_rate(played[played.team == t]) for t in TEAMS],
         'team_notsat': [int(((played.team == t) & (played.sat == 'Not Satisfied')).sum()) for t in TEAMS],
@@ -146,7 +156,7 @@ def build(path=None, sheets=None):
         'kind': {k: {s: int(((played.kind == k) & (played.sat == s)).sum()) for s in ['Satisfied', 'Not Satisfied', 'No Response']}
                  for k in ['Closed by customer', 'Closed by system', 'Other closure']},
         'notsat_cities': [[k, int(v.ns), int(v.n)] for k, v in cs.iterrows()],
-        'heat': [[crs_rate(played[(played.team == t) & (played.m == m)]) if len(resp(played[(played.team == t) & (played.m == m)])) >= 5 else None for m in range(1, 11)] for t in TEAMS],
+        'heat': [[crs_rate(played[(played.team == t) & (played.m == m)]) if len(resp(played[(played.team == t) & (played.m == m)])) >= 5 else None for m in range(1, NM + 1)] for t in TEAMS],
     }
 
     # ------------------------------------------------------------------ L-3 TAT
@@ -194,8 +204,8 @@ def build(path=None, sheets=None):
     # across the Jan-Oct window. Their monthly complaints are a subset of the
     # three complaint-category series shown alongside them.
     chronic_mask = cpm['site'].isin(chronic)
-    chronic_monthly = [int((chronic_mask & (cpm['m'] == m)).sum()) for m in range(1, 11)]
-    other_monthly = [int((~chronic_mask & (cpm['m'] == m)).sum()) for m in range(1, 11)]
+    chronic_monthly = [int((chronic_mask & (cpm['m'] == m)).sum()) for m in range(1, NM + 1)]
+    other_monthly = [int((~chronic_mask & (cpm['m'] == m)).sum()) for m in range(1, NM + 1)]
     top_s = sv_.head(12)
     s_city = cpm.groupby('site')['city'].agg(lambda s: s.mode().iat[0])
     ms = cpm['MSISDN'].dropna().astype(str).str.replace(r'\.0$', '', regex=True).str.replace(r'\D', '', regex=True).str[-10:]
@@ -204,8 +214,8 @@ def build(path=None, sheets=None):
     day = cpm.groupby(cpm.ts.dt.date).size()
     mu, sd = day.mean(), day.std()
     dow = [[int(((cpm.ts.dt.dayofweek == w) & (cpm.ts.dt.hour == h)).sum()) for h in range(24)] for w in range(7)]
-    sub_m = [[int(((cpm['Sub Region'] == s) & (cpm.m == m)).sum()) for m in range(1, 11)] for s in SUBS]
-    city_m = [[int(((cpm.city == c) & (cpm.m == m)).sum()) for m in range(1, 11)] for c in top12]
+    sub_m = [[int(((cpm['Sub Region'] == s) & (cpm.m == m)).sum()) for m in range(1, NM + 1)] for s in SUBS]
+    city_m = [[int(((cpm.city == c) & (cpm.m == m)).sum()) for m in range(1, NM + 1)] for c in top12]
     # team scorecard
     sc = []
     for t in TEAMS:
@@ -226,9 +236,9 @@ def build(path=None, sheets=None):
             n = int(((crr.team == t) & (crr.out == o)).sum())
             if n:
                 flow.append(['out', 'C%d' % t, lab, n])
-    cov = {'CPM': [1] * 10, 'CRR': [1] * 10,
-           'CRS': [1 if (crs.m == m).any() else 0 for m in range(1, 11)],
-           'TAT': [1 if m in tm else 0 for m in range(1, 11)]}
+    cov = {'CPM': [1] * NM, 'CRR': [1] * NM,
+           'CRS': [1 if (crs.m == m).any() else 0 for m in range(1, NM + 1)],
+           'TAT': [1 if m in tm else 0 for m in range(1, NM + 1)]}
     Q['an'] = {
         'cities_all': [[k, int(v)] for k, v in cc.items()], 'top5_share': _pct(int(cc.head(5).sum()), len(cpm)),
         'site_bins': {k: {'sites': int(v.sum()), 'compl': int(sv_[v].sum())} for k, v in bins.items()},
